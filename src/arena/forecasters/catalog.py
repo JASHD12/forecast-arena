@@ -325,6 +325,45 @@ CATALOG: tuple[Entry, ...] = (
         ),
     ),
     Entry(
+        id="llm_vision",
+        name="AI with data and a chart (experimental)",
+        kind="ai",
+        slot=21,
+        ai=True,
+        experimental=True,
+        flag="llm_vision",
+        display=19,
+        race=15,
+        info=(
+            (
+                "As llm_context, plus a chart drawn from the same as-of data (the series, the "
+                "threshold and the last day of data); the image is rebuilt from the morning "
+                "snapshot and only its hash is recorded (experimental)"
+            ),
+            "the daily sample of llm_context",
+        ),
+    ),
+    Entry(
+        id="agent_vision",
+        name="AI agent that can look at a chart (experimental)",
+        kind="ai",
+        slot=22,
+        ai=True,
+        experimental=True,
+        flag="agent_vision",
+        display=20,
+        race=16,
+        info=(
+            (
+                "As agent, plus the get_chart tool: a chart drawn from the same as-of data "
+                "(the series, the threshold and the last day of data) returned to the model "
+                "as an image; each chart counts as one tool call and only its hash is "
+                "recorded (experimental)"
+            ),
+            "daily sample",
+        ),
+    ),
+    Entry(
         id="sentiment",
         name="News-tone model for crypto (experimental, backtest only)",
         kind="ml",
@@ -393,6 +432,65 @@ RACE_AI = tuple(
 )
 #: The `Settings` attribute that switches each optional forecaster on.
 FLAGS = {e.id: e.flag for e in CATALOG if e.flag is not None}
+
+
+#: Status vocabulary of the experimental forecasters (T407): one place, used by every page.
+STATUS_LABELS = {
+    "live": "live experiment",
+    "evaluated_off": "evaluated, off",
+    "built_off": "built, off",
+    "closed": "closed",
+}
+#: id -> (status, one-line reason without numbers, card or pre-registration path or None).
+#: Numbers live in the cards, which are generated from the lab results (I5).
+STATUS: dict[str, tuple[str, str, str | None]] = {
+    "llm_local_ft": ("live", "no measurable edge in its evaluation", "docs/lab/qlora-r1.md"),
+    "agent_skills": (
+        "live",
+        "launched by the owner although its pre-registered rule was not met; judged live",
+        "docs/lab/agent-skills-r2.md",
+    ),
+    "agent_quant": ("evaluated_off", "pre-registered rule not met", "docs/lab/agent-quant-r2.md"),
+    "agent_committee": (
+        "evaluated_off",
+        "pre-registered rules not met",
+        "docs/lab/agent-committee-r3.md",
+    ),
+    "llm_context_cal": (
+        "evaluated_off",
+        "did not help in its pre-registered tests",
+        "docs/lab/analyst-and-calibration.md",
+    ),
+    "sentiment": ("evaluated_off", "no edge in backtest", "docs/lab/sentiment-lag.md"),
+    "agent_analyst": (
+        "built_off",
+        "met its replay rule against the classical model; launch is the owner's decision",
+        "docs/lab/analyst-and-calibration.md",
+    ),
+    "agent_hybrid": ("built_off", "waiting for the owner's launch decision", None),
+    "agent_graph_skills": ("built_off", "launch only after agent_skills passes", None),
+    "agent_hybrid_skills": ("built_off", "launch only after agent_skills passes", None),
+    "bandit_hedge": ("built_off", "outside the ensemble; the owner's choice", "docs/lab/bandit.md"),
+    "llm_vision": (
+        "built_off",
+        "its pre-registered evaluation waits for the owner",
+        "lab/prereg/vision-charts-r1.md",
+    ),
+    "agent_vision": (
+        "built_off",
+        "its pre-registered evaluation waits for the owner",
+        "lab/prereg/vision-charts-r1.md",
+    ),
+    "llm_router": ("closed", "its experiment ended", "docs/lab/routing.md"),
+}
+
+
+def status_of(fid: str) -> dict[str, str | None] | None:
+    """The status of an experimental forecaster as label, reason and card (None if not one)."""
+    if fid not in STATUS:
+        return None
+    key, why, card = STATUS[fid]
+    return {"key": key, "label": STATUS_LABELS[key], "why": why, "card": card}
 
 
 def expected_roster(settings: object) -> frozenset[str]:

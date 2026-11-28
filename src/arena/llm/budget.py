@@ -86,7 +86,18 @@ def estimate_input_tokens(system: str, turns: Sequence[Turn], tools: Sequence[To
         elif isinstance(t, ToolResults):
             n += sum(len(c) for _, c, _ in t.results)
     n += sum(len(x.description) + len(str(x.input_schema)) for x in tools)
-    return n // CHARS_PER_TOKEN + 1
+    return n // CHARS_PER_TOKEN + 1 + _image_tokens(turns)
+
+
+def _image_tokens(turns: Sequence[Turn]) -> int:
+    """Visual tokens of every image in the turns (never estimated from the bytes)."""
+    total = 0
+    for t in turns:
+        if isinstance(t, UserText):
+            total += sum(i.tokens() for i in t.images)
+        elif isinstance(t, ToolResults):
+            total += sum(i.tokens() for _, imgs in t.images for i in imgs)
+    return total
 
 
 class BudgetGuard:

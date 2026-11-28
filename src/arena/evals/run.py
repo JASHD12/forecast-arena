@@ -25,6 +25,7 @@ from arena.clock import Clock
 from arena.evals.golden import GoldenItem
 from arena.forecasters.llm import LLMContext, LLMForecaster, LLMLocal, LLMPlain
 from arena.forecasters.selfconsistency import SelfConsistency
+from arena.forecasters.vision import LLMVision, LLMVisionOnly
 from arena.llm.budget import BudgetGuard, Caps, GuardedLLM
 from arena.llm.client import LLMClient, Usage
 from arena.llm.tracing import Tracer, TracingLLM, scope
@@ -39,6 +40,8 @@ VARIANTS: dict[str, type[LLMForecaster]] = {
     "llm_context": LLMContext,
     "llm_local": LLMLocal,
     "llm_context_sc5": SelfConsistency,  # T298: five samples averaged (5x the tokens)
+    "llm_vision": LLMVision,  # T412: llm_context plus a chart of the as-of data
+    "llm_vision_only": LLMVisionOnly,  # T412: the chart alone, no numbers (evaluation arm only)
 }
 
 
@@ -49,7 +52,14 @@ VARIANTS: dict[str, type[LLMForecaster]] = {
 AGENT_VARIANT = "agent"
 #: Experimental agent variants (T344): same loop and limits, different prompt and tools. The
 #: analyst needs the replayed `ml` probabilities (`evals/golden/ml-probs-power.json`).
-AGENT_VARIANTS = ("agent", "agent_quant", "agent_analyst", "agent_skills", "agent_committee")
+AGENT_VARIANTS = (
+    "agent",
+    "agent_quant",
+    "agent_analyst",
+    "agent_skills",
+    "agent_committee",
+    "agent_vision",
+)
 AGENT_REQUESTS_PER_QUESTION = 6  # up to 4 tool turns, the final answer and one repair
 #: The committee (T365): scout, two chair calls, skeptic, and one repair attempt each for the
 #: chair's answers and the skeptic's critique.
@@ -203,6 +213,7 @@ def run(
         f: Any
         if name in AGENT_VARIANTS:
             from arena.agent.quant import AgentAnalyst, AgentQuant, AgentSkills
+            from arena.agent.vision import AgentVision
 
             peers: dict[str, Any] = {"base_rate": GoldenBaseRate(items)}
             if ml_probs is not None:
@@ -212,6 +223,7 @@ def run(
                 "agent_quant": AgentQuant,
                 "agent_analyst": AgentAnalyst,
                 "agent_skills": AgentSkills,
+                "agent_vision": AgentVision,
             }
             if name == "agent_committee":
                 # The committee never sees `ml`. The replay has no news backend and no retriever, so

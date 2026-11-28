@@ -8,6 +8,10 @@ from the provider's own usage fields.
 
 from __future__ import annotations
 
+import base64
+import hashlib
+import math
+import struct
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol
@@ -23,6 +27,58 @@ class LLMError(Exception):
 
 class LLMRefusal(LLMError):
     """The model declined to answer (e.g. Anthropic `stop_reason: "refusal"`)."""
+
+
+class ModalityUnsupported(LLMError):
+    """The provider or model cannot take the input kind (for example an image).
+
+    The forecaster records the skip `modality_unsupported`; it never answers from the text
+    part alone under an image forecaster's id (I6)."""
+
+
+#: Most visual tokens one image costs on the high-resolution tier (SOURCES, 2026-11-28).
+IMAGE_TOKEN_CAP = 4784
+#: One visual token covers a patch of this many pixels per side.
+IMAGE_PATCH_PX = 28
+
+
+@dataclass(frozen=True)
+class ImageBlock:
+    """One image sent to the model (PNG). Bytes are never stored in the ledger or in traces."""
+
+    data: bytes
+    sha256: str
+    width: int
+    height: int
+    media_type: str = "image/png"
+
+    @classmethod
+    def from_png(cls, data: bytes) -> ImageBlock:
+        """Read size from the PNG header and hash the bytes."""
+        if data[:8] != b"\x89PNG\r\n\x1a\n":
+            raise ValueError("not a PNG")
+        width, height = struct.unpack(">II", data[16:24])
+        return cls(data, hashlib.sha256(data).hexdigest(), width, height)
+
+    def tokens(self) -> int:
+        """Estimated visual tokens: ceil(w/28) x ceil(h/28), capped at the high-resolution limit."""
+        n = math.ceil(self.width / IMAGE_PATCH_PX) * math.ceil(self.height / IMAGE_PATCH_PX)
+        return min(n, IMAGE_TOKEN_CAP)
+
+    def wire(self) -> dict[str, Any]:
+        """The Messages API `image` content block (base64)."""
+        return {
+            "type": "image",
+            "source": {
+                "type": "base64",
+                "media_type": self.media_type,
+                "data": base64.standard_b64encode(self.data).decode("ascii"),
+            },
+        }
+
+    def meta(self) -> dict[str, Any]:
+        """What the forecast records about the image (no bytes)."""
+        return {"sha256": self.sha256, "w": self.width, "h": self.height}
 
 
 @dataclass(frozen=True)
@@ -110,9 +166,10 @@ class LLMResponse:
 
 @dataclass(frozen=True)
 class UserText:
-    """A user message."""
+    """A user message, optionally with images (sent before the text)."""
 
     text: str
+    images: tuple[ImageBlock, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -127,6 +184,8 @@ class ToolResults:
     """Results for the tool calls of the previous assistant turn."""
 
     results: tuple[tuple[str, str, bool], ...]  # (tool_call_id, content, is_error)
+    #: images returned by tools, as (tool_call_id, images); the text result stays a string
+    images: tuple[tuple[str, tuple[ImageBlock, ...]], ...] = ()
 
 
 Turn = UserText | AssistantTurn | ToolResults

@@ -58,6 +58,7 @@ def test_experimental_live_lists_only_forecasters_that_have_published() -> None:
     from datetime import UTC, datetime
     from types import SimpleNamespace as NS
 
+    from arena.forecasters.catalog import status_of
     from arena.site.shaping import experimental_live
 
     def fc(fid: str, day: int) -> NS:
@@ -71,8 +72,10 @@ def test_experimental_live_lists_only_forecasters_that_have_published() -> None:
             "name": "Fine-tuned open model (experimental)",
             "n": 2,
             "first_day": "2026-11-23",
+            "status": status_of("llm_local_ft"),
         }
     ]
+    assert out[0]["status"]["label"] == "live experiment"
     assert experimental_live(NS(forecasts=[]), {}) == []
 
 

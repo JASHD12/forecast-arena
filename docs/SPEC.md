@@ -217,6 +217,13 @@ class Domain(Protocol):
   only values whose availability time is at or before `asof`. Each source module encodes a
   conservative availability rule for historical data (documented in `docs/SOURCES.md`).
   The morning job also stores a snapshot of what it saw.
+- **Multimodal inputs (added 2026-11-28, owner request).** A forecaster may receive *images*, never audio or video (the
+  Messages API takes none), and only images **derived from the as-of context** of the question (charts drawn from the same
+  `context()` values and morning snapshot a text forecaster sees). The image bytes are not stored in the ledger (SPEC 15):
+  the forecast records each image's SHA-256, size and renderer version, and `arena vision rebuild` redraws it from the
+  snapshot. An image from a new source (for example weather radar) needs its own source entry, terms check and owner
+  approval first (AGENTS 3). A model or provider that cannot take images records the skip `modality_unsupported`, never a
+  text-only answer under the image forecaster's id (I6).
 - **Thresholds** are computed at question creation from trailing windows of data available
   at that moment, rounded to natural units, and stored in the question.
 - **Degeneracy rule.** If a template's trailing empirical YES frequency (window in each
@@ -650,8 +657,8 @@ that compare techniques against the existing baselines. Design: `docs/project/LA
 - **L3** Splits are by batch day: train before validation before test. Test sets are frozen and hashed before training.
 - **L4** Every dataset, adapter and quantized file has a SHA-256, the base-model revision, the code SHA, seeds and package
   versions. Large files are release assets, never in git. A hash mismatch is an error, never a fallback.
-- **L5** Paid calls happen only inside GitHub Actions through the budget guard; the total spent by the lab is at most US$2.00
-  (`docs/project/LAB_BUDGET.md`).
+- **L5** Paid calls happen only inside GitHub Actions through the budget guard; the total spent by the lab is at most the limit in
+  `docs/project/LAB_BUDGET.md` (US$2.00 when the lab started; raised by the owner to US$3.50 on 2026-11-28).
 - **L6** Lab-only packages live in separate pinned requirements files; `make check` stays network-free.
 - **L7** Each experiment has a card generated from its result file, including what the result does not show.
 
@@ -671,6 +678,9 @@ that compare techniques against the existing baselines. Design: `docs/project/LA
 | `llm_context_cal` | the raw answer of `llm_context` for the same question, passed through one fixed logit map `p' = sigmoid(a*logit(p)+b)` fitted once on 1,198 lab training answers (`lab/artefacts/llm_context_cal.json`, pre-registered in `lab/prereg/analyst-and-calibration.md`); power questions only, other topics pass through unchanged; no tokens | the questions `llm_context` answered; experimental, flag `ARENA_LLM_CONTEXT_CAL`, off; outside the headline board and the ensemble |
 | `sentiment` | `ml`'s crypto volatility probability and GDELT news tone and article volume of the days before the as-of time (daily values after the day ended plus a lag); no texts | crypto `bigmove` and `up`; `sentiment-gdelt-r1`; experimental, flag `ARENA_SENTIMENT`, off; outside the headline board and the ensemble |
 | `bandit_hedge` | the other forecasters' forecasts of the same question (peers only, as the ensemble) and the resolved outcomes of questions at least two batch days old | every question for which two or more experts answered; no model call, no cost |
+| `llm_vision` | the `llm_context` prompt plus up to two charts drawn from the same as-of context (`vision-r1`, renderer version in the version string) | same sample as `llm_context`; experimental, flag `ARENA_LLM_VISION`, off until its evaluation (`lab/prereg/vision-charts-r1.md`); outside the headline board and the ensemble |
+| `llm_vision_only` | the charts, the question and the rule, and no numbers | evaluation arm only, never live: it shows whether the model really reads the charts |
+| `agent_vision` | as `agent`, plus the tool `get_chart` (a chart of a stored series as of the as-of time, same guards and call limits as `get_series`) | same limits and sample as `agent`; experimental, flag `ARENA_AGENT_VISION`, off until its evaluation |
 
 The daily LLM token cap is 500,000 in the live workflows and also the code default (owner decision 2026-11-28; it was 300,000 from 2026-11-21 and 400,000 in SPEC 9.4 before).
 

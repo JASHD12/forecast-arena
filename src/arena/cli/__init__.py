@@ -209,4 +209,5 @@ from arena.cli import (  # noqa: E402,F401
     llm_cmds,
     record,
     reports,
+    vision_cmds,
 )

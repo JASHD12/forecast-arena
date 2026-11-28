@@ -465,7 +465,17 @@ def experimental_live(rec: Any, names: Mapping[str, str]) -> list[dict[str, Any]
         if not fs:
             continue
         days = sorted(f.created_at.date().isoformat() for f in fs)
-        out.append({"fid": fid, "name": names.get(fid, fid), "n": len(fs), "first_day": days[0]})
+        from arena.forecasters.catalog import status_of
+
+        out.append(
+            {
+                "fid": fid,
+                "name": names.get(fid, fid),
+                "n": len(fs),
+                "first_day": days[0],
+                "status": status_of(fid),
+            }
+        )
     return out
 
 

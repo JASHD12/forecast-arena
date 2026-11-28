@@ -20,7 +20,17 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from arena.clock import Clock
-from arena.llm.client import LLMClient, LLMError, LLMResponse, ToolSpec, Turn, Usage, UserText
+from arena.llm.budget import _image_tokens
+from arena.llm.client import (
+    LLMClient,
+    LLMError,
+    LLMResponse,
+    ToolResults,
+    ToolSpec,
+    Turn,
+    Usage,
+    UserText,
+)
 
 _SCOPE: contextvars.ContextVar[tuple[str, str, str]] = contextvars.ContextVar(
     "arena_llm_scope", default=("", "", "")
@@ -50,6 +60,8 @@ class Span:
     stop_reason: str = ""
     repair: bool = False
     error: str | None = None
+    images: int = 0  # images sent in this call (T410); bytes are never traced
+    image_tokens_est: int = 0
 
     def as_dict(self) -> dict[str, Any]:
         """JSON-ready form."""
@@ -127,6 +139,8 @@ class TracingLLM:
             "provider": self.inner.provider,
             "model": self.inner.model,
             "repair": _is_repair(turns),
+            "images": _count_images(turns),
+            "image_tokens_est": _image_tokens(turns),
         }
         try:
             resp = self.inner.complete(system, turns, max_tokens=max_tokens, tools=tools)
@@ -159,3 +173,14 @@ class TracingLLM:
             )
         )
         return resp
+
+
+def _count_images(turns: Sequence[Turn]) -> int:
+    """Number of images in the turns."""
+    n = 0
+    for t in turns:
+        if isinstance(t, UserText):
+            n += len(t.images)
+        elif isinstance(t, ToolResults):
+            n += sum(len(imgs) for _, imgs in t.images)
+    return n

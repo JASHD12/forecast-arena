@@ -64,7 +64,32 @@ def test_every_flag_is_a_settings_field_and_ids_are_unique() -> None:
 def test_every_colour_slot_has_css_in_light_and_both_dark_blocks() -> None:
     css = (ROOT / "src/arena/site/static/style.css").read_text("utf-8")
     slots = set(C.SERIES_SLOTS.values())
-    assert max(slots) <= 20
+    assert max(slots) <= 22
     for n in slots:
         assert len(re.findall(rf"--s{n}:", css)) == 3, f"--s{n} must be defined in three blocks"
         assert re.search(rf"\.s-{n}\s*\{{\s*--c:\s*var\(--s{n}\)", css), f".s-{n} class missing"
+
+
+def test_every_experimental_forecaster_has_a_status_with_an_existing_card() -> None:
+    """T407: one status vocabulary; each status names a real card or pre-registration."""
+    for fid in C.EXPERIMENTAL_FORECASTERS:
+        assert fid in C.STATUS, f"{fid} has no status"
+    for fid, (key, why, card) in C.STATUS.items():
+        assert fid in C.BY_ID and key in C.STATUS_LABELS and why and not re.search(r"\d", why), fid
+        if card is not None:
+            assert (ROOT / card).is_file(), f"{fid}: {card} does not exist"
+    assert C.status_of("ml") is None
+    assert C.status_of("agent_skills")["label"] == "live experiment"  # type: ignore[index]
+
+
+def test_a_live_status_matches_a_forecaster_that_is_switched_on_by_default() -> None:
+    """The statuses `live` are the experiments the morning workflow leaves on."""
+    flow = (ROOT / ".github/workflows/morning.yml").read_text("utf-8")
+    for fid, (key, _, _) in C.STATUS.items():
+        flag = C.FLAGS.get(fid)
+        if key == "live" and flag:
+            var = "ARENA_" + flag.upper()
+            assert f"vars.{var} || '1'" in flow, f"{fid} is marked live but its flag is off"
+        if key in ("built_off", "evaluated_off") and flag:
+            var = "ARENA_" + flag.upper()
+            assert f"vars.{var} || '1'" not in flow, f"{fid} is marked off but its flag is on"

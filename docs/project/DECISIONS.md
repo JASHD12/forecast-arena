@@ -804,6 +804,10 @@ Made by: agent
 
 Ideas outside the specification. The agent lists them here and does not build them.
 
+- **Audio input (owner request 2026-11-28, not built).** The Claude Messages API has no audio input
+  (SOURCES, 2026-11-28). Audio would need a transcription provider (an account, cost and terms: S2, AGENTS 3) and a
+  topic with public audio and no personal-data problem; none of the five domains has one. Video can only be sent as
+  still frames. Needs a human decision (H54 covers real weather imagery; there is no audio item).
 - **Open public participation ("players vs AI vs ML"), owner question 2026-11-12.** Today
   anyone in any country can *view* the site; nobody can *submit* forecasts. A free design:
   (1) the owner creates a Google Form (nickname, consent checkbox, one probability per
@@ -1604,3 +1608,23 @@ and evidence requirements. Do not backfill historical ML forecasts.
 - Code: `scripts/build_golden_history.py`, golden and `ml` files under `evals/golden/replay-crypto-markets-history.*`, `src/arena/lab/tier_d_eval.py` and `arena lab tier-d-eval`, workflow option, tests (set hash, as-of discipline, rules on a synthetic run).
 - Not in scope: a free offline look at `bandit_hedge`, `llm_context_cal` (fitted on power only) and the live fine-tuned model on the live ledger's crypto and currency questions; descriptive only and reported separately.
 
+## 2026-11-28 · T409 · Multimodal forecasters: images drawn from the as-of context, no audio, no video
+
+- Context: the owner asked for forecasters that take non-text data. The API takes text, images and PDFs only (SOURCES, 2026-11-28). The research question is whether *seeing* the data helps compared with the same data as text.
+- Decision: (1) images only; (2) the images are charts rendered from the morning context snapshot, so no new data source and no leakage (I3); (3) image bytes are not stored in the ledger, the forecast records hash, size and renderer version, and `arena vision rebuild` redraws them (SPEC 15); (4) renderer Pillow `ImageDraw`, default bitmap font, no randomness, so the same context gives the same bytes; Pillow 13.0.0 (already pinned for the RAG extra) becomes a core dependency, the only new one; (5) a provider that cannot take images records `modality_unsupported`, never a text answer under the same id (I6); (6) `llm_vision`, `llm_vision_only` (evaluation arm only) and `agent_vision` are experimental, off, outside the headline board and the ensemble, evaluated by `lab/prereg/vision-charts-r1.md` (the paid run waits for the owner, H53); (7) real weather imagery (DWD radar) is only a feasibility note (H54).
+- Alternatives rejected: sending the SVG as text (it is what the text forecasters already see); matplotlib or a headless browser (heavy new dependency, non-deterministic bytes); storing PNGs in the ledger (size, SPEC 15); a local vision model (needs a projector file and a new model entry; later if wanted); audio (see proposals).
+- Date: 2026-11-28.
+
+## 2026-11-28 · T410 to T413 · Implementation choices of the vision forecasters
+
+- Decision: (1) a tool result's images are carried in `ToolResults.images` (pairs of call id and images) and the text result stays a string, so no existing code that reads tool results as strings changes; (2) the skip for a missing chart or a client without image support uses the existing reason `error` with the detail prefix `no_chart:` or `ModalityUnsupported:`, so the ledger schema (`SkipReason`) is unchanged; (3) `get_chart` counts as one of the agent's research calls; (4) the version strings carry the vision revision and the renderer version (`chart-r1-pillow<version>`), so a Pillow upgrade is a visible version change; (5) `llm_vision_only` is an evaluation arm only and is not in the catalog or wiring; (6) colour slots 21 and 22 were added for the two live-capable vision forecasters.
+- Also: on the home page the two notes under "Questions for ..." used the dark-card note class, whose text colour is meant for a dark background, so the text was nearly invisible on the light page; they now use the normal `note` class. The electricity card says "answer due" one day earlier than the others on purpose: the day-ahead prices of day D are published at midday of D-1, the other topics resolve the day after.
+- Date: 2026-11-28.
+
+## 2026-11-28 · T408 · Tier D result: crypto and currencies; nothing launched or switched off
+
+- Context: `lab/prereg/tier-d-crypto-currencies.md`, registered before the set was built or any call; one run (46184507665, US$0.33, 2.52M of 3.5M tokens, one parse failure of `agent`), card `docs/lab/tier-d-crypto-currencies.md`.
+- Result (replay from price history, 59 to 60 questions per topic): H-D1 met (the analyst is not worse than `ml` on either topic; it follows `ml` closely: -0.0010 and -0.0019). H-D2 met on crypto for `agent_skills` (-0.0111) and `agent_analyst` (-0.0164) against `agent`, not met on currencies (+0.0029, +0.0023, intervals include zero). H-D3 met on crypto (the best arm beats the base rate, -0.0348) and not met on currencies, where the base rate is the best forecaster (0.252) and no arm beats it. H-D4: `agent_skills` costs 1.88 times `agent` per question, above the 1.75 limit; `agent_analyst` 1.36 times, within it.
+- Reading, carefully: on crypto the replayed `ml` (0.226) beats the base rate (0.260) and `agent` (0.2415; difference to `ml` +0.0155, interval excludes zero), so the crypto gains of the analyst and skills arms come from following `ml`, not from the language model adding information; on currencies nothing beats the base rate. This is one replay of one regime, not the live record (I4).
+- Decision: Tier D alone launches nothing and switches nothing off (as Tier C). The live comparison (`lab/prereg/live-agents-comparison.md`) decides.
+- Date: 2026-11-28.

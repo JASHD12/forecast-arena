@@ -85,10 +85,16 @@ class AnthropicLLM:
         out: list[dict[str, Any]] = []
         for t in turns:
             if isinstance(t, UserText):
-                out.append({"role": "user", "content": t.text})
+                if t.images:
+                    blocks: list[dict[str, Any]] = [i.wire() for i in t.images]
+                    blocks.append({"type": "text", "text": t.text})
+                    out.append({"role": "user", "content": blocks})
+                else:
+                    out.append({"role": "user", "content": t.text})
             elif isinstance(t, AssistantTurn):
                 out.append({"role": "assistant", "content": t.response.raw})
             elif isinstance(t, ToolResults):
+                imgs = dict(t.images)
                 out.append(
                     {
                         "role": "user",
@@ -96,7 +102,12 @@ class AnthropicLLM:
                             {
                                 "type": "tool_result",
                                 "tool_use_id": cid,
-                                "content": content,
+                                "content": (
+                                    [i.wire() for i in imgs[cid]]
+                                    + [{"type": "text", "text": content}]
+                                    if cid in imgs
+                                    else content
+                                ),
                                 "is_error": err,
                             }
                             for cid, content, err in t.results

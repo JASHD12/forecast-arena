@@ -437,6 +437,10 @@ def _llm_family(b: _Build) -> list[Forecaster]:
     if b.settings.llm_plain:  # retired 2026-11-27: only on if the owner switches it back on
         out.append(LLMPlain(b.client, b.n))
     out += [LLMContext(b.client, b.n), b.agent]
+    if b.settings.llm_vision:  # T412: experimental, the same sample as llm_context
+        from arena.forecasters.vision import LLMVision
+
+        out.append(LLMVision(b.client, b.n))
     return out
 
 
@@ -473,6 +477,21 @@ def _agent_variants(b: _Build) -> list[Forecaster]:
                     wiki=b.agent.wiki,
                 )
             )
+    if s.agent_vision:  # T413: experimental, same sample, caps and peers as agent
+        from arena.agent.vision import AgentVision
+
+        out.append(
+            AgentVision(
+                b.client,
+                per_domain=b.n,
+                max_tool_calls=s.agent_max_tool_calls,
+                peers=b.peers,
+                retriever=b.retriever,
+                prompt_version="v2" if b.retriever is not None else "v1",
+                news=b.agent.news,
+                wiki=b.agent.wiki,
+            )
+        )
     return out
 
 

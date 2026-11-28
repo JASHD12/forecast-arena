@@ -42,6 +42,7 @@
 <details class="lb-more"><summary>Skill by topic (which forecaster is good at what)</summary>
 {% if heat.fids %}
 <section aria-labelledby="hm-title">
+{% if experimental %}<p class="note" id="exp-status">Experimental forecasters are outside the headline board and the ensemble. Status: {% for x in experimental %}<strong>{{ x.name }}</strong>: {{ x.status.label if x.status else "experimental" }}{% if x.status %}, {{ x.status.why }}{% endif %}{{ "; " if not loop.last else "." }}{% endfor %}</p>{% endif %}
 <div class="section-head"><h2 id="hm-title">Skill by topic</h2><span class="note">{{ matrix_scope|capitalize }}</span></div>
 <p class="note">Brier skill against the base rate on the questions both answered: +0.10 means 10% lower (better) Brier score than the base rate, negative means worse. Blue is better, red is worse, gray is within ±0.02 or fewer than {{ min_n }} questions (marked "few"). Display only; whether a difference is real is decided by the intervals below.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Skill by topic"><table class="heatmap sortable">

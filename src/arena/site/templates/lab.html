@@ -8,7 +8,7 @@
 <li><strong>Pre-registered.</strong> The hypothesis, the data windows, the metric and the decision rule are committed before the run.</li>
 <li><strong>No leakage.</strong> Training days come before validation days, which come before the frozen test days.</li>
 <li><strong>Same yardstick.</strong> Brier score on identical questions with a day-block interval, next to the base rate and the gradient-boosted model.</li>
-<li><strong>Capped cost.</strong> All paid calls of the lab together stay under US$2.00 ({{ "%.2f"|format(spent) }} spent so far).</li>
+<li><strong>Capped cost.</strong> All paid calls of the lab together stay under US${{ "%.2f"|format(limit) }} ({{ "%.2f"|format(spent) }} spent so far).</li>
 </ul></section>
 {% for r in results %}
 <section class="card lab-card" id="exp-{{ r.experiment }}" aria-labelledby="exp-{{ r.experiment }}-h">
@@ -28,7 +28,7 @@
 {% endfor %}
 {% if live %}<section class="card" aria-labelledby="lab-live"><h2 id="lab-live">Running live as experimental forecasters</h2>
 <p class="note">These also publish forecasts before every lock, like the other forecasters. Their scores are on the <a href="leaderboard.html">leaderboard</a> (outside the headline board) and their pages below; nothing about them changes because of live results.</p>
-<ul class="plain">{% for x in live %}<li><a href="forecasters/{{ x.fid }}.html">{{ x.name }}</a> <span class="muted">({{ x.n }} forecasts since {{ x.first_day }})</span></li>{% endfor %}</ul></section>{% endif %}
+<ul class="plain">{% for x in live %}<li><a href="forecasters/{{ x.fid }}.html">{{ x.name }}</a> <span class="muted">({{ x.n }} forecasts since {{ x.first_day }}{% if x.status %}; {{ x.status.label }}: {{ x.status.why }}{% endif %})</span></li>{% endfor %}</ul></section>{% endif %}
 {% if planned %}<h2>Planned</h2>
 <ul class="plain">{% for name, status in planned %}<li><strong>{{ name }}</strong> <span class="muted">({{ status }})</span></li>{% endfor %}</ul>{% endif %}
 <p class="note">Design and rules: <a href="{{ repo_url }}/blob/main/docs/project/LAB_PLAN.md"><code>docs/project/LAB_PLAN.md</code></a>.</p>

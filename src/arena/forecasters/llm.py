@@ -96,6 +96,10 @@ class LLMForecaster:
         """The first user message."""
         raise NotImplementedError
 
+    def first_turn(self, q: Question, ctx: dict[str, Any], asof: datetime) -> UserText:
+        """The first user turn (text only here; the vision forecasters add images)."""
+        return UserText(self.user_prompt(q, ctx, asof))
+
     def _skip(self, q: Question, reason: str, detail: str, asof: datetime) -> Skip:
         return Skip(
             question_id=q.question_id,
@@ -113,7 +117,7 @@ class LLMForecaster:
         if self.sample is not None and q.question_id not in self.sample:
             return self._skip(q, "not_sampled", "not in today's LLM sample", asof)
         system = prompts.load("system", self.prompt_version)
-        turns: list[Turn] = [UserText(self.user_prompt(q, ctx, asof))]
+        turns: list[Turn] = [self.first_turn(q, ctx, asof)]
         usage = Usage()
         try:
             answer, resp, usage = self._ask(system, turns, usage)

@@ -15,3 +15,4 @@ questions with honest answers.
 | `07-operations-and-monitoring.md` | 7 | T085 |
 | `08-production-skills.md` | 16 | T300 |
 | `12-sentiment.md` | 23 | T376 |
+| `13-multimodal.md` | 26 | T416 |

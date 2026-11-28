@@ -19,3 +19,4 @@ sums the `cost_usd` of `evals/results/lab-*.json` and fails `make check` if the 
 | llm-eval Tier B: raw llm_context on the 186 October items, second test of the calibration map (estimate was 0.09) | 2026-11-28 | 46161529335 | 541,785 | 0.10 | 1.91 |
 | llm-eval four arms on the 90 November items: agent, agent_quant r2, agent_skills r2, agent_committee r3 (token cap 3.5M used up during the committee arm: 12 questions skipped by the cap; estimate was 0.45) | 2026-11-28 | 46162162189 | 3,500,064 | 0.49 | 2.40 |
 | llm-eval Tier C: agent, agent_quant r2, agent_skills r2, agent_analyst on 60 weather and 60 Wikipedia-attention questions of the live-day replay (estimate was 0.50) | 2026-11-28 | 46172996456 | 3,225,530 | 0.45 | 2.86 |
+| llm-eval Tier D: agent, agent_skills r2, agent_analyst on 60 crypto and 60 currency questions replayed from price history (estimate was 0.40) | 2026-11-28 | 46184507665 | 2,517,906 | 0.33 | 3.19 |

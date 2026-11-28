@@ -25,7 +25,9 @@ from arena.analytics.sql import (
 from arena.analytics.sql import connect as sql_connect
 from arena.clock import Clock
 from arena.config import DEFAULT_REPO_URL, DEFAULT_SITE_URL
+from arena.forecasters.catalog import status_of
 from arena.lab.results import (
+    BUDGET_LIMIT_USD,
     COLUMNS,
     PLANNED,
     budget_spent,
@@ -317,6 +319,7 @@ def build_site(
                 "h2h": head_to_head(off if off else rehearsal, mfids),
                 "matrix_scope": "official record" if off else "rehearsal days",
                 "min_n": MIN_N,
+                "experimental": experimental_live(rec, FORECASTER_NAMES),
             },
         ),
         "calibration.html": (
@@ -360,6 +363,7 @@ def build_site(
             "Methods",
             {
                 "information_sets": INFORMATION_SETS,
+                "status": {f[0]: status_of(f[0]) for f in INFORMATION_SETS},
                 "changelog": version_changelog(rec),
                 "template_changelog": template_changelog(rec),
                 "principles": PRINCIPLES,
@@ -420,6 +424,7 @@ def build_site(
             {
                 "results": lab_cards(lab_all),
                 "planned": PLANNED,
+                "limit": BUDGET_LIMIT_USD,
                 "spent": budget_spent(REPO_ROOT / "docs" / "project" / "LAB_BUDGET.md")
                 or total_cost(lab_all),
                 "colnames": COLUMNS,

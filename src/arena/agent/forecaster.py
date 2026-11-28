@@ -221,7 +221,7 @@ class AgentForecaster:
             if not resp.tool_calls:
                 return resp.text, resp, usage
             results = tuple((c.id, *box.run(c)) for c in resp.tool_calls)
-            turns.append(ToolResults(results))
+            turns.append(ToolResults(results, images=box.take_images()))
             if box.calls_left <= 0 or box.time_left() <= 0:
                 turns.append(UserText(prompts.load("agent_final", self._pv("agent_final"))))
                 resp = self.client.complete(

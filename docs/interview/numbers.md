@@ -270,6 +270,18 @@ Source: `evals/results/eval-20261128T182621.json`
 | agent_skills | claude-haiku-5-5 | 120 | 120 | 0.0803 | 0.2631 | 98% | 2% | 0.1328 | 85348 |
 
 Paired Brier difference: agent - agent_quant: +0.0154 [+0.0026, +0.0290] on 120 items; agent - agent_skills: +0.0295 [+0.0145, +0.0437] on 120 items; agent - agent_analyst: +0.0304 [+0.0029, +0.0606] on 120 items; agent_quant - agent_skills: +0.0141 [+0.0063, +0.0220] on 120 items; agent_quant - agent_analyst: +0.0149 [-0.0058, +0.0362] on 120 items; agent_skills - agent_analyst: +0.0009 [-0.0160, +0.0197] on 120 items
+
+### Run `eval-20261128T202527` (120 items; caps 2400 requests, 3500000 tokens)
+
+Source: `evals/results/eval-20261128T202527.json`
+
+| Forecaster | Model | n | Answered | Brier | Base rate, same items | Valid JSON first try | Repair rate | Cost (USD) | Output tokens |
+|---|---|---|---|---|---|---|---|---|---|
+| agent | claude-haiku-5-5 | 120 | 119 | 0.2547 | 0.2559 | 90% | 10% | 0.0790 | 70900 |
+| agent_analyst | claude-haiku-5-5 | 120 | 120 | 0.2500 | 0.2557 | 100% | 0% | 0.1071 | 54851 |
+| agent_skills | claude-haiku-5-5 | 120 | 120 | 0.2523 | 0.2557 | 91% | 9% | 0.1484 | 81150 |
+
+Paired Brier difference: agent - agent_skills: +0.0041 [-0.0059, +0.0145] on 119 items; agent - agent_analyst: +0.0070 [-0.0012, +0.0158] on 119 items; agent_skills - agent_analyst: +0.0023 [-0.0079, +0.0126] on 120 items
 <!-- evals:end -->
 
 <!-- lab:start -->
@@ -740,6 +752,45 @@ Source: `evals/results/lab-agent-committee-r2.json`; card `None`
 Paired Brier differences (95% day-block interval):
 
 - agent_committee minus agent_skills (eval, n=87): +0.0060 [-0.0036, +0.0152]
+
+### The tool-using agents on crypto and currency questions (replay from price history)
+
+Source: `evals/results/lab-tier-d-crypto-currencies.json`; card `docs/lab/tier-d-crypto-currencies.md`
+
+| Arm | Questions | Brier | Log score | ECE | US$ per 1,000 |
+|---|---|---|---|---|---|
+| agent / all | 119 | 0.2547 | 0.7044 | 0.0624 | 0.6585 |
+| agent / crypto | 59 | 0.2415 | 0.6753 | 0.1129 | - |
+| agent / currencies | 60 | 0.2677 | 0.733 | 0.094 | - |
+| agent_analyst / all | 120 | 0.25 | 0.6931 | 0.0692 | 0.8923 |
+| agent_analyst / crypto | 59 | 0.2251 | 0.6409 | 0.1028 | - |
+| agent_analyst / currencies | 60 | 0.27 | 0.7347 | 0.0952 | - |
+| agent_skills / all | 120 | 0.2523 | 0.6996 | 0.0996 | 1.2371 |
+| agent_skills / crypto | 59 | 0.2304 | 0.6512 | 0.1163 | - |
+| agent_skills / currencies | 60 | 0.2706 | 0.7403 | 0.1787 | - |
+| base_rate / crypto | 59 | 0.2599 | 0.713 | 0.1253 | - |
+| base_rate / currencies | 60 | 0.252 | 0.6971 | 0.058 | - |
+| ml (replayed model) / crypto | 59 | 0.226 | 0.6432 | 0.1044 | - |
+| ml (replayed model) / currencies | 60 | 0.2719 | 0.7386 | 0.0909 | - |
+
+Paired Brier differences (95% day-block interval):
+
+- agent_skills (crypto) minus agent (crypto) (crypto, n=59): -0.0111 [-0.0205, -0.0015]
+- agent_analyst (crypto) minus agent (crypto) (crypto, n=59): -0.0164 [-0.0262, -0.0075]
+- agent (crypto) minus ml (crypto) (crypto, n=59): +0.0155 [+0.0062, +0.0257]
+- agent (crypto) minus base_rate (crypto) (crypto, n=59): -0.0183 [-0.0399, +0.0024]
+- agent_skills (crypto) minus ml (crypto) (crypto, n=59): +0.0043 [-0.0064, +0.0168]
+- agent_skills (crypto) minus base_rate (crypto) (crypto, n=59): -0.0295 [-0.0499, -0.0101]
+- agent_analyst (crypto) minus ml (crypto) (crypto, n=59): -0.0010 [-0.0027, +0.0006]
+- agent_analyst (crypto) minus base_rate (crypto) (crypto, n=59): -0.0348 [-0.0580, -0.0131]
+- agent_skills (currencies) minus agent (currencies) (currencies, n=60): +0.0029 [-0.0147, +0.0205]
+- agent_analyst (currencies) minus agent (currencies) (currencies, n=60): +0.0023 [-0.0132, +0.0179]
+- agent (currencies) minus ml (currencies) (currencies, n=60): -0.0042 [-0.0209, +0.0126]
+- agent (currencies) minus base_rate (currencies) (currencies, n=60): +0.0157 [-0.0242, +0.0522]
+- agent_skills (currencies) minus ml (currencies) (currencies, n=60): -0.0013 [-0.0209, +0.0183]
+- agent_skills (currencies) minus base_rate (currencies) (currencies, n=60): +0.0186 [-0.0161, +0.0519]
+- agent_analyst (currencies) minus ml (currencies) (currencies, n=60): -0.0019 [-0.0047, +0.0007]
+- agent_analyst (currencies) minus base_rate (currencies) (currencies, n=60): +0.0180 [-0.0145, +0.0506]
 
 ### The tool-using agents on weather and Wikipedia attention (replay of live days)
 

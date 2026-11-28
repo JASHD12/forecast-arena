@@ -111,6 +111,7 @@ Each technique is tried against the project's baselines on questions it never sa
 | Retrieval: dense vs BM25 vs hybrid with reranking | evaluated (not a live score) | [docs/lab/retrieval-hybrid.md](docs/lab/retrieval-hybrid.md) |
 | Stacking with a scikit-learn Pipeline on pandas DataFrames | evaluated (not a live score) | [docs/lab/stacking.md](docs/lab/stacking.md) |
 | The committee, version r2 (output budget and reply parsing fixed), against one agent with skills | evaluated (not a live score) | [None](None) |
+| The tool-using agents on crypto and currency questions (replay from price history) | evaluated (not a live score) | [docs/lab/tier-d-crypto-currencies.md](docs/lab/tier-d-crypto-currencies.md) |
 | The tool-using agents on weather and Wikipedia attention (replay of live days) | evaluated (not a live score) | [docs/lab/tier-c-weather-attention.md](docs/lab/tier-c-weather-attention.md) |
 | Two LLM judges compared (not human calibration) | evaluated (not a live score) | [docs/lab/judge-llm.md](docs/lab/judge-llm.md) |
 | Unsupervised data-anomaly detection on price windows (Isolation Forest) | evaluated (not a live score) | [docs/lab/anomaly.md](docs/lab/anomaly.md) |

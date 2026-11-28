@@ -257,6 +257,32 @@ def lab_tier_c_eval(eval_run: Path, ml_probs: Path, out: Path | None) -> None:
         click.echo(f"{v['rule']}: {state} - {v['text']}")
 
 
+@lab.command("tier-d-eval")
+@click.argument("eval_run", type=click.Path(exists=True, path_type=Path))
+@click.option(
+    "--ml-probs",
+    type=click.Path(exists=True, path_type=Path),
+    default=Path("evals/golden/replay-crypto-markets-history.ml-probs.json"),
+)
+@click.option("--out", type=click.Path(path_type=Path), default=None)
+def lab_tier_d_eval(eval_run: Path, ml_probs: Path, out: Path | None) -> None:
+    """Lab result of Tier D (crypto and currencies from price history) from one eval run file."""
+    import json
+
+    from arena.lab import tier_d_eval as td
+
+    r = td.build(
+        json.loads(eval_run.read_text(encoding="utf-8")),
+        json.loads(ml_probs.read_text(encoding="utf-8")),
+    )
+    path = out or Path("evals/results/lab-tier-d-crypto-currencies.json")
+    path.write_text(r.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    click.echo(f"wrote {path}")
+    for v in td.verdicts(r):
+        state = "PASS" if v["passed"] else "NOT MET"
+        click.echo(f"{v['rule']}: {state} - {v['text']}")
+
+
 @lab.command("agent-eval")
 @click.argument("eval_run", type=click.Path(exists=True, path_type=Path))
 @click.option(

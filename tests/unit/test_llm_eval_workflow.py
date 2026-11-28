@@ -19,6 +19,7 @@ def test_each_power_golden_set_maps_to_the_file_built_for_it() -> None:
         "power-2026-10.jsonl",
         "power-2026-11a.jsonl",
         "replay-weather-attention-2026-11-25.jsonl",
+        "replay-crypto-markets-history.jsonl",
     }
     for golden, probs in cases.items():
         _, sha = load(ROOT / "evals/golden" / golden)

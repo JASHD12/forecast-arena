@@ -129,5 +129,7 @@ def test_committed_replay_set_matches_its_sidecar() -> None:
     for meta_path in golden.glob("replay-*.meta.json"):
         meta = json.loads(meta_path.read_text())
         _, sha = load(golden / meta["file"])
-        assert sha == meta["sha256"] and meta["label"] == fl.LABEL
+        # live days from the ledger, or (Tier D, T408) questions rebuilt from price history; both
+        # are evaluation sets that carry their label everywhere (I4)
+        assert sha == meta["sha256"] and meta["label"] in (fl.LABEL, "replay from price history")
         assert meta["items"] == sum(meta["items_per_topic"].values()) > 0

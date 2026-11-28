@@ -34,6 +34,7 @@
   "sentiment-labels-run",
   "stacking",
   "tier-c-eval",
+  "tier-d-eval",
   "vectordb"
  ],
  "groups": {

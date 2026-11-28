@@ -33,6 +33,7 @@
   "routing-score",
   "sentiment-labels-run",
   "stacking",
+  "tier-c-eval",
   "vectordb"
  ],
  "groups": {

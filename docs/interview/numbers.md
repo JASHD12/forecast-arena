@@ -257,6 +257,19 @@ Source: `evals/results/eval-20261128T162658.json`
 | agent_skills | claude-haiku-5-5 | 90 | 90 | 0.1245 | 0.2030 | 100% | 0% | 0.1230 | 52552 |
 
 Paired Brier difference: agent - agent_quant: +0.0046 [-0.0127, +0.0210] on 90 items; agent - agent_skills: +0.0060 [-0.0097, +0.0245] on 90 items; agent - agent_committee: -0.0047 [-0.0319, +0.0184] on 66 items; agent_quant - agent_skills: +0.0014 [-0.0058, +0.0088] on 90 items; agent_quant - agent_committee: -0.0048 [-0.0157, +0.0071] on 66 items; agent_skills - agent_committee: -0.0047 [-0.0190, +0.0077] on 66 items
+
+### Run `eval-20261128T182621` (120 items; caps 3120 requests, 4500000 tokens)
+
+Source: `evals/results/eval-20261128T182621.json`
+
+| Forecaster | Model | n | Answered | Brier | Base rate, same items | Valid JSON first try | Repair rate | Cost (USD) | Output tokens |
+|---|---|---|---|---|---|---|---|---|---|
+| agent | claude-haiku-5-5 | 120 | 120 | 0.1098 | 0.2631 | 98% | 2% | 0.0823 | 80060 |
+| agent_analyst | claude-haiku-5-5 | 120 | 120 | 0.0795 | 0.2631 | 96% | 4% | 0.1105 | 74334 |
+| agent_quant | claude-haiku-5-5 | 120 | 120 | 0.0944 | 0.2631 | 98% | 2% | 0.1259 | 82558 |
+| agent_skills | claude-haiku-5-5 | 120 | 120 | 0.0803 | 0.2631 | 98% | 2% | 0.1328 | 85348 |
+
+Paired Brier difference: agent - agent_quant: +0.0154 [+0.0026, +0.0290] on 120 items; agent - agent_skills: +0.0295 [+0.0145, +0.0437] on 120 items; agent - agent_analyst: +0.0304 [+0.0029, +0.0606] on 120 items; agent_quant - agent_skills: +0.0141 [+0.0063, +0.0220] on 120 items; agent_quant - agent_analyst: +0.0149 [-0.0058, +0.0362] on 120 items; agent_skills - agent_analyst: +0.0009 [-0.0160, +0.0197] on 120 items
 <!-- evals:end -->
 
 <!-- lab:start -->
@@ -727,6 +740,46 @@ Source: `evals/results/lab-agent-committee-r2.json`; card `None`
 Paired Brier differences (95% day-block interval):
 
 - agent_committee minus agent_skills (eval, n=87): +0.0060 [-0.0036, +0.0152]
+
+### The tool-using agents on weather and Wikipedia attention (replay of live days)
+
+Source: `evals/results/lab-tier-c-weather-attention.json`; card `docs/lab/tier-c-weather-attention.md`
+
+| Arm | Questions | Brier | Log score | ECE | US$ per 1,000 |
+|---|---|---|---|---|---|
+| agent / all | 120 | 0.1098 | 0.3462 | 0.0827 | 0.6856 |
+| agent / attention | 60 | 0.0955 | 0.2962 | 0.0687 | - |
+| agent / weather | 60 | 0.1242 | 0.3961 | 0.0883 | - |
+| agent_analyst / all | 120 | 0.0795 | 0.263 | 0.051 | 0.9209 |
+| agent_analyst / attention | 60 | 0.0775 | 0.2574 | 0.0644 | - |
+| agent_analyst / weather | 60 | 0.0814 | 0.2687 | 0.0424 | - |
+| agent_quant / all | 120 | 0.0944 | 0.3028 | 0.0888 | 1.0489 |
+| agent_quant / attention | 60 | 0.0913 | 0.2814 | 0.0515 | - |
+| agent_quant / weather | 60 | 0.0975 | 0.3243 | 0.1128 | - |
+| agent_skills / all | 120 | 0.0803 | 0.271 | 0.057 | 1.1069 |
+| agent_skills / attention | 60 | 0.0819 | 0.2651 | 0.052 | - |
+| agent_skills / weather | 60 | 0.0787 | 0.2768 | 0.0773 | - |
+| base_rate / attention | 60 | 0.25 | - | - | - |
+| base_rate / weather | 60 | 0.2762 | - | - | - |
+| ml (live forecast of the morning) / attention | 60 | 0.0999 | 0.3252 | 0.0389 | - |
+| ml (live forecast of the morning) / weather | 60 | 0.0765 | 0.2574 | 0.0517 | - |
+
+Paired Brier differences (95% day-block interval):
+
+- agent_quant (weather) minus agent (weather) (weather, n=60): -0.0267 [-0.0431, -0.0096]
+- agent_skills (weather) minus agent (weather) (weather, n=60): -0.0454 [-0.0694, -0.0231]
+- agent_analyst (weather) minus agent (weather) (weather, n=60): -0.0428 [-0.0677, -0.0149]
+- agent (weather) minus ml (weather) (weather, n=60): +0.0477 [+0.0161, +0.0750]
+- agent_quant (weather) minus ml (weather) (weather, n=60): +0.0210 [-0.0035, +0.0472]
+- agent_skills (weather) minus ml (weather) (weather, n=60): +0.0023 [-0.0149, +0.0211]
+- agent_analyst (weather) minus ml (weather) (weather, n=60): +0.0049 [-0.0008, +0.0151]
+- agent_quant (attention) minus agent (attention) (attention, n=60): -0.0042 [-0.0264, +0.0147]
+- agent_skills (attention) minus agent (attention) (attention, n=60): -0.0136 [-0.0341, +0.0081]
+- agent_analyst (attention) minus agent (attention) (attention, n=60): -0.0179 [-0.0614, +0.0188]
+- agent (attention) minus ml (attention) (attention, n=60): -0.0044 [-0.0543, +0.0520]
+- agent_quant (attention) minus ml (attention) (attention, n=60): -0.0086 [-0.0526, +0.0398]
+- agent_skills (attention) minus ml (attention) (attention, n=60): -0.0180 [-0.0558, +0.0230]
+- agent_analyst (attention) minus ml (attention) (attention, n=60): -0.0223 [-0.0478, -0.0012]
 
 ### Two LLM judges compared (not human calibration)
 

@@ -8,11 +8,13 @@ from pathlib import Path
 ROOT = Path(__file__).parents[2]
 FLOW = (ROOT / ".github/workflows/morning.yml").read_text("utf-8")
 LIVE_BY_DEFAULT = {"ARENA_AGENT_SKILLS": "1"}
-AGENT_LINES = re.findall(r"^      (ARENA_AGENT_(?!GRAPH:|RAG:)[A-Z_]+): (.*)$", FLOW, re.M)
+AGENT_LINES = re.findall(
+    r"^      (ARENA_(?:AGENT_(?!GRAPH:|RAG:)[A-Z_]+|LLM_VISION)): (.*)$", FLOW, re.M
+)
 
 
 def test_every_experimental_agent_flag_is_switched_by_a_dry_run_only() -> None:
-    assert len(AGENT_LINES) == 7
+    assert len(AGENT_LINES) == 8  # seven agents and llm_vision (T412)
     for var, expr in AGENT_LINES:
         fid = var.removeprefix("ARENA_").lower()
         # both dry-run switches sit inside the dry_run guard; the live value is the variable

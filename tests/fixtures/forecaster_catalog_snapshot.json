@@ -25,12 +25,12 @@
    "AI agent with tools"
   ],
   [
-   "agent_graph",
-   "AI agent (LangGraph)"
-  ],
-  [
    "llm_local",
    "Open model (CPU)"
+  ],
+  [
+   "agent_graph",
+   "AI agent (LangGraph)"
   ],
   [
    "llm_local_ft",
@@ -69,12 +69,16 @@
    "AI committee of specialist agents (experimental)"
   ],
   [
-   "sentiment",
-   "News-tone model for crypto (experimental, backtest only)"
-  ],
-  [
    "llm_context_cal",
    "AI with data, recalibrated (experimental)"
+  ],
+  [
+   "llm_vision",
+   "AI with data and a chart (experimental)"
+  ],
+  [
+   "sentiment",
+   "News-tone model for crypto (experimental, backtest only)"
   ],
   [
    "bandit_hedge",
@@ -90,6 +94,10 @@
   ]
  ],
  "slots": [
+  [
+   "persistence",
+   5
+  ],
   [
    "ml",
    1
@@ -107,24 +115,12 @@
    4
   ],
   [
-   "persistence",
-   5
-  ],
-  [
-   "ensemble",
+   "llm_local",
    6
-  ],
-  [
-   "human_panel",
-   7
   ],
   [
    "agent_graph",
    8
-  ],
-  [
-   "llm_local",
-   6
   ],
   [
    "llm_local_ft",
@@ -137,10 +133,6 @@
   [
    "agent_hybrid",
    11
-  ],
-  [
-   "bandit_hedge",
-   12
   ],
   [
    "agent_quant",
@@ -171,8 +163,24 @@
    19
   ],
   [
+   "llm_vision",
+   21
+  ],
+  [
    "sentiment",
    20
+  ],
+  [
+   "bandit_hedge",
+   12
+  ],
+  [
+   "ensemble",
+   6
+  ],
+  [
+   "human_panel",
+   7
   ]
  ],
  "information_sets": [
@@ -267,6 +275,11 @@
    "the daily sample of llm_context"
   ],
   [
+   "llm_vision",
+   "As llm_context, plus a chart drawn from the same as-of data (the series, the threshold and the last day of data); the image is rebuilt from the morning snapshot and only its hash is recorded (experimental)",
+   "the daily sample of llm_context"
+  ],
+  [
    "sentiment",
    "The ml probability of the same crypto question and the news tone and article count of the days before it (GDELT, aggregate numbers only, each day counted 12 hours after it ended); backtest only so far, not running live (experimental)",
    "crypto questions"
@@ -292,7 +305,8 @@
   "llm_local",
   "llm_local_ft",
   "llm_plain",
-  "llm_router"
+  "llm_router",
+  "llm_vision"
  ],
  "retired": [
   "llm_plain"
@@ -309,6 +323,7 @@
   "llm_context_cal",
   "llm_local_ft",
   "llm_router",
+  "llm_vision",
   "sentiment"
  ],
  "charts_ai": [
@@ -326,7 +341,8 @@
   "agent_graph_skills",
   "agent_hybrid_skills",
   "agent_committee",
-  "llm_context_cal"
+  "llm_context_cal",
+  "llm_vision"
  ],
  "display_order": [
   "base_rate",
@@ -347,7 +363,8 @@
   "agent_hybrid_skills",
   "agent_committee",
   "llm_context_cal",
-  "bandit_hedge"
+  "bandit_hedge",
+  "llm_vision"
  ],
  "core": [
   "agent",
@@ -402,6 +419,9 @@
   ],
   "bandit": [
    "bandit_hedge"
+  ],
+  "llm_vision": [
+   "llm_vision"
   ]
  }
 }

@@ -182,6 +182,8 @@ def eval_ml_probs(obj: Ctx, golden: Path, out: Path) -> None:
             "agent_skills",
             "agent_committee",
             "llm_context_sc5",
+            "llm_vision",
+            "llm_vision_only",
         ]
     ),
     default=("llm_plain", "llm_context"),

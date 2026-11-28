@@ -437,6 +437,10 @@ def _llm_family(b: _Build) -> list[Forecaster]:
     if b.settings.llm_plain:  # retired 2026-11-27: only on if the owner switches it back on
         out.append(LLMPlain(b.client, b.n))
     out += [LLMContext(b.client, b.n), b.agent]
+    if b.settings.llm_vision:  # T412: experimental, the same sample as llm_context
+        from arena.forecasters.vision import LLMVision
+
+        out.append(LLMVision(b.client, b.n))
     return out
 
 

@@ -91,6 +91,8 @@ class Settings(BaseModel):
     llm_local_ft: bool = False
     #: T382: run `llm_context_cal`, `llm_context`'s answers through a fixed logit map (no tokens).
     llm_context_cal: bool = False
+    #: T412: run `llm_vision`, `llm_context` plus a chart of the as-of data (experimental).
+    llm_vision: bool = False
     #: T293: run `bandit_hedge`, online learning of which forecaster to trust (peers only).
     bandit: bool = False
     #: T373: archive GDELT news-tone aggregates in the crypto morning context (SPEC 7.6); the

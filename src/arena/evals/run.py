@@ -25,6 +25,7 @@ from arena.clock import Clock
 from arena.evals.golden import GoldenItem
 from arena.forecasters.llm import LLMContext, LLMForecaster, LLMLocal, LLMPlain
 from arena.forecasters.selfconsistency import SelfConsistency
+from arena.forecasters.vision import LLMVision, LLMVisionOnly
 from arena.llm.budget import BudgetGuard, Caps, GuardedLLM
 from arena.llm.client import LLMClient, Usage
 from arena.llm.tracing import Tracer, TracingLLM, scope
@@ -39,6 +40,8 @@ VARIANTS: dict[str, type[LLMForecaster]] = {
     "llm_context": LLMContext,
     "llm_local": LLMLocal,
     "llm_context_sc5": SelfConsistency,  # T298: five samples averaged (5x the tokens)
+    "llm_vision": LLMVision,  # T412: llm_context plus a chart of the as-of data
+    "llm_vision_only": LLMVisionOnly,  # T412: the chart alone, no numbers (evaluation arm only)
 }
 
 

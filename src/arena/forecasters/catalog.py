@@ -325,6 +325,25 @@ CATALOG: tuple[Entry, ...] = (
         ),
     ),
     Entry(
+        id="llm_vision",
+        name="AI with data and a chart (experimental)",
+        kind="ai",
+        slot=21,
+        ai=True,
+        experimental=True,
+        flag="llm_vision",
+        display=19,
+        race=15,
+        info=(
+            (
+                "As llm_context, plus a chart drawn from the same as-of data (the series, the "
+                "threshold and the last day of data); the image is rebuilt from the morning "
+                "snapshot and only its hash is recorded (experimental)"
+            ),
+            "the daily sample of llm_context",
+        ),
+    ),
+    Entry(
         id="sentiment",
         name="News-tone model for crypto (experimental, backtest only)",
         kind="ml",

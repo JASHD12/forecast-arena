@@ -12,5 +12,6 @@
  "llm_context_cal": "cal-platt-r1|d8b4c430",
  "llm_plain": "fake-model-1|prompt-v1-288e95dbe344|out-400",
  "ml": "none",
- "persistence": "1"
+ "persistence": "1",
+ "llm_vision": "fake-model-1|prompt-v1-5a5c9a3e1bd5|out-400|vision-r1|render-chart-r1-pillow13.0.0"
 }

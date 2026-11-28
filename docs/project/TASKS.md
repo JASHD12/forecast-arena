@@ -1011,3 +1011,14 @@ Part 3 is mostly subtraction and storytelling; no new technology is added. Every
 - [x] T393 · Interview kit: five STAR stories (`docs/interview/stories.md`), the 15 questions a German interviewer is most likely to ask, refreshed generated numbers
 - [!] T394 · The measured "AI + ML" result (the `agent_analyst` evaluation of Part 2) in the README, stories and case study - UNBLOCKED 2026-11-28 by T404: the measured result exists (`docs/lab/analyst-and-calibration.md`: `agent_analyst` vs replayed `ml` on 90 electricity questions, interval entirely below zero); the README, stories and case-study sentences are still to be written from that card, with its limits
 - [x] T395 · Owner actions in HUMAN_TODO (H47): repository About, recruiter facts, walkthrough video, CV, applications
+
+## Part 4 · Multimodal forecasters (owner request 2026-11-28; plan in the PR description)
+
+- [ ] T409 · Scope: SPEC (multimodal inputs bullet, three experimental rows), SOURCES (image input limits, 2026-11-28), DECISIONS (images only, Pillow, no images in the ledger, audio proposal), HUMAN_TODO H53 and H54. Done when: docs committed, `make check` green.
+- [ ] T410 · LLM layer: `ImageBlock`, `UserText.images`, Anthropic adapter blocks, `ModalityUnsupported` for the OpenAI-compatible and local clients, image token estimate, tracing counts, FakeLLM records images. Done when: golden test of the exact block JSON, text-only requests byte-identical to before, estimate for 800x450 is 493 tokens, no network.
+- [ ] T411 · Chart renderer `src/arena/vision/render.py` (Pillow), `arena vision render` and `arena vision rebuild`. Done when: same context gives the same SHA-256, one recorded context per domain renders, no point after the as-of time, PNG at most 200 KB.
+- [ ] T412 · `llm_vision` and `llm_vision_only`: forecaster, prompt `vision_user_v1`, catalog, wiring, flag, morning.yml, health, version snapshots, eval VARIANTS. Done when: FakeLLM tests (images sent, hashes in meta, skip reasons), `make check` with the flag on.
+- [ ] T413 · `agent_vision`: tool `get_chart` returning an image result, agent variant. Done when: guard tests (as-of, call caps), FakeLLM loop test with an image result, trace holds no bytes.
+- [ ] T414 · Pre-registration `lab/prereg/vision-charts-r1.md` before any call; the paid run waits for H53 (owner states the lab limit). Done when: prereg committed; after the owner's OK and the run: result, card and verdicts.
+- [ ] T415 · Feasibility note for real weather imagery (DWD radar) and frame sequences: `docs/lab/vision-sources-feasibility.md`, SOURCES rows, H54. Done when: note committed, no code.
+- [ ] T416 · Explainer `docs/explainers/NN-multimodal.md` with ten interview questions. Done when: file committed.

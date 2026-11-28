@@ -804,6 +804,10 @@ Made by: agent
 
 Ideas outside the specification. The agent lists them here and does not build them.
 
+- **Audio input (owner request 2026-11-28, not built).** The Claude Messages API has no audio input
+  (SOURCES, 2026-11-28). Audio would need a transcription provider (an account, cost and terms: S2, AGENTS 3) and a
+  topic with public audio and no personal-data problem; none of the five domains has one. Video can only be sent as
+  still frames. Needs a human decision (H54 covers real weather imagery; there is no audio item).
 - **Open public participation ("players vs AI vs ML"), owner question 2026-11-12.** Today
   anyone in any country can *view* the site; nobody can *submit* forecasts. A free design:
   (1) the owner creates a Google Form (nickname, consent checkbox, one probability per
@@ -1604,3 +1608,9 @@ and evidence requirements. Do not backfill historical ML forecasts.
 - Code: `scripts/build_golden_history.py`, golden and `ml` files under `evals/golden/replay-crypto-markets-history.*`, `src/arena/lab/tier_d_eval.py` and `arena lab tier-d-eval`, workflow option, tests (set hash, as-of discipline, rules on a synthetic run).
 - Not in scope: a free offline look at `bandit_hedge`, `llm_context_cal` (fitted on power only) and the live fine-tuned model on the live ledger's crypto and currency questions; descriptive only and reported separately.
 
+## 2026-11-28 · T409 · Multimodal forecasters: images drawn from the as-of context, no audio, no video
+
+- Context: the owner asked for forecasters that take non-text data. The API takes text, images and PDFs only (SOURCES, 2026-11-28). The research question is whether *seeing* the data helps compared with the same data as text.
+- Decision: (1) images only; (2) the images are charts rendered from the morning context snapshot, so no new data source and no leakage (I3); (3) image bytes are not stored in the ledger, the forecast records hash, size and renderer version, and `arena vision rebuild` redraws them (SPEC 15); (4) renderer Pillow `ImageDraw`, default bitmap font, no randomness, so the same context gives the same bytes; Pillow 13.0.0 (already pinned for the RAG extra) becomes a core dependency, the only new one; (5) a provider that cannot take images records `modality_unsupported`, never a text answer under the same id (I6); (6) `llm_vision`, `llm_vision_only` (evaluation arm only) and `agent_vision` are experimental, off, outside the headline board and the ensemble, evaluated by `lab/prereg/vision-charts-r1.md` (the paid run waits for the owner, H53); (7) real weather imagery (DWD radar) is only a feasibility note (H54).
+- Alternatives rejected: sending the SVG as text (it is what the text forecasters already see); matplotlib or a headless browser (heavy new dependency, non-deterministic bytes); storing PNGs in the ledger (size, SPEC 15); a local vision model (needs a projector file and a new model entry; later if wanted); audio (see proposals).
+- Date: 2026-11-28.

@@ -147,7 +147,7 @@ def test_morning_workflow_runs_agent_skills_by_default_and_the_variable_can_swit
     flow = (Path(__file__).parents[2] / ".github/workflows/morning.yml").read_text()
     line = next(ln for ln in flow.splitlines() if ln.strip().startswith("ARENA_AGENT_SKILLS:"))
     assert "vars.ARENA_AGENT_SKILLS || '1'" in line  # owner decision 2026-11-28 (DECISIONS)
-    assert re.search(r"ARENA_LLM_MAX_TOKENS_PER_DAY \|\| '500000'", flow)
+    assert re.search(r"ARENA_LLM_MAX_TOKENS_PER_DAY \|\| '1500000'", flow)
 
 
 def test_wiring_registers_agent_skills_only_when_switched_on(tmp_path) -> None:

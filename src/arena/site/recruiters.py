@@ -401,9 +401,14 @@ def role_cards(
 
 
 def case_results(lab_results: Sequence[Any]) -> dict[str, dict[str, Any] | None]:
-    """The two negative results of the case study, copied from committed lab results (I5)."""
+    """The measured results of the case study, copied from committed lab results (I5)."""
     by = {r.experiment: r for r in lab_results}
-    out: dict[str, dict[str, Any] | None] = {"committee": None, "sentiment": None}
+    out: dict[str, dict[str, Any] | None] = {"committee": None, "sentiment": None, "analyst": None}
+    a = by.get("analyst-and-calibration")
+    if a is not None:
+        p = next((x for x in a.paired if (x["a"], x["b"]) == ("agent_analyst", "ml")), None)
+        if p is not None:
+            out["analyst"] = {k: p[k] for k in ("diff", "lo", "hi", "n")}
     c = by.get("agent-committee-r2")
     if c is not None and c.paired:
         p = c.paired[0]

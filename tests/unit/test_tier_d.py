@@ -70,7 +70,8 @@ def _fake_run(p_agent: float = 0.5, p_skills: float = 0.5, p_analyst: float = 0.
     metrics = {
         arm: {
             "n": n, "answered": n, "brier": 0.25, "log_score": 0.69, "ece": 0.0,
-            "cost_usd": (0.1, 0.15, 0.3)[i], "input_tokens": 1000, "output_tokens": 100, "skips": {},
+            "cost_usd": (0.1, 0.15, 0.3)[i], "input_tokens": 1000, "output_tokens": 100,
+            "skips": {},
         }
         for i, arm in enumerate(probs)
     }  # fmt: skip

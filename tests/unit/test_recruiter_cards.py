@@ -41,7 +41,7 @@ def _lab(exp: str, paired: list, metrics: dict | None = None) -> NS:
     return NS(experiment=exp, paired=paired, metrics=metrics or {})
 
 
-def test_case_results_copy_the_two_negative_results() -> None:
+def test_case_results_copy_the_measured_results() -> None:
     p = {"diff": 0.006, "lo": -0.0036, "hi": 0.0152, "n": 87, "split": "eval"}
     m = {
         "agent_committee / eval": {"cost_usd_per_1k": 2.0},
@@ -50,7 +50,10 @@ def test_case_results_copy_the_two_negative_results() -> None:
     s = {"diff": 0.0035, "lo": -0.0005, "hi": 0.0077, "n": 1000, "split": "bigmove", "b": "ml"}
     out = case_results([_lab("agent-committee-r2", [p], m), _lab("sentiment", [s])])
     assert out["committee"]["cost_ratio"] == 2.0 and out["sentiment"]["n"] == 1000
-    assert case_results([]) == {"committee": None, "sentiment": None}
+    assert case_results([]) == {"committee": None, "sentiment": None, "analyst": None}
+    a = {"a": "agent_analyst", "b": "ml", "diff": -0.0095, "lo": -0.0168, "hi": -0.0025, "n": 90}
+    got = case_results([_lab("analyst-and-calibration", [a])])
+    assert got["analyst"] == {"diff": -0.0095, "lo": -0.0168, "hi": -0.0025, "n": 90}
 
 
 def test_the_site_has_the_case_study_german_cards_and_the_skills_table_on_the_stack_page() -> None:

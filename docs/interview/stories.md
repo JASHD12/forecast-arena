@@ -48,3 +48,15 @@ tell the truth. **Action.** The page read the code default (400,000) while the w
 too low. I aligned the default, then added a test that fails if the code default, the three workflows and the specification ever disagree.
 **Result.** One number, enforced by a test. **Differently.** I would have written the consistency test when I introduced the second copy of the
 number, not after it drifted.
+
+## 6. The AI that was told to start from the classical model
+
+**Situation.** The live agents were not beating the gradient-boosted model, and I wanted to know whether an LLM adds anything *on top of* it.
+**Task.** Test that with a pre-registered rule and no new live risk. **Action.** I built `agent_analyst`: it starts from the `ml` forecast and may
+change it only for evidence the model cannot see; I evaluated it on 90 November electricity questions replayed through the real model, against the
+replayed `ml`, with the rule written first. **Result.** It beat the replayed `ml` (-0.0095 [-0.0168, -0.0025], interval entirely below zero), and on a
+replay of Wikipedia attention questions it did too (see numbers.md, Tier C); on crypto it did not (interval includes zero), and on currencies no
+arm beat the base rate (Tier D). These are replays on one model and one regime, not the live record, so they launched nothing by themselves; the live
+comparison after 30 official days decides. **Differently.** I would have pre-registered the topics together from the start instead of running
+electricity first, because the answer depends on the topic and a single-topic result invites over-reading.
+

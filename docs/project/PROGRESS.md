@@ -5,6 +5,12 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
+**Session summary (2026-11-28, evening).**
+- **Merged:** PR #68 (Tier D set-up). **Open:** PR #69 (multimodal chart forecasters T409-T416, Tier D result T408, status labels T407, vision result builder, every wired experimental forecaster live by default T417, time guard before the lock) and one PR for the remaining pages (T407b, T394: stories, case study PDF, README text).
+- **Waiting on the owner:** merge #69, then the agent dispatches the three vision runs from `main` (lab limit US$5.00, US$3.19 spent; H53 answered); the next morning's ledger is read for coverage, skips and `budget_exhausted` on any core forecaster (T418); H48, H50, H52, H54.
+- **Not live:** `llm_vision_only` (eval arm), `sentiment`, `human_panel`, `llm_router`, `llm_plain`.
+- **Risk:** every experimental forecaster now runs in the morning job; the guard records `run_time_budget` skips 15 minutes before the lock, and the caps are 1.5M tokens and 600 requests (measured need about 1.2M and 360).
+
 ## Session summary (2026-11-26)
 
 - **State:** nothing the agent can do is waiting except dated checks. `status.py`: OPEN_AGENT_TASKS=4 (T279 launch check, T222b, T093, T301b are time-gated, T327 waits to 2026-12-24).

@@ -15,6 +15,7 @@ on:
           - power-2026-10.jsonl
           - power-2026-11a.jsonl
           - replay-weather-attention-2026-11-25.jsonl
+          - replay-crypto-markets-history.jsonl
         default: power-2026-10.jsonl
       variants:
         description: "T355: comma-separated variants that replace the default list (llm_plain, llm_context, agent, agent_quant, agent_analyst, agent_skills, agent_committee); empty keeps the boolean inputs below"
@@ -117,6 +118,7 @@ jobs:
           case "$GOLDEN" in
             power-2026-11a.jsonl) MLPROBS=evals/golden/ml-probs-power-11a.json ;;
             replay-weather-attention-2026-11-25.jsonl) MLPROBS=evals/golden/replay-weather-attention-2026-11-25.ml-probs.json ;;
+            replay-crypto-markets-history.jsonl) MLPROBS=evals/golden/replay-crypto-markets-history.ml-probs.json ;;
             *) MLPROBS=evals/golden/ml-probs-power.json ;;
           esac
           if [ -n "$VARIANTS" ]; then

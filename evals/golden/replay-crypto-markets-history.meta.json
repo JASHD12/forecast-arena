@@ -1,0 +1,20 @@
+{
+ "batch_days": [
+  "2026-07-21",
+  "2026-11-10"
+ ],
+ "file": "replay-crypto-markets-history.jsonl",
+ "items": 120,
+ "items_per_topic": {
+  "crypto": 60,
+  "markets": 60
+ },
+ "kind": "evaluation set, never a live score (I4); never tune on it (I8)",
+ "label": "replay from price history",
+ "preregistration": "lab/prereg/tier-d-crypto-currencies.md",
+ "sha256": "98f101841613a43d622f1a37a480eaf3174e86e3e3bf3bc7ecf277dafdb982ce",
+ "topics": [
+  "crypto",
+  "markets"
+ ]
+}

@@ -511,8 +511,8 @@ logged compactly to `agent_traces/`.
 
 | Setting | Default |
 |---|---|
-| `ARENA_LLM_MAX_REQUESTS_PER_DAY` | 100 |
-| `ARENA_LLM_MAX_TOKENS_PER_DAY` | 500000 (input + output; the original default was 400000, the live workflows used 300,000 from 2026-11-21 to 2026-11-28 and 500,000 since, with `agent_skills` live; the code default equals the workflows, so the Status page shows the real cap) |
+| `ARENA_LLM_MAX_REQUESTS_PER_DAY` | 600 (100 until 2026-11-28; measured about 360 a day with every experimental forecaster live; owner decision) |
+| `ARENA_LLM_MAX_TOKENS_PER_DAY` | 1500000 (input + output; 500,000 from 2026-11-28 morning to the same evening, 300,000 from 2026-11-21, 400,000 originally; raised by the owner on 2026-11-28 to fit every experimental forecaster, measured at about 1.2 million tokens a day; the code default equals the workflows, so the Status page shows the real cap) |
 | `ARENA_LLM_MAX_OUTPUT_TOKENS` | 400 per call |
 | `ARENA_AGENT_MAX_TOOL_CALLS` | 4 per question |
 
@@ -682,7 +682,9 @@ that compare techniques against the existing baselines. Design: `docs/project/LA
 | `llm_vision_only` | the charts, the question and the rule, and no numbers | evaluation arm only, never live: it shows whether the model really reads the charts |
 | `agent_vision` | as `agent`, plus the tool `get_chart` (a chart of a stored series as of the as-of time, same guards and call limits as `get_series`) | same limits and sample as `agent`; experimental, flag `ARENA_AGENT_VISION`, off until its evaluation |
 
-The daily LLM token cap is 500,000 in the live workflows and also the code default (owner decision 2026-11-28; it was 300,000 from 2026-11-21 and 400,000 in SPEC 9.4 before).
+The daily LLM token cap is 1,500,000 and the request cap 600 in the live workflows and also the code defaults (owner decision 2026-11-28; the cap was 500,000 earlier that day, 300,000 from 2026-11-21 and 400,000 in SPEC 9.4 before).
+
+**Live since 2026-11-28 (owner decision, staged).** Every experimental forecaster in the table above runs live except `llm_router` (closed), `llm_vision_only` (evaluation arm) and the ones that are not wired; each keeps its own id and a frozen version, stays outside the headline board and the ensemble (L1), and writes before the lock like the others. In the morning job an experimental forecaster that would start less than 15 minutes before the lock records a skip (`run_time_budget`) instead, because the lock discards the whole batch if it passes while forecasting; the core forecasters never stop. Switching an experimental forecaster off again needs only the repository variable set to 0.
 
 ### 17.x Ask the Arena (added 2026-11-22 with the owner's approval)
 

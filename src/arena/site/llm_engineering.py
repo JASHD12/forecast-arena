@@ -202,11 +202,24 @@ def _agent_rows(res: Path) -> list[dict[str, Any]]:
                 "title": title,
                 "result": f"Brier {new['brier']:.4f} for {e.new}, {ref['brier']:.4f} for {e.ref}, {base['brier']:.4f} for the base rate ({new['n']} questions; replay, lower is better).{cover} {rules}",
                 "cost": r.cost_usd,
-                "decision": ae.decision_sentence(r),
+                "decision": _with_live_note(ae.decision_sentence(r), e.new),
             }
         )
     out += _replay_rows(res)
     return out
+
+
+def _with_live_note(sentence: str, fid: str) -> str:
+    """Say plainly when the owner switched on a forecaster whose pre-registered rule would keep it off."""
+    from arena.forecasters.catalog import status_of
+
+    st = status_of(fid)
+    if st and st["key"] == "live" and "stays off" in sentence:
+        return sentence.replace(
+            "so the forecaster stays off and the result is published as it is.",
+            "so the rule alone would keep the forecaster off. It runs live because the owner decided so (2026-11-28), outside the headline board, and the result is published as it is.",
+        )
+    return sentence
 
 
 def _replay_rows(res: Path) -> list[dict[str, Any]]:

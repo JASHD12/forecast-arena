@@ -368,7 +368,8 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
   - CV link: your CV PDF contains your phone number. If you want a "CV (PDF)" link, host a copy without it (for example in `JASHD12/JASHD12`) and tell the agent its https URL for `cv_url` in `site_content/recruiter_facts.json`.
   - Check your DataPilot numbers on the live profile (6,548 reviews, macro-F1 0.6475): the new text leaves them out until they are verified in that repository.
 
-- [ ] H49 · Launch `agent_hybrid` (T398; after the PR is merged)
+- [x] H49 · Launch `agent_hybrid` (T398; after the PR is merged)
+  - 2026-11-28: superseded by the owner's decision to switch every wired experimental forecaster on by default (DECISIONS); set the repository variable to 0 to switch one off.
   - Agent first (no action from you): a dry run at about 00:05 UTC (`gh workflow run morning.yml --ref main -f dry_run=true -f only=agent_hybrid`; the run will look red because the health check reads the unsealed real checkout, the agent reads the morning step's log line), and a headroom check of the last three days' token and request use on the `ledger` branch. The agent writes the result under this item.
   - You, once the agent says the headroom is enough: GitHub > repository > Settings > Secrets and variables > Actions > Variables > New repository variable, name `ARENA_AGENT_HYBRID`, value `1`. To undo it, set the value to `0`.
   - The agent checks the next morning: coverage, skips, parse failures, no `budget_exhausted` skips on the core forecasters, the version string.
@@ -377,7 +378,8 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
   - Only if you want the news-tone idea tested again: GitHub > repository > Settings > Secrets and variables > Actions > Variables > New repository variable, name `ARENA_SENTIMENT`, value `1`. The morning job then archives daily tone and article counts of the five coins in the crypto context (aggregate numbers only, no article text, no secret). To stop, set it to `0`.
   - About 60 days of archive are needed before a re-test is worth running; the agent then writes a new pre-registration first. The forecaster itself stays off (it failed its pre-registered rule, and the lag note explains why).
 
-- [ ] H51 · Optional: switch on `bandit_hedge` (T293; your call, no agent work left)
+- [x] H51 · Optional: switch on `bandit_hedge` (T293; your call, no agent work left)
+  - 2026-11-28: superseded by the owner's decision to switch every wired experimental forecaster on by default (DECISIONS); set the repository variable to 0 to switch one off.
   - It blends the other forecasters by Hedge weights learned from the ledger, with no tokens. Its replay on the early live record beat the equal-weight mean of the forecasters, not the `ml` model, and it is outside the headline board and the ensemble. To switch it on: GitHub > repository > Settings > Secrets and variables > Actions > Variables > New repository variable, name `ARENA_BANDIT`, value `1` (set it to `0` to switch it off). The agent checks the next morning that it appears with its version and no skips.
 
 - [ ] H52 · Decide PR #65 (`agent_skills` r2 live) now that r2 is evaluated (T405)
@@ -387,7 +389,7 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
 - [x] H53 · Paid evaluation of the chart-reading forecasters (T414; after T410 to T413 are merged)
   - What: the pre-registered test `lab/prereg/vision-charts-r1.md` (does a model that sees charts of the data forecast better than one that reads the same numbers as text?) on the three frozen replay sets. The agent prints the cost estimate in the PR; the lab limit is US$3.50 and US$2.86+ is spent, so you need to state the new limit (for example "raise to US$X").
   - You: reply with the limit you allow, then the agent dispatches `llm-eval.yml` from `main`. Nothing goes live from this alone.
+  - Answered 2026-11-28: lab limit US$5.00; the agent dispatches the three runs from `main` after PR #69 is merged.
 
 - [ ] H54 · Optional: real weather imagery (DWD radar) as a source (T415)
   - Read `docs/lab/vision-sources-feasibility.md` (terms, storage, value). Decide: approve it as a source with a storage cap, or not. The agent builds nothing until you say yes.
-  - Answered 2026-11-28: lab limit US$5.00; the agent dispatches the three runs from `main` after PR #69 is merged.

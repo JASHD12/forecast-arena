@@ -168,8 +168,8 @@ def _lab_bullets() -> list[str]:
         f"({iv(qt)} against the plain agent), the skills agent ({iv(sk)} against the calculator "
         f"agent) and the committee of specialist agents over the A2A protocol ({iv(cm)} against "
         f"the skills agent on {cm['n']} questions) did not meet their pre-registered rules "
-        "(intervals include zero); the skills agent runs live by the owner's decision, the others "
-        "stay off."
+        "(intervals include zero); all of them run live by the owner's decision, outside the "
+        "headline board."
     )
     return [
         agents_bullet,
@@ -238,13 +238,13 @@ def lab() -> str:
         rows.append(f"| {title} | {state} | - |")
     rows.append("")
     rows.append(
-        "Live experimental forecasters: the QLoRA-tuned model (running since the first morning "
-        "after 2026-11-22, with its fixed pre-registered expectations). Built and switched off; "
-        "each launches only if its pre-registered check passes. Evaluated so far and not "
-        "launched: the calculator agent (no gain), the skills agent (missed its rule) and the "
-        "committee of specialist agents over the A2A protocol (failed its rule). Still to be "
-        "evaluated: an agent with hybrid retrieval and guards, the ML-forecast reviewer, and "
-        "the skills variants of the LangGraph and hybrid agents. The "
+        "Live experimental forecasters (since 2026-11-28 by the owner's decision, all frozen, "
+        "pre-registered where an evaluation exists, and outside the headline board and the "
+        "ensemble): the QLoRA-tuned model, the agents with a calculator, skills, hybrid "
+        "retrieval, the ML-forecast reviewer, the LangGraph and hybrid skills variants, the "
+        "committee of specialist agents over the A2A protocol, the two chart-reading "
+        "forecasters, the recalibrated copy and the learned blend. Several missed their "
+        "pre-registered rules or have no evaluation of their own yet; each page says which. The "
         "cascade router was **not built**: its pre-registered rule saved no paid calls (the "
         "routing card has the numbers). None of them enters the headline board. Details: "
         "[Lab page](https://jashd12.github.io/"

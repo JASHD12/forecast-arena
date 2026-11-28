@@ -23,6 +23,7 @@ from typing import Any
 from arena.clock import Clock
 from arena.domains.base import Domain
 from arena.forecasters.base import Forecaster
+from arena.forecasters.catalog import EXPERIMENTAL_FORECASTERS
 from arena.forecasters.players import PlayerIntake
 from arena.ledger import Ledger, layout
 from arena.ledger.manifest import RunRecorder, run_manifest
@@ -166,6 +167,15 @@ def morning(
             for f in forecasters:
                 fid = f"{q.question_id}::{f.forecaster_id}"
                 if fid in done:
+                    continue
+                if f.forecaster_id in EXPERIMENTAL_FORECASTERS and (
+                    clock.now() >= deadline - EXPERIMENT_GUARD
+                ):
+                    # The lock discards the whole batch if it passes while forecasting, so a long
+                    # run of experimental forecasters must never cost the core ones their records:
+                    # near the lock they stop starting and say so (I6, never a silent gap).
+                    records.append(_stopped(f, q, clock.now()))
+                    done.add(fid)
                     continue
                 f_ctx = ctx
                 if getattr(f, "needs_peers", False):  # listed last: the others have run
@@ -352,6 +362,26 @@ def _trace_lines(
             new = {"forecaster_id": fid, "question_id": qid, "outcome": outcome.get((fid, qid), "")}
             lines.setdefault((fid, qid), new)["spans"] = t.for_pair(fid, qid)
     return [lines[k] for k in sorted(lines)]
+
+
+#: Experimental forecasters stop starting new questions this long before the lock (T414 live).
+EXPERIMENT_GUARD = timedelta(minutes=15)
+
+
+def _stopped(f: Forecaster, q: Question, now: datetime) -> Skip:
+    """The recorded skip of an experimental forecaster that did not start (the lock is near)."""
+    try:
+        version: str | None = f.version()
+    except Exception:
+        version = None
+    return Skip(
+        question_id=q.question_id,
+        forecaster_id=f.forecaster_id,
+        forecaster_version=version,
+        reason_code="error",
+        detail="run_time_budget: not started, the lock is less than 15 minutes away",
+        created_at=now,
+    )
 
 
 def _run_forecaster(

@@ -175,6 +175,9 @@ def _agent_rows(res: Path) -> list[dict[str, Any]]:
         ("agent-skills", "Skills for the tool-using agent"),
         ("agent-committee", "A committee of specialist agents over A2A (r1)"),
         ("agent-committee-r2", "The committee, version r2 (fixed output budget and parsing)"),
+        ("agent-quant-r2", "The calculator agent, version r2 (persistence estimate)"),
+        ("agent-skills-r2", "Skills for the agent, version r2 (topic-aware skill index)"),
+        ("agent-committee-r3", "The committee, version r3 (repair turns, skeptic sees the data)"),
     ):
         path = res / f"lab-{key}.json"
         if not path.is_file():
@@ -200,6 +203,51 @@ def _agent_rows(res: Path) -> list[dict[str, Any]]:
                 "result": f"Brier {new['brier']:.4f} for {e.new}, {ref['brier']:.4f} for {e.ref}, {base['brier']:.4f} for the base rate ({new['n']} questions; replay, lower is better).{cover} {rules}",
                 "cost": r.cost_usd,
                 "decision": ae.decision_sentence(r),
+            }
+        )
+    out += _replay_rows(res)
+    return out
+
+
+def _replay_rows(res: Path) -> list[dict[str, Any]]:
+    """The analyst, Tier C (weather, attention) and Tier D (crypto, currencies) results."""
+    from arena.lab import tier_c_eval as tc
+    from arena.lab import tier_d_eval as td
+    from arena.lab.results import LabResult
+
+    out: list[dict[str, Any]] = []
+    an = _load(res, "lab-analyst-and-calibration.json")
+    if an:
+        a, ml = _m(an, "agent_analyst / November"), _m(an, "ml (replayed) / November")
+        pr = next((x for x in an["paired"] if (x["a"], x["b"]) == ("agent_analyst", "ml")), None)
+        if None not in (a, ml) and pr:
+            out.append(
+                {
+                    "key": "analyst",
+                    "title": "An LLM that starts from the ML model's forecast (the analyst)",
+                    "result": f"Brier {a:.4f} against {ml:.4f} for the replayed ML model on {pr['n']} electricity questions; difference {pr['diff']:+.4f} [{pr['lo']:+.4f}, {pr['hi']:+.4f}] (replay, one topic; lower is better).",
+                    "cost": an.get("cost_usd"),
+                    "decision": "A replay result alone launches nothing; the live comparison decides.",
+                }
+            )
+    for key, title, mod in (
+        ("tier-c-weather-attention", "The agents on weather and Wikipedia attention (Tier C)", tc),
+        ("tier-d-crypto-currencies", "The agents on crypto and currencies (Tier D)", td),
+    ):
+        path = res / f"lab-{key}.json"
+        if not path.is_file():
+            continue
+        r = LabResult.model_validate(json.loads(path.read_text(encoding="utf-8")))
+        rules = " ".join(
+            f"{v['rule']}: {'met' if v['passed'] else 'not met'}." for v in mod.verdicts(r)
+        )
+        out.append(
+            {
+                "key": key,
+                "title": title,
+                "result": f"Pre-registered rules on a replay of 120 questions. {rules}",
+                "cost": r.cost_usd,
+                "decision": "A replay result alone launches or switches off nothing; the live comparison decides.",
             }
         )
     return out

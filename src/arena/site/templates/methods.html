@@ -25,8 +25,8 @@
 </section>
 <h2>Forecasters</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table>
-<thead><tr><th scope="col">Id</th><th scope="col">Sees</th><th scope="col">Answers</th></tr></thead>
-<tbody>{% for f in information_sets %}<tr><th scope="row">{{ fname(f[0]) }}{% if is_ai(f[0]) %} <span class="label">AI</span>{% endif %}<br><code class="muted">{{ f[0] }}</code></th><td>{{ f[1] }}</td><td>{{ f[2] }}</td></tr>{% endfor %}</tbody>
+<thead><tr><th scope="col">Id</th><th scope="col">Sees</th><th scope="col">Answers</th><th scope="col">Status</th></tr></thead>
+<tbody>{% for f in information_sets %}<tr><th scope="row">{{ fname(f[0]) }}{% if is_ai(f[0]) %} <span class="label">AI</span>{% endif %}<br><code class="muted">{{ f[0] }}</code></th><td>{{ f[1] }}</td><td>{{ f[2] }}</td><td>{% if status[f[0]] %}<strong>{{ status[f[0]].label }}</strong>: {{ status[f[0]].why }}{% if status[f[0]].card %} (<a href="lab.html">cards on the Lab page</a>){% endif %}{% else %}<span class="muted">core forecaster</span>{% endif %}</td></tr>{% endfor %}</tbody>
 </table></div>
 <h2>Version changelog</h2>
 <p>Every forecaster version, with the first batch that used it. A version changes whenever a model artefact, an LLM model id or a prompt changes.</p>

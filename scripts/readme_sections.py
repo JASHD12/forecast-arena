@@ -144,23 +144,32 @@ def _lab_bullets() -> list[str]:
     conf = json.loads((res / "lab-conformal.json").read_text(encoding="utf-8"))["metrics"]["mean"]
     docs = json.loads((res / "lab-docs-assistant.json").read_text(encoding="utf-8"))
     dm = docs["metrics"]["docs_assistant"]
-    sk = json.loads((res / "lab-agent-skills.json").read_text(encoding="utf-8"))
-    r2 = res / "lab-agent-committee-r2.json"
-    cm = json.loads(
-        (r2 if r2.is_file() else res / "lab-agent-committee.json").read_text(encoding="utf-8")
-    )
-    skp = sk["paired"][0]
-    cmp_ = cm["paired"][0]
-    cm_new = cm["metrics"]["agent_committee / eval"]
+
+    def lab_pair(name: str, a: str, b: str) -> dict[str, float | int]:
+        doc = json.loads((res / f"lab-{name}.json").read_text(encoding="utf-8"))
+        return next(x for x in doc["paired"] if x["a"] == a and x["b"] == b)
+
+    def iv(x: dict[str, float | int]) -> str:
+        return f"{x['diff']:+.4f} [{x['lo']:+.4f}, {x['hi']:+.4f}]"
+
+    an = lab_pair("analyst-and-calibration", "agent_analyst", "ml")
+    qt = lab_pair("agent-quant-r2", "agent_quant", "agent")
+    sk = lab_pair("agent-skills-r2", "agent_skills", "agent_quant")
+    cm = lab_pair("agent-committee-r3", "agent_committee", "agent_skills")
+    tc = lab_pair("tier-c-weather-attention", "agent_analyst (attention)", "ml (attention)")
+    td = lab_pair("tier-d-crypto-currencies", "agent_analyst (crypto)", "ml (crypto)")
     agents_bullet = (
-        "- **Agent experiments, pre-registered, negative results published:** forecasting skills "
-        f"loaded on demand gave a Brier difference of {skp['diff']:+.4f} "
-        f"[{skp['lo']:+.4f}, {skp['hi']:+.4f}] against the calculator-only agent on "
-        f"{skp['n']} questions (interval includes zero, cost just over its limit: not launched); a "
-        f"committee of specialist agents over the A2A protocol answered {cm_new['n']} of "
-        f"{cm_new['asked']} questions and scored {cmp_['diff']:+.4f} "
-        f"[{cmp_['lo']:+.4f}, {cmp_['hi']:+.4f}] against one agent with skills on the same "
-        "questions (interval includes zero, no benefit shown); it stays off."
+        "- **Agent experiments, pre-registered, negative results published:** an LLM that starts "
+        "from the classical model's forecast and changes it only for evidence "
+        f"(`agent_analyst`) beat the replayed ML model by {iv(an)} on {an['n']} electricity "
+        f"questions (interval below zero; replay, one topic), and by {iv(tc)} on "
+        f"{tc['n']} Wikipedia-attention questions, but not on crypto ({iv(td)}, interval includes "
+        "zero). The calculator agent "
+        f"({iv(qt)} against the plain agent), the skills agent ({iv(sk)} against the calculator "
+        f"agent) and the committee of specialist agents over the A2A protocol ({iv(cm)} against "
+        f"the skills agent on {cm['n']} questions) did not meet their pre-registered rules "
+        "(intervals include zero); the skills agent runs live by the owner's decision, the others "
+        "stay off."
     )
     return [
         agents_bullet,

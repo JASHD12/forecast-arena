@@ -22,6 +22,7 @@ from arena.llm.client import (
     AssistantTurn,
     LLMError,
     LLMResponse,
+    ModalityUnsupported,
     ToolResults,
     ToolSpec,
     Turn,
@@ -129,6 +130,8 @@ class LlamaCppLLM:
         limit = min(self.call_limit, left)
         msgs = [{"role": "system", "content": system}]
         for t in turns:
+            if isinstance(t, UserText | ToolResults) and t.images:
+                raise ModalityUnsupported("the local model has no vision projector")
             if isinstance(t, UserText):
                 msgs.append({"role": "user", "content": t.text})
             elif isinstance(t, AssistantTurn):

@@ -18,6 +18,7 @@ from arena.llm.client import (
     AssistantTurn,
     LLMError,
     LLMRefusal,
+    ModalityUnsupported,
     LLMResponse,
     ToolCall,
     ToolResults,
@@ -80,6 +81,8 @@ class OpenAICompatibleLLM:
         """Neutral turns -> chat-completions `messages`."""
         out: list[dict[str, Any]] = [{"role": "system", "content": system}]
         for t in turns:
+            if isinstance(t, UserText | ToolResults) and t.images:
+                raise ModalityUnsupported("the OpenAI-compatible client sends no images")
             if isinstance(t, UserText):
                 out.append({"role": "user", "content": t.text})
             elif isinstance(t, AssistantTurn):

@@ -10,6 +10,7 @@ before the forecast time |
 | wikipedia_summary(title, project) | the lead summary of an article |
 | estimate_probability() | reference estimate from this question's stored data (`agent_quant`) |
 | calculate_probability(c, sd, t, dir) | normal-distribution arithmetic (`agent_quant`) |
+| get_chart(lookback_days) | a chart image of the main series (`agent_vision`; as-of context) |
 | load_skill(name) | text of one forecasting skill (`agent_skills`; own limit, no research call) |
 | similar_past_questions(k, same_domain) | the k most similar questions resolved before the
 forecast time, with outcomes (offered only with prompt v2; `agent/retrieval.py`) |
@@ -281,6 +282,18 @@ CALC_SPEC = ToolSpec(
 )
 
 
+CHART_SPEC = ToolSpec(
+    "get_chart",
+    "A chart (an image) of this question's main data series from its as-of context, with the "
+    "threshold as a dashed line and the last day of data marked. It uses one of your tool "
+    "calls. Optionally show only the last lookback_days days.",
+    {
+        "type": "object",
+        "properties": {"lookback_days": {"type": "integer", "minimum": 3, "maximum": 30}},
+        "additionalProperties": False,
+    },
+)
+
 MAX_SKILL_LOADS = 2
 SKILL_TOOL = "load_skill"
 
@@ -350,6 +363,7 @@ class ToolBox:
         similar: Callable[[int, bool], dict[str, Any]] | None = None,
         estimate: Callable[[], dict[str, Any]] | None = None,
         skills: Callable[[str], str] | None = None,
+        chart: Callable[[int], tuple[Any, ...]] | None = None,
         guard: Callable[[Any], tuple[Any, list[str]]] | None = None,
         max_calls: int = 4,
         time_limit: float = 90.0,
@@ -363,6 +377,9 @@ class ToolBox:
         self.similar = similar
         self.estimate = estimate  # reference estimate of this question (`agent_quant` only)
         self.skills = skills  # name -> skill text (`agent_skills` only)
+        self.chart = chart  # lookback days -> chart images (`agent_vision` only)
+        self._images: list[tuple[str, tuple[Any, ...]]] = []
+        self.chart_meta: list[dict[str, Any]] = []  # hash, size and renderer of each chart sent
         self.guard = guard  # (result) -> (cleaned result, flags); None keeps results as they are
         self.max_calls = max_calls
         self.time_limit = time_limit
@@ -455,6 +472,20 @@ class ToolBox:
             res = self.wiki(str(a["title"]), str(a["project"]))
             sources.append(res.get("url", ""))
             return res
+        if call.name == "get_chart":
+            if self.chart is None:
+                raise ValueError("no chart renderer configured")
+            days = max(3, min(30, int(a.get("lookback_days", 14))))
+            charts = self.chart(days)
+            if not charts:
+                raise ValueError("this question's data has no chart")
+            self._images.append((call.id, tuple(c.block for c in charts)))
+            self.chart_meta.extend(c.meta() for c in charts)
+            return {
+                "chart": "attached to this result as an image",
+                "lookback_days": days,
+                "last_day": charts[0].last_day,
+            }
         if call.name == "estimate_probability":
             if self.estimate is None:
                 raise ValueError("no reference model configured")
@@ -470,6 +501,11 @@ class ToolBox:
             k = max(1, min(10, int(a.get("k", 5))))
             return self.similar(k, bool(a.get("same_domain", True)))
         raise ValueError(f"unknown tool {call.name!r}")
+
+    def take_images(self) -> tuple[tuple[str, tuple[Any, ...]], ...]:
+        """Images produced by the tool calls since the last call, to send with their results."""
+        out, self._images = tuple(self._images), []
+        return out
 
     def compact_trace(self) -> list[dict[str, Any]]:
         """Trace entries for `agent_traces/` (no tool output text)."""

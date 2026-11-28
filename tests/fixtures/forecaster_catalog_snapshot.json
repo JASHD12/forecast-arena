@@ -77,6 +77,10 @@
    "AI with data and a chart (experimental)"
   ],
   [
+   "agent_vision",
+   "AI agent that can look at a chart (experimental)"
+  ],
+  [
    "sentiment",
    "News-tone model for crypto (experimental, backtest only)"
   ],
@@ -165,6 +169,10 @@
   [
    "llm_vision",
    21
+  ],
+  [
+   "agent_vision",
+   22
   ],
   [
    "sentiment",
@@ -280,6 +288,11 @@
    "the daily sample of llm_context"
   ],
   [
+   "agent_vision",
+   "As agent, plus the get_chart tool: a chart drawn from the same as-of data (the series, the threshold and the last day of data) returned to the model as an image; each chart counts as one tool call and only its hash is recorded (experimental)",
+   "daily sample"
+  ],
+  [
    "sentiment",
    "The ml probability of the same crypto question and the news tone and article count of the days before it (GDELT, aggregate numbers only, each day counted 12 hours after it ended); backtest only so far, not running live (experimental)",
    "crypto questions"
@@ -300,6 +313,7 @@
   "agent_hybrid_skills",
   "agent_quant",
   "agent_skills",
+  "agent_vision",
   "llm_context",
   "llm_context_cal",
   "llm_local",
@@ -319,6 +333,7 @@
   "agent_hybrid_skills",
   "agent_quant",
   "agent_skills",
+  "agent_vision",
   "bandit_hedge",
   "llm_context_cal",
   "llm_local_ft",
@@ -342,7 +357,8 @@
   "agent_hybrid_skills",
   "agent_committee",
   "llm_context_cal",
-  "llm_vision"
+  "llm_vision",
+  "agent_vision"
  ],
  "display_order": [
   "base_rate",
@@ -364,7 +380,8 @@
   "agent_committee",
   "llm_context_cal",
   "bandit_hedge",
-  "llm_vision"
+  "llm_vision",
+  "agent_vision"
  ],
  "core": [
   "agent",
@@ -422,6 +439,9 @@
   ],
   "llm_vision": [
    "llm_vision"
+  ],
+  "agent_vision": [
+   "agent_vision"
   ]
  }
 }

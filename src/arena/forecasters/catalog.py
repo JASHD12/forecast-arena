@@ -344,6 +344,26 @@ CATALOG: tuple[Entry, ...] = (
         ),
     ),
     Entry(
+        id="agent_vision",
+        name="AI agent that can look at a chart (experimental)",
+        kind="ai",
+        slot=22,
+        ai=True,
+        experimental=True,
+        flag="agent_vision",
+        display=20,
+        race=16,
+        info=(
+            (
+                "As agent, plus the get_chart tool: a chart drawn from the same as-of data "
+                "(the series, the threshold and the last day of data) returned to the model "
+                "as an image; each chart counts as one tool call and only its hash is "
+                "recorded (experimental)"
+            ),
+            "daily sample",
+        ),
+    ),
+    Entry(
         id="sentiment",
         name="News-tone model for crypto (experimental, backtest only)",
         kind="ml",

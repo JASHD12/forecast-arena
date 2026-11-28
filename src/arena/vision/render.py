@@ -145,11 +145,17 @@ def _draw(cd: ChartData, subtitle: str) -> tuple[bytes, str] | None:
     return buf.getvalue(), last
 
 
-def render_charts(q: Question, ctx: dict[str, Any]) -> tuple[ChartImage, ...]:
-    """The charts for a question from its as-of context (at most `MAX_CHARTS`), or none."""
+def render_charts(
+    q: Question, ctx: dict[str, Any], last_days: int | None = None
+) -> tuple[ChartImage, ...]:
+    """The charts for a question from its as-of context (at most `MAX_CHARTS`), or none.
+
+    `last_days` keeps only the most recent days of each series (the `get_chart` tool)."""
     cd = chart_data(q, ctx, None)
     if cd is None:
         return ()
+    if last_days is not None:
+        cd.series = [(name, pts[-max(2, last_days) :]) for name, pts in cd.series]
     subtitle = f"{q.domain}: {q.entity}; the question is about {q.target_date.isoformat()}"
     drawn = _draw(cd, subtitle)
     if drawn is None:

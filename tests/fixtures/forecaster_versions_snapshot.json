@@ -13,5 +13,6 @@
  "llm_plain": "fake-model-1|prompt-v1-288e95dbe344|out-400",
  "ml": "none",
  "persistence": "1",
- "llm_vision": "fake-model-1|prompt-v1-5a5c9a3e1bd5|out-400|vision-r1|render-chart-r1-pillow13.0.0"
+ "llm_vision": "fake-model-1|prompt-v1-5a5c9a3e1bd5|out-400|vision-r1|render-chart-r1-pillow13.0.0",
+ "agent_vision": "fake-model-1|prompt-v1-ee754f4ffe14|tools-4|out-400|agent-vision-r1|render-chart-r1-pillow13.0.0"
 }

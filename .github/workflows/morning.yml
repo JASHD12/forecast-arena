@@ -25,7 +25,7 @@ on:
         type: boolean
         default: false
       experimental:
-        description: "Dry runs only (T279): switch the experimental agent_hybrid, agent_quant, agent_analyst, agent_skills, agent_graph_skills, agent_hybrid_skills, agent_committee and llm_vision forecasters on to measure runner time, installs and the index build (a dry run has no LLM client, so no tokens; T398)"
+        description: "Dry runs only (T279): switch the experimental agent_hybrid, agent_quant, agent_analyst, agent_skills, agent_graph_skills, agent_hybrid_skills, agent_committee, agent_vision and llm_vision forecasters on to measure runner time, installs and the index build (a dry run has no LLM client, so no tokens; T398)"
         type: boolean
         default: false
       only:
@@ -40,6 +40,7 @@ on:
           - agent_graph_skills
           - agent_hybrid_skills
           - agent_committee
+          - agent_vision
           - llm_vision
         default: ""
 
@@ -127,6 +128,7 @@ jobs:
       ARENA_AGENT_GRAPH_SKILLS: ${{ (inputs.dry_run && (inputs.experimental || inputs.only == 'agent_graph_skills')) && '1' || vars.ARENA_AGENT_GRAPH_SKILLS || '0' }}  # T357: agent_graph_skills (agent_graph plus the estimate, calculator and load_skill); off until agent_skills passes its evaluation
       ARENA_AGENT_HYBRID_SKILLS: ${{ (inputs.dry_run && (inputs.experimental || inputs.only == 'agent_hybrid_skills')) && '1' || vars.ARENA_AGENT_HYBRID_SKILLS || '0' }}  # T358: agent_hybrid_skills (agent_hybrid plus the estimate, calculator and load_skill); off until agent_skills passes its evaluation
       ARENA_AGENT_COMMITTEE: ${{ (inputs.dry_run && (inputs.experimental || inputs.only == 'agent_committee')) && '1' || vars.ARENA_AGENT_COMMITTEE || '0' }}  # T363: agent_committee (specialist agents over A2A); off until its evaluation passes (T367)
+      ARENA_AGENT_VISION: ${{ (inputs.dry_run && (inputs.experimental || inputs.only == 'agent_vision')) && '1' || vars.ARENA_AGENT_VISION || '0' }}  # T413: agent_vision (agent plus a get_chart tool that returns an image); off until its evaluation (lab/prereg/vision-charts-r1.md)
       ARENA_LLM_VISION: ${{ (inputs.dry_run && (inputs.experimental || inputs.only == 'llm_vision')) && '1' || vars.ARENA_LLM_VISION || '0' }}  # T412: llm_vision (llm_context plus a chart of the as-of data); off until its evaluation (lab/prereg/vision-charts-r1.md)
       ARENA_AGENT_RAG: ${{ vars.ARENA_AGENT_RAG || '1' }}  # T120: similar-past-questions tool (local embeddings, no API cost)
       OMP_NUM_THREADS: "2"

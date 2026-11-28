@@ -23,6 +23,7 @@ ENV = {
     "ARENA_LLM_CONTEXT_CAL": "1",
     "ARENA_BANDIT": "1",
     "ARENA_LLM_VISION": "1",
+    "ARENA_AGENT_VISION": "1",
     "ARENA_AGENT_RAG": "0",
 }
 EXPECTED = [
@@ -36,6 +37,7 @@ EXPECTED = [
     "agent_quant",
     "agent_analyst",
     "agent_skills",
+    "agent_vision",
     "agent_graph",
     "agent_graph_skills",
     "agent_committee",

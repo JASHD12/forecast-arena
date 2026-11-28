@@ -103,7 +103,8 @@ class AnthropicLLM:
                                 "type": "tool_result",
                                 "tool_use_id": cid,
                                 "content": (
-                                    [i.wire() for i in imgs[cid]] + [{"type": "text", "text": content}]
+                                    [i.wire() for i in imgs[cid]]
+                                    + [{"type": "text", "text": content}]
                                     if cid in imgs
                                     else content
                                 ),

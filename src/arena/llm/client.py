@@ -36,7 +36,7 @@ class ModalityUnsupported(LLMError):
     part alone under an image forecaster's id (I6)."""
 
 
-#: Visual tokens of one image are at most this many on the high-resolution tier (SOURCES, 2026-11-28).
+#: Most visual tokens one image costs on the high-resolution tier (SOURCES, 2026-11-28).
 IMAGE_TOKEN_CAP = 4784
 #: One visual token covers a patch of this many pixels per side.
 IMAGE_PATCH_PX = 28

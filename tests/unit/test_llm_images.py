@@ -31,7 +31,12 @@ def png(width: int, height: int) -> bytes:
 
     raw = b"".join(b"\x00" + b"\x80" * width for _ in range(height))
     ihdr = struct.pack(">IIBBBBB", width, height, 8, 0, 0, 0, 0)
-    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", ihdr)
+        + chunk(b"IDAT", zlib.compress(raw))
+        + chunk(b"IEND", b"")
+    )
 
 
 def test_image_block_reads_size_and_hash():
@@ -96,7 +101,11 @@ def test_budget_adds_visual_tokens():
     with_img = estimate_input_tokens("s", [UserText("q", (img,))], [])
     assert with_img - base == 493
     res = ToolResults((("t", "c", False),), images=(("t", (img,)),))
-    assert estimate_input_tokens("s", [res], []) - estimate_input_tokens("s", [ToolResults((("t", "c", False),))], []) == 493
+    assert (
+        estimate_input_tokens("s", [res], [])
+        - estimate_input_tokens("s", [ToolResults((("t", "c", False),))], [])
+        == 493
+    )
 
 
 def test_openai_compatible_and_local_refuse_images():

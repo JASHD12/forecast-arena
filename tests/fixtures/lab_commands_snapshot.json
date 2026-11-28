@@ -35,7 +35,8 @@
   "stacking",
   "tier-c-eval",
   "tier-d-eval",
-  "vectordb"
+  "vectordb",
+  "vision-eval"
  ],
  "groups": {
   "dataset": [

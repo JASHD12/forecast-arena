@@ -1628,3 +1628,9 @@ and evidence requirements. Do not backfill historical ML forecasts.
 - Reading, carefully: on crypto the replayed `ml` (0.226) beats the base rate (0.260) and `agent` (0.2415; difference to `ml` +0.0155, interval excludes zero), so the crypto gains of the analyst and skills arms come from following `ml`, not from the language model adding information; on currencies nothing beats the base rate. This is one replay of one regime, not the live record (I4).
 - Decision: Tier D alone launches nothing and switches nothing off (as Tier C). The live comparison (`lab/prereg/live-agents-comparison.md`) decides.
 - Date: 2026-11-28.
+
+## 2026-11-28 · T414 · Lab limit raised to US$5.00; vision evaluation builder
+
+- Context: the owner answered H53 (2026-11-28): the lab limit is US$5.00 for the vision evaluation (US$3.19 spent; estimate about US$1.0, worst case about US$1.4). `BUDGET_LIMIT_USD`, `LAB_BUDGET.md` and SPEC L5 now say 5.00.
+- Decision: the result builder `arena lab vision-eval` (`src/arena/lab/vision_eval.py`) was written after the pre-registration and before any call, from the pre-registered rules; eval rows of `agent_vision` carry the number of charts requested (`charts`) for the attribution rule. The paid runs are dispatched from `main` after PR #69 is merged.
+- Date: 2026-11-28.

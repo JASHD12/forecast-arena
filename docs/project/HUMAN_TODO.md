@@ -384,9 +384,10 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
   - Result (`docs/lab/agent-skills-r2.md`): H-S1' not met (Brier difference to `agent_quant` r2 -0.0014, interval includes zero), H-S2' met (cost 1.18 times, limit 1.30). By the pre-registered rule it stays off. Merging PR #65 is your explicit override of that rule (as you did for r1), and from the first live morning run the r2 version string is frozen (I8).
   - Options: (a) merge #65 as it is (launch r2, experimental, outside the headline board, 500,000-token cap); (b) close #65 and keep `agent_skills` off; (c) merge #65 with `ARENA_AGENT_SKILLS` set to `0` in the repository variables (cap change only). The agent does not change the flag.
 
-- [ ] H53 · Paid evaluation of the chart-reading forecasters (T414; after T410 to T413 are merged)
+- [x] H53 · Paid evaluation of the chart-reading forecasters (T414; after T410 to T413 are merged)
   - What: the pre-registered test `lab/prereg/vision-charts-r1.md` (does a model that sees charts of the data forecast better than one that reads the same numbers as text?) on the three frozen replay sets. The agent prints the cost estimate in the PR; the lab limit is US$3.50 and US$2.86+ is spent, so you need to state the new limit (for example "raise to US$X").
   - You: reply with the limit you allow, then the agent dispatches `llm-eval.yml` from `main`. Nothing goes live from this alone.
 
 - [ ] H54 · Optional: real weather imagery (DWD radar) as a source (T415)
   - Read `docs/lab/vision-sources-feasibility.md` (terms, storage, value). Decide: approve it as a source with a storage cap, or not. The agent builds nothing until you say yes.
+  - Answered 2026-11-28: lab limit US$5.00; the agent dispatches the three runs from `main` after PR #69 is merged.

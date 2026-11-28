@@ -333,6 +333,13 @@ details.faq[open] summary { margin-bottom: .5rem; }
 }
 .btn .ico { width: 1rem; height: 1rem; vertical-align: -.15rem; }
 .trust { font-size: .85rem; color: var(--ink-muted); margin: 1rem 0 0; }
+/* the record at a glance, inside the hero: fills the left column next to the two tall cards */
+.hero-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 1.5rem 0 0;
+  max-width: 34rem; }
+.hero-fact { border: 1px solid rgba(255, 255, 255, .22); border-radius: var(--radius);
+  background: rgba(255, 255, 255, .06); padding: .8rem 1rem; }
+.hero-fact-n { display: block; font-size: 1.9rem; font-weight: 900; letter-spacing: -.02em; color: #fff; }
+.hero-fact-l { color: var(--ink-muted); font-size: .88rem; }
 .standings { position: relative; z-index: 1; background: rgba(255, 255, 255, .06);
   border: 1px solid rgba(255, 255, 255, .14); border-radius: var(--radius); padding: 1rem 1.1rem; }
 .standings h2 { margin: 0 0 .25rem; font-size: 1.05rem; color: #fff; }

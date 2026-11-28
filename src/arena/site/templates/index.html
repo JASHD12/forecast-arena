@@ -14,11 +14,17 @@
 <section class="hero hero-home" aria-labelledby="hero-title">
 <div class="hero-copy">
 <p class="kicker"><span class="pulse" aria-hidden="true"></span> Live benchmark · AI vs classical ML vs baselines</p>
-<h1 id="hero-title">Can AI predict tomorrow better than a simple model?</h1>
+<h1 id="hero-title">Can AI predict tomorrow better than a classical ML model?</h1>
 <p>Every forecast is published and locked in a public, hash-chained ledger <strong>before</strong> the answer exists, then scored against reality.</p>
 <p class="actions"><a class="btn" href="leaderboard.html">Live results</a> <a class="btn btn-ghost" href="recruiters.html">For recruiters</a></p>
 
 <p class="trust">{{ "✓ Ledger verified" if verify_ok else "✗ Ledger check failed" }} · {{ forecast_count }} forecasts published · {{ days_live }} days with questions · {% if official_start %}official since {{ official_start }}{% else %}rehearsal phase{% endif %}</p>
+<div class="hero-facts" role="list" aria-label="The record so far">
+<div class="hero-fact" role="listitem"><span class="hero-fact-n">{{ counts.questions }}</span><span class="hero-fact-l">questions asked</span></div>
+<div class="hero-fact" role="listitem"><span class="hero-fact-n">{{ forecast_count }}</span><span class="hero-fact-l">forecasts locked in</span></div>
+<div class="hero-fact" role="listitem"><span class="hero-fact-n">{{ counts.resolved }}</span><span class="hero-fact-l">answers scored</span></div>
+{% if topics|length > 1 or not backtest %}<div class="hero-fact" role="listitem"><span class="hero-fact-n">{{ topics|length }}</span><span class="hero-fact-l">{{ "topic" if topics|length == 1 else "topics" }} live</span></div>{% else %}<div class="hero-fact" role="listitem"><span class="hero-fact-n">{{ backtest.days }}</span><span class="hero-fact-l">days replayed in the <a href="backtests.html">backtests</a></span></div>{% endif %}
+</div>
 </div>
 <div class="hero-side">
 <aside class="standings" aria-labelledby="st-title">
@@ -48,12 +54,6 @@
 </div>
 </section>
 
-<div class="kpis">
-<div class="kpi"><span class="kpi-n">{{ counts.questions }}</span><span class="kpi-l">questions asked</span></div>
-<div class="kpi"><span class="kpi-n">{{ forecast_count }}</span><span class="kpi-l">forecasts locked in</span></div>
-<div class="kpi"><span class="kpi-n">{{ counts.resolved }}</span><span class="kpi-l">answers scored</span></div>
-{% if topics|length > 1 or not backtest %}<div class="kpi"><span class="kpi-n">{{ topics|length }}</span><span class="kpi-l">{{ "topic" if topics|length == 1 else "topics" }} live</span></div>{% else %}<div class="kpi"><span class="kpi-n">{{ backtest.days }}</span><span class="kpi-l">days replayed in the <a href="backtests.html">backtests</a></span></div>{% endif %}
-</div>
 
 <p class="gloss-below" id="glossary"><strong>New here?</strong> <dfn>Brier score</dfn>: the average squared miss of a probability, 0 is perfect and 0.25 is what saying 50% every time scores. <dfn>Base rate</dfn>: how often the answer was YES before. <dfn>Too early to tell</dfn>: too few days of results to rank anyone reliably.</p>
 

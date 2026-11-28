@@ -231,6 +231,32 @@ def lab_analyst_eval(
         click.echo(f"{v['rule']}: {state} - {v['text']}")
 
 
+@lab.command("tier-c-eval")
+@click.argument("eval_run", type=click.Path(exists=True, path_type=Path))
+@click.option(
+    "--ml-probs",
+    type=click.Path(exists=True, path_type=Path),
+    default=Path("evals/golden/replay-weather-attention-2026-11-25.ml-probs.json"),
+)
+@click.option("--out", type=click.Path(path_type=Path), default=None)
+def lab_tier_c_eval(eval_run: Path, ml_probs: Path, out: Path | None) -> None:
+    """Lab result of Tier C (weather and attention replay) from one eval run file."""
+    import json
+
+    from arena.lab import tier_c_eval as tc
+
+    r = tc.build(
+        json.loads(eval_run.read_text(encoding="utf-8")),
+        json.loads(ml_probs.read_text(encoding="utf-8")),
+    )
+    path = out or Path("evals/results/lab-tier-c-weather-attention.json")
+    path.write_text(r.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    click.echo(f"wrote {path}")
+    for v in tc.verdicts(r):
+        state = "PASS" if v["passed"] else "NOT MET"
+        click.echo(f"{v['rule']}: {state} - {v['text']}")
+
+
 @lab.command("agent-eval")
 @click.argument("eval_run", type=click.Path(exists=True, path_type=Path))
 @click.option(

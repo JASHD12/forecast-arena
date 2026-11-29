@@ -198,3 +198,46 @@ def test_coverage_detail_explains_a_missing_batch(tmp_path) -> None:
     assert not cov.ok and "no batch for 2026-11-24" in cov.detail and "complete" not in cov.detail
     seal = next(c for c in rep.checks if c.name == "batch_sealed")
     assert not seal.ok  # the lost day is still reported, once and truthfully
+
+
+class Slow:
+    """An experimental forecaster that takes simulated time (the clock moves while it runs)."""
+
+    forecaster_id = "agent_quant"  # a catalog experimental id
+
+    def __init__(self, clock, step: timedelta) -> None:
+        self.clock, self.step, self.calls = clock, step, 0
+
+    def version(self) -> str:
+        return "slow-1"
+
+    def forecast(self, q, ctx, asof):
+        self.calls += 1
+        self.clock.set(self.clock.now() + self.step)
+        return Forecast(
+            forecast_id=f"{q.question_id}::{self.forecaster_id}",
+            question_id=q.question_id,
+            forecaster_id=self.forecaster_id,
+            forecaster_version="slow-1",
+            probability=0.4,
+            created_at=asof,
+            meta={},
+        )
+
+
+def test_experimental_forecasters_stop_before_the_lock_and_core_records_survive(tmp_path) -> None:
+    """T414: a long experimental run records skips near the lock instead of losing the batch."""
+    led, clock, doms, fcs = setup(tmp_path, datetime(2026, 11, 2, 8, 0, tzinfo=UTC))
+    slow = Slow(clock, timedelta(minutes=20))
+    r = morning(led, B, clock, doms, [*fcs[:2], slow])
+    assert not r.late and "forecasts" in r.written
+    recs = led.read(layout.forecasts_path(B))
+    mine = [x for x in recs if x.forecaster_id == "agent_quant"]
+    answered = [x for x in mine if isinstance(x, Forecast)]
+    stopped = [x for x in mine if isinstance(x, Skip)]
+    assert 1 <= len(answered) < 6 and len(answered) + len(stopped) == 6
+    assert all("run_time_budget" in x.detail and x.reason_code == "error" for x in stopped)
+    core = [x for x in recs if x.forecaster_id in ("base_rate", "persistence")]
+    assert len(core) == 12 and all(isinstance(x, Forecast) for x in core)  # every question, both
+    assert all(x.created_at < datetime(2026, 11, 2, 9, 30, tzinfo=UTC) for x in recs)
+    assert slow.calls == len(answered)

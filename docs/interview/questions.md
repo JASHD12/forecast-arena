@@ -17,7 +17,7 @@ about tricks.
 4. **Where did the AI lose, and why?** On weather and electricity, where the classical model turns a numerical forecast into a probability with a
    fitted or fixed error model and the language models only read the numbers; the next step is giving the agent that error model.
 5. **What did you try that did not work?** A committee of agents, a fine-tuned small model, a calibration idea and news tone for crypto; each is
-   pre-registered, published with its interval and left switched off.
+   pre-registered and published with its interval; I did not launch them on the strength of the result, and the ones that run live anyway (the owner's choice, 2026-11-28) stay outside the headline board and the ensemble.
 6. **How do you control cost?** A hard daily token cap (tested to equal the workflows), a recorded skip when a call fails, cost per answered
    question in every evaluation, and paid runs only with the owner's explicit budget.
 7. **How is personal data handled?** None is collected or shown; Wikipedia articles about people are excluded; the site sets no cookies; the

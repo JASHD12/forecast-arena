@@ -283,6 +283,35 @@ def lab_tier_d_eval(eval_run: Path, ml_probs: Path, out: Path | None) -> None:
         click.echo(f"{v['rule']}: {state} - {v['text']}")
 
 
+@lab.command("vision-eval")
+@click.argument("run_power", type=click.Path(exists=True, path_type=Path))
+@click.argument("run_weather_attention", type=click.Path(exists=True, path_type=Path))
+@click.argument("run_crypto_markets", type=click.Path(exists=True, path_type=Path))
+@click.option("--out", type=click.Path(path_type=Path), default=None)
+def lab_vision_eval(
+    run_power: Path, run_weather_attention: Path, run_crypto_markets: Path, out: Path | None
+) -> None:
+    """Lab result of the chart-reading forecasters (vision-charts-r1) from three eval runs."""
+    import json
+
+    from arena.lab import vision_eval as ve
+
+    paths = {
+        "power": run_power,
+        "weather-attention": run_weather_attention,
+        "crypto-markets": run_crypto_markets,
+    }
+    runs = {k: json.loads(p.read_text(encoding="utf-8")) for k, p in paths.items()}
+    ml_docs = {k: json.loads(ve.SETS[k][1].read_text(encoding="utf-8")) for k in ve.SETS}
+    r = ve.build(runs, ml_docs)
+    path = out or Path("evals/results/lab-vision-charts-r1.json")
+    path.write_text(r.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    click.echo(f"wrote {path}")
+    for v in ve.verdicts(r):
+        state = "PASS" if v["passed"] else "NOT MET"
+        click.echo(f"{v['rule']}: {state} - {v['text']}")
+
+
 @lab.command("agent-eval")
 @click.argument("eval_run", type=click.Path(exists=True, path_type=Path))
 @click.option(

@@ -22,8 +22,8 @@ Code: `src/arena/forecasters/llm.py`, `src/arena/agent/` (`forecaster.py`, `tool
      tools, critique); a supplemental forecaster with one question per topic per day.
    - `llm_local`: the `llm_context` prompt answered by an open-weights model
      (Qwen2.5-1.5B, llama.cpp) on the CI runner's CPU. It is the cost floor, not a contender.
-   - Experimental variants, each a separate id, built and switched off until a pre-registered
-     evaluation passes (none of them changes the forecasters above): `agent_quant` (a reference
+   - Experimental variants, each a separate id, built off, and since 2026-11-28 run live by the owner's
+     decision (each keeps its own id, frozen version and an "experimental" label; none of them changes the forecasters above): `agent_quant` (a reference
      estimate and a probability calculator), `agent_analyst` (starts from the `ml` forecast),
      `agent_skills` (short skill notes loaded on demand), the LangGraph and hybrid-retrieval
      agents with the same additions, and `agent_committee` (a chair and four specialist agents

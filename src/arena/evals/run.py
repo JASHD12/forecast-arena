@@ -241,7 +241,8 @@ def run(
         for it in items:
             with scope(name, it.question.question_id, f.prompt_version):
                 r = f.forecast(it.question, it.context, it.asof)
-            loaded = skills_loaded(getattr(f, "traces", {}).get(it.question.question_id))
+            qid = it.question.question_id
+            loaded = skills_loaded(getattr(f, "traces", {}).get(qid))
             rows.append(
                 {
                     "variant": name,
@@ -256,6 +257,12 @@ def run(
                     **(
                         {"skills_loaded": loaded}
                         if "load_skill" in {t.name for t in getattr(f, "tools", ())}
+                        else {}
+                    ),
+                    # T414: how many charts the model asked for (H-V attribution rule)
+                    **(
+                        {"charts": charts_requested(getattr(f, "traces", {}).get(qid))}
+                        if "get_chart" in {t.name for t in getattr(f, "tools", ())}
                         else {}
                     ),
                 }
@@ -281,6 +288,12 @@ def skills_loaded(trace: Mapping[str, Any] | None) -> list[str]:
     """The skill names a question's agent loaded (from its compact trace; names only)."""
     calls = (trace or {}).get("tool_calls", [])
     return [str(c["args"]["name"]) for c in calls if c.get("tool") == "load_skill" and c.get("ok")]
+
+
+def charts_requested(trace: Mapping[str, Any] | None) -> int:
+    """How many `get_chart` calls of a question's agent succeeded (from its compact trace)."""
+    calls = (trace or {}).get("tool_calls", [])
+    return sum(1 for c in calls if c.get("tool") == "get_chart" and c.get("ok"))
 
 
 def topic_of(question_id: str) -> str:

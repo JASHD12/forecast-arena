@@ -799,7 +799,7 @@ main > .wrap > h3 { margin: var(--s-5) 0 var(--s-3); }
 .agent-card, .play-teaser, .power-card { border-left: 4px solid var(--accent); }
 .duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); align-items: stretch; }
 .duo > * { margin: 0; }
-.duo-top { align-items: start; }  /* two cards of different length: no stretched empty space (layout check, PR 71) */
+.duo[data-align="top"] { align-items: start; }  /* two cards of different length: no stretched empty space (layout check, PR 71) */
 @media (max-width: 56rem) { .duo { grid-template-columns: minmax(0, 1fr); } }
 .more-link { margin-bottom: 0; }
 

@@ -263,6 +263,23 @@ def _replay_rows(res: Path) -> list[dict[str, Any]]:
                 "decision": "A replay result alone launches or switches off nothing; the live comparison decides.",
             }
         )
+    vis = res / "lab-vision-charts-r1.json"
+    if vis.is_file():
+        from arena.lab import vision_eval as ve
+
+        r = LabResult.model_validate(json.loads(vis.read_text(encoding="utf-8")))
+        rules = " ".join(
+            f"{v['rule']}: {'met' if v['passed'] else 'not met'}." for v in ve.verdicts(r)
+        )
+        out.append(
+            {
+                "key": "vision-charts-r1",
+                "title": "Models that look at charts (vision)",
+                "result": f"Pre-registered rules on three frozen replays. {rules}",
+                "cost": r.cost_usd,
+                "decision": "A replay result alone launches or switches off nothing; the live comparison decides.",
+            }
+        )
     return out
 
 

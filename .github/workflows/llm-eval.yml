@@ -123,7 +123,7 @@ jobs:
           esac
           if [ -n "$VARIANTS" ]; then
             # T355: an explicit list replaces the defaults; only known names are accepted
-            if ! printf '%s' "$VARIANTS" | grep -Eq '^(llm_plain|llm_context|agent|agent_quant|agent_analyst|agent_skills|agent_committee)(,(llm_plain|llm_context|agent|agent_quant|agent_analyst|agent_skills|agent_committee))*$'; then
+            if ! printf '%s' "$VARIANTS" | grep -Eq '^(llm_plain|llm_context|agent|agent_quant|agent_analyst|agent_skills|agent_committee|agent_vision|llm_vision|llm_vision_only)(,(llm_plain|llm_context|agent|agent_quant|agent_analyst|agent_skills|agent_committee|agent_vision|llm_vision|llm_vision_only))*$'; then
               echo "refused: unknown variant in '$VARIANTS'" >&2; exit 2
             fi
             variants=""

@@ -38,3 +38,24 @@ def test_tier_c_runs_the_replay_set_per_topic_with_the_live_ml_forecasts() -> No
     assert "--per-topic $PER_TOPIC" in FLOW and "PER_TOPIC: ${{ inputs.per_topic }}" in FLOW
     assert "--limit $LIMIT" in FLOW  # the default path is unchanged
     assert '--limit "$LIMIT"' not in FLOW
+
+
+def test_the_variant_whitelist_accepts_every_variant_the_harness_can_run() -> None:
+    """The workflow refuses unlisted names (the vision arms were refused once, 2026-11-29)."""
+    from arena.cli import (
+        eval_group,
+        llm_cmds,  # noqa: F401  (registers the commands)
+    )
+    from arena.evals.run import AGENT_VARIANTS, VARIANTS
+
+    pattern = re.search(r"grep -Eq '([^']+)'", FLOW).group(1)
+    # llm_local and llm_context_sc5 have their own boolean inputs (local, self_consistency)
+    cli = next(p for p in eval_group.commands["run"].params if p.name == "variants")
+    explicit = (set(VARIANTS) | set(AGENT_VARIANTS) | set(cli.type.choices)) - {
+        "llm_local",
+        "llm_context_sc5",
+    }
+    for name in sorted(explicit):
+        assert re.fullmatch(pattern, name), f"llm-eval.yml refuses the variant {name}"
+    assert re.fullmatch(pattern, "llm_context,llm_vision,llm_vision_only,agent,agent_vision")
+    assert not re.fullmatch(pattern, "llm_context,not_a_variant")

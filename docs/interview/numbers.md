@@ -282,6 +282,48 @@ Source: `evals/results/eval-20261128T202527.json`
 | agent_skills | claude-haiku-5-5 | 120 | 120 | 0.2523 | 0.2557 | 91% | 9% | 0.1484 | 81150 |
 
 Paired Brier difference: agent - agent_skills: +0.0041 [-0.0059, +0.0145] on 119 items; agent - agent_analyst: +0.0070 [-0.0012, +0.0158] on 119 items; agent_skills - agent_analyst: +0.0023 [-0.0079, +0.0126] on 120 items
+
+### Run `eval-20261129T105754` (90 items; caps 1620 requests, 4000000 tokens)
+
+Source: `evals/results/eval-20261129T105754.json`
+
+| Forecaster | Model | n | Answered | Brier | Base rate, same items | Valid JSON first try | Repair rate | Cost (USD) | Output tokens |
+|---|---|---|---|---|---|---|---|---|---|
+| agent | claude-haiku-5-5 | 90 | 90 | 0.1277 | 0.2030 | 100% | 0% | 0.0560 | 50641 |
+| agent_vision | claude-haiku-5-5 | 90 | 90 | 0.1343 | 0.2030 | 99% | 1% | 0.0604 | 53207 |
+| llm_context | claude-haiku-5-5 | 90 | 90 | 0.1359 | 0.2030 | 100% | 0% | 0.0449 | 49913 |
+| llm_vision | claude-haiku-5-5 | 90 | 90 | 0.1294 | 0.2030 | 100% | 0% | 0.0477 | 45257 |
+| llm_vision_only | claude-haiku-5-5 | 90 | 90 | 0.1419 | 0.2030 | 100% | 0% | 0.0349 | 48032 |
+
+Paired Brier difference: llm_context - llm_vision: +0.0065 [-0.0019, +0.0160] on 90 items; llm_context - llm_vision_only: -0.0060 [-0.0266, +0.0139] on 90 items; llm_context - agent: +0.0083 [+0.0001, +0.0170] on 90 items; llm_context - agent_vision: +0.0016 [-0.0075, +0.0120] on 90 items; llm_vision - llm_vision_only: -0.0125 [-0.0302, +0.0058] on 90 items; llm_vision - agent: +0.0018 [-0.0086, +0.0133] on 90 items; llm_vision - agent_vision: -0.0049 [-0.0118, +0.0023] on 90 items; llm_vision_only - agent: +0.0142 [-0.0020, +0.0308] on 90 items; llm_vision_only - agent_vision: +0.0076 [-0.0098, +0.0263] on 90 items; agent - agent_vision: -0.0067 [-0.0156, +0.0024] on 90 items
+
+### Run `eval-20261129T110108` (120 items; caps 2160 requests, 4000000 tokens)
+
+Source: `evals/results/eval-20261129T110108.json`
+
+| Forecaster | Model | n | Answered | Brier | Base rate, same items | Valid JSON first try | Repair rate | Cost (USD) | Output tokens |
+|---|---|---|---|---|---|---|---|---|---|
+| agent | claude-haiku-5-5 | 120 | 120 | 0.2490 | 0.2557 | 92% | 8% | 0.0779 | 70348 |
+| agent_vision | claude-haiku-5-5 | 120 | 120 | 0.2550 | 0.2557 | 93% | 7% | 0.0840 | 71190 |
+| llm_context | claude-haiku-5-5 | 120 | 120 | 0.2567 | 0.2557 | 97% | 3% | 0.0545 | 59473 |
+| llm_vision | claude-haiku-5-5 | 120 | 120 | 0.2531 | 0.2557 | 100% | 0% | 0.0546 | 48603 |
+| llm_vision_only | claude-haiku-5-5 | 120 | 120 | 0.2565 | 0.2557 | 100% | 0% | 0.0356 | 42940 |
+
+Paired Brier difference: llm_context - llm_vision: +0.0036 [-0.0050, +0.0117] on 120 items; llm_context - llm_vision_only: +0.0003 [-0.0151, +0.0144] on 120 items; llm_context - agent: +0.0078 [-0.0001, +0.0161] on 120 items; llm_context - agent_vision: +0.0017 [-0.0078, +0.0120] on 120 items; llm_vision - llm_vision_only: -0.0034 [-0.0170, +0.0090] on 120 items; llm_vision - agent: +0.0042 [-0.0064, +0.0151] on 120 items; llm_vision - agent_vision: -0.0019 [-0.0113, +0.0083] on 120 items; llm_vision_only - agent: +0.0075 [-0.0090, +0.0258] on 120 items; llm_vision_only - agent_vision: +0.0015 [-0.0148, +0.0193] on 120 items; agent - agent_vision: -0.0061 [-0.0149, +0.0031] on 120 items
+
+### Run `eval-20261129T110756` (120 items; caps 2160 requests, 4000000 tokens)
+
+Source: `evals/results/eval-20261129T110756.json`
+
+| Forecaster | Model | n | Answered | Brier | Base rate, same items | Valid JSON first try | Repair rate | Cost (USD) | Output tokens |
+|---|---|---|---|---|---|---|---|---|---|
+| agent | claude-haiku-5-5 | 120 | 120 | 0.1140 | 0.2631 | 98% | 2% | 0.0830 | 78466 |
+| agent_vision | claude-haiku-5-5 | 120 | 120 | 0.1016 | 0.2631 | 99% | 1% | 0.0853 | 78969 |
+| llm_context | claude-haiku-5-5 | 120 | 120 | 0.1191 | 0.2631 | 99% | 1% | 0.0544 | 71555 |
+| llm_vision | claude-haiku-5-5 | 120 | 120 | 0.1224 | 0.2631 | 99% | 1% | 0.0581 | 65343 |
+| llm_vision_only | claude-haiku-5-5 | 120 | 120 | 0.1855 | 0.2631 | 99% | 1% | 0.0430 | 58401 |
+
+Paired Brier difference: llm_context - llm_vision: -0.0033 [-0.0276, +0.0196] on 120 items; llm_context - llm_vision_only: -0.0664 [-0.1119, -0.0253] on 120 items; llm_context - agent: +0.0051 [-0.0138, +0.0235] on 120 items; llm_context - agent_vision: +0.0175 [+0.0004, +0.0329] on 120 items; llm_vision - llm_vision_only: -0.0631 [-0.0889, -0.0313] on 120 items; llm_vision - agent: +0.0084 [-0.0258, +0.0402] on 120 items; llm_vision - agent_vision: +0.0208 [-0.0006, +0.0457] on 120 items; llm_vision_only - agent: +0.0715 [+0.0258, +0.1231] on 120 items; llm_vision_only - agent_vision: +0.0839 [+0.0408, +0.1312] on 120 items; agent - agent_vision: +0.0124 [-0.0063, +0.0343] on 120 items
 <!-- evals:end -->
 
 <!-- lab:start -->
@@ -485,6 +527,112 @@ Paired Brier differences (95% day-block interval):
 - claude_teacher minus ml (test_all, n=276): +0.0139 [-0.0166, +0.0433]
 - qlora_1_5b minus base_rate (test_all, n=276): +0.0196 [+0.0069, +0.0332]
 - ml minus base_rate (test_all, n=276): -0.0518 [-0.0851, -0.0166]
+
+### Do models forecast better when they can see a chart of the data? (replay)
+
+Source: `evals/results/lab-vision-charts-r1.json`; card `docs/lab/vision-charts-r1.md`
+
+| Arm | Questions | Brier | Log score | ECE | US$ per 1,000 |
+|---|---|---|---|---|---|
+| agent / all | 330 | 0.1668 | 0.4922 | 0.0769 | - |
+| agent / attention | 60 | 0.0975 | 0.3065 | 0.0702 | - |
+| agent / cost | 330 | - | - | - | 0.6572 |
+| agent / crypto | 60 | 0.2371 | 0.6653 | 0.1217 | - |
+| agent / currencies | 60 | 0.2608 | 0.715 | 0.134 | - |
+| agent / electricity | 90 | 0.1277 | 0.4095 | 0.1042 | - |
+| agent / weather | 60 | 0.1304 | 0.406 | 0.098 | - |
+| agent_vision / all | 330 | 0.1663 | 0.4924 | 0.0509 | - |
+| agent_vision / attention | 60 | 0.0848 | 0.2733 | 0.0858 | - |
+| agent_vision / charts | 330 | - | - | - | - |
+| agent_vision / cost | 330 | - | - | - | 0.6961 |
+| agent_vision / crypto | 60 | 0.237 | 0.6653 | 0.1267 | - |
+| agent_vision / currencies | 60 | 0.2731 | 0.7431 | 0.125 | - |
+| agent_vision / electricity | 90 | 0.1343 | 0.4242 | 0.0998 | - |
+| agent_vision / weather | 60 | 0.1183 | 0.3903 | 0.1 | - |
+| base_rate / all | 330 | 0.244 | 0.6798 | 0.0639 | - |
+| base_rate / attention | 60 | 0.25 | 0.6931 | 0.0167 | - |
+| base_rate / crypto | 60 | 0.2593 | 0.7119 | 0.1312 | - |
+| base_rate / currencies | 60 | 0.252 | 0.6971 | 0.058 | - |
+| base_rate / electricity | 90 | 0.203 | 0.588 | 0.0564 | - |
+| base_rate / weather | 60 | 0.2762 | 0.7546 | 0.1706 | - |
+| llm_context / all | 330 | 0.1737 | 0.5102 | 0.0625 | - |
+| llm_context / attention | 60 | 0.0978 | 0.3111 | 0.0633 | - |
+| llm_context / cost | 330 | - | - | - | 0.4662 |
+| llm_context / crypto | 60 | 0.2335 | 0.6589 | 0.1043 | - |
+| llm_context / currencies | 60 | 0.2799 | 0.7572 | 0.099 | - |
+| llm_context / electricity | 90 | 0.1359 | 0.4304 | 0.093 | - |
+| llm_context / weather | 60 | 0.1404 | 0.4333 | 0.1123 | - |
+| llm_vision / all | 330 | 0.1719 | 0.5057 | 0.0744 | - |
+| llm_vision / attention | 60 | 0.0794 | 0.2617 | 0.0728 | - |
+| llm_vision / cost | 330 | - | - | - | 0.486 |
+| llm_vision / crypto | 60 | 0.2265 | 0.6441 | 0.099 | - |
+| llm_vision / currencies | 60 | 0.2797 | 0.7576 | 0.1703 | - |
+| llm_vision / electricity | 90 | 0.1294 | 0.4149 | 0.093 | - |
+| llm_vision / weather | 60 | 0.1655 | 0.4959 | 0.1553 | - |
+| llm_vision_only / all | 330 | 0.1994 | 0.574 | 0.0504 | - |
+| llm_vision_only / attention | 60 | 0.0757 | 0.2557 | 0.0978 | - |
+| llm_vision_only / cost | 330 | - | - | - | 0.3439 |
+| llm_vision_only / crypto | 60 | 0.2275 | 0.6462 | 0.0765 | - |
+| llm_vision_only / currencies | 60 | 0.2854 | 0.7712 | 0.1532 | - |
+| llm_vision_only / electricity | 90 | 0.1419 | 0.4471 | 0.1116 | - |
+| llm_vision_only / weather | 60 | 0.2953 | 0.813 | 0.17 | - |
+| ml (replayed model) / all | 330 | 0.1603 | 0.4784 | 0.0517 | - |
+| ml (replayed model) / attention | 60 | 0.0999 | 0.3252 | 0.0389 | - |
+| ml (replayed model) / crypto | 60 | 0.2308 | 0.6533 | 0.1146 | - |
+| ml (replayed model) / currencies | 60 | 0.2719 | 0.7386 | 0.0909 | - |
+| ml (replayed model) / electricity | 90 | 0.1352 | 0.4376 | 0.1741 | - |
+| ml (replayed model) / weather | 60 | 0.0765 | 0.2574 | 0.0517 | - |
+
+Paired Brier differences (95% day-block interval):
+
+- llm_vision (all) minus llm_context (all) (all, n=330): -0.0019 [-0.0117, +0.0083]
+- agent_vision (all) minus agent (all) (all, n=330): -0.0005 [-0.0102, +0.0083]
+- llm_vision_only (all) minus base_rate (all) (all, n=330): -0.0446 [-0.0601, -0.0248]
+- llm_vision_only (all) minus llm_context (all) (all, n=330): +0.0257 [+0.0060, +0.0458]
+- llm_vision (all) minus ml (all) (all, n=330): +0.0115 [-0.0084, +0.0302]
+- agent_vision (all) minus ml (all) (all, n=330): +0.0060 [-0.0133, +0.0257]
+- llm_vision (all) minus base_rate (all) (all, n=330): -0.0721 [-0.0950, -0.0437]
+- agent_vision (all) minus base_rate (all) (all, n=330): -0.0777 [-0.1060, -0.0454]
+- llm_vision (electricity) minus llm_context (electricity) (electricity, n=90): -0.0065 [-0.0160, +0.0019]
+- agent_vision (electricity) minus agent (electricity) (electricity, n=90): +0.0067 [-0.0024, +0.0156]
+- llm_vision_only (electricity) minus base_rate (electricity) (electricity, n=90): -0.0611 [-0.0903, -0.0277]
+- llm_vision_only (electricity) minus llm_context (electricity) (electricity, n=90): +0.0060 [-0.0139, +0.0266]
+- llm_vision (electricity) minus ml (electricity) (electricity, n=90): -0.0057 [-0.0485, +0.0401]
+- agent_vision (electricity) minus ml (electricity) (electricity, n=90): -0.0008 [-0.0471, +0.0437]
+- llm_vision (electricity) minus base_rate (electricity) (electricity, n=90): -0.0735 [-0.1093, -0.0350]
+- agent_vision (electricity) minus base_rate (electricity) (electricity, n=90): -0.0686 [-0.1047, -0.0319]
+- llm_vision (weather) minus llm_context (weather) (weather, n=60): +0.0251 [-0.0039, +0.0626]
+- agent_vision (weather) minus agent (weather) (weather, n=60): -0.0121 [-0.0340, +0.0067]
+- llm_vision_only (weather) minus base_rate (weather) (weather, n=60): +0.0192 [-0.0259, +0.0687]
+- llm_vision_only (weather) minus llm_context (weather) (weather, n=60): +0.1549 [+0.0829, +0.2266]
+- llm_vision (weather) minus ml (weather) (weather, n=60): +0.0890 [+0.0387, +0.1364]
+- agent_vision (weather) minus ml (weather) (weather, n=60): +0.0419 [+0.0029, +0.0821]
+- llm_vision (weather) minus base_rate (weather) (weather, n=60): -0.1107 [-0.1794, -0.0424]
+- agent_vision (weather) minus base_rate (weather) (weather, n=60): -0.1578 [-0.2641, -0.0649]
+- llm_vision (attention) minus llm_context (attention) (attention, n=60): -0.0184 [-0.0544, +0.0152]
+- agent_vision (attention) minus agent (attention) (attention, n=60): -0.0127 [-0.0441, +0.0105]
+- llm_vision_only (attention) minus base_rate (attention) (attention, n=60): -0.1743 [-0.2022, -0.1439]
+- llm_vision_only (attention) minus llm_context (attention) (attention, n=60): -0.0221 [-0.0608, +0.0131]
+- llm_vision (attention) minus ml (attention) (attention, n=60): -0.0205 [-0.0571, +0.0169]
+- agent_vision (attention) minus ml (attention) (attention, n=60): -0.0151 [-0.0606, +0.0305]
+- llm_vision (attention) minus base_rate (attention) (attention, n=60): -0.1706 [-0.1953, -0.1446]
+- agent_vision (attention) minus base_rate (attention) (attention, n=60): -0.1652 [-0.1866, -0.1471]
+- llm_vision (crypto) minus llm_context (crypto) (crypto, n=60): -0.0070 [-0.0178, +0.0032]
+- agent_vision (crypto) minus agent (crypto) (crypto, n=60): -0.0002 [-0.0129, +0.0127]
+- llm_vision_only (crypto) minus base_rate (crypto) (crypto, n=60): -0.0318 [-0.0553, -0.0077]
+- llm_vision_only (crypto) minus llm_context (crypto) (crypto, n=60): -0.0060 [-0.0235, +0.0104]
+- llm_vision (crypto) minus ml (crypto) (crypto, n=60): -0.0042 [-0.0180, +0.0088]
+- agent_vision (crypto) minus ml (crypto) (crypto, n=60): +0.0062 [-0.0069, +0.0201]
+- llm_vision (crypto) minus base_rate (crypto) (crypto, n=60): -0.0328 [-0.0562, -0.0073]
+- agent_vision (crypto) minus base_rate (crypto) (crypto, n=60): -0.0224 [-0.0437, -0.0002]
+- llm_vision (currencies) minus llm_context (currencies) (currencies, n=60): -0.0003 [-0.0136, +0.0145]
+- agent_vision (currencies) minus agent (currencies) (currencies, n=60): +0.0123 [-0.0030, +0.0286]
+- llm_vision_only (currencies) minus base_rate (currencies) (currencies, n=60): +0.0335 [-0.0138, +0.0810]
+- llm_vision_only (currencies) minus llm_context (currencies) (currencies, n=60): +0.0055 [-0.0165, +0.0301]
+- llm_vision (currencies) minus ml (currencies) (currencies, n=60): +0.0078 [-0.0110, +0.0261]
+- agent_vision (currencies) minus ml (currencies) (currencies, n=60): +0.0012 [-0.0177, +0.0192]
+- llm_vision (currencies) minus base_rate (currencies) (currencies, n=60): +0.0277 [-0.0154, +0.0677]
+- agent_vision (currencies) minus base_rate (currencies) (currencies, n=60): +0.0211 [-0.0157, +0.0569]
 
 ### Forecasting skills for the tool-using agent
 

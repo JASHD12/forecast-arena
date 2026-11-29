@@ -158,6 +158,8 @@ def _lab_bullets() -> list[str]:
     cm = lab_pair("agent-committee-r3", "agent_committee", "agent_skills")
     tc = lab_pair("tier-c-weather-attention", "agent_analyst (attention)", "ml (attention)")
     td = lab_pair("tier-d-crypto-currencies", "agent_analyst (crypto)", "ml (crypto)")
+    v1 = lab_pair("vision-charts-r1", "llm_vision (all)", "llm_context (all)")
+    v2 = lab_pair("vision-charts-r1", "agent_vision (all)", "agent (all)")
     agents_bullet = (
         "- **Agent experiments, pre-registered, negative results published:** an LLM that starts "
         "from the classical model's forecast and changes it only for evidence "
@@ -168,7 +170,9 @@ def _lab_bullets() -> list[str]:
         f"({iv(qt)} against the plain agent), the skills agent ({iv(sk)} against the calculator "
         f"agent) and the committee of specialist agents over the A2A protocol ({iv(cm)} against "
         f"the skills agent on {cm['n']} questions) did not meet their pre-registered rules "
-        "(intervals include zero); all of them run live by the owner's decision, outside the "
+        "(intervals include zero); letting a model see a chart of the same data did not help "
+        f"either ({iv(v1)} for the text-plus-chart model, {iv(v2)} for the agent with a chart "
+        f"tool, {v1['n']} questions); all of them run live by the owner's decision, outside the "
         "headline board."
     )
     return [

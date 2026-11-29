@@ -1644,3 +1644,12 @@ and evidence requirements. Do not backfill historical ML forecasts.
 - Alternatives rejected: turning on only the forecasters that passed (the owner asked for all); keeping the 500,000 cap (later forecasters would hit `budget_exhausted` on busy days); setting repository variables (not allowed for the agent).
 - Risk to watch the next morning: coverage and skips per forecaster, `budget_exhausted` on any core forecaster (must be none), `run_time_budget` skips, parse failures, version strings.
 - Date: 2026-11-28.
+
+## 2026-11-29 · T414 · Vision evaluation result (vision-charts-r1): neither vision forecaster beat its text counterpart; nothing launched or switched off
+
+- Context: the pre-registered test (`lab/prereg/vision-charts-r1.md`) ran on 330 replayed questions in three runs from `main` (US$0.87, no skips, no cap reached); the first dispatch was refused at no cost because the workflow whitelist lacked the vision names (fixed in #75). Card `docs/lab/vision-charts-r1.md`.
+- Result (pooled, day-block 95% intervals): H-V1 not met (`llm_vision` minus `llm_context` -0.0019 [-0.0117, +0.0083]); H-V2 not met (`agent_vision` minus `agent` -0.0005 [-0.0102, +0.0083]); H-V3 met (`llm_vision_only` minus base rate -0.0446 [-0.0601, -0.0248]: the model forecasts better than the base rate from the chart alone, so it does read charts, though the chart-only arm is worse than `llm_context` by +0.0257 [+0.0060, +0.0458], clearly so on weather); H-V4 met for all three arms (cost ratios 1.04, 0.74 and 1.06, no parse failures). Both attribution rules are not met: no gain exists to credit, and `agent_vision` never completed a `get_chart` call in 330 questions (0%).
+- Limit stated on the card: the stored rows count successful `get_chart` calls only, so a failed attempt would also read as 0%; the token use per question (about 4,350 to 4,620 against 3,970 to 4,300 for `agent`) is consistent with the model never asking for a chart. If the owner wants this settled, a small change records failed chart calls too (proposal, not built).
+- Decision: a replay result alone launches nothing and switches nothing off. `llm_vision` and `agent_vision` stay live as experiments by the owner's decision of 2026-11-28 and the live comparison after 30 official days judges them (their frozen versions are unchanged, I8).
+- Date: 2026-11-29.
+

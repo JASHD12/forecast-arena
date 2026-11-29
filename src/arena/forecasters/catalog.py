@@ -488,13 +488,13 @@ STATUS: dict[str, tuple[str, str, str | None]] = {
     ),
     "llm_vision": (
         "live",
-        "switched on by the owner; its pre-registered evaluation is run separately",
-        "lab/prereg/vision-charts-r1.md",
+        "switched on by the owner; no gain over its text counterpart in the pre-registered replay",
+        "docs/lab/vision-charts-r1.md",
     ),
     "agent_vision": (
         "live",
-        "switched on by the owner; its pre-registered evaluation is run separately",
-        "lab/prereg/vision-charts-r1.md",
+        "switched on by the owner; no gain over its text counterpart in the pre-registered replay",
+        "docs/lab/vision-charts-r1.md",
     ),
     "sentiment": (
         "evaluated_off",

@@ -393,3 +393,9 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
 
 - [ ] H54 · Optional: real weather imagery (DWD radar) as a source (T415)
   - Read `docs/lab/vision-sources-feasibility.md` (terms, storage, value). Decide: approve it as a source with a storage cap, or not. The agent builds nothing until you say yes.
+
+- [ ] H55 · Get the `llm-eval.yml` variant fix onto `main`, then the agent dispatches the vision runs (T414)
+  - What happened: the three vision runs (46244839071, 46244844291, 46244848982) were refused in 30 seconds, at no cost, because the workflow's variant whitelist did not list `llm_vision`, `llm_vision_only` and `agent_vision`. The fix is commit `c4472ba` (one line in `.github/workflows/llm-eval.yml` plus a test that every harness variant passes the whitelist); it passed `make check` (1269 unit, 8 e2e).
+  - Refused action: `git push origin HEAD:main` was declined by the protected-branch hook ("protected branch hook declined"). Per `CLAUDE.md` the agent did not try another route to `main`. The commit is on the branch `claude/elegant-noether-e5b2qq` (cherry-picked, with this item).
+  - You: merge that branch into `main` in the way you prefer (for example, open a pull request from `claude/elegant-noether-e5b2qq` to `main` on GitHub and merge it), then tell the agent. It then dispatches the three runs from `main` (about US$1.0, worst case US$1.4; lab limit US$5.00).
+

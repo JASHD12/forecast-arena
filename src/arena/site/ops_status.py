@@ -32,6 +32,8 @@ LLM_FORECASTERS = (
     "agent_graph_skills",
     "agent_hybrid_skills",
     "agent_committee",
+    "llm_vision",
+    "agent_vision",
 )
 
 

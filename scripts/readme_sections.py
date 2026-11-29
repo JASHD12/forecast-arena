@@ -249,6 +249,8 @@ def lab() -> str:
         "committee of specialist agents over the A2A protocol, the two chart-reading "
         "forecasters, the recalibrated copy and the learned blend. Several missed their "
         "pre-registered rules or have no evaluation of their own yet; each page says which. The "
+        "batch of 2026-11-29 was sealed before the switch, so all of them except the skills "
+        "agent publish their first forecasts on 2026-11-30. The "
         "cascade router was **not built**: its pre-registered rule saved no paid calls (the "
         "routing card has the numbers). None of them enters the headline board. Details: "
         "[Lab page](https://jashd12.github.io/"

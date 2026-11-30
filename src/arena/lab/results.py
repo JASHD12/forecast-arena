@@ -42,6 +42,10 @@ class LabResult(BaseModel):
 #: Experiments that are planned and not yet run (shown as such, never with numbers).
 PLANNED: tuple[tuple[str, str], ...] = (
     (
+        "Serving an open model with vLLM against llama.cpp (CPU runner)",
+        "pre-registered 2026-12-01 (lab/prereg/vllm-serving-r1.md); runs from main after merge",
+    ),
+    (
         "Agreement of the LLM judge with human labels",
         "waits for 30 human labels; until then the judge scores are an uncalibrated ranking",
     ),

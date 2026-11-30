@@ -25,7 +25,7 @@ AGENT_LINES = re.findall(
 
 
 def test_every_experimental_agent_flag_is_switched_by_a_dry_run_only() -> None:
-    assert len(AGENT_LINES) == 9  # seven agents, agent_vision and llm_vision (T412, T413)
+    assert len(AGENT_LINES) == 10  # seven agents, agent_vision, llm_vision and agent_memory
     for var, expr in AGENT_LINES:
         fid = var.removeprefix("ARENA_").lower()
         # both dry-run switches sit inside the dry_run guard; the live value is the variable

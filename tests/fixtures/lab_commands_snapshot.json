@@ -23,6 +23,7 @@
   "judge-run",
   "judge-sheet",
   "lineage",
+  "memory-eval",
   "prompt-final",
   "prompt-score",
   "prompt-search",

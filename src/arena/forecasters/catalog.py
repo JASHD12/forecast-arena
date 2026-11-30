@@ -368,6 +368,25 @@ CATALOG: tuple[Entry, ...] = (
         ),
     ),
     Entry(
+        id="agent_memory",
+        name="AI agent with memory of its own record (experimental)",
+        kind="ai",
+        slot=23,
+        ai=True,
+        experimental=True,
+        flag="agent_memory",
+        display=21,
+        race=17,
+        info=(
+            (
+                "As agent_skills, plus recall_memory: how its own earlier forecasts of this kind "
+                "of question compared with how they resolved, and the closest earlier cases "
+                "(only questions resolved before now; experimental)"
+            ),
+            "daily sample",
+        ),
+    ),
+    Entry(
         id="sentiment",
         name="News-tone model for crypto (experimental, backtest only)",
         kind="ml",
@@ -504,6 +523,11 @@ STATUS: dict[str, tuple[str, str, str | None]] = {
         "retired",
         "retired by the owner: no gain over its text twin in the replay; earlier forecasts stay",
         "docs/lab/vision-charts-r1.md",
+    ),
+    "agent_memory": (
+        "built_off",
+        "built and tested; its pre-registered replay is the next step, then the owner decides",
+        "lab/prereg/agent-memory-r1.md",
     ),
     "sentiment": (
         "evaluated_off",

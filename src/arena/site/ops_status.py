@@ -34,6 +34,7 @@ LLM_FORECASTERS = (
     "agent_committee",
     "llm_vision",
     "agent_vision",
+    "agent_memory",
 )
 
 

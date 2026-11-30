@@ -59,6 +59,7 @@ AGENT_VARIANTS = (
     "agent_skills",
     "agent_committee",
     "agent_vision",
+    "agent_memory",
 )
 AGENT_REQUESTS_PER_QUESTION = 6  # up to 4 tool turns, the final answer and one repair
 #: The committee (T365): scout, two chair calls, skeptic, and one repair attempt each for the
@@ -199,8 +200,13 @@ def run(
     caps: EvalCaps | None = None,
     now_id: Callable[[], str] | None = None,
     ml_probs: Mapping[str, float] | None = None,
+    history: Sequence[GoldenItem] = (),
 ) -> dict[str, Any]:
-    """Evaluate every variant in `clients` on `items`; returns the JSON-ready result."""
+    """Evaluate every variant in `clients` on `items`; returns the JSON-ready result.
+
+    `history` is for `agent_memory` only: golden items outside the sample, whose outcomes the
+    memory may recall once they have resolved (before the forecast time of each question).
+    """
     caps = caps or EvalCaps()
     guard = BudgetGuard(
         Caps(caps.max_requests, caps.max_tokens, caps.max_output_tokens, 0), Usage()
@@ -232,16 +238,31 @@ def run(
                 from arena.agent.committee import AgentCommittee
 
                 f = AgentCommittee(traced, peers={"base_rate": peers["base_rate"]})
+            elif name == "agent_memory":
+                # Walk-forward (lab/prereg/agent-memory-r1.md): the memory starts with the
+                # outcomes of the golden questions outside the sample and gains each item of the
+                # sample, with the arm's own answer, as it is scored. Recall only returns
+                # cases whose answer arrived before the forecast time of the question asked.
+                from arena.agent.memory import AgentMemory
+
+                f = AgentMemory(traced, peers=peers, memory=memory_from_history(history))
             else:
                 f = cls[name](traced, peers=peers)
         else:
             f = VARIANTS[name](traced)
         f.max_output_tokens = caps.max_output_tokens
         versions[name] = f.version()
-        for it in items:
+        order = (
+            sorted(items, key=lambda i: (i.asof, i.question.question_id))
+            if name == "agent_memory"
+            else items
+        )
+        for it in order:
             with scope(name, it.question.question_id, f.prompt_version):
                 r = f.forecast(it.question, it.context, it.asof)
             qid = it.question.question_id
+            if name == "agent_memory":
+                f.memory.add(case_of(it, r.probability if isinstance(r, Forecast) else None))
             loaded = skills_loaded(getattr(f, "traces", {}).get(qid))
             rows.append(
                 {
@@ -257,6 +278,12 @@ def run(
                     **(
                         {"skills_loaded": loaded}
                         if "load_skill" in {t.name for t in getattr(f, "tools", ())}
+                        else {}
+                    ),
+                    # T420: how many times the model recalled its memory (H-M3 attribution rule)
+                    **(
+                        {"recalls": memory_recalls(getattr(f, "traces", {}).get(qid))}
+                        if "recall_memory" in {t.name for t in getattr(f, "tools", ())}
                         else {}
                     ),
                     # T414: how many charts the model asked for (H-V attribution rule)
@@ -284,10 +311,33 @@ def run(
     }
 
 
+def case_of(it: GoldenItem, probability: float | None) -> Any:
+    """The memory case of a scored golden item: its answer arrives at `resolve_after`."""
+    from arena.memory.store import Case
+
+    q = it.question
+    return Case(
+        q.question_id, q.domain, q.template, q.text, q.resolve_after, it.outcome, probability
+    )
+
+
+def memory_from_history(history: Sequence[GoldenItem]) -> Any:
+    """A memory holding the outcomes (no own answers) of golden items outside the sample."""
+    from arena.memory.store import TrackRecordMemory
+
+    return TrackRecordMemory(case_of(i, None) for i in history)
+
+
 def skills_loaded(trace: Mapping[str, Any] | None) -> list[str]:
     """The skill names a question's agent loaded (from its compact trace; names only)."""
     calls = (trace or {}).get("tool_calls", [])
     return [str(c["args"]["name"]) for c in calls if c.get("tool") == "load_skill" and c.get("ok")]
+
+
+def memory_recalls(trace: Mapping[str, Any] | None) -> int:
+    """How many `recall_memory` calls of a question's agent succeeded (from its compact trace)."""
+    calls = (trace or {}).get("tool_calls", [])
+    return sum(1 for c in calls if c.get("tool") == "recall_memory" and c.get("ok"))
 
 
 def charts_requested(trace: Mapping[str, Any] | None) -> int:

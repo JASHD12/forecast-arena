@@ -95,6 +95,8 @@ class Settings(BaseModel):
     llm_vision: bool = False
     #: T413: run `agent_vision`, `agent` plus a `get_chart` tool returning an image (experimental).
     agent_vision: bool = False
+    #: T420: run `agent_memory`, `agent_skills` plus a recall of its own track record.
+    agent_memory: bool = False
     #: T293: run `bandit_hedge`, online learning of which forecaster to trust (peers only).
     bandit: bool = False
     #: T373: archive GDELT news-tone aggregates in the crypto morning context (SPEC 7.6); the

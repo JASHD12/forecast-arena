@@ -59,6 +59,7 @@ LLM_FORECASTERS = frozenset(
         "agent_committee",
         "llm_vision",
         "agent_vision",
+        "agent_memory",
     }
 )
 INCIDENT_LABEL = "incident"

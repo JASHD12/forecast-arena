@@ -160,6 +160,10 @@ def _lab_bullets() -> list[str]:
     td = lab_pair("tier-d-crypto-currencies", "agent_analyst (crypto)", "ml (crypto)")
     v1 = lab_pair("vision-charts-r1", "llm_vision (all)", "llm_context (all)")
     v2 = lab_pair("vision-charts-r1", "agent_vision (all)", "agent (all)")
+    mem = lab_pair("agent-memory-r1", "agent_memory (all)", "agent_skills (all)")
+    recall = json.loads(
+        (ROOT / "evals/results/lab-agent-memory-r1.json").read_text(encoding="utf-8")
+    )["metrics"]["agent_memory / recall"]["share_recalled"]
     agents_bullet = (
         "- **Agent experiments, pre-registered, negative results published:** an LLM that starts "
         "from the classical model's forecast and changes it only for evidence "
@@ -172,8 +176,11 @@ def _lab_bullets() -> list[str]:
         f"the skills agent on {cm['n']} questions) did not meet their pre-registered rules "
         "(intervals include zero); letting a model see a chart of the same data did not help "
         f"either ({iv(v1)} for the text-plus-chart model, {iv(v2)} for the agent with a chart "
-        f"tool, {v1['n']} questions); all of them run live by the owner's decision, outside the "
-        "headline board."
+        f"tool, {v1['n']} questions), and an agent with a memory of its own track record did not "
+        f"beat the same agent without it ({iv(mem)}, {mem['n']} questions; it called the memory "
+        f"tool on {100 * recall:.1f}% of the questions where the rule counted, so nothing is "
+        "credited to it). Four of these experiments were retired for cost on 2026-11-30; the "
+        "others run live by the owner's decision, outside the headline board."
     )
     return [
         agents_bullet,

@@ -50,10 +50,31 @@ def test_case_results_copy_the_measured_results() -> None:
     s = {"diff": 0.0035, "lo": -0.0005, "hi": 0.0077, "n": 1000, "split": "bigmove", "b": "ml"}
     out = case_results([_lab("agent-committee-r2", [p], m), _lab("sentiment", [s])])
     assert out["committee"]["cost_ratio"] == 2.0 and out["sentiment"]["n"] == 1000
-    assert case_results([]) == {"committee": None, "sentiment": None, "analyst": None}
+    assert case_results([]) == {
+        "committee": None,
+        "sentiment": None,
+        "analyst": None,
+        "memory": None,
+    }
     a = {"a": "agent_analyst", "b": "ml", "diff": -0.0095, "lo": -0.0168, "hi": -0.0025, "n": 90}
     got = case_results([_lab("analyst-and-calibration", [a])])
     assert got["analyst"] == {"diff": -0.0095, "lo": -0.0168, "hi": -0.0025, "n": 90}
+    mem = {
+        "a": "agent_memory (all)",
+        "b": "agent_skills (all)",
+        "diff": 0.0029,
+        "lo": -0.0037,
+        "hi": 0.0092,
+        "n": 330,
+    }
+    lab = _lab("agent-memory-r1", [mem], {"agent_memory / recall": {"share_recalled": 0.0076}})
+    assert case_results([lab])["memory"] == {
+        "diff": 0.0029,
+        "lo": -0.0037,
+        "hi": 0.0092,
+        "n": 330,
+        "recall_pct": 0.8,
+    }
 
 
 def test_the_site_has_the_case_study_german_cards_and_the_skills_table_on_the_stack_page() -> None:

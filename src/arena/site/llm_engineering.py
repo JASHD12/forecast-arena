@@ -297,6 +297,28 @@ def _replay_rows(res: Path) -> list[dict[str, Any]]:
                 "decision": "A replay result alone launches or switches off nothing; the live comparison decides.",
             }
         )
+    vl = res / "lab-vllm-serving-r1.json"
+    if vl.is_file():
+        from arena.lab import vllm_bench as vb
+
+        r = LabResult.model_validate(json.loads(vl.read_text(encoding="utf-8")))
+        rules = " ".join(
+            f"{v['rule']}: {'met' if v['passed'] else 'not met'}." for v in vb.verdicts(r)
+        )
+        top = r.metrics[f"vllm / c{max(vb.LEVELS)}"]
+        base = r.metrics["llama / c1"]
+        out.append(
+            {
+                "key": "vllm-serving-r1",
+                "title": "Serving an open model with vLLM against llama.cpp (CPU runner)",
+                "result": (
+                    f"{top['req_per_s']} requests per second at {max(vb.LEVELS)} concurrent requests "
+                    f"against {base['req_per_s']} for llama.cpp one at a time. {rules}"
+                ),
+                "cost": r.cost_usd,
+                "decision": "A benchmark alone changes nothing: the live open models stay on llama.cpp.",
+            }
+        )
     return out
 
 

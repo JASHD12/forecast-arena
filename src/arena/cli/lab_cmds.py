@@ -351,6 +351,7 @@ def lab_memory_eval(
 @click.option("--out", type=click.Path(path_type=Path), default=None)
 def lab_vllm_bench(golden: Path, limit: int, out: Path | None) -> None:
     """Serving benchmark: vLLM against llama.cpp on the same questions (vllm-serving-r1)."""
+    import functools
     import importlib.metadata as md
     import os
 
@@ -360,7 +361,7 @@ def lab_vllm_bench(golden: Path, limit: int, out: Path | None) -> None:
     from arena.forecasters.llm import LLMContext, LLMLocal
     from arena.lab import vllm_bench as vb
     from arena.llm import local
-    from arena.llm.openai_compatible import OpenAICompatibleLLM
+    from arena.llm.openai_compatible import OpenAICompatibleLLM, urllib_post
     from arena.llm.vllm_server import MODEL, REVISION, VllmServer
 
     settings = Settings.from_env(os.environ)
@@ -373,7 +374,14 @@ def lab_vllm_bench(golden: Path, limit: int, out: Path | None) -> None:
     click.echo(f"llama / c1: {cells['llama'][1]}")
     del llama
     with VllmServer() as server:
-        client = OpenAICompatibleLLM(MODEL, "none", server.base_url)
+        # CPU serving is slow: a request may take minutes, so the default 60 s timeout would fail it
+        client = OpenAICompatibleLLM(
+            MODEL,
+            "none",
+            server.base_url,
+            post=functools.partial(urllib_post, timeout=1800.0),
+            retries=0,
+        )
         vb.measure(client, items[:2], 1, make_forecaster=LLMContext)  # warm-up, not recorded
         for level in vb.LEVELS:
             cells["vllm"][level] = vb.measure(client, items, level, make_forecaster=LLMContext)

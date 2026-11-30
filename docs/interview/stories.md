@@ -60,3 +60,27 @@ arm beat the base rate (Tier D). These are replays on one model and one regime, 
 comparison after 30 official days decides. **Differently.** I would have pre-registered the topics together from the start instead of running
 electricity first, because the answer depends on the topic and a single-topic result invites over-reading.
 
+
+## 7. The memory that the agent never used
+
+**Situation.** I wanted an agent with a memory of its own track record, to show agent engineering beyond prompts and tools, without risking leakage.
+**Task.** Build it so a gain could be credited to the memory and nowhere else. **Action.** I built `agent_memory`: `agent_skills` plus a `recall_memory`
+tool that returns a calibration card of its own earlier forecasts and the closest earlier cases. The memory is written by code, not by a model, so it
+cannot hold hindsight, and a recall returns only cases whose answer arrived before the forecast time (a unit test plants a future case). I
+pre-registered four rules, one of them an attribution rule: the tool had to be used on at least half of the questions, or no gain would count. A first
+paid run was cut off when the provider's own usage limit was reached; I recorded it as a non-result, wrote down that it would be repeated unchanged, and
+repeated it after the limit was reset. **Result.** The memory did not beat `agent_skills` (+0.0029 [-0.0037, +0.0092], 330 questions, the rule needed the
+whole interval below zero). The agent called the tool on 3 of 330 questions, so the attribution rule failed and nothing is credited to the memory; it
+mostly compared `agent_skills` with itself. **Differently.** I would test the tool call itself first (does the model call a tool it is only offered?)
+before spending on the comparison, and try putting the calibration card directly in the prompt as a new pre-registered version.
+
+## 8. Serving an open model with vLLM, and the benchmark that failed three ways first
+
+**Situation.** The live open models run on llama.cpp on a CPU runner, one question at a time, and I wanted to know whether a production-style inference server (vLLM) would serve them better.
+**Task.** Answer that without a GPU, without spend and without touching the live record. **Action.** I wrote the benchmark and its rules before running it: the same
+prompts and questions on both setups, vLLM at 1, 4 and 16 concurrent requests, four hypotheses. The first two runs failed before measuring anything (the
+documented wheel URL returned 404, then the server binary was not on the PATH); I fixed each, recorded it, and capped myself at three attempts. **Result.**
+The third run met three of the four rules: at 16 concurrent requests vLLM answered several times more requests per second than the live setup, both answered
+every question, and its answers were not worse; the cold-start rule was missed by a hair. At one request at a time it was about even, so the gain comes
+from batching, which the live job does not do. Nothing changed live. **Differently.** I would run the cheap checks (install, start, one request) in a
+five-minute smoke job before the 40-minute benchmark, so the setup failures cost minutes instead of attempts.

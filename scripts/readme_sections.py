@@ -160,6 +160,10 @@ def _lab_bullets() -> list[str]:
     td = lab_pair("tier-d-crypto-currencies", "agent_analyst (crypto)", "ml (crypto)")
     v1 = lab_pair("vision-charts-r1", "llm_vision (all)", "llm_context (all)")
     v2 = lab_pair("vision-charts-r1", "agent_vision (all)", "agent (all)")
+    mem = lab_pair("agent-memory-r1", "agent_memory (all)", "agent_skills (all)")
+    recall = json.loads(
+        (ROOT / "evals/results/lab-agent-memory-r1.json").read_text(encoding="utf-8")
+    )["metrics"]["agent_memory / recall"]["share_recalled"]
     agents_bullet = (
         "- **Agent experiments, pre-registered, negative results published:** an LLM that starts "
         "from the classical model's forecast and changes it only for evidence "
@@ -172,9 +176,22 @@ def _lab_bullets() -> list[str]:
         f"the skills agent on {cm['n']} questions) did not meet their pre-registered rules "
         "(intervals include zero); letting a model see a chart of the same data did not help "
         f"either ({iv(v1)} for the text-plus-chart model, {iv(v2)} for the agent with a chart "
-        f"tool, {v1['n']} questions); all of them run live by the owner's decision, outside the "
-        "headline board."
+        f"tool, {v1['n']} questions), and an agent with a memory of its own track record did not "
+        f"beat the same agent without it ({iv(mem)}, {mem['n']} questions; it called the memory "
+        f"tool on {100 * recall:.1f}% of the questions where the rule counted, so nothing is "
+        "credited to it). Four of these experiments were retired for cost on 2026-11-30; the "
+        "others run live by the owner's decision, outside the headline board."
     )
+    vlm = json.loads((ROOT / "evals/results/lab-vllm-serving-r1.json").read_text(encoding="utf-8"))[
+        "metrics"
+    ]
+    vl = {
+        "top": 16,
+        "top_rps": vlm["vllm / c16"]["req_per_s"],
+        "base_rps": vlm["llama / c1"]["req_per_s"],
+        "ratio": vlm["vllm / c16"]["req_per_s"] / vlm["llama / c1"]["req_per_s"],
+        "start": vlm["vllm / startup"]["seconds"],
+    }
     return [
         agents_bullet,
         "- **LLM fine-tuning, measured honestly:** a QLoRA fine-tune of Qwen2.5-1.5B on replayed "
@@ -201,6 +218,12 @@ def _lab_bullets() -> list[str]:
         "REST endpoint; a cited, offline docs assistant answers "
         f"{dm['hit_pct']:.0f}% of a hand-written question set and refuses "
         f"{dm['correct_refusal_pct']:.0f}% of the out-of-scope ones.",
+        "- **Serving an open model, benchmarked:** vLLM (continuous batching, OpenAI-compatible "
+        f"API) at {vl['top']} concurrent requests answered {vl['ratio']:.1f} times as many "
+        f"requests per second as the live llama.cpp setup on the same CPU runner "
+        f"({vl['top_rps']} against {vl['base_rps']}), about as fast at one request at a time; "
+        f"its cold start was {vl['start']:.0f} s against a pre-registered limit of 120 s (not "
+        "met by a hair). Evaluation only: the live open models stay on llama.cpp.",
     ]
 
 

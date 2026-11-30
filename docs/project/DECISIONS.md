@@ -1697,3 +1697,10 @@ and evidence requirements. Do not backfill historical ML forecasts.
 - Rejected: replacing llama.cpp in the live job (runtime risk, a heavy dependency, and no GPU to justify it); a GPU run (needs the owner's account and spend, S2: possible later as a HUMAN_TODO with a notebook); LoRA serving (not stated for the CPU backend).
 - Limits stated: one CPU runner, 24 questions, bf16 against Q4_K_M, llama.cpp measured sequentially as the live job runs it.
 
+## 2026-12-01 · T428 · vLLM serving result (vllm-serving-r1): faster at concurrency, cold start 120 s; llama.cpp stays live
+
+- Date: 2026-12-01. Run 46493845766 (free; no secret, no API call). Card `docs/lab/vllm-serving-r1.md`, result `evals/results/lab-vllm-serving-r1.json`. The first two attempts failed in the install and start steps before any vLLM measurement (wheel URL 404, `vllm` not on PATH); fixes were operational (wheel index, executable path, model pre-download, request and job timeouts), and the pre-registration text changed only in its cost line (job timeout 150 minutes). No threshold or rule changed.
+- Result (24 questions, one 4-vCPU CPU runner): H-S1 met (vLLM at 16 concurrent requests answered 8.85 times as many requests per second as llama.cpp one at a time: 0.3123 against 0.0353); H-S2 met (24 of 24 answered on both); H-S3 **not met** (cold start stored as 120.0 s, rule under 120 s, a hair over; the stored value is rounded to 0.1 s); H-S4 met (Brier 0.2321 against 0.2498, descriptive: bf16 against Q4_K_M).
+- Reading: at one request at a time vLLM was about as fast as llama.cpp (0.0385 against 0.0353 requests per second); the gain comes from batching concurrent requests, which the live job does not do (one question at a time per forecaster). Latency per request rises with concurrency (median 41 s at 16 against 27 s at one).
+- Decision: nothing changes live (I8): `llm_local` and `llm_local_ft` stay on llama.cpp. A serving change would need a design where several questions are answered at once, a new pre-registration and the owner's OK.
+

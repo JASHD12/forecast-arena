@@ -403,7 +403,12 @@ def role_cards(
 def case_results(lab_results: Sequence[Any]) -> dict[str, dict[str, Any] | None]:
     """The measured results of the case study, copied from committed lab results (I5)."""
     by = {r.experiment: r for r in lab_results}
-    out: dict[str, dict[str, Any] | None] = {"committee": None, "sentiment": None, "analyst": None}
+    out: dict[str, dict[str, Any] | None] = {
+        "committee": None,
+        "sentiment": None,
+        "analyst": None,
+        "memory": None,
+    }
     a = by.get("analyst-and-calibration")
     if a is not None:
         p = next((x for x in a.paired if (x["a"], x["b"]) == ("agent_analyst", "ml")), None)
@@ -418,6 +423,22 @@ def case_results(lab_results: Sequence[Any]) -> dict[str, dict[str, Any] | None]
             / m["agent_skills / eval"]["cost_usd_per_1k"]
         )
         out["committee"] = {**{k: p[k] for k in ("diff", "lo", "hi", "n")}, "cost_ratio": cost}
+    m = by.get("agent-memory-r1")
+    if m is not None:
+        p = next(
+            (
+                x
+                for x in m.paired
+                if (x["a"], x["b"]) == ("agent_memory (all)", "agent_skills (all)")
+            ),
+            None,
+        )
+        recall = m.metrics.get("agent_memory / recall")
+        if p is not None and recall is not None:
+            out["memory"] = {
+                **{k: p[k] for k in ("diff", "lo", "hi", "n")},
+                "recall_pct": round(100 * float(recall["share_recalled"] or 0), 1),
+            }
     s = by.get("sentiment")
     if s is not None:
         p = next((x for x in s.paired if x["split"] == "bigmove" and x["b"] == "ml"), None)

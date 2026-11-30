@@ -39,3 +39,4 @@ _site_e2e/
 coverage.xml
 junit.xml
 .venv-cloud/
+_site_e2e.building/

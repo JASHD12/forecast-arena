@@ -981,6 +981,18 @@ Source: `evals/results/lab-retrieval-hybrid.json`; card `docs/lab/retrieval-hybr
 | hybrid_rerank | 143 | 0.5557 | 0.7425 | 0.3762 | 382.68 |
 | hybrid_rrf | 143 | 0.3464 | 0.6656 | 0.2196 | 59.86 |
 
+### Serving an open model with vLLM against llama.cpp (CPU runner)
+
+Source: `evals/results/lab-vllm-serving-r1.json`; card `docs/lab/vllm-serving-r1.md`
+
+| Arm | Questions | Brier |
+|---|---|---|
+| llama / c1 | 24 | 0.2498 |
+| vllm / c1 | 24 | 0.2321 |
+| vllm / c16 | 24 | 0.2321 |
+| vllm / c4 | 24 | 0.2321 |
+| vllm / startup | - | - |
+
 ### Stacking with a scikit-learn Pipeline on pandas DataFrames
 
 Source: `evals/results/lab-stacking.json`; card `docs/lab/stacking.md`

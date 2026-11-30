@@ -182,6 +182,16 @@ def _lab_bullets() -> list[str]:
         "credited to it). Four of these experiments were retired for cost on 2026-11-30; the "
         "others run live by the owner's decision, outside the headline board."
     )
+    vlm = json.loads((ROOT / "evals/results/lab-vllm-serving-r1.json").read_text(encoding="utf-8"))[
+        "metrics"
+    ]
+    vl = {
+        "top": 16,
+        "top_rps": vlm["vllm / c16"]["req_per_s"],
+        "base_rps": vlm["llama / c1"]["req_per_s"],
+        "ratio": vlm["vllm / c16"]["req_per_s"] / vlm["llama / c1"]["req_per_s"],
+        "start": vlm["vllm / startup"]["seconds"],
+    }
     return [
         agents_bullet,
         "- **LLM fine-tuning, measured honestly:** a QLoRA fine-tune of Qwen2.5-1.5B on replayed "
@@ -208,6 +218,12 @@ def _lab_bullets() -> list[str]:
         "REST endpoint; a cited, offline docs assistant answers "
         f"{dm['hit_pct']:.0f}% of a hand-written question set and refuses "
         f"{dm['correct_refusal_pct']:.0f}% of the out-of-scope ones.",
+        "- **Serving an open model, benchmarked:** vLLM (continuous batching, OpenAI-compatible "
+        f"API) at {vl['top']} concurrent requests answered {vl['ratio']:.1f} times as many "
+        f"requests per second as the live llama.cpp setup on the same CPU runner "
+        f"({vl['top_rps']} against {vl['base_rps']}), about as fast at one request at a time; "
+        f"its cold start was {vl['start']:.0f} s against a pre-registered limit of 120 s (not "
+        "met by a hair). Evaluation only: the live open models stay on llama.cpp.",
     ]
 
 

@@ -1688,3 +1688,12 @@ and evidence requirements. Do not backfill historical ML forecasts.
 - Reading: the experiment mostly compared agent_skills with itself. The model preferred loading skills (it loaded one on 196 of 330 answers) and almost never used a tool it was merely offered, even with an instruction to call it once early. This is a tool-use result, not evidence about whether a memory of the agent's own record could help.
 - Decision: nothing launches and nothing changes (I8). `agent_memory` stays off (status "evaluated, off"). The pre-registration allows one run; a `memory-r2` would need a new pre-registration and the owner's OK. Proposal for the owner (not built): put the calibration card into the prompt (no tool call needed), keeping the same code-built memory and the same as-of filter, and test it the same way.
 
+## 2026-12-01 · T424-T428 · vLLM as an evaluation-only serving benchmark (owner request)
+
+- Date: 2026-12-01.
+- Context: the owner asked to add vLLM to raise the project's impact on hiring managers. The live open models run on llama.cpp on the runner CPU. GitHub runners have no GPU; vLLM has an x86 CPU backend (SOURCES).
+- Decision (owner chose "CPU serving benchmark in CI" and "evaluation only"): vLLM is a lab component, not a live forecaster. `arena.llm.vllm_server.VllmServer` starts `vllm serve` inside a job and always stops it (S9); `arena lab vllm-bench` runs the same `llm_context` prompts on the live llama.cpp setup and on vLLM (1, 4, 16 concurrent requests) and writes a labelled `LabResult`; the manual workflow `vllm-bench.yml` runs it (no secret, no cost). Pre-registered in `lab/prereg/vllm-serving-r1.md` before any run (H-S1 to H-S4).
+- New dependency: `vllm` 0.34.0 (Apache-2.0), pinned in `requirements/vllm.txt`, installed only in that workflow, never in `make setup` or `make check`; unit tests use fake processes and clients, so nothing imports vLLM in CI.
+- Rejected: replacing llama.cpp in the live job (runtime risk, a heavy dependency, and no GPU to justify it); a GPU run (needs the owner's account and spend, S2: possible later as a HUMAN_TODO with a notebook); LoRA serving (not stated for the CPU backend).
+- Limits stated: one CPU runner, 24 questions, bf16 against Q4_K_M, llama.cpp measured sequentially as the live job runs it.
+

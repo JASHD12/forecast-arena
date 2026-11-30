@@ -1,0 +1,6 @@
+# vLLM serving benchmark (T425-T427, vllm-serving-r1): installed only by .github/workflows/vllm-bench.yml,
+# never by `make setup` or `make check`. The x86 CPU build is a GitHub release asset, not a PyPI wheel
+# (docs.vllm.ai CPU installation page, read 2026-12-01); the file name follows that page and is confirmed by
+# the first workflow run. Apache-2.0.
+--extra-index-url https://download.pytorch.org/whl/cpu
+vllm @ https://github.com/vllm-project/vllm/releases/download/v0.34.0/vllm-0.34.0+cpu-cp38-abi3-manylinux_2_34_x86_64.whl

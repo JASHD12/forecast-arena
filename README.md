@@ -122,6 +122,7 @@ Each technique is tried against the project's baselines on questions it never sa
 | agent_committee r3: working repairs, topic guidance for the chair, a skeptic that sees the data | evaluated (not a live score) | [None](None) |
 | agent_quant r2: a better reference estimate and a prompt that may move away from it | evaluated (not a live score) | [None](None) |
 | agent_skills r2: topic-only skills index and skill text matching the new estimate | evaluated (not a live score) | [None](None) |
+| Serving an open model with vLLM against llama.cpp (CPU runner) | pre-registered 2026-12-01 (lab/prereg/vllm-serving-r1.md); the benchmark workflow runs from main after merge | - |
 | Agreement of the LLM judge with human labels | waits for 30 human labels; until then the judge scores are an uncalibrated ranking | - |
 | Cost routing with the simpler ml-first rule on fresh days | pre-registered 2026-11-23 (lab/prereg/routing-ml-only.md); evaluated after 2026-12-24 | - |
 | In-browser model tier for Ask the Arena: real-browser test | built and opt-in; tested with a fake engine only, a real-browser test is still open | - |

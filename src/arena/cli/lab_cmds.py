@@ -341,6 +341,60 @@ def lab_memory_eval(
         click.echo(f"{v['rule']}: {state} - {v['text']}")
 
 
+@lab.command("vllm-bench")
+@click.option(
+    "--golden",
+    type=click.Path(exists=True, path_type=Path),
+    default=Path("evals/golden/power-2026-11a.jsonl"),
+)
+@click.option("--limit", type=int, default=24, show_default=True)
+@click.option("--out", type=click.Path(path_type=Path), default=None)
+def lab_vllm_bench(golden: Path, limit: int, out: Path | None) -> None:
+    """Serving benchmark: vLLM against llama.cpp on the same questions (vllm-serving-r1)."""
+    import importlib.metadata as md
+    import os
+
+    from arena.config import Settings
+    from arena.evals.golden import load
+    from arena.evals.run import sample
+    from arena.forecasters.llm import LLMContext, LLMLocal
+    from arena.lab import vllm_bench as vb
+    from arena.llm import local
+    from arena.llm.openai_compatible import OpenAICompatibleLLM
+    from arena.llm.vllm_server import MODEL, REVISION, VllmServer
+
+    settings = Settings.from_env(os.environ)
+    items, sha = load(golden)
+    items = sample(items, limit)
+    cells: dict[str, dict[int, dict[str, float | int | None]]] = {"llama": {}, "vllm": {}}
+    # llama.cpp first, one request at a time as in the live job; freed before the server starts
+    llama = local.LlamaCppLLM(local.llama_backend(local.model_path(settings.models_dir / "gguf")))
+    cells["llama"][1] = vb.measure(llama, items, 1, make_forecaster=LLMLocal)
+    click.echo(f"llama / c1: {cells['llama'][1]}")
+    del llama
+    with VllmServer() as server:
+        client = OpenAICompatibleLLM(MODEL, "none", server.base_url)
+        vb.measure(client, items[:2], 1, make_forecaster=LLMContext)  # warm-up, not recorded
+        for level in vb.LEVELS:
+            cells["vllm"][level] = vb.measure(client, items, level, make_forecaster=LLMContext)
+            click.echo(f"vllm / c{level}: {cells['vllm'][level]}")
+        startup = server.startup_seconds
+    versions = {
+        "vllm": md.version("vllm"),
+        "llama-cpp-python": md.version("llama-cpp-python"),
+        "vllm model": f"{MODEL}@{REVISION[:7]}",
+        "llama model": local.MODEL_ID,
+    }
+    r = vb.build(
+        cells, startup_seconds=startup, golden=golden.name, golden_sha256=sha, versions=versions
+    )
+    path = out or Path("evals/results/lab-vllm-serving-r1.json")
+    path.write_text(r.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    click.echo(f"wrote {path}")
+    for v in vb.verdicts(r):
+        click.echo(f"{v['rule']}: {'PASS' if v['passed'] else 'NOT MET'} - {v['text']}")
+
+
 @lab.command("agent-eval")
 @click.argument("eval_run", type=click.Path(exists=True, path_type=Path))
 @click.option(

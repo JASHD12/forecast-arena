@@ -37,7 +37,8 @@
   "tier-c-eval",
   "tier-d-eval",
   "vectordb",
-  "vision-eval"
+  "vision-eval",
+  "vllm-bench"
  ],
  "groups": {
   "dataset": [

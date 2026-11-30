@@ -1672,3 +1672,11 @@ and evidence requirements. Do not backfill historical ML forecasts.
 - I8 reading: the memory grows as questions resolve, but the algorithm, constants and prompt are frozen under `memory-r1` and versioned, like `similar_past_questions` and `bandit_hedge`; this is a designed learning mechanism, not tuning on a specific live result.
 - Rejected: an LLM that writes lessons after each resolution (Reflexion-style): a paid call per resolved question, and the lessons can carry hindsight; kept as a possible `memory-r2` after r1 is read. A vector store of memories: `similar_past_questions` already covers retrieval and the memory is small.
 - New component, no new dependency. Lab limit raised from US$5.00 to US$6.50 by the owner (US$4.06 spent) for one run of about US$1.1 (US$1.6 at the caps), dispatched from `main` with the owner's OK.
+
+## 2026-11-30 · T422b · The first agent-memory run was cut off by the provider's account limit; it is repeated unchanged
+
+- Date: 2026-11-30.
+- What happened: the three runs (46451031246, 46451037410, 46451043731) finished "successfully" as jobs, but the Anthropic account's own API usage limit was reached during them (every failed call says: "You have reached your specified API usage limits. You will regain access on 2026-12-01 at 00:00 UTC"). `agent` answered all 330 questions; `agent_skills` answered 63; `agent_memory` answered none (each unanswered question is a recorded `error` skip, I6). About US$0.31 was spent (LAB_BUDGET).
+- Decision: no result is built or published from these runs; the arms are not comparable (different question sets answered) and the cause is infrastructure, not data. `lab/prereg/agent-memory-r1.md` says "one run, once"; a run invalidated before it produced data for the arm under test, by an external limit, is repeated **unchanged** (same sets, arms, seeds, caps, code) once access is back, and this entry is written before the repeat. Nothing is tuned between the attempts (I8).
+- Cost: total US$4.37 after the attempt; the repeat is about US$1.1 (US$1.6 at the caps), inside the approved US$6.50 limit.
+- Note for the owner: the provider-side limit is separate from the arena's own caps; it is set in the Anthropic console, and the daily forecasts share it with lab runs (HUMAN_TODO H58).

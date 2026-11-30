@@ -58,7 +58,8 @@ def chunk_markdown(path: str, text: str) -> list[Chunk]:
             piece, body = body[:MAX_CHARS], body[MAX_CHARS:]
             if body and "\n" in piece:  # cut at the last paragraph or line break
                 cut = piece.rfind("\n")
-                piece, body = piece[:cut], piece[cut:] + body
+                if cut > 0:  # a break at position 0 would make no progress (endless loop)
+                    piece, body = piece[:cut], piece[cut:] + body
             if piece.strip():
                 out.append(Chunk(f"{path}#{len(out) + 1}", path, heading, piece.strip()))
 

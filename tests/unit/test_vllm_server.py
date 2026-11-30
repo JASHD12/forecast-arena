@@ -50,7 +50,7 @@ def make(proc, healthy, timeout=600.0):
 
 def test_the_command_serves_the_pinned_model_in_bf16_on_localhost():
     argv = command()
-    assert argv[:3] == ["vllm", "serve", MODEL] and "bfloat16" in argv
+    assert argv[1:3] == ["serve", MODEL] and argv[0].endswith("vllm") and "bfloat16" in argv
     assert argv[argv.index("--revision") + 1] == "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
     assert argv[argv.index("--port") + 1] == "8000" and "--max-model-len" in argv
 

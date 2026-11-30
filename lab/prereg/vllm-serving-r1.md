@@ -42,4 +42,4 @@ published with the result file, negative ones included.
 
 ## Cost
 
-None: no paid API, no account. Runner minutes only (timeout 60 minutes).
+None: no paid API, no account. Runner minutes only (job timeout 150 minutes; set from 60 after the first attempts showed that llama.cpp alone needs about 15 minutes for the 24 questions on the 4-vCPU runner; no vLLM result had been seen).

@@ -11,10 +11,12 @@ from __future__ import annotations
 
 import os
 import subprocess
+import sys
 import time as _time
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping, Sequence
+from pathlib import Path
 from types import TracebackType
 from typing import Any
 
@@ -28,10 +30,16 @@ class VllmStartError(RuntimeError):
     """The server did not become healthy (it exited, or the deadline passed)."""
 
 
+def executable() -> str:
+    """The `vllm` script of this Python environment (a venv is usually not on PATH), else `vllm`."""
+    sibling = Path(sys.executable).with_name("vllm")
+    return str(sibling) if sibling.exists() else "vllm"
+
+
 def command(model: str = MODEL, port: int = PORT, max_model_len: int = MAX_MODEL_LEN) -> list[str]:
     """The `vllm serve` command line: bf16 (the CPU backend's recommended dtype)."""
     return [
-        "vllm",
+        executable(),
         "serve",
         model,
         "--revision",

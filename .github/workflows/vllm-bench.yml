@@ -16,7 +16,7 @@ permissions:
 jobs:
   bench:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150  # CPU serving is slow: llama.cpp alone took 15 minutes for 24 questions in the first full run
     steps:
       - uses: actions/checkout@v7
         with:
@@ -40,8 +40,12 @@ jobs:
         run: |
           lscpu | grep -E "Model name|^CPU\(s\)|Flags" | cut -c1-200
           .venv/bin/vllm serve --help=all 2>&1 | grep -E -- "--(dtype|port|max-model-len|revision)" | head
+      - name: Download the vLLM model once (so the cold start excludes the download)
+        run: |
+          .venv/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download('Qwen/Qwen2.5-1.5B-Instruct', revision='989aa7980e4cf806f80c7fef2b1adb7bc71aa306')"
       - name: Run the benchmark
         run: |
+          export PATH="$PWD/.venv/bin:$PATH"
           TC=$(find /usr/lib -name 'libtcmalloc_minimal.so.4' | head -1)
           IOMP=$(find .venv -name 'libiomp5.so' | head -1)
           export LD_PRELOAD="$TC:$IOMP"

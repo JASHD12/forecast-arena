@@ -43,7 +43,7 @@ class LabResult(BaseModel):
 PLANNED: tuple[tuple[str, str], ...] = (
     (
         "Serving an open model with vLLM against llama.cpp (CPU runner)",
-        "pre-registered 2026-12-01 (lab/prereg/vllm-serving-r1.md); the benchmark workflow runs from main after merge",
+        "pre-registered 2026-12-01 (lab/prereg/vllm-serving-r1.md); runs from main after merge",
     ),
     (
         "Agreement of the LLM judge with human labels",

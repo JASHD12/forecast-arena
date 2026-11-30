@@ -182,6 +182,7 @@ def eval_ml_probs(obj: Ctx, golden: Path, out: Path) -> None:
             "agent_skills",
             "agent_committee",
             "agent_vision",
+            "agent_memory",
             "llm_context_sc5",
             "llm_vision",
             "llm_vision_only",
@@ -246,10 +247,13 @@ def eval_run(
             click.echo("refused: the ml probabilities were built for another golden set", err=True)
             sys.exit(2)
         probs = {k: float(v) for k, v in doc["probabilities"].items()}
+    everything = items
     if per_topic is not None:
         items = sample_per_topic(items, per_topic, only=None if probs is None else set(probs))
     else:
         items = sample(items, limit)
+    chosen = {i.question.question_id for i in items}
+    history = [i for i in everything if i.question.question_id not in chosen]
     if "agent_analyst" in variants and probs is None:
         click.echo("refused: agent_analyst needs --ml-probs (replayed ml probabilities)", err=True)
         sys.exit(2)
@@ -289,7 +293,7 @@ def eval_run(
                 COMMITTEE_REQUESTS_PER_QUESTION
                 if v == "agent_committee"
                 else AGENT_REQUESTS_PER_QUESTION
-                + (2 if v == "agent_skills" else 0)  # + skill loads
+                + (2 if v in ("agent_skills", "agent_memory") else 0)  # + skill loads
                 if v in AGENT_VARIANTS
                 else 2 * SC_K
                 if v.endswith("_sc5")
@@ -301,7 +305,14 @@ def eval_run(
         max_output_tokens=obj.settings.llm_max_output_tokens,
     )
     res = run(
-        items, clients, obj.clock, golden=golden.name, golden_sha256=sha, caps=caps, ml_probs=probs
+        items,
+        clients,
+        obj.clock,
+        golden=golden.name,
+        golden_sha256=sha,
+        caps=caps,
+        ml_probs=probs,
+        history=history,
     )
     if fake:
         res["run_id"] = "fake-" + res["run_id"]

@@ -18,7 +18,7 @@ on:
           - replay-crypto-markets-history.jsonl
         default: power-2026-10.jsonl
       variants:
-        description: "T355: comma-separated variants that replace the default list (llm_plain, llm_context, agent, agent_quant, agent_analyst, agent_skills, agent_committee, agent_vision, llm_vision, llm_vision_only); empty keeps the boolean inputs below"
+        description: "T355: comma-separated variants that replace the default list (llm_plain, llm_context, agent, agent_quant, agent_analyst, agent_skills, agent_committee, agent_vision, agent_memory, llm_vision, llm_vision_only); empty keeps the boolean inputs below"
         default: ""
       limit:
         description: "Golden questions to sample (stratified, seeded); ignored when per_topic is set"
@@ -123,7 +123,7 @@ jobs:
           esac
           if [ -n "$VARIANTS" ]; then
             # T355: an explicit list replaces the defaults; only known names are accepted
-            if ! printf '%s' "$VARIANTS" | grep -Eq '^(llm_plain|llm_context|agent|agent_quant|agent_analyst|agent_skills|agent_committee|agent_vision|llm_vision|llm_vision_only)(,(llm_plain|llm_context|agent|agent_quant|agent_analyst|agent_skills|agent_committee|agent_vision|llm_vision|llm_vision_only))*$'; then
+            if ! printf '%s' "$VARIANTS" | grep -Eq '^(llm_plain|llm_context|agent|agent_quant|agent_analyst|agent_skills|agent_committee|agent_vision|agent_memory|llm_vision|llm_vision_only)(,(llm_plain|llm_context|agent|agent_quant|agent_analyst|agent_skills|agent_committee|agent_vision|agent_memory|llm_vision|llm_vision_only))*$'; then
               echo "refused: unknown variant in '$VARIANTS'" >&2; exit 2
             fi
             variants=""

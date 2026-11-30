@@ -5,6 +5,11 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
+**Session summary (2026-11-30).**
+- **First full live morning read (T418, batch 2026-11-30, from the ledger):** every experimental forecaster published (15 each; `agent_committee` 11 with 4 `error` skips: "skeptic failed: no JSON object in the reply", recorded, not a guess; `agent_graph` and `agent_graph_skills` 5; `llm_local` 14 with 1 `parse_failure`); no `budget_exhausted` on any core forecaster and no `run_time_budget` skips; the morning health checks were green. Seven forecasters were not retired by this read: the owner retired four on 2026-11-30 for cost (`agent_quant`, `llm_vision`, `agent_vision`, `llm_context_cal`; PR #78) and kept the three untested ones for the live comparison.
+- **CI:** PR #78's `check` job was cancelled at the 25-minute limit by an endless loop in the docs chunker (`chunk_markdown`), exposed by a long docs line; fixed (a window that starts with a line break), limit raised to 40 minutes, `--durations=15` added.
+- **Agent memory (T419-T423, branch `claude/agent-memory`):** `agent_memory` = `agent_skills` plus `recall_memory` (calibration card and closest earlier cases, built by code, as-of filter); flag off; pre-registration `lab/prereg/agent-memory-r1.md` written before any call; harness, `arena lab memory-eval`, lab limit US$6.50. **Waiting on the owner:** merge the pull request, then H57 ("go") for the paid replay (about US$1.1).
+
 **Session summary (2026-11-28, evening).**
 - **Merged:** PR #68 (Tier D set-up). **Open:** PR #69 (multimodal chart forecasters T409-T416, Tier D result T408, status labels T407, vision result builder, every wired experimental forecaster live by default T417, time guard before the lock) and one PR for the remaining pages (T407b, T394: stories, case study PDF, README text).
 - **Waiting on the owner:** merge #69, then the agent dispatches the three vision runs from `main` (lab limit US$5.00, US$3.19 spent; H53 answered); the next morning's ledger is read for coverage, skips and `budget_exhausted` on any core forecaster (T418); H48, H50, H52, H54.

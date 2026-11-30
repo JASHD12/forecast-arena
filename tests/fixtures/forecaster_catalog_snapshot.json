@@ -81,6 +81,10 @@
    "AI agent that can look at a chart (retired)"
   ],
   [
+   "agent_memory",
+   "AI agent with memory of its own record (experimental)"
+  ],
+  [
    "sentiment",
    "News-tone model for crypto (experimental, backtest only)"
   ],
@@ -173,6 +177,10 @@
   [
    "agent_vision",
    22
+  ],
+  [
+   "agent_memory",
+   23
   ],
   [
    "sentiment",
@@ -293,6 +301,11 @@
    "daily sample"
   ],
   [
+   "agent_memory",
+   "As agent_skills, plus recall_memory: how its own earlier forecasts of this kind of question compared with how they resolved, and the closest earlier cases (only questions resolved before now; experimental)",
+   "daily sample"
+  ],
+  [
    "sentiment",
    "The ml probability of the same crypto question and the news tone and article count of the days before it (GDELT, aggregate numbers only, each day counted 12 hours after it ended); backtest only so far, not running live (experimental)",
    "crypto questions"
@@ -311,6 +324,7 @@
   "agent_graph_skills",
   "agent_hybrid",
   "agent_hybrid_skills",
+  "agent_memory",
   "agent_quant",
   "agent_skills",
   "agent_vision",
@@ -335,6 +349,7 @@
   "agent_graph_skills",
   "agent_hybrid",
   "agent_hybrid_skills",
+  "agent_memory",
   "agent_quant",
   "agent_skills",
   "agent_vision",
@@ -362,7 +377,8 @@
   "agent_committee",
   "llm_context_cal",
   "llm_vision",
-  "agent_vision"
+  "agent_vision",
+  "agent_memory"
  ],
  "display_order": [
   "base_rate",
@@ -385,7 +401,8 @@
   "llm_context_cal",
   "bandit_hedge",
   "llm_vision",
-  "agent_vision"
+  "agent_vision",
+  "agent_memory"
  ],
  "core": [
   "agent",
@@ -402,6 +419,18 @@
   "persistence"
  ],
  "flag_roster": {
+  "llm_plain": [
+   "llm_plain"
+  ],
+  "llm_local": [
+   "llm_local"
+  ],
+  "agent_graph": [
+   "agent_graph"
+  ],
+  "llm_local_ft": [
+   "llm_local_ft"
+  ],
   "agent_hybrid": [
    "agent_hybrid"
   ],
@@ -420,32 +449,23 @@
   "agent_hybrid_skills": [
    "agent_hybrid_skills"
   ],
-  "llm_plain": [
-   "llm_plain"
-  ],
   "agent_committee": [
    "agent_committee"
   ],
-  "agent_graph": [
-   "agent_graph"
-  ],
-  "llm_local": [
-   "llm_local"
-  ],
-  "llm_local_ft": [
-   "llm_local_ft"
-  ],
   "llm_context_cal": [
    "llm_context_cal"
-  ],
-  "bandit": [
-   "bandit_hedge"
   ],
   "llm_vision": [
    "llm_vision"
   ],
   "agent_vision": [
    "agent_vision"
+  ],
+  "agent_memory": [
+   "agent_memory"
+  ],
+  "bandit": [
+   "bandit_hedge"
   ]
  }
 }

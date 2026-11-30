@@ -402,3 +402,7 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
 
 - [ ] H56 · Check repository variables after the retirement of four forecasters (2026-11-30)
   - The workflow defaults for `ARENA_AGENT_QUANT`, `ARENA_LLM_VISION`, `ARENA_AGENT_VISION` and `ARENA_LLM_CONTEXT_CAL` are now 0. If any of those exists as a repository variable set to 1 (Settings, Secrets and variables, Actions, Variables), it overrides the default and the forecaster keeps running: delete it or set it to 0. The agent cannot change repository variables.
+
+- [ ] H57 · OK to run the paid agent-memory replay (T422b)
+  - What: the pre-registered test `lab/prereg/agent-memory-r1.md` (does an agent with a memory of its own record forecast better than `agent_skills` and `agent`?), three eval runs from `main`, about US$1.1 (US$1.6 at the caps); the lab limit is US$6.50 (you approved it on 2026-11-30), US$4.06 spent.
+  - You: reply "go" after the pull request with the memory code is merged; the agent then dispatches `llm-eval.yml` three times. Nothing goes live from this alone.

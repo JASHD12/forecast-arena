@@ -658,7 +658,7 @@ that compare techniques against the existing baselines. Design: `docs/project/LA
 - **L4** Every dataset, adapter and quantized file has a SHA-256, the base-model revision, the code SHA, seeds and package
   versions. Large files are release assets, never in git. A hash mismatch is an error, never a fallback.
 - **L5** Paid calls happen only inside GitHub Actions through the budget guard; the total spent by the lab is at most the limit in
-  `docs/project/LAB_BUDGET.md` (US$2.00 when the lab started; raised by the owner to US$5.00 on 2026-11-28).
+  `docs/project/LAB_BUDGET.md` (US$2.00 when the lab started; raised by the owner to US$5.00 on 2026-11-28 and to US$6.50 on 2026-11-30).
 - **L6** Lab-only packages live in separate pinned requirements files; `make check` stays network-free.
 - **L7** Each experiment has a card generated from its result file, including what the result does not show.
 
@@ -680,6 +680,7 @@ that compare techniques against the existing baselines. Design: `docs/project/LA
 | `bandit_hedge` | the other forecasters' forecasts of the same question (peers only, as the ensemble) and the resolved outcomes of questions at least two batch days old | every question for which two or more experts answered; no model call, no cost |
 | `llm_vision` | the `llm_context` prompt plus up to two charts drawn from the same as-of context (`vision-r1`, renderer version in the version string) | same sample as `llm_context`; experimental, flag `ARENA_LLM_VISION`, off until its evaluation (`lab/prereg/vision-charts-r1.md`); outside the headline board and the ensemble |
 | `llm_vision_only` | the charts, the question and the rule, and no numbers | evaluation arm only, never live: it shows whether the model really reads the charts |
+| `agent_memory` | as `agent_skills`, plus the tool `recall_memory` (once per question, outside the research calls): a calibration card of its own earlier forecasts of this kind of question and the closest earlier cases, built by code from questions that resolved before the forecast time (`memory-r1`, prompt `agent_system_v9`) | same limits and sample as `agent_skills`; experimental, flag `ARENA_AGENT_MEMORY`, off until its pre-registered walk-forward replay (`lab/prereg/agent-memory-r1.md`) is read and the owner decides |
 | `agent_vision` | as `agent`, plus the tool `get_chart` (a chart of a stored series as of the as-of time, same guards and call limits as `get_series`) | same limits and sample as `agent`; experimental, flag `ARENA_AGENT_VISION`, off until its evaluation |
 
 The daily LLM token cap is 1,500,000 and the request cap 600 in the live workflows and also the code defaults (owner decision 2026-11-28; the cap was 500,000 earlier that day, 300,000 from 2026-11-21 and 400,000 in SPEC 9.4 before).

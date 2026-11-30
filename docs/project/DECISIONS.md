@@ -1663,3 +1663,12 @@ and evidence requirements. Do not backfill historical ML forecasts.
 - Records: nothing is deleted or edited (I2); earlier forecasts, scores, cards and the Lab entries stay; ids are never reused. Retired rows leave the live board because the site shows a retired id only when it forecast in the latest batch.
 - Token cap: left at 1,500,000 until the first retired-set day's usage is read from the manifests; lowering it is a separate measured step (I5).
 - Alternatives: keep everything running (clutter and cost); retire all seven (loses the live comparison for three agents).
+
+## 2026-11-30 · T419-T422 · Track-record memory for an agent (`agent_memory`); lab limit US$6.50
+
+- Date: 2026-11-30.
+- Context: the owner asked for some kind of agentic memory in the forecasters, to show agent engineering that goes beyond tools and prompts. The project already has `similar_past_questions` (a retriever over resolved questions), skills, and `bandit_hedge` (a learner under a frozen algorithm).
+- Decision: a new experimental forecaster `agent_memory` = `agent_skills` plus `recall_memory`, a memory of the agent's own record built **by code** from resolved questions (no language model writes it, so it cannot hold hindsight prose): a calibration card for the kind of question (own mean forecast against the YES rate, own Brier against the constant YES rate, a reading only from at least 8 earlier forecasts) and the closest earlier cases. Leakage rule (I3): only cases whose answer arrived before the forecast time, never the question itself; a unit test with a planted future resolution proves it. Flag `ARENA_AGENT_MEMORY` default 0; no live forecast until its pre-registered walk-forward replay (`lab/prereg/agent-memory-r1.md`, written before any call) is read and the owner decides.
+- I8 reading: the memory grows as questions resolve, but the algorithm, constants and prompt are frozen under `memory-r1` and versioned, like `similar_past_questions` and `bandit_hedge`; this is a designed learning mechanism, not tuning on a specific live result.
+- Rejected: an LLM that writes lessons after each resolution (Reflexion-style): a paid call per resolved question, and the lessons can carry hindsight; kept as a possible `memory-r2` after r1 is read. A vector store of memories: `similar_past_questions` already covers retrieval and the memory is small.
+- New component, no new dependency. Lab limit raised from US$5.00 to US$6.50 by the owner (US$4.06 spent) for one run of about US$1.1 (US$1.6 at the caps), dispatched from `main` with the owner's OK.

@@ -492,6 +492,24 @@ def _agent_variants(b: _Build) -> list[Forecaster]:
                 wiki=b.agent.wiki,
             )
         )
+    if s.agent_memory:  # T420: experimental, agent_skills plus its own track record
+        from arena.agent.memory import AgentMemory
+        from arena.memory.store import build_from_record
+        from arena.scoring.core import load as load_record
+
+        out.append(
+            AgentMemory(
+                b.client,
+                per_domain=b.n,
+                max_tool_calls=s.agent_max_tool_calls,
+                peers=b.peers,
+                retriever=b.retriever,
+                prompt_version="v2" if b.retriever is not None else "v1",
+                news=b.agent.news,
+                wiki=b.agent.wiki,
+                memory=build_from_record(load_record(b.ledger), "agent_memory"),
+            )
+        )
     return out
 
 

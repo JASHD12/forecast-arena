@@ -525,9 +525,9 @@ STATUS: dict[str, tuple[str, str, str | None]] = {
         "docs/lab/vision-charts-r1.md",
     ),
     "agent_memory": (
-        "built_off",
-        "built and tested; its pre-registered replay is the next step, then the owner decides",
-        "lab/prereg/agent-memory-r1.md",
+        "evaluated_off",
+        "no gain over its skills counterpart in the replay: the agent almost never used the tool",
+        "docs/lab/agent-memory-r1.md",
     ),
     "sentiment": (
         "evaluated_off",

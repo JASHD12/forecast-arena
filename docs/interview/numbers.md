@@ -324,6 +324,42 @@ Source: `evals/results/eval-20261129T110756.json`
 | llm_vision_only | claude-haiku-5-5 | 120 | 120 | 0.1855 | 0.2631 | 99% | 1% | 0.0430 | 58401 |
 
 Paired Brier difference: llm_context - llm_vision: -0.0033 [-0.0276, +0.0196] on 120 items; llm_context - llm_vision_only: -0.0664 [-0.1119, -0.0253] on 120 items; llm_context - agent: +0.0051 [-0.0138, +0.0235] on 120 items; llm_context - agent_vision: +0.0175 [+0.0004, +0.0329] on 120 items; llm_vision - llm_vision_only: -0.0631 [-0.0889, -0.0313] on 120 items; llm_vision - agent: +0.0084 [-0.0258, +0.0402] on 120 items; llm_vision - agent_vision: +0.0208 [-0.0006, +0.0457] on 120 items; llm_vision_only - agent: +0.0715 [+0.0258, +0.1231] on 120 items; llm_vision_only - agent_vision: +0.0839 [+0.0408, +0.1312] on 120 items; agent - agent_vision: +0.0124 [-0.0063, +0.0343] on 120 items
+
+### Run `eval-20261130T155844` (90 items; caps 1980 requests, 4000000 tokens)
+
+Source: `evals/results/eval-20261130T155844.json`
+
+| Forecaster | Model | n | Answered | Brier | Base rate, same items | Valid JSON first try | Repair rate | Cost (USD) | Output tokens |
+|---|---|---|---|---|---|---|---|---|---|
+| agent | claude-haiku-5-5 | 90 | 90 | 0.1358 | 0.2030 | 100% | 0% | 0.0573 | 51209 |
+| agent_memory | claude-haiku-5-5 | 90 | 90 | 0.1299 | 0.2030 | 97% | 3% | 0.1293 | 56815 |
+| agent_skills | claude-haiku-5-5 | 90 | 90 | 0.1266 | 0.2030 | 100% | 0% | 0.1240 | 53546 |
+
+Paired Brier difference: agent - agent_skills: +0.0092 [-0.0135, +0.0311] on 90 items; agent - agent_memory: +0.0059 [-0.0158, +0.0255] on 90 items; agent_skills - agent_memory: -0.0033 [-0.0146, +0.0090] on 90 items
+
+### Run `eval-20261130T160433` (120 items; caps 2640 requests, 4000000 tokens)
+
+Source: `evals/results/eval-20261130T160433.json`
+
+| Forecaster | Model | n | Answered | Brier | Base rate, same items | Valid JSON first try | Repair rate | Cost (USD) | Output tokens |
+|---|---|---|---|---|---|---|---|---|---|
+| agent | claude-haiku-5-5 | 120 | 120 | 0.2553 | 0.2557 | 90% | 10% | 0.0807 | 70349 |
+| agent_memory | claude-haiku-5-5 | 120 | 120 | 0.2472 | 0.2557 | 88% | 12% | 0.1620 | 86517 |
+| agent_skills | claude-haiku-5-5 | 120 | 120 | 0.2491 | 0.2557 | 91% | 9% | 0.1548 | 83167 |
+
+Paired Brier difference: agent - agent_skills: +0.0062 [-0.0095, +0.0227] on 120 items; agent - agent_memory: +0.0081 [-0.0042, +0.0216] on 120 items; agent_skills - agent_memory: +0.0019 [-0.0084, +0.0126] on 120 items
+
+### Run `eval-20261130T160535` (120 items; caps 2640 requests, 4000000 tokens)
+
+Source: `evals/results/eval-20261130T160535.json`
+
+| Forecaster | Model | n | Answered | Brier | Base rate, same items | Valid JSON first try | Repair rate | Cost (USD) | Output tokens |
+|---|---|---|---|---|---|---|---|---|---|
+| agent | claude-haiku-5-5 | 120 | 120 | 0.1179 | 0.2631 | 98% | 2% | 0.0822 | 77785 |
+| agent_memory | claude-haiku-5-5 | 120 | 120 | 0.0844 | 0.2631 | 97% | 3% | 0.1316 | 84875 |
+| agent_skills | claude-haiku-5-5 | 120 | 120 | 0.0770 | 0.2631 | 96% | 4% | 0.1348 | 84054 |
+
+Paired Brier difference: agent - agent_skills: +0.0410 [+0.0093, +0.0721] on 120 items; agent - agent_memory: +0.0336 [+0.0049, +0.0614] on 120 items; agent_skills - agent_memory: -0.0074 [-0.0175, +0.0038] on 120 items
 <!-- evals:end -->
 
 <!-- lab:start -->
@@ -633,6 +669,80 @@ Paired Brier differences (95% day-block interval):
 - agent_vision (currencies) minus ml (currencies) (currencies, n=60): +0.0012 [-0.0177, +0.0192]
 - llm_vision (currencies) minus base_rate (currencies) (currencies, n=60): +0.0277 [-0.0154, +0.0677]
 - agent_vision (currencies) minus base_rate (currencies) (currencies, n=60): +0.0211 [-0.0157, +0.0569]
+
+### Does an agent that remembers its own track record forecast better? (walk-forward replay)
+
+Source: `evals/results/lab-agent-memory-r1.json`; card `docs/lab/agent-memory-r1.md`
+
+| Arm | Questions | Brier | Log score | ECE | US$ per 1,000 |
+|---|---|---|---|---|---|
+| agent / all | 330 | 0.1727 | 0.5118 | 0.0634 | - |
+| agent / attention | 60 | 0.1134 | 0.3661 | 0.0468 | - |
+| agent / cost | 330 | - | - | - | 0.6673 |
+| agent / crypto | 60 | 0.2385 | 0.6689 | 0.1188 | - |
+| agent / currencies | 60 | 0.2721 | 0.7444 | 0.1192 | - |
+| agent / electricity | 90 | 0.1358 | 0.4295 | 0.0999 | - |
+| agent / weather | 60 | 0.1224 | 0.3913 | 0.1088 | - |
+| agent_memory / all | 330 | 0.156 | 0.4647 | 0.0663 | - |
+| agent_memory / attention | 60 | 0.09 | 0.2824 | 0.0487 | - |
+| agent_memory / cost | 330 | - | - | - | 1.2816 |
+| agent_memory / crypto | 60 | 0.2327 | 0.6572 | 0.118 | - |
+| agent_memory / currencies | 60 | 0.2617 | 0.7178 | 0.1032 | - |
+| agent_memory / electricity | 90 | 0.1299 | 0.4125 | 0.087 | - |
+| agent_memory / recall | 132 | - | - | - | - |
+| agent_memory / weather | 60 | 0.0787 | 0.2798 | 0.0817 | - |
+| agent_skills / all | 330 | 0.1531 | 0.4577 | 0.0558 | - |
+| agent_skills / attention | 60 | 0.0817 | 0.2638 | 0.0673 | - |
+| agent_skills / cost | 330 | - | - | - | 1.2531 |
+| agent_skills / crypto | 60 | 0.2288 | 0.6482 | 0.11 | - |
+| agent_skills / currencies | 60 | 0.2694 | 0.7344 | 0.1125 | - |
+| agent_skills / electricity | 90 | 0.1266 | 0.4057 | 0.0903 | - |
+| agent_skills / weather | 60 | 0.0722 | 0.2624 | 0.0685 | - |
+| base_rate / all | 330 | 0.244 | 0.6798 | 0.0639 | - |
+| base_rate / attention | 60 | 0.25 | 0.6931 | 0.0167 | - |
+| base_rate / crypto | 60 | 0.2593 | 0.7119 | 0.1312 | - |
+| base_rate / currencies | 60 | 0.252 | 0.6971 | 0.058 | - |
+| base_rate / electricity | 90 | 0.203 | 0.588 | 0.0564 | - |
+| base_rate / weather | 60 | 0.2762 | 0.7546 | 0.1706 | - |
+| ml (replayed model) / all | 330 | 0.1603 | 0.4784 | 0.0517 | - |
+| ml (replayed model) / attention | 60 | 0.0999 | 0.3252 | 0.0389 | - |
+| ml (replayed model) / crypto | 60 | 0.2308 | 0.6533 | 0.1146 | - |
+| ml (replayed model) / currencies | 60 | 0.2719 | 0.7386 | 0.0909 | - |
+| ml (replayed model) / electricity | 90 | 0.1352 | 0.4376 | 0.1741 | - |
+| ml (replayed model) / weather | 60 | 0.0765 | 0.2574 | 0.0517 | - |
+
+Paired Brier differences (95% day-block interval):
+
+- agent_memory (all) minus agent_skills (all) (all, n=330): +0.0029 [-0.0037, +0.0092]
+- agent_memory (all) minus agent (all) (all, n=330): -0.0168 [-0.0302, -0.0031]
+- agent_memory (all) minus ml (all) (all, n=330): -0.0043 [-0.0181, +0.0090]
+- agent_memory (all) minus base_rate (all) (all, n=330): -0.0880 [-0.1169, -0.0534]
+- agent_skills (all) minus agent (all) (all, n=330): -0.0197 [-0.0336, -0.0037]
+- agent_memory (electricity) minus agent_skills (electricity) (electricity, n=90): +0.0033 [-0.0090, +0.0146]
+- agent_memory (electricity) minus agent (electricity) (electricity, n=90): -0.0059 [-0.0255, +0.0158]
+- agent_memory (electricity) minus ml (electricity) (electricity, n=90): -0.0053 [-0.0376, +0.0307]
+- agent_memory (electricity) minus base_rate (electricity) (electricity, n=90): -0.0731 [-0.1135, -0.0269]
+- agent_skills (electricity) minus agent (electricity) (electricity, n=90): -0.0092 [-0.0311, +0.0135]
+- agent_memory (weather) minus agent_skills (weather) (weather, n=60): +0.0064 [-0.0074, +0.0209]
+- agent_memory (weather) minus agent (weather) (weather, n=60): -0.0437 [-0.0828, -0.0039]
+- agent_memory (weather) minus ml (weather) (weather, n=60): +0.0022 [-0.0116, +0.0140]
+- agent_memory (weather) minus base_rate (weather) (weather, n=60): -0.1975 [-0.3035, -0.0935]
+- agent_skills (weather) minus agent (weather) (weather, n=60): -0.0502 [-0.0914, -0.0078]
+- agent_memory (attention) minus agent_skills (attention) (attention, n=60): +0.0083 [-0.0098, +0.0283]
+- agent_memory (attention) minus agent (attention) (attention, n=60): -0.0234 [-0.0606, +0.0081]
+- agent_memory (attention) minus ml (attention) (attention, n=60): -0.0098 [-0.0511, +0.0329]
+- agent_memory (attention) minus base_rate (attention) (attention, n=60): -0.1600 [-0.1857, -0.1370]
+- agent_skills (attention) minus agent (attention) (attention, n=60): -0.0317 [-0.0687, +0.0015]
+- agent_memory (crypto) minus agent_skills (crypto) (crypto, n=60): +0.0039 [-0.0052, +0.0130]
+- agent_memory (crypto) minus agent (crypto) (crypto, n=60): -0.0058 [-0.0168, +0.0052]
+- agent_memory (crypto) minus ml (crypto) (crypto, n=60): +0.0019 [-0.0090, +0.0119]
+- agent_memory (crypto) minus base_rate (crypto) (crypto, n=60): -0.0267 [-0.0480, -0.0039]
+- agent_skills (crypto) minus agent (crypto) (crypto, n=60): -0.0097 [-0.0173, -0.0020]
+- agent_memory (currencies) minus agent_skills (currencies) (currencies, n=60): -0.0076 [-0.0281, +0.0104]
+- agent_memory (currencies) minus agent (currencies) (currencies, n=60): -0.0104 [-0.0352, +0.0107]
+- agent_memory (currencies) minus ml (currencies) (currencies, n=60): -0.0102 [-0.0280, +0.0063]
+- agent_memory (currencies) minus base_rate (currencies) (currencies, n=60): +0.0097 [-0.0194, +0.0366]
+- agent_skills (currencies) minus agent (currencies) (currencies, n=60): -0.0027 [-0.0332, +0.0257]
 
 ### Forecasting skills for the tool-using agent
 

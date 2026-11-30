@@ -1,0 +1,264 @@
+{
+ "api_version": "v1",
+ "generated_at": "2026-10-27T00:00:00Z",
+ "questions": [
+  {
+   "question_id": "power-up_vs_today-DE_LU-2026-10-26-v1",
+   "domain": "power",
+   "title": "Will German electricity be pricier than today's 13.12 €/MWh on Mon 26 Oct?",
+   "text": "Will the daily mean German/Luxembourg day-ahead electricity price for Monday 26 October 2026 (Europe/Berlin delivery day) be higher than the daily mean for Sunday 25 October 2026, which was 13.12 EUR/MWh?",
+   "batch_date": "2026-10-25",
+   "target_date": "2026-10-26",
+   "lock_time": "2026-10-25T09:30:00Z",
+   "status": "resolved",
+   "outcome": 1,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "reason": "not_sampled"
+    },
+    {
+     "forecaster_id": "agent",
+     "reason": "not_sampled"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.45652173913043476,
+     "created_at": "2026-10-25T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.5151515151515151,
+     "created_at": "2026-10-25T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-up_vs_today-DE_LU-2026-10-26-v1.html"
+  },
+  {
+   "question_id": "power-spread_gt-DE_LU-2026-10-26-v1",
+   "domain": "power",
+   "title": "Will German power prices swing by more than 149 €/MWh on Mon 26 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Monday 26 October 2026 (Europe/Berlin delivery day, 24 hours) have a spread (highest minus lowest hourly price) above 149 EUR/MWh?",
+   "batch_date": "2026-10-25",
+   "target_date": "2026-10-26",
+   "lock_time": "2026-10-25T09:30:00Z",
+   "status": "resolved",
+   "outcome": 1,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "agent",
+     "forecaster_version": "fake-model-1|prompt-v1-c431eac3ad4a|tools-4|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-25T05:30:00Z"
+    },
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.5,
+     "created_at": "2026-10-25T05:30:00Z"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "forecaster_version": "fake-model-1|prompt-v1-b60acd4b5b85|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-25T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.4,
+     "created_at": "2026-10-25T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-spread_gt-DE_LU-2026-10-26-v1.html"
+  },
+  {
+   "question_id": "power-min_lt-DE_LU-2026-10-26-v1",
+   "domain": "power",
+   "title": "Will German electricity drop below 0 €/MWh at some hour on Mon 26 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Monday 26 October 2026 (Europe/Berlin delivery day, 24 hours) have a lowest hourly price below 0 EUR/MWh?",
+   "batch_date": "2026-10-25",
+   "target_date": "2026-10-26",
+   "lock_time": "2026-10-25T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "agent",
+     "forecaster_version": "fake-model-1|prompt-v1-c431eac3ad4a|tools-4|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-25T05:30:00Z"
+    },
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.2391304347826087,
+     "created_at": "2026-10-25T05:30:00Z"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "forecaster_version": "fake-model-1|prompt-v1-b60acd4b5b85|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-25T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.5833333333333334,
+     "created_at": "2026-10-25T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-min_lt-DE_LU-2026-10-26-v1.html"
+  },
+  {
+   "question_id": "power-mean_gt-DE_LU-2026-10-26-v1",
+   "domain": "power",
+   "title": "Will German electricity average more than 169 €/MWh on Mon 26 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Monday 26 October 2026 (Europe/Berlin delivery day, 24 hours) have a daily mean price above 169 EUR/MWh?",
+   "batch_date": "2026-10-25",
+   "target_date": "2026-10-26",
+   "lock_time": "2026-10-25T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "reason": "not_sampled"
+    },
+    {
+     "forecaster_id": "agent",
+     "reason": "not_sampled"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.6086956521739131,
+     "created_at": "2026-10-25T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.4358974358974359,
+     "created_at": "2026-10-25T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-mean_gt-DE_LU-2026-10-26-v1.html"
+  },
+  {
+   "question_id": "power-max_gt-DE_LU-2026-10-26-v1",
+   "domain": "power",
+   "title": "Will German electricity peak above 262 €/MWh on Mon 26 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Monday 26 October 2026 (Europe/Berlin delivery day, 24 hours) have a highest hourly price above 262 EUR/MWh?",
+   "batch_date": "2026-10-25",
+   "target_date": "2026-10-26",
+   "lock_time": "2026-10-25T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "agent",
+     "forecaster_version": "fake-model-1|prompt-v1-c431eac3ad4a|tools-4|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-25T05:30:00Z"
+    },
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.5434782608695652,
+     "created_at": "2026-10-25T05:30:00Z"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "forecaster_version": "fake-model-1|prompt-v1-b60acd4b5b85|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-25T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.40860215053763443,
+     "created_at": "2026-10-25T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-max_gt-DE_LU-2026-10-26-v1.html"
+  },
+  {
+   "question_id": "power-evening_gt-DE_LU-2026-10-26-v1",
+   "domain": "power",
+   "title": "Will the German evening power price (5-8 pm) top 224 €/MWh on Mon 26 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Monday 26 October 2026 (Europe/Berlin delivery day, 24 hours) have a mean evening price (17:00-20:00 Europe/Berlin) above 224 EUR/MWh?",
+   "batch_date": "2026-10-25",
+   "target_date": "2026-10-26",
+   "lock_time": "2026-10-25T09:30:00Z",
+   "status": "resolved",
+   "outcome": 1,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "reason": "not_sampled"
+    },
+    {
+     "forecaster_id": "agent",
+     "reason": "not_sampled"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.6413043478260869,
+     "created_at": "2026-10-25T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.410958904109589,
+     "created_at": "2026-10-25T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-evening_gt-DE_LU-2026-10-26-v1.html"
+  }
+ ]
+}

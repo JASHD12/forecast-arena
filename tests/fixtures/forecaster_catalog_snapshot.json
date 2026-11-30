@@ -42,11 +42,11 @@
   ],
   [
    "agent_hybrid",
-   "AI agent, hybrid retrieval (experimental)"
+   "AI agent, hybrid retrieval (retired)"
   ],
   [
    "agent_quant",
-   "AI agent with a calculator (experimental)"
+   "AI agent with a calculator (retired)"
   ],
   [
    "agent_analyst",
@@ -58,11 +58,11 @@
   ],
   [
    "agent_graph_skills",
-   "AI agent (LangGraph) with skills (experimental)"
+   "AI agent (LangGraph) with skills (retired)"
   ],
   [
    "agent_hybrid_skills",
-   "AI agent, hybrid retrieval, with skills (experimental)"
+   "AI agent, hybrid retrieval, with skills (retired)"
   ],
   [
    "agent_committee",
@@ -70,15 +70,15 @@
   ],
   [
    "llm_context_cal",
-   "AI with data, recalibrated (experimental)"
+   "AI with data, recalibrated (retired)"
   ],
   [
    "llm_vision",
-   "AI with data and a chart (experimental)"
+   "AI with data and a chart (retired)"
   ],
   [
    "agent_vision",
-   "AI agent that can look at a chart (experimental)"
+   "AI agent that can look at a chart (retired)"
   ],
   [
    "sentiment",
@@ -323,7 +323,14 @@
   "llm_vision"
  ],
  "retired": [
-  "llm_plain"
+  "agent_graph_skills",
+  "agent_hybrid",
+  "agent_hybrid_skills",
+  "agent_quant",
+  "agent_vision",
+  "llm_context_cal",
+  "llm_plain",
+  "llm_vision"
  ],
  "experimental": [
   "agent_analyst",

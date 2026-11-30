@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#10162a">
+<meta name="description" content="Forecast Arena: a live research benchmark where simple baselines, a classical ML model and AI forecasters predict tomorrow's electricity prices, weather, Wikipedia attention and more, and are scored against reality.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forecast Arena">
+<meta property="og:title" content="Guide - Forecast Arena">
+<meta property="og:description" content="Can AI predict tomorrow better than a classical ML model? Forecasts published before the facts, scored in public.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; form-action 'self'"><title>Guide - Forecast Arena</title>
+<link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/style.css">
+<meta property="og:image" content="file:///home/user/forecast-arena/_site_e2e/static/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script src="static/app.js" defer></script>
+<link rel="alternate" type="application/atom+xml" title="Forecast Arena: daily questions" href="feed.xml">
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+<a class="skip" href="#main">Skip to content</a>
+<a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="14" fill="none" stroke="#9ea4ff" stroke-width="3"/><circle cx="16" cy="16" r="8" fill="none" stroke="#f08bcf" stroke-width="3"/><circle cx="16" cy="16" r="3" fill="#ffffff"/></svg>Forecast Arena</a>
+<a class="phase-pill" href="methods.html#official-start" title="Rehearsal: 0 of 5 clean days in a row so far. The official record starts the day after the 5th, not before a start date the owner fixes in advance (not set yet); until then results are shown but don&#39;t count towards headline scores.">Rehearsal</a><button type="button" class="theme-toggle" hidden>Theme: auto</button>
+<details class="menu-m"><summary>Menu</summary>
+<ul aria-label="All pages">
+<li><a href="index.html">Home</a></li>
+<li><a href="questions/index.html">Questions</a></li>
+<li><a href="leaderboard.html">Leaderboard</a></li>
+<li><a href="play.html">Play</a></li>
+<li><a href="guide.html" aria-current="page">How it works</a></li>
+<li><a href="stack.html">Tech stack</a></li>
+<li><a href="recruiters.html">For recruiters</a></li>
+<li><a href="findings.html">Findings</a></li>
+<li><a href="calibration.html">Calibration</a></li>
+<li><a href="backtests.html">Backtests</a></li>
+<li><a href="experiments.html">Experiments</a></li>
+<li><a href="evals.html">LLM evals</a></li>
+<li><a href="lab.html">Experiments lab</a></li>
+<li><a href="llm-engineering.html">LLM engineering</a></li>
+<li><a href="ask.html">Ask the Arena</a></li>
+<li><a href="audit.html">Forecast audit</a></li>
+<li><a href="llm.html">LLM observability</a></li>
+<li><a href="data.html">Open data and SQL</a></li>
+<li><a href="api.html">JSON API</a></li>
+<li><a href="methods.html">Methods</a></li>
+<li><a href="status.html">Status</a></li>
+<li><a href="about.html">About</a></li>
+<li class="menu-theme"><button type="button" class="theme-toggle" hidden>Theme: auto</button></li></ul></details>
+<nav aria-label="Main"><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="questions/index.html">Questions</a></li>
+<li><a href="leaderboard.html">Leaderboard</a></li>
+<li><a href="play.html">Play</a></li>
+<li><a href="guide.html" aria-current="page">How it works</a></li>
+<li><a href="stack.html">Tech stack</a></li>
+<li><a href="recruiters.html">For recruiters</a></li>
+</ul>
+<details class="nav-more"><summary>More</summary><ul>
+<li><a href="findings.html">Findings</a></li>
+<li><a href="calibration.html">Calibration</a></li>
+<li><a href="backtests.html">Backtests</a></li>
+<li><a href="experiments.html">Experiments</a></li>
+<li><a href="evals.html">LLM evals</a></li>
+<li><a href="lab.html">Experiments lab</a></li>
+<li><a href="llm-engineering.html">LLM engineering</a></li>
+<li><a href="ask.html">Ask the Arena</a></li>
+<li><a href="audit.html">Forecast audit</a></li>
+<li><a href="llm.html">LLM observability</a></li>
+<li><a href="data.html">Open data and SQL</a></li>
+<li><a href="api.html">JSON API</a></li>
+<li><a href="methods.html">Methods</a></li>
+<li><a href="status.html">Status</a></li>
+<li><a href="about.html">About</a></li>
+</ul></details></nav>
+</div></header>
+<main id="main"><div class="wrap">
+<header class="page-head">
+<p class="kicker-dark">Start here</p>
+<h1>Guide &amp; FAQ</h1>
+<p class="lead">Everything you need to read this site, in plain language. No maths background needed.</p></header>
+<nav class="toc" aria-label="On this page"><details open><summary>On this page (8 sections)</summary><ol><li><a href="#questions-about-tomorrow">Questions about tomorrow</a></li><li><a href="#forecasts-before-the-facts">Forecasts before the facts</a></li><li><a href="#reality-keeps-score">Reality keeps score</a></li><li><a href="#forecasters">Who is forecasting?</a></li><li><a href="#probability">How do I read &quot;70%&quot;?</a></li><li><a href="#brier">What is the Brier score?</a></li><li><a href="#verify">Check it yourself in five commands</a></li><li><a href="#faq">Frequently asked questions</a></li></ol></details></nav>
+
+
+
+<ol class="steps">
+<li><span class="step-n">1</span><div><h2 id="questions-about-tomorrow">Questions about tomorrow</h2><p>Every evening the system publishes yes/no questions from live public data, and the next morning every forecaster answers them before the 09:30 UTC lock. The questions are about: German electricity prices, the weather in four German cities, attention to Wikipedia articles and exchange rates.</p></div></li>
+<li><span class="step-n">2</span><div><h2 id="forecasts-before-the-facts">Forecasts before the facts</h2><p>Each forecaster publishes a probability that the answer is YES. At 09:30 UTC everything locks. Forecasts are written to a public, append-only ledger, so nobody can change them later.</p></div></li>
+<li><span class="step-n">3</span><div><h2 id="reality-keeps-score">Reality keeps score</h2><p>When the official data is published, usually the next day, each question resolves YES or NO and every forecast gets a score.</p></div></li>
+</ol>
+
+<h2 id="forecasters">Who is forecasting?</h2>
+<div class="grid-cards">
+<div class="card"><h3>Base rate</h3><p>How often the answer was YES for this kind of question in the past. The yardstick everyone must beat.</p></div>
+<div class="card"><h3>Same as last time</h3><p>Assumes tomorrow looks like the most recent answer to the same question.</p></div>
+<div class="card"><h3>ML model</h3><p>A classical statistics or machine-learning model per topic, trained only on data that existed at forecast time.</p></div>
+<div class="card"><h3>AI, question only (retired) <span class="label">AI</span></h3><p>A large language model that saw only the question and the rules, no data. It stopped forecasting on <span class="nw">2026-11-27</span> (to save cost and keep only the AI forecasters that get data); its earlier forecasts stay on the site.</p></div>
+<div class="card"><h3>AI with data <span class="label">AI</span></h3><p>The same model, also given the recent data the ML model sees.</p></div>
+<div class="card"><h3>AI agent with tools <span class="label">AI</span></h3><p>The model with data plus a few read-only tools, such as news headlines and a Wikipedia summary.</p></div>
+</div>
+
+<h2 id="probability">How do I read "70%"?</h2>
+<p>70% means: of all the times a forecaster says 70%, about 7 in 10 should come true. A single question can't prove a forecaster right or wrong. Only many questions can, which is why the <a href="calibration.html">Calibration</a> page plots said-versus-happened.</p>
+
+<h2 id="brier">What is the Brier score?</h2>
+<p>For each question: take the probability given to what actually happened, subtract it from 1, square it. Lower is better.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Brier score examples"><table>
+<thead><tr><th scope="col">Forecast for YES</th><th scope="col">Answer</th><th scope="col" class="num">Brier</th><th scope="col">Reading</th></tr></thead>
+<tbody>
+<tr><td>90%</td><td>YES</td><td class="num">0.01</td><td>confident and right: excellent</td></tr>
+<tr><td>50%</td><td>either</td><td class="num">0.25</td><td>a coin flip: the "know-nothing" score</td></tr>
+<tr><td>90%</td><td>NO</td><td class="num">0.81</td><td>confident and wrong: heavily punished</td></tr>
+</tbody></table></div>
+<p>So a forecaster only beats the coin flip if its average stays below 0.25, and it only beats the base rate if it is lower than the base rate's average on the same questions.</p>
+
+<h2 id="verify">Check it yourself in five commands</h2>
+<p>You do not have to trust this site. With Python 3.12, <code>git</code> and <code>make</code>:</p>
+<ol class="steps-plain">
+<li>Get the code: <code>git clone https://github.com/JASHD12/forecast-arena.git</code>, then <code>cd forecast-arena</code> and <code>make setup</code>.</li>
+<li>Get the public record: <code>git clone --branch ledger --single-branch https://github.com/JASHD12/forecast-arena.git _ledger</code>.</li>
+<li>Recompute every file hash, seal and lock time: <code>.venv/bin/arena --ledger-dir _ledger ledger verify</code>. It prints PASS or the exact problem.</li>
+<li>Check from the Git history that each day's forecasts were committed before their lock: <code>.venv/bin/arena --ledger-dir _ledger ledger verify --git</code>.</li>
+<li>Rebuild this whole site from the record and compare: <code>.venv/bin/arena --ledger-dir _ledger site build --out my_site</code>.</li>
+</ol>
+<p class="note">The Git check is strong evidence, not proof: commit times are set by the committer. Together with the hash chain, public clones and the GitHub Actions logs, a silent edit would be visible.</p>
+
+<h2 id="faq">Frequently asked questions</h2>
+<details class="faq"><summary>Why only yes/no questions?</summary><p>They can be scored fairly and simply, and they make different kinds of forecasters directly comparable.</p></details>
+<details class="faq"><summary>Why does it say "too early to tell"?</summary><p>Differences between forecasters are only called real when a 95% interval excludes zero, which needs at least 30 official days. Until then the honest answer is that we don't know yet.</p></details>
+<details class="faq"><summary>What is the "rehearsal"?</summary><p>The first days, while the pipeline proves itself. They are shown for transparency but excluded from the headline scores. The official record starts after five clean days in a row, and not before a start date the owner fixes in advance.</p></details>
+<details class="faq"><summary>Can I check that nothing was changed afterwards?</summary><p>Yes. Every question, forecast and outcome is a file on the public <a href="https://github.com/JASHD12/forecast-arena/tree/ledger">ledger branch</a>, sealed with a hash chain, and git records when each was written. The README explains the two commands that verify it.</p></details>
+<details class="faq"><summary>Is this investment or energy advice?</summary><p>No. It is a research benchmark. The probabilities are experimental outputs and may be wrong.</p></details>
+<details class="faq"><summary>Why are there no stock-price questions?</summary><p>Stock and index prices are licensed data; we found no free source whose terms allow publishing them here. Publishing daily predictions about named shares could also fall under EU market-abuse rules for investment recommendations.</p></details>
+<details class="faq"><summary>What happens if a forecaster fails?</summary><p>The failure is recorded as a skip with a reason (see <a href="status.html">Status</a>). Nobody fills in a 50% guess.</p></details>
+<details class="faq"><summary>Does this site track me?</summary><p>No cookies, no analytics, no third-party scripts or fonts. See <a href="privacy.html">Privacy</a> for what the hosting provider logs.</p></details>
+<details class="faq"><summary>Can I take part?</summary><p>A human panel that forecasts the same questions is planned. Follow the <a href="feed.xml">feed</a> or the repository for news.</p></details>
+</div></main>
+<footer><div class="wrap">
+<div class="footer-grid">
+<div>
+<p><strong>Research project, not advice.</strong> Forecast Arena is a research benchmark. Nothing on this site is financial, investment, energy-purchasing or any other kind of advice. Probabilities are experimental outputs and may be wrong.</p>
+<p><strong>AI disclosure.</strong> Forecasters labelled "AI" are generated automatically by a large language model; their numbers and rationales are machine-generated and published without human editing.</p>
+</div>
+<nav aria-label="Footer"><ul class="footer-links">
+<li><a href="de.html" lang="de" hreflang="de">Auf Deutsch</a></li>
+<li><a href="guide.html">Guide &amp; FAQ</a></li>
+<li><a href="imprint.html">Imprint</a></li>
+<li><a href="privacy.html">Privacy</a></li>
+<li><a href="data.html">Open data &amp; SQL</a></li>
+<li><a href="feed.xml">Feed (Atom)</a></li>
+<li><a href="https://github.com/JASHD12/forecast-arena">Source code and ledger</a></li>
+</ul></nav>
+</div>
+<p class="attrib">Data: electricity prices: Bundesnetzagentur | SMARD.de (CC BY 4.0; daily statistics computed by this project); weather: Deutscher Wetterdienst (DWD), via Bright Sky (CC BY 4.0; daily values computed by this project); attention: Wikimedia Foundation pageview statistics (wikimedia.org REST API); exchange rates: European Central Bank, euro foreign exchange reference rates (log returns computed by Forecast Arena); news headlines for the agent: GDELT Project (https://www.gdeltproject.org/).</p>
+<p>Built 2026-10-27 00:00 UTC from the public ledger. No cookies, no trackers, no third-party requests unless you opt in on Ask the Arena.</p>
+</div></footer>
+</body>
+</html>

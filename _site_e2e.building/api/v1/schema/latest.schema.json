@@ -1,0 +1,177 @@
+{
+ "$defs": {
+  "ForecastOut": {
+   "description": "One published forecast.",
+   "properties": {
+    "created_at": {
+     "description": "Always before the question's lock_time",
+     "format": "date-time",
+     "title": "Created At",
+     "type": "string"
+    },
+    "forecaster_id": {
+     "title": "Forecaster Id",
+     "type": "string"
+    },
+    "forecaster_version": {
+     "title": "Forecaster Version",
+     "type": "string"
+    },
+    "probability": {
+     "description": "Published P(YES), not clipped",
+     "maximum": 1,
+     "minimum": 0,
+     "title": "Probability",
+     "type": "number"
+    }
+   },
+   "required": [
+    "forecaster_id",
+    "forecaster_version",
+    "probability",
+    "created_at"
+   ],
+   "title": "ForecastOut",
+   "type": "object"
+  },
+  "QuestionOut": {
+   "description": "One question with its forecasts and, once known, its outcome.",
+   "properties": {
+    "batch_date": {
+     "format": "date",
+     "title": "Batch Date",
+     "type": "string"
+    },
+    "domain": {
+     "title": "Domain",
+     "type": "string"
+    },
+    "forecasts": {
+     "items": {
+      "$ref": "#/$defs/ForecastOut"
+     },
+     "title": "Forecasts",
+     "type": "array"
+    },
+    "lock_time": {
+     "format": "date-time",
+     "title": "Lock Time",
+     "type": "string"
+    },
+    "outcome": {
+     "anyOf": [
+      {
+       "enum": [
+        0,
+        1
+       ],
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "First outcome: 1 = YES, 0 = NO; null if open or excluded from scoring",
+     "title": "Outcome"
+    },
+    "question_id": {
+     "title": "Question Id",
+     "type": "string"
+    },
+    "revision_reason": {
+     "anyOf": [
+      {
+       "const": "source_revised",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Source revision warning; the first outcome remains valid for scoring",
+     "title": "Revision Reason"
+    },
+    "skips": {
+     "items": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object"
+     },
+     "title": "Skips",
+     "type": "array"
+    },
+    "status": {
+     "enum": [
+      "open",
+      "resolved",
+      "void"
+     ],
+     "title": "Status",
+     "type": "string"
+    },
+    "target_date": {
+     "format": "date",
+     "title": "Target Date",
+     "type": "string"
+    },
+    "text": {
+     "title": "Text",
+     "type": "string"
+    },
+    "title": {
+     "title": "Title",
+     "type": "string"
+    },
+    "url": {
+     "description": "The question page, relative to the site root",
+     "title": "Url",
+     "type": "string"
+    }
+   },
+   "required": [
+    "question_id",
+    "domain",
+    "title",
+    "text",
+    "batch_date",
+    "target_date",
+    "lock_time",
+    "status",
+    "forecasts",
+    "url"
+   ],
+   "title": "QuestionOut",
+   "type": "object"
+  }
+ },
+ "$id": "api/v1/schema/latest.schema.json",
+ "description": "Every question, newest first.",
+ "properties": {
+  "api_version": {
+   "default": "v1",
+   "title": "Api Version",
+   "type": "string"
+  },
+  "generated_at": {
+   "format": "date-time",
+   "title": "Generated At",
+   "type": "string"
+  },
+  "questions": {
+   "items": {
+    "$ref": "#/$defs/QuestionOut"
+   },
+   "title": "Questions",
+   "type": "array"
+  }
+ },
+ "required": [
+  "generated_at",
+  "questions"
+ ],
+ "title": "QuestionsFile",
+ "type": "object"
+}

@@ -1,0 +1,1993 @@
+{
+ "resourceSpans": [
+  {
+   "resource": {
+    "attributes": [
+     {
+      "key": "service.name",
+      "value": {
+       "stringValue": "forecast-arena"
+      }
+     }
+    ]
+   },
+   "scopeSpans": [
+    {
+     "scope": {
+      "name": "arena.llm.tracing"
+     },
+     "spans": [
+      {
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "fake"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "fake-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "100"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.response.finish_reasons",
+         "value": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "end_turn"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "gen_ai.prompt.version",
+         "value": {
+          "stringValue": "v1"
+         }
+        },
+        {
+         "key": "arena.forecaster_id",
+         "value": {
+          "stringValue": "agent"
+         }
+        },
+        {
+         "key": "arena.question_id",
+         "value": {
+          "stringValue": "power-evening_gt-DE_LU-2026-10-22-v1"
+         }
+        },
+        {
+         "key": "arena.call_seq",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "arena.repair",
+         "value": {
+          "boolValue": false
+         }
+        }
+       ],
+       "endTimeUnixNano": "1792560600000000000",
+       "kind": 3,
+       "name": "chat fake-model-1",
+       "spanId": "dd247b6d5dc86cee",
+       "startTimeUnixNano": "1792560600000000000",
+       "traceId": "e1e103ddd8f26e789f3ba83e7184c7aa"
+      },
+      {
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "fake"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "fake-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "100"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.response.finish_reasons",
+         "value": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "end_turn"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "gen_ai.prompt.version",
+         "value": {
+          "stringValue": "v1"
+         }
+        },
+        {
+         "key": "arena.forecaster_id",
+         "value": {
+          "stringValue": "agent"
+         }
+        },
+        {
+         "key": "arena.question_id",
+         "value": {
+          "stringValue": "power-mean_gt-DE_LU-2026-10-22-v1"
+         }
+        },
+        {
+         "key": "arena.call_seq",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "arena.repair",
+         "value": {
+          "boolValue": false
+         }
+        }
+       ],
+       "endTimeUnixNano": "1792560600000000000",
+       "kind": 3,
+       "name": "chat fake-model-1",
+       "spanId": "9b82776f9106157d",
+       "startTimeUnixNano": "1792560600000000000",
+       "traceId": "dfef2702e6c96b52a0006862fd1a9d21"
+      },
+      {
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "fake"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "fake-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "100"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.response.finish_reasons",
+         "value": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "end_turn"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "gen_ai.prompt.version",
+         "value": {
+          "stringValue": "v1"
+         }
+        },
+        {
+         "key": "arena.forecaster_id",
+         "value": {
+          "stringValue": "agent"
+         }
+        },
+        {
+         "key": "arena.question_id",
+         "value": {
+          "stringValue": "power-spread_gt-DE_LU-2026-10-22-v1"
+         }
+        },
+        {
+         "key": "arena.call_seq",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "arena.repair",
+         "value": {
+          "boolValue": false
+         }
+        }
+       ],
+       "endTimeUnixNano": "1792560600000000000",
+       "kind": 3,
+       "name": "chat fake-model-1",
+       "spanId": "a6f9a6b2d4624f71",
+       "startTimeUnixNano": "1792560600000000000",
+       "traceId": "0e461ab4fd6ce04a2c8e3f5e4b7f0a68"
+      },
+      {
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "fake"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "fake-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "100"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.response.finish_reasons",
+         "value": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "end_turn"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "gen_ai.prompt.version",
+         "value": {
+          "stringValue": "v1"
+         }
+        },
+        {
+         "key": "arena.forecaster_id",
+         "value": {
+          "stringValue": "llm_context"
+         }
+        },
+        {
+         "key": "arena.question_id",
+         "value": {
+          "stringValue": "power-evening_gt-DE_LU-2026-10-22-v1"
+         }
+        },
+        {
+         "key": "arena.call_seq",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "arena.repair",
+         "value": {
+          "boolValue": false
+         }
+        }
+       ],
+       "endTimeUnixNano": "1792560600000000000",
+       "kind": 3,
+       "name": "chat fake-model-1",
+       "spanId": "9e3158902410db97",
+       "startTimeUnixNano": "1792560600000000000",
+       "traceId": "37474c5fb7d0bcb5fd5654f67796304e"
+      },
+      {
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "fake"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "fake-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "100"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.response.finish_reasons",
+         "value": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "end_turn"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "gen_ai.prompt.version",
+         "value": {
+          "stringValue": "v1"
+         }
+        },
+        {
+         "key": "arena.forecaster_id",
+         "value": {
+          "stringValue": "llm_context"
+         }
+        },
+        {
+         "key": "arena.question_id",
+         "value": {
+          "stringValue": "power-mean_gt-DE_LU-2026-10-22-v1"
+         }
+        },
+        {
+         "key": "arena.call_seq",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "arena.repair",
+         "value": {
+          "boolValue": false
+         }
+        }
+       ],
+       "endTimeUnixNano": "1792560600000000000",
+       "kind": 3,
+       "name": "chat fake-model-1",
+       "spanId": "84944a3f727ecc61",
+       "startTimeUnixNano": "1792560600000000000",
+       "traceId": "d79b4366d3f8b5436e20f7ac14e60565"
+      },
+      {
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "fake"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "fake-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "100"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.response.finish_reasons",
+         "value": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "end_turn"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "gen_ai.prompt.version",
+         "value": {
+          "stringValue": "v1"
+         }
+        },
+        {
+         "key": "arena.forecaster_id",
+         "value": {
+          "stringValue": "llm_context"
+         }
+        },
+        {
+         "key": "arena.question_id",
+         "value": {
+          "stringValue": "power-spread_gt-DE_LU-2026-10-22-v1"
+         }
+        },
+        {
+         "key": "arena.call_seq",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "arena.repair",
+         "value": {
+          "boolValue": false
+         }
+        }
+       ],
+       "endTimeUnixNano": "1792560600000000000",
+       "kind": 3,
+       "name": "chat fake-model-1",
+       "spanId": "2598a8f5ec63f9f9",
+       "startTimeUnixNano": "1792560600000000000",
+       "traceId": "4e8ef3b31361a59ae92d0dfe3bbec820"
+      },
+      {
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "fake"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "fake-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "100"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.response.finish_reasons",
+         "value": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "end_turn"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "gen_ai.prompt.version",
+         "value": {
+          "stringValue": "v1"
+         }
+        },
+        {
+         "key": "arena.forecaster_id",
+         "value": {
+          "stringValue": "agent"
+         }
+        },
+        {
+         "key": "arena.question_id",
+         "value": {
+          "stringValue": "power-min_lt-DE_LU-2026-10-23-v1"
+         }
+        },
+        {
+         "key": "arena.call_seq",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "arena.repair",
+         "value": {
+          "boolValue": false
+         }
+        }
+       ],
+       "endTimeUnixNano": "1792647000000000000",
+       "kind": 3,
+       "name": "chat fake-model-1",
+       "spanId": "79e60f1145632512",
+       "startTimeUnixNano": "1792647000000000000",
+       "traceId": "8a7bcc55f1162acd055c8f22cae316a5"
+      },
+      {
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "fake"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "fake-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "100"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.response.finish_reasons",
+         "value": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "end_turn"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "gen_ai.prompt.version",
+         "value": {
+          "stringValue": "v1"
+         }
+        },
+        {
+         "key": "arena.forecaster_id",
+         "value": {
+          "stringValue": "agent"
+         }
+        },
+        {
+         "key": "arena.question_id",
+         "value": {
+          "stringValue": "power-spread_gt-DE_LU-2026-10-23-v1"
+         }
+        },
+        {
+         "key": "arena.call_seq",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "arena.repair",
+         "value": {
+          "boolValue": false
+         }
+        }
+       ],
+       "endTimeUnixNano": "1792647000000000000",
+       "kind": 3,
+       "name": "chat fake-model-1",
+       "spanId": "73ece73b89de7510",
+       "startTimeUnixNano": "1792647000000000000",
+       "traceId": "39c6eb2143bdef1811fa70fd5c1c1dc6"
+      },
+      {
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "fake"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "fake-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "100"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.response.finish_reasons",
+         "value": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "end_turn"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "gen_ai.prompt.version",
+         "value": {
+          "stringValue": "v1"
+         }
+        },
+        {
+         "key": "arena.forecaster_id",
+         "value": {
+          "stringValue": "agent"
+         }
+        },
+        {
+         "key": "arena.question_id",
+         "value": {
+          "stringValue": "power-up_vs_today-DE_LU-2026-10-23-v1"
+         }
+        },
+        {
+         "key": "arena.call_seq",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "arena.repair",
+         "value": {
+          "boolValue": false
+         }
+        }
+       ],
+       "endTimeUnixNano": "1792647000000000000",
+       "kind": 3,
+       "name": "chat fake-model-1",
+       "spanId": "8046f7b6b27cd60b",
+       "startTimeUnixNano": "1792647000000000000",
+       "traceId": "47a6224dbce1683dcef72bcaa991922f"
+      },
+      {
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "fake"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "fake-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "100"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.response.finish_reasons",
+         "value": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "end_turn"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "gen_ai.prompt.version",
+         "value": {
+          "stringValue": "v1"
+         }
+        },
+        {
+         "key": "arena.forecaster_id",
+         "value": {
+          "stringValue": "llm_context"
+         }
+        },
+        {
+         "key": "arena.question_id",
+         "value": {
+          "stringValue": "power-min_lt-DE_LU-2026-10-23-v1"
+         }
+        },
+        {
+         "key": "arena.call_seq",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "arena.repair",
+         "value": {
+          "boolValue": false
+         }
+        }
+       ],
+       "endTimeUnixNano": "1792647000000000000",
+       "kind": 3,
+       "name": "chat fake-model-1",
+       "spanId": "0ba620d4ec29dff4",
+       "startTimeUnixNano": "1792647000000000000",
+       "traceId": "0a39d7425da01e16336e015798c03905"
+      },
+      {
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "fake"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "fake-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "100"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.response.finish_reasons",
+         "value": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "end_turn"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "gen_ai.prompt.version",
+         "value": {
+          "stringValue": "v1"
+         }
+        },
+        {
+         "key": "arena.forecaster_id",
+         "value": {
+          "stringValue": "llm_context"
+         }
+        },
+        {
+         "key": "arena.question_id",
+         "value": {
+          "stringValue": "power-spread_gt-DE_LU-2026-10-23-v1"
+         }
+        },
+        {
+         "key": "arena.call_seq",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "arena.repair",
+         "value": {
+          "boolValue": false
+         }
+        }
+       ],
+       "endTimeUnixNano": "1792647000000000000",
+       "kind": 3,
+       "name": "chat fake-model-1",
+       "spanId": "2999400ba74dc16c",
+       "startTimeUnixNano": "1792647000000000000",
+       "traceId": "553740bdd8abe98070b1244f46aeb62a"
+      },
+      {
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "fake"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "fake-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "100"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.response.finish_reasons",
+         "value": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "end_turn"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "gen_ai.prompt.version",
+         "value": {
+          "stringValue": "v1"
+         }
+        },
+        {
+         "key": "arena.forecaster_id",
+         "value": {
+          "stringValue": "llm_context"
+         }
+        },
+        {
+         "key": "arena.question_id",
+         "value": {
+          "stringValue": "power-up_vs_today-DE_LU-2026-10-23-v1"
+         }
+        },
+        {
+         "key": "arena.call_seq",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "arena.repair",
+         "value": {
+          "boolValue": false
+         }
+        }
+       ],
+       "endTimeUnixNano": "1792647000000000000",
+       "kind": 3,
+       "name": "chat fake-model-1",
+       "spanId": "1be060a0cf52bb8e",
+       "startTimeUnixNano": "1792647000000000000",
+       "traceId": "95f02ef826d11a5e46775fcb30289618"
+      },
+      {
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "fake"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "fake-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "100"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.response.finish_reasons",
+         "value": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "end_turn"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "gen_ai.prompt.version",
+         "value": {
+          "stringValue": "v1"
+         }
+        },
+        {
+         "key": "arena.forecaster_id",
+         "value": {
+          "stringValue": "agent"
+         }
+        },
+        {
+         "key": "arena.question_id",
+         "value": {
+          "stringValue": "power-max_gt-DE_LU-2026-10-24-v1"
+         }
+        },
+        {
+         "key": "arena.call_seq",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "arena.repair",
+         "value": {
+          "boolValue": false
+         }
+        }
+       ],
+       "endTimeUnixNano": "1792733400000000000",
+       "kind": 3,
+       "name": "chat fake-model-1",
+       "spanId": "2773a7e69a3a5cb7",
+       "startTimeUnixNano": "1792733400000000000",
+       "traceId": "293e2d2ca55e8a18fd50aac8bbe00f5c"
+      },
+      {
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "fake"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "fake-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "100"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.response.finish_reasons",
+         "value": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "end_turn"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "gen_ai.prompt.version",
+         "value": {
+          "stringValue": "v1"
+         }
+        },
+        {
+         "key": "arena.forecaster_id",
+         "value": {
+          "stringValue": "agent"
+         }
+        },
+        {
+         "key": "arena.question_id",
+         "value": {
+          "stringValue": "power-mean_gt-DE_LU-2026-10-24-v1"
+         }
+        },
+        {
+         "key": "arena.call_seq",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "arena.repair",
+         "value": {
+          "boolValue": false
+         }
+        }
+       ],
+       "endTimeUnixNano": "1792733400000000000",
+       "kind": 3,
+       "name": "chat fake-model-1",
+       "spanId": "4bd910262b43086d",
+       "startTimeUnixNano": "1792733400000000000",
+       "traceId": "de13185c442c6cce1ccda8ad7d45e632"
+      },
+      {
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "fake"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "fake-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "100"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.response.finish_reasons",
+         "value": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "end_turn"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "gen_ai.prompt.version",
+         "value": {
+          "stringValue": "v1"
+         }
+        },
+        {
+         "key": "arena.forecaster_id",
+         "value": {
+          "stringValue": "agent"
+         }
+        },
+        {
+         "key": "arena.question_id",
+         "value": {
+          "stringValue": "power-up_vs_today-DE_LU-2026-10-24-v1"
+         }
+        },
+        {
+         "key": "arena.call_seq",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "arena.repair",
+         "value": {
+          "boolValue": false
+         }
+        }
+       ],
+       "endTimeUnixNano": "1792733400000000000",
+       "kind": 3,
+       "name": "chat fake-model-1",
+       "spanId": "6ced56b29a86cb9b",
+       "startTimeUnixNano": "1792733400000000000",
+       "traceId": "057e6eca858fb569aca36c6a8fd35cb6"
+      },
+      {
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "fake"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "fake-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "100"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.response.finish_reasons",
+         "value": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "end_turn"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "gen_ai.prompt.version",
+         "value": {
+          "stringValue": "v1"
+         }
+        },
+        {
+         "key": "arena.forecaster_id",
+         "value": {
+          "stringValue": "llm_context"
+         }
+        },
+        {
+         "key": "arena.question_id",
+         "value": {
+          "stringValue": "power-max_gt-DE_LU-2026-10-24-v1"
+         }
+        },
+        {
+         "key": "arena.call_seq",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "arena.repair",
+         "value": {
+          "boolValue": false
+         }
+        }
+       ],
+       "endTimeUnixNano": "1792733400000000000",
+       "kind": 3,
+       "name": "chat fake-model-1",
+       "spanId": "f336209a9b68ca05",
+       "startTimeUnixNano": "1792733400000000000",
+       "traceId": "a56cc9a9924177e1952e96145f750570"
+      },
+      {
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "fake"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "fake-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "100"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.response.finish_reasons",
+         "value": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "end_turn"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "gen_ai.prompt.version",
+         "value": {
+          "stringValue": "v1"
+         }
+        },
+        {
+         "key": "arena.forecaster_id",
+         "value": {
+          "stringValue": "llm_context"
+         }
+        },
+        {
+         "key": "arena.question_id",
+         "value": {
+          "stringValue": "power-mean_gt-DE_LU-2026-10-24-v1"
+         }
+        },
+        {
+         "key": "arena.call_seq",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "arena.repair",
+         "value": {
+          "boolValue": false
+         }
+        }
+       ],
+       "endTimeUnixNano": "1792733400000000000",
+       "kind": 3,
+       "name": "chat fake-model-1",
+       "spanId": "149d7b55ae4872e1",
+       "startTimeUnixNano": "1792733400000000000",
+       "traceId": "13a70f52a1c629731858b5332096e650"
+      },
+      {
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "fake"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "fake-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "100"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.response.finish_reasons",
+         "value": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "end_turn"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "gen_ai.prompt.version",
+         "value": {
+          "stringValue": "v1"
+         }
+        },
+        {
+         "key": "arena.forecaster_id",
+         "value": {
+          "stringValue": "llm_context"
+         }
+        },
+        {
+         "key": "arena.question_id",
+         "value": {
+          "stringValue": "power-up_vs_today-DE_LU-2026-10-24-v1"
+         }
+        },
+        {
+         "key": "arena.call_seq",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "arena.repair",
+         "value": {
+          "boolValue": false
+         }
+        }
+       ],
+       "endTimeUnixNano": "1792733400000000000",
+       "kind": 3,
+       "name": "chat fake-model-1",
+       "spanId": "4c661ba0d68d109b",
+       "startTimeUnixNano": "1792733400000000000",
+       "traceId": "edb0c11a0a93e9b249c735e5a3fb57bc"
+      },
+      {
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "fake"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "fake-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "100"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.response.finish_reasons",
+         "value": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "end_turn"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "gen_ai.prompt.version",
+         "value": {
+          "stringValue": "v1"
+         }
+        },
+        {
+         "key": "arena.forecaster_id",
+         "value": {
+          "stringValue": "agent"
+         }
+        },
+        {
+         "key": "arena.question_id",
+         "value": {
+          "stringValue": "power-mean_gt-DE_LU-2026-10-25-v1"
+         }
+        },
+        {
+         "key": "arena.call_seq",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "arena.repair",
+         "value": {
+          "boolValue": false
+         }
+        }
+       ],
+       "endTimeUnixNano": "1792819800000000000",
+       "kind": 3,
+       "name": "chat fake-model-1",
+       "spanId": "240ec95fbb12eb9b",
+       "startTimeUnixNano": "1792819800000000000",
+       "traceId": "ac2f4818ef2156234884cb2584fb562e"
+      },
+      {
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "fake"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "fake-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "100"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.response.finish_reasons",
+         "value": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "end_turn"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "gen_ai.prompt.version",
+         "value": {
+          "stringValue": "v1"
+         }
+        },
+        {
+         "key": "arena.forecaster_id",
+         "value": {
+          "stringValue": "agent"
+         }
+        },
+        {
+         "key": "arena.question_id",
+         "value": {
+          "stringValue": "power-min_lt-DE_LU-2026-10-25-v1"
+         }
+        },
+        {
+         "key": "arena.call_seq",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "arena.repair",
+         "value": {
+          "boolValue": false
+         }
+        }
+       ],
+       "endTimeUnixNano": "1792819800000000000",
+       "kind": 3,
+       "name": "chat fake-model-1",
+       "spanId": "334804837aa43e44",
+       "startTimeUnixNano": "1792819800000000000",
+       "traceId": "ffc42cfb2d00839afb2168cd5773bd83"
+      },
+      {
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "fake"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "fake-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "100"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.response.finish_reasons",
+         "value": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "end_turn"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "gen_ai.prompt.version",
+         "value": {
+          "stringValue": "v1"
+         }
+        },
+        {
+         "key": "arena.forecaster_id",
+         "value": {
+          "stringValue": "agent"
+         }
+        },
+        {
+         "key": "arena.question_id",
+         "value": {
+          "stringValue": "power-spread_gt-DE_LU-2026-10-25-v1"
+         }
+        },
+        {
+         "key": "arena.call_seq",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "arena.repair",
+         "value": {
+          "boolValue": false
+         }
+        }
+       ],
+       "endTimeUnixNano": "1792819800000000000",
+       "kind": 3,
+       "name": "chat fake-model-1",
+       "spanId": "010a7a885c64e332",
+       "startTimeUnixNano": "1792819800000000000",
+       "traceId": "93660564790ea5aebc8c03785637394a"
+      },
+      {
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "fake"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "fake-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "100"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.response.finish_reasons",
+         "value": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "end_turn"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "gen_ai.prompt.version",
+         "value": {
+          "stringValue": "v1"
+         }
+        },
+        {
+         "key": "arena.forecaster_id",
+         "value": {
+          "stringValue": "llm_context"
+         }
+        },
+        {
+         "key": "arena.question_id",
+         "value": {
+          "stringValue": "power-mean_gt-DE_LU-2026-10-25-v1"
+         }
+        },
+        {
+         "key": "arena.call_seq",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "arena.repair",
+         "value": {
+          "boolValue": false
+         }
+        }
+       ],
+       "endTimeUnixNano": "1792819800000000000",
+       "kind": 3,
+       "name": "chat fake-model-1",
+       "spanId": "200025701f618906",
+       "startTimeUnixNano": "1792819800000000000",
+       "traceId": "fe16c5ebc56fdb3e39bb4a5dbf1fda61"
+      },
+      {
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "fake"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "fake-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "100"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.response.finish_reasons",
+         "value": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "end_turn"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "gen_ai.prompt.version",
+         "value": {
+          "stringValue": "v1"
+         }
+        },
+        {
+         "key": "arena.forecaster_id",
+         "value": {
+          "stringValue": "llm_context"
+         }
+        },
+        {
+         "key": "arena.question_id",
+         "value": {
+          "stringValue": "power-min_lt-DE_LU-2026-10-25-v1"
+         }
+        },
+        {
+         "key": "arena.call_seq",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "arena.repair",
+         "value": {
+          "boolValue": false
+         }
+        }
+       ],
+       "endTimeUnixNano": "1792819800000000000",
+       "kind": 3,
+       "name": "chat fake-model-1",
+       "spanId": "659a59319cf7de32",
+       "startTimeUnixNano": "1792819800000000000",
+       "traceId": "b116b08ab92bd606d09646b23664df02"
+      },
+      {
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "fake"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "fake-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "100"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "20"
+         }
+        },
+        {
+         "key": "gen_ai.response.finish_reasons",
+         "value": {
+          "arrayValue": {
+           "values": [
+            {
+             "stringValue": "end_turn"
+            }
+           ]
+          }
+         }
+        },
+        {
+         "key": "gen_ai.prompt.version",
+         "value": {
+          "stringValue": "v1"
+         }
+        },
+        {
+         "key": "arena.forecaster_id",
+         "value": {
+          "stringValue": "llm_context"
+         }
+        },
+        {
+         "key": "arena.question_id",
+         "value": {
+          "stringValue": "power-spread_gt-DE_LU-2026-10-25-v1"
+         }
+        },
+        {
+         "key": "arena.call_seq",
+         "value": {
+          "intValue": "0"
+         }
+        },
+        {
+         "key": "arena.repair",
+         "value": {
+          "boolValue": false
+         }
+        }
+       ],
+       "endTimeUnixNano": "1792819800000000000",
+       "kind": 3,
+       "name": "chat fake-model-1",
+       "spanId": "577653d3039a31dc",
+       "startTimeUnixNano": "1792819800000000000",
+       "traceId": "b8c4f9ab5a27b254c67436a3d18a772a"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

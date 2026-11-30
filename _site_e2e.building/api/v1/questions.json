@@ -1,0 +1,1296 @@
+{
+ "api_version": "v1",
+ "generated_at": "2026-10-27T00:00:00Z",
+ "questions": [
+  {
+   "question_id": "power-up_vs_today-DE_LU-2026-10-26-v1",
+   "domain": "power",
+   "title": "Will German electricity be pricier than today's 13.12 €/MWh on Mon 26 Oct?",
+   "text": "Will the daily mean German/Luxembourg day-ahead electricity price for Monday 26 October 2026 (Europe/Berlin delivery day) be higher than the daily mean for Sunday 25 October 2026, which was 13.12 EUR/MWh?",
+   "batch_date": "2026-10-25",
+   "target_date": "2026-10-26",
+   "lock_time": "2026-10-25T09:30:00Z",
+   "status": "resolved",
+   "outcome": 1,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "reason": "not_sampled"
+    },
+    {
+     "forecaster_id": "agent",
+     "reason": "not_sampled"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.45652173913043476,
+     "created_at": "2026-10-25T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.5151515151515151,
+     "created_at": "2026-10-25T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-up_vs_today-DE_LU-2026-10-26-v1.html"
+  },
+  {
+   "question_id": "power-spread_gt-DE_LU-2026-10-26-v1",
+   "domain": "power",
+   "title": "Will German power prices swing by more than 149 €/MWh on Mon 26 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Monday 26 October 2026 (Europe/Berlin delivery day, 24 hours) have a spread (highest minus lowest hourly price) above 149 EUR/MWh?",
+   "batch_date": "2026-10-25",
+   "target_date": "2026-10-26",
+   "lock_time": "2026-10-25T09:30:00Z",
+   "status": "resolved",
+   "outcome": 1,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "agent",
+     "forecaster_version": "fake-model-1|prompt-v1-c431eac3ad4a|tools-4|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-25T05:30:00Z"
+    },
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.5,
+     "created_at": "2026-10-25T05:30:00Z"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "forecaster_version": "fake-model-1|prompt-v1-b60acd4b5b85|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-25T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.4,
+     "created_at": "2026-10-25T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-spread_gt-DE_LU-2026-10-26-v1.html"
+  },
+  {
+   "question_id": "power-min_lt-DE_LU-2026-10-26-v1",
+   "domain": "power",
+   "title": "Will German electricity drop below 0 €/MWh at some hour on Mon 26 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Monday 26 October 2026 (Europe/Berlin delivery day, 24 hours) have a lowest hourly price below 0 EUR/MWh?",
+   "batch_date": "2026-10-25",
+   "target_date": "2026-10-26",
+   "lock_time": "2026-10-25T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "agent",
+     "forecaster_version": "fake-model-1|prompt-v1-c431eac3ad4a|tools-4|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-25T05:30:00Z"
+    },
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.2391304347826087,
+     "created_at": "2026-10-25T05:30:00Z"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "forecaster_version": "fake-model-1|prompt-v1-b60acd4b5b85|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-25T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.5833333333333334,
+     "created_at": "2026-10-25T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-min_lt-DE_LU-2026-10-26-v1.html"
+  },
+  {
+   "question_id": "power-mean_gt-DE_LU-2026-10-26-v1",
+   "domain": "power",
+   "title": "Will German electricity average more than 169 €/MWh on Mon 26 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Monday 26 October 2026 (Europe/Berlin delivery day, 24 hours) have a daily mean price above 169 EUR/MWh?",
+   "batch_date": "2026-10-25",
+   "target_date": "2026-10-26",
+   "lock_time": "2026-10-25T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "reason": "not_sampled"
+    },
+    {
+     "forecaster_id": "agent",
+     "reason": "not_sampled"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.6086956521739131,
+     "created_at": "2026-10-25T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.4358974358974359,
+     "created_at": "2026-10-25T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-mean_gt-DE_LU-2026-10-26-v1.html"
+  },
+  {
+   "question_id": "power-max_gt-DE_LU-2026-10-26-v1",
+   "domain": "power",
+   "title": "Will German electricity peak above 262 €/MWh on Mon 26 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Monday 26 October 2026 (Europe/Berlin delivery day, 24 hours) have a highest hourly price above 262 EUR/MWh?",
+   "batch_date": "2026-10-25",
+   "target_date": "2026-10-26",
+   "lock_time": "2026-10-25T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "agent",
+     "forecaster_version": "fake-model-1|prompt-v1-c431eac3ad4a|tools-4|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-25T05:30:00Z"
+    },
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.5434782608695652,
+     "created_at": "2026-10-25T05:30:00Z"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "forecaster_version": "fake-model-1|prompt-v1-b60acd4b5b85|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-25T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.40860215053763443,
+     "created_at": "2026-10-25T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-max_gt-DE_LU-2026-10-26-v1.html"
+  },
+  {
+   "question_id": "power-evening_gt-DE_LU-2026-10-26-v1",
+   "domain": "power",
+   "title": "Will the German evening power price (5-8 pm) top 224 €/MWh on Mon 26 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Monday 26 October 2026 (Europe/Berlin delivery day, 24 hours) have a mean evening price (17:00-20:00 Europe/Berlin) above 224 EUR/MWh?",
+   "batch_date": "2026-10-25",
+   "target_date": "2026-10-26",
+   "lock_time": "2026-10-25T09:30:00Z",
+   "status": "resolved",
+   "outcome": 1,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "reason": "not_sampled"
+    },
+    {
+     "forecaster_id": "agent",
+     "reason": "not_sampled"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.6413043478260869,
+     "created_at": "2026-10-25T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.410958904109589,
+     "created_at": "2026-10-25T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-evening_gt-DE_LU-2026-10-26-v1.html"
+  },
+  {
+   "question_id": "power-up_vs_today-DE_LU-2026-10-25-v1",
+   "domain": "power",
+   "title": "Will German electricity be pricier than today's 30.12 €/MWh on Sun 25 Oct?",
+   "text": "Will the daily mean German/Luxembourg day-ahead electricity price for Sunday 25 October 2026 (Europe/Berlin delivery day) be higher than the daily mean for Saturday 24 October 2026, which was 30.12 EUR/MWh?",
+   "batch_date": "2026-10-24",
+   "target_date": "2026-10-25",
+   "lock_time": "2026-10-24T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "reason": "not_sampled"
+    },
+    {
+     "forecaster_id": "agent",
+     "reason": "not_sampled"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.45652173913043476,
+     "created_at": "2026-10-24T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.5151515151515151,
+     "created_at": "2026-10-24T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-up_vs_today-DE_LU-2026-10-25-v1.html"
+  },
+  {
+   "question_id": "power-spread_gt-DE_LU-2026-10-25-v1",
+   "domain": "power",
+   "title": "Will German power prices swing by more than 154 €/MWh on Sun 25 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Sunday 25 October 2026 (Europe/Berlin delivery day, 25 hours) have a spread (highest minus lowest hourly price) above 154 EUR/MWh?",
+   "batch_date": "2026-10-24",
+   "target_date": "2026-10-25",
+   "lock_time": "2026-10-24T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "agent",
+     "forecaster_version": "fake-model-1|prompt-v1-c431eac3ad4a|tools-4|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-24T05:30:00Z"
+    },
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.5108695652173914,
+     "created_at": "2026-10-24T05:30:00Z"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "forecaster_version": "fake-model-1|prompt-v1-b60acd4b5b85|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-24T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.4044943820224719,
+     "created_at": "2026-10-24T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-spread_gt-DE_LU-2026-10-25-v1.html"
+  },
+  {
+   "question_id": "power-min_lt-DE_LU-2026-10-25-v1",
+   "domain": "power",
+   "title": "Will German electricity drop below 0 €/MWh at some hour on Sun 25 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Sunday 25 October 2026 (Europe/Berlin delivery day, 25 hours) have a lowest hourly price below 0 EUR/MWh?",
+   "batch_date": "2026-10-24",
+   "target_date": "2026-10-25",
+   "lock_time": "2026-10-24T09:30:00Z",
+   "status": "resolved",
+   "outcome": 1,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "agent",
+     "forecaster_version": "fake-model-1|prompt-v1-c431eac3ad4a|tools-4|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-24T05:30:00Z"
+    },
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.2391304347826087,
+     "created_at": "2026-10-24T05:30:00Z"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "forecaster_version": "fake-model-1|prompt-v1-b60acd4b5b85|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-24T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.19672131147540983,
+     "created_at": "2026-10-24T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-min_lt-DE_LU-2026-10-25-v1.html"
+  },
+  {
+   "question_id": "power-mean_gt-DE_LU-2026-10-25-v1",
+   "domain": "power",
+   "title": "Will German electricity average more than 169 €/MWh on Sun 25 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Sunday 25 October 2026 (Europe/Berlin delivery day, 25 hours) have a daily mean price above 169 EUR/MWh?",
+   "batch_date": "2026-10-24",
+   "target_date": "2026-10-25",
+   "lock_time": "2026-10-24T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "agent",
+     "forecaster_version": "fake-model-1|prompt-v1-c431eac3ad4a|tools-4|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-24T05:30:00Z"
+    },
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.6086956521739131,
+     "created_at": "2026-10-24T05:30:00Z"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "forecaster_version": "fake-model-1|prompt-v1-b60acd4b5b85|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-24T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.4358974358974359,
+     "created_at": "2026-10-24T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-mean_gt-DE_LU-2026-10-25-v1.html"
+  },
+  {
+   "question_id": "power-max_gt-DE_LU-2026-10-25-v1",
+   "domain": "power",
+   "title": "Will German electricity peak above 262 €/MWh on Sun 25 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Sunday 25 October 2026 (Europe/Berlin delivery day, 25 hours) have a highest hourly price above 262 EUR/MWh?",
+   "batch_date": "2026-10-24",
+   "target_date": "2026-10-25",
+   "lock_time": "2026-10-24T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "reason": "not_sampled"
+    },
+    {
+     "forecaster_id": "agent",
+     "reason": "not_sampled"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.5434782608695652,
+     "created_at": "2026-10-24T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.40860215053763443,
+     "created_at": "2026-10-24T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-max_gt-DE_LU-2026-10-25-v1.html"
+  },
+  {
+   "question_id": "power-evening_gt-DE_LU-2026-10-25-v1",
+   "domain": "power",
+   "title": "Will the German evening power price (5-8 pm) top 224 €/MWh on Sun 25 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Sunday 25 October 2026 (Europe/Berlin delivery day, 25 hours) have a mean evening price (17:00-20:00 Europe/Berlin) above 224 EUR/MWh?",
+   "batch_date": "2026-10-24",
+   "target_date": "2026-10-25",
+   "lock_time": "2026-10-24T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "reason": "not_sampled"
+    },
+    {
+     "forecaster_id": "agent",
+     "reason": "not_sampled"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.6413043478260869,
+     "created_at": "2026-10-24T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.410958904109589,
+     "created_at": "2026-10-24T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-evening_gt-DE_LU-2026-10-25-v1.html"
+  },
+  {
+   "question_id": "power-up_vs_today-DE_LU-2026-10-24-v1",
+   "domain": "power",
+   "title": "Will German electricity be pricier than today's 137.59 €/MWh on Sat 24 Oct?",
+   "text": "Will the daily mean German/Luxembourg day-ahead electricity price for Saturday 24 October 2026 (Europe/Berlin delivery day) be higher than the daily mean for Friday 23 October 2026, which was 137.59 EUR/MWh?",
+   "batch_date": "2026-10-23",
+   "target_date": "2026-10-24",
+   "lock_time": "2026-10-23T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "agent",
+     "forecaster_version": "fake-model-1|prompt-v1-c431eac3ad4a|tools-4|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-23T05:30:00Z"
+    },
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.45652173913043476,
+     "created_at": "2026-10-23T05:30:00Z"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "forecaster_version": "fake-model-1|prompt-v1-b60acd4b5b85|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-23T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.5204081632653061,
+     "created_at": "2026-10-23T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-up_vs_today-DE_LU-2026-10-24-v1.html"
+  },
+  {
+   "question_id": "power-spread_gt-DE_LU-2026-10-24-v1",
+   "domain": "power",
+   "title": "Will German power prices swing by more than 162 €/MWh on Sat 24 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Saturday 24 October 2026 (Europe/Berlin delivery day, 24 hours) have a spread (highest minus lowest hourly price) above 162 EUR/MWh?",
+   "batch_date": "2026-10-23",
+   "target_date": "2026-10-24",
+   "lock_time": "2026-10-23T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "reason": "not_sampled"
+    },
+    {
+     "forecaster_id": "agent",
+     "reason": "not_sampled"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.5108695652173914,
+     "created_at": "2026-10-23T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.4090909090909091,
+     "created_at": "2026-10-23T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-spread_gt-DE_LU-2026-10-24-v1.html"
+  },
+  {
+   "question_id": "power-min_lt-DE_LU-2026-10-24-v1",
+   "domain": "power",
+   "title": "Will German electricity drop below 0 €/MWh at some hour on Sat 24 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Saturday 24 October 2026 (Europe/Berlin delivery day, 24 hours) have a lowest hourly price below 0 EUR/MWh?",
+   "batch_date": "2026-10-23",
+   "target_date": "2026-10-24",
+   "lock_time": "2026-10-23T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "reason": "not_sampled"
+    },
+    {
+     "forecaster_id": "agent",
+     "reason": "not_sampled"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.25,
+     "created_at": "2026-10-23T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.19834710743801653,
+     "created_at": "2026-10-23T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-min_lt-DE_LU-2026-10-24-v1.html"
+  },
+  {
+   "question_id": "power-mean_gt-DE_LU-2026-10-24-v1",
+   "domain": "power",
+   "title": "Will German electricity average more than 169 €/MWh on Sat 24 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Saturday 24 October 2026 (Europe/Berlin delivery day, 24 hours) have a daily mean price above 169 EUR/MWh?",
+   "batch_date": "2026-10-23",
+   "target_date": "2026-10-24",
+   "lock_time": "2026-10-23T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "agent",
+     "forecaster_version": "fake-model-1|prompt-v1-c431eac3ad4a|tools-4|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-23T05:30:00Z"
+    },
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.6086956521739131,
+     "created_at": "2026-10-23T05:30:00Z"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "forecaster_version": "fake-model-1|prompt-v1-b60acd4b5b85|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-23T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.44155844155844154,
+     "created_at": "2026-10-23T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-mean_gt-DE_LU-2026-10-24-v1.html"
+  },
+  {
+   "question_id": "power-max_gt-DE_LU-2026-10-24-v1",
+   "domain": "power",
+   "title": "Will German electricity peak above 262 €/MWh on Sat 24 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Saturday 24 October 2026 (Europe/Berlin delivery day, 24 hours) have a highest hourly price above 262 EUR/MWh?",
+   "batch_date": "2026-10-23",
+   "target_date": "2026-10-24",
+   "lock_time": "2026-10-23T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "agent",
+     "forecaster_version": "fake-model-1|prompt-v1-c431eac3ad4a|tools-4|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-23T05:30:00Z"
+    },
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.5434782608695652,
+     "created_at": "2026-10-23T05:30:00Z"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "forecaster_version": "fake-model-1|prompt-v1-b60acd4b5b85|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-23T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.41304347826086957,
+     "created_at": "2026-10-23T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-max_gt-DE_LU-2026-10-24-v1.html"
+  },
+  {
+   "question_id": "power-evening_gt-DE_LU-2026-10-24-v1",
+   "domain": "power",
+   "title": "Will the German evening power price (5-8 pm) top 224 €/MWh on Sat 24 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Saturday 24 October 2026 (Europe/Berlin delivery day, 24 hours) have a mean evening price (17:00-20:00 Europe/Berlin) above 224 EUR/MWh?",
+   "batch_date": "2026-10-23",
+   "target_date": "2026-10-24",
+   "lock_time": "2026-10-23T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "reason": "not_sampled"
+    },
+    {
+     "forecaster_id": "agent",
+     "reason": "not_sampled"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.6413043478260869,
+     "created_at": "2026-10-23T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.4166666666666667,
+     "created_at": "2026-10-23T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-evening_gt-DE_LU-2026-10-24-v1.html"
+  },
+  {
+   "question_id": "power-up_vs_today-DE_LU-2026-10-23-v1",
+   "domain": "power",
+   "title": "Will German electricity be pricier than today's 148.61 €/MWh on Fri 23 Oct?",
+   "text": "Will the daily mean German/Luxembourg day-ahead electricity price for Friday 23 October 2026 (Europe/Berlin delivery day) be higher than the daily mean for Thursday 22 October 2026, which was 148.61 EUR/MWh?",
+   "batch_date": "2026-10-22",
+   "target_date": "2026-10-23",
+   "lock_time": "2026-10-22T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "agent",
+     "forecaster_version": "fake-model-1|prompt-v1-c431eac3ad4a|tools-4|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-22T05:30:00Z"
+    },
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.45652173913043476,
+     "created_at": "2026-10-22T05:30:00Z"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "forecaster_version": "fake-model-1|prompt-v1-b60acd4b5b85|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-22T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.5306122448979592,
+     "created_at": "2026-10-22T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-up_vs_today-DE_LU-2026-10-23-v1.html"
+  },
+  {
+   "question_id": "power-spread_gt-DE_LU-2026-10-23-v1",
+   "domain": "power",
+   "title": "Will German power prices swing by more than 167 €/MWh on Fri 23 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Friday 23 October 2026 (Europe/Berlin delivery day, 24 hours) have a spread (highest minus lowest hourly price) above 167 EUR/MWh?",
+   "batch_date": "2026-10-22",
+   "target_date": "2026-10-23",
+   "lock_time": "2026-10-22T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "agent",
+     "forecaster_version": "fake-model-1|prompt-v1-c431eac3ad4a|tools-4|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-22T05:30:00Z"
+    },
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.5217391304347826,
+     "created_at": "2026-10-22T05:30:00Z"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "forecaster_version": "fake-model-1|prompt-v1-b60acd4b5b85|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-22T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.6210526315789474,
+     "created_at": "2026-10-22T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-spread_gt-DE_LU-2026-10-23-v1.html"
+  },
+  {
+   "question_id": "power-min_lt-DE_LU-2026-10-23-v1",
+   "domain": "power",
+   "title": "Will German electricity drop below 0 €/MWh at some hour on Fri 23 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Friday 23 October 2026 (Europe/Berlin delivery day, 24 hours) have a lowest hourly price below 0 EUR/MWh?",
+   "batch_date": "2026-10-22",
+   "target_date": "2026-10-23",
+   "lock_time": "2026-10-22T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "agent",
+     "forecaster_version": "fake-model-1|prompt-v1-c431eac3ad4a|tools-4|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-22T05:30:00Z"
+    },
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.2608695652173913,
+     "created_at": "2026-10-22T05:30:00Z"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "forecaster_version": "fake-model-1|prompt-v1-b60acd4b5b85|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-22T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.2,
+     "created_at": "2026-10-22T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-min_lt-DE_LU-2026-10-23-v1.html"
+  },
+  {
+   "question_id": "power-mean_gt-DE_LU-2026-10-23-v1",
+   "domain": "power",
+   "title": "Will German electricity average more than 172 €/MWh on Fri 23 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Friday 23 October 2026 (Europe/Berlin delivery day, 24 hours) have a daily mean price above 172 EUR/MWh?",
+   "batch_date": "2026-10-22",
+   "target_date": "2026-10-23",
+   "lock_time": "2026-10-22T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "reason": "not_sampled"
+    },
+    {
+     "forecaster_id": "agent",
+     "reason": "not_sampled"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.6086956521739131,
+     "created_at": "2026-10-22T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.45454545454545453,
+     "created_at": "2026-10-22T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-mean_gt-DE_LU-2026-10-23-v1.html"
+  },
+  {
+   "question_id": "power-max_gt-DE_LU-2026-10-23-v1",
+   "domain": "power",
+   "title": "Will German electricity peak above 265 €/MWh on Fri 23 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Friday 23 October 2026 (Europe/Berlin delivery day, 24 hours) have a highest hourly price above 265 EUR/MWh?",
+   "batch_date": "2026-10-22",
+   "target_date": "2026-10-23",
+   "lock_time": "2026-10-22T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "reason": "not_sampled"
+    },
+    {
+     "forecaster_id": "agent",
+     "reason": "not_sampled"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.5434782608695652,
+     "created_at": "2026-10-22T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.5824175824175825,
+     "created_at": "2026-10-22T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-max_gt-DE_LU-2026-10-23-v1.html"
+  },
+  {
+   "question_id": "power-evening_gt-DE_LU-2026-10-23-v1",
+   "domain": "power",
+   "title": "Will the German evening power price (5-8 pm) top 234 €/MWh on Fri 23 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Friday 23 October 2026 (Europe/Berlin delivery day, 24 hours) have a mean evening price (17:00-20:00 Europe/Berlin) above 234 EUR/MWh?",
+   "batch_date": "2026-10-22",
+   "target_date": "2026-10-23",
+   "lock_time": "2026-10-22T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "reason": "not_sampled"
+    },
+    {
+     "forecaster_id": "agent",
+     "reason": "not_sampled"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.6413043478260869,
+     "created_at": "2026-10-22T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.7272727272727273,
+     "created_at": "2026-10-22T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-evening_gt-DE_LU-2026-10-23-v1.html"
+  },
+  {
+   "question_id": "power-up_vs_today-DE_LU-2026-10-22-v1",
+   "domain": "power",
+   "title": "Will German electricity be pricier than today's 211.94 €/MWh on Thu 22 Oct?",
+   "text": "Will the daily mean German/Luxembourg day-ahead electricity price for Thursday 22 October 2026 (Europe/Berlin delivery day) be higher than the daily mean for Wednesday 21 October 2026, which was 211.94 EUR/MWh?",
+   "batch_date": "2026-10-21",
+   "target_date": "2026-10-22",
+   "lock_time": "2026-10-21T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "reason": "not_sampled"
+    },
+    {
+     "forecaster_id": "agent",
+     "reason": "not_sampled"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.4673913043478261,
+     "created_at": "2026-10-21T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.39285714285714285,
+     "created_at": "2026-10-21T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-up_vs_today-DE_LU-2026-10-22-v1.html"
+  },
+  {
+   "question_id": "power-spread_gt-DE_LU-2026-10-22-v1",
+   "domain": "power",
+   "title": "Will German power prices swing by more than 167 €/MWh on Thu 22 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Thursday 22 October 2026 (Europe/Berlin delivery day, 24 hours) have a spread (highest minus lowest hourly price) above 167 EUR/MWh?",
+   "batch_date": "2026-10-21",
+   "target_date": "2026-10-22",
+   "lock_time": "2026-10-21T09:30:00Z",
+   "status": "resolved",
+   "outcome": 1,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "agent",
+     "forecaster_version": "fake-model-1|prompt-v1-c431eac3ad4a|tools-4|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-21T05:30:00Z"
+    },
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.5217391304347826,
+     "created_at": "2026-10-21T05:30:00Z"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "forecaster_version": "fake-model-1|prompt-v1-b60acd4b5b85|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-21T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.40229885057471265,
+     "created_at": "2026-10-21T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-spread_gt-DE_LU-2026-10-22-v1.html"
+  },
+  {
+   "question_id": "power-min_lt-DE_LU-2026-10-22-v1",
+   "domain": "power",
+   "title": "Will German electricity drop below 0 €/MWh at some hour on Thu 22 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Thursday 22 October 2026 (Europe/Berlin delivery day, 24 hours) have a lowest hourly price below 0 EUR/MWh?",
+   "batch_date": "2026-10-21",
+   "target_date": "2026-10-22",
+   "lock_time": "2026-10-21T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "reason": "not_sampled"
+    },
+    {
+     "forecaster_id": "agent",
+     "reason": "not_sampled"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.2608695652173913,
+     "created_at": "2026-10-21T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.20168067226890757,
+     "created_at": "2026-10-21T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-min_lt-DE_LU-2026-10-22-v1.html"
+  },
+  {
+   "question_id": "power-mean_gt-DE_LU-2026-10-22-v1",
+   "domain": "power",
+   "title": "Will German electricity average more than 172 €/MWh on Thu 22 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Thursday 22 October 2026 (Europe/Berlin delivery day, 24 hours) have a daily mean price above 172 EUR/MWh?",
+   "batch_date": "2026-10-21",
+   "target_date": "2026-10-22",
+   "lock_time": "2026-10-21T09:30:00Z",
+   "status": "resolved",
+   "outcome": 0,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "agent",
+     "forecaster_version": "fake-model-1|prompt-v1-c431eac3ad4a|tools-4|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-21T05:30:00Z"
+    },
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.6195652173913043,
+     "created_at": "2026-10-21T05:30:00Z"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "forecaster_version": "fake-model-1|prompt-v1-b60acd4b5b85|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-21T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.6761904761904762,
+     "created_at": "2026-10-21T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-mean_gt-DE_LU-2026-10-22-v1.html"
+  },
+  {
+   "question_id": "power-max_gt-DE_LU-2026-10-22-v1",
+   "domain": "power",
+   "title": "Will German electricity peak above 265 €/MWh on Thu 22 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Thursday 22 October 2026 (Europe/Berlin delivery day, 24 hours) have a highest hourly price above 265 EUR/MWh?",
+   "batch_date": "2026-10-21",
+   "target_date": "2026-10-22",
+   "lock_time": "2026-10-21T09:30:00Z",
+   "status": "resolved",
+   "outcome": 1,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "reason": "not_sampled"
+    },
+    {
+     "forecaster_id": "agent",
+     "reason": "not_sampled"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.5434782608695652,
+     "created_at": "2026-10-21T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.5777777777777777,
+     "created_at": "2026-10-21T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-max_gt-DE_LU-2026-10-22-v1.html"
+  },
+  {
+   "question_id": "power-evening_gt-DE_LU-2026-10-22-v1",
+   "domain": "power",
+   "title": "Will the German evening power price (5-8 pm) top 226 €/MWh on Thu 22 Oct?",
+   "text": "Will the German/Luxembourg day-ahead electricity price for Thursday 22 October 2026 (Europe/Berlin delivery day, 24 hours) have a mean evening price (17:00-20:00 Europe/Berlin) above 226 EUR/MWh?",
+   "batch_date": "2026-10-21",
+   "target_date": "2026-10-22",
+   "lock_time": "2026-10-21T09:30:00Z",
+   "status": "resolved",
+   "outcome": 1,
+   "revision_reason": null,
+   "skips": [
+    {
+     "forecaster_id": "ml",
+     "reason": "model_missing"
+    }
+   ],
+   "forecasts": [
+    {
+     "forecaster_id": "agent",
+     "forecaster_version": "fake-model-1|prompt-v1-c431eac3ad4a|tools-4|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-21T05:30:00Z"
+    },
+    {
+     "forecaster_id": "base_rate",
+     "forecaster_version": "1",
+     "probability": 0.6413043478260869,
+     "created_at": "2026-10-21T05:30:00Z"
+    },
+    {
+     "forecaster_id": "llm_context",
+     "forecaster_version": "fake-model-1|prompt-v1-b60acd4b5b85|out-400",
+     "probability": 0.5,
+     "created_at": "2026-10-21T05:30:00Z"
+    },
+    {
+     "forecaster_id": "persistence",
+     "forecaster_version": "1",
+     "probability": 0.7247706422018348,
+     "created_at": "2026-10-21T05:30:00Z"
+    }
+   ],
+   "url": "questions/power-evening_gt-DE_LU-2026-10-22-v1.html"
+  }
+ ]
+}

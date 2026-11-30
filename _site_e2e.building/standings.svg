@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 156" width="640" height="156" role="img" aria-labelledby="t d" font-family="system-ui, sans-serif">
+<title id="t">Official standings of the four headline forecasters</title>
+<desc id="d">Brier score with a 95 percent interval for each forecaster on 0 questions over 0 official days; lower is better. Label: too early to tell.</desc>
+<rect width="640" height="156" rx="10" fill="#ffffff" stroke="#d5d9e2"/>
+<text x="190" y="26" font-size="15" font-weight="600" fill="#141a26">Who is ahead? Brier score, lower is better</text>
+<text x="190" y="122" font-size="12" fill="#545e70">0 questions, 0 official days since None</text>
+<text x="190" y="142" font-size="13" font-weight="600" fill="#b45309">too early to tell</text>
+</svg>

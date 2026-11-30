@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#10162a">
+<meta name="description" content="Forecast Arena: a live research benchmark where simple baselines, a classical ML model and AI forecasters predict tomorrow's electricity prices, weather, Wikipedia attention and more, and are scored against reality.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forecast Arena">
+<meta property="og:title" content="LLM observability - Forecast Arena">
+<meta property="og:description" content="Can AI predict tomorrow better than a classical ML model? Forecasts published before the facts, scored in public.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; form-action 'self'"><title>LLM observability - Forecast Arena</title>
+<link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/style.css">
+<meta property="og:image" content="file:///home/user/forecast-arena/_site_e2e/static/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script src="static/app.js" defer></script>
+<link rel="alternate" type="application/atom+xml" title="Forecast Arena: daily questions" href="feed.xml">
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+<a class="skip" href="#main">Skip to content</a>
+<a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="14" fill="none" stroke="#9ea4ff" stroke-width="3"/><circle cx="16" cy="16" r="8" fill="none" stroke="#f08bcf" stroke-width="3"/><circle cx="16" cy="16" r="3" fill="#ffffff"/></svg>Forecast Arena</a>
+<a class="phase-pill" href="methods.html#official-start" title="Rehearsal: 0 of 5 clean days in a row so far. The official record starts the day after the 5th, not before a start date the owner fixes in advance (not set yet); until then results are shown but don&#39;t count towards headline scores.">Rehearsal</a><button type="button" class="theme-toggle" hidden>Theme: auto</button>
+<details class="menu-m"><summary>Menu</summary>
+<ul aria-label="All pages">
+<li><a href="index.html">Home</a></li>
+<li><a href="questions/index.html">Questions</a></li>
+<li><a href="leaderboard.html">Leaderboard</a></li>
+<li><a href="play.html">Play</a></li>
+<li><a href="guide.html">How it works</a></li>
+<li><a href="stack.html">Tech stack</a></li>
+<li><a href="recruiters.html">For recruiters</a></li>
+<li><a href="findings.html">Findings</a></li>
+<li><a href="calibration.html">Calibration</a></li>
+<li><a href="backtests.html">Backtests</a></li>
+<li><a href="experiments.html">Experiments</a></li>
+<li><a href="evals.html">LLM evals</a></li>
+<li><a href="lab.html">Experiments lab</a></li>
+<li><a href="llm-engineering.html">LLM engineering</a></li>
+<li><a href="ask.html">Ask the Arena</a></li>
+<li><a href="audit.html">Forecast audit</a></li>
+<li><a href="llm.html" aria-current="page">LLM observability</a></li>
+<li><a href="data.html">Open data and SQL</a></li>
+<li><a href="api.html">JSON API</a></li>
+<li><a href="methods.html">Methods</a></li>
+<li><a href="status.html">Status</a></li>
+<li><a href="about.html">About</a></li>
+<li class="menu-theme"><button type="button" class="theme-toggle" hidden>Theme: auto</button></li></ul></details>
+<nav aria-label="Main"><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="questions/index.html">Questions</a></li>
+<li><a href="leaderboard.html">Leaderboard</a></li>
+<li><a href="play.html">Play</a></li>
+<li><a href="guide.html">How it works</a></li>
+<li><a href="stack.html">Tech stack</a></li>
+<li><a href="recruiters.html">For recruiters</a></li>
+</ul>
+<details class="nav-more"><summary class="is-current">More</summary><ul>
+<li><a href="findings.html">Findings</a></li>
+<li><a href="calibration.html">Calibration</a></li>
+<li><a href="backtests.html">Backtests</a></li>
+<li><a href="experiments.html">Experiments</a></li>
+<li><a href="evals.html">LLM evals</a></li>
+<li><a href="lab.html">Experiments lab</a></li>
+<li><a href="llm-engineering.html">LLM engineering</a></li>
+<li><a href="ask.html">Ask the Arena</a></li>
+<li><a href="audit.html">Forecast audit</a></li>
+<li><a href="llm.html" aria-current="page">LLM observability</a></li>
+<li><a href="data.html">Open data and SQL</a></li>
+<li><a href="api.html">JSON API</a></li>
+<li><a href="methods.html">Methods</a></li>
+<li><a href="status.html">Status</a></li>
+<li><a href="about.html">About</a></li>
+</ul></details></nav>
+</div></header>
+<main id="main"><div class="wrap">
+<header class="page-head">
+<p class="kicker-dark">Operations</p>
+<h1>LLM observability</h1>
+<p class="lead">Every call an AI forecaster made: how many, how many tokens, how long it took, how often an answer had to be repaired or was skipped, and what it cost by list price.</p></header>
+<nav class="toc" aria-label="On this page"><details open><summary>On this page (4 sections)</summary><ol><li><a href="#answers-and-skips-per-ai-forecaster">Answers and skips per AI forecaster</a></li><li><a href="#tool-calls-per-answer">Tool calls per answer</a></li><li><a href="#calls-per-day">Calls per day</a></li><li><a href="#otlp-h">Trace export</a></li></ol></details></nav>
+
+
+<div class="kpis">
+<div class="kpi"><span class="kpi-n">90</span><span class="kpi-l">model calls</span></div>
+<div class="kpi"><span class="kpi-n">10,800</span><span class="kpi-l">tokens</span></div>
+<div class="kpi"><span class="kpi-n">–</span><span class="kpi-l">estimated cost</span></div>
+</div>
+<p class="note">Estimated cost = recorded tokens × list price (Anthropic list prices for Claude Haiku 5.5 as of <span class="nw">2026-11-03</span> (docs/SOURCES.md)). Output tokens include thinking tokens. The open model (<code>llm_local</code>) runs on the runner's CPU and costs nothing per call. This is an estimate, not an invoice. 10 row(s) use a model with no price on file and are left out of the total.</p>
+
+<h2 id="answers-and-skips-per-ai-forecaster">Answers and skips per AI forecaster</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Answers and skips"><table>
+<thead><tr><th scope="col">Forecaster</th><th scope="col" class="num">Forecasts</th><th scope="col" class="num">Parse failures</th><th scope="col" class="num">Rate</th><th scope="col" class="num">Other skips</th></tr></thead>
+<tbody><tr><th scope="row">AI with data</th><td class="num">15</td><td class="num">0</td><td class="num">0.0%</td><td class="num">0</td></tr><tr><th scope="row">AI agent with tools</th><td class="num">15</td><td class="num">0</td><td class="num">0.0%</td><td class="num">0</td></tr></tbody></table></div>
+<h2 id="tool-calls-per-answer">Tool calls per answer</h2>
+<p class="note">How often each forecaster actually used its tools, per topic, counted over answers that were written (the traces hold tool names and sizes, never text). A forecaster without tools, such as <code>llm_context</code>, is the control and shows zero. This table only reports; nothing about a forecaster changes because of it.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Tool calls per answer"><table>
+<thead><tr><th scope="col">Forecaster</th><th scope="col">Topic</th><th scope="col" class="num">Answers</th><th scope="col" class="num">Without any tool call</th><th scope="col" class="num">Tool calls</th><th scope="col" class="num">Per answer</th><th scope="col">Tools used</th></tr></thead>
+<tbody><tr><th scope="row">AI agent with tools</th><td>power</td><td class="num">45</td><td class="num">45</td><td class="num">0</td><td class="num">0.00</td><td>–</td></tr><tr><th scope="row">AI with data</th><td>power</td><td class="num">15</td><td class="num">15</td><td class="num">0</td><td class="num">0.00</td><td>–</td></tr></tbody></table></div>
+
+<h2 id="calls-per-day">Calls per day</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Model calls per day"><table>
+<thead><tr><th scope="col">Day</th><th scope="col">Forecaster</th><th scope="col">Model</th><th scope="col" class="num">Calls</th><th scope="col" class="num">Repairs</th><th scope="col" class="num">Errors</th><th scope="col" class="num">Tokens in / out</th><th scope="col" class="num">Latency p50 / p95</th><th scope="col" class="num">Est. cost</th></tr></thead>
+<tbody><tr><th scope="row"><span class="nw">2026-10-25</span></th><td>AI with data</td><td><code>fake-model-1</code></td><td class="num">15</td><td class="num">0</td><td class="num">0</td><td class="num">1,500 / 300</td><td class="num">0.0 s / 0.0 s</td><td class="num">no price</td></tr><tr><th scope="row"><span class="nw">2026-10-25</span></th><td>AI agent with tools</td><td><code>fake-model-1</code></td><td class="num">15</td><td class="num">0</td><td class="num">0</td><td class="num">1,500 / 300</td><td class="num">0.0 s / 0.0 s</td><td class="num">no price</td></tr><tr><th scope="row"><span class="nw">2026-10-24</span></th><td>AI with data</td><td><code>fake-model-1</code></td><td class="num">12</td><td class="num">0</td><td class="num">0</td><td class="num">1,200 / 240</td><td class="num">0.0 s / 0.0 s</td><td class="num">no price</td></tr><tr><th scope="row"><span class="nw">2026-10-24</span></th><td>AI agent with tools</td><td><code>fake-model-1</code></td><td class="num">12</td><td class="num">0</td><td class="num">0</td><td class="num">1,200 / 240</td><td class="num">0.0 s / 0.0 s</td><td class="num">no price</td></tr><tr><th scope="row"><span class="nw">2026-10-23</span></th><td>AI with data</td><td><code>fake-model-1</code></td><td class="num">9</td><td class="num">0</td><td class="num">0</td><td class="num">900 / 180</td><td class="num">0.0 s / 0.0 s</td><td class="num">no price</td></tr><tr><th scope="row"><span class="nw">2026-10-23</span></th><td>AI agent with tools</td><td><code>fake-model-1</code></td><td class="num">9</td><td class="num">0</td><td class="num">0</td><td class="num">900 / 180</td><td class="num">0.0 s / 0.0 s</td><td class="num">no price</td></tr><tr><th scope="row"><span class="nw">2026-10-22</span></th><td>AI with data</td><td><code>fake-model-1</code></td><td class="num">6</td><td class="num">0</td><td class="num">0</td><td class="num">600 / 120</td><td class="num">0.0 s / 0.0 s</td><td class="num">no price</td></tr><tr><th scope="row"><span class="nw">2026-10-22</span></th><td>AI agent with tools</td><td><code>fake-model-1</code></td><td class="num">6</td><td class="num">0</td><td class="num">0</td><td class="num">600 / 120</td><td class="num">0.0 s / 0.0 s</td><td class="num">no price</td></tr><tr><th scope="row"><span class="nw">2026-10-21</span></th><td>AI with data</td><td><code>fake-model-1</code></td><td class="num">3</td><td class="num">0</td><td class="num">0</td><td class="num">300 / 60</td><td class="num">0.0 s / 0.0 s</td><td class="num">no price</td></tr><tr><th scope="row"><span class="nw">2026-10-21</span></th><td>AI agent with tools</td><td><code>fake-model-1</code></td><td class="num">3</td><td class="num">0</td><td class="num">0</td><td class="num">300 / 60</td><td class="num">0.0 s / 0.0 s</td><td class="num">no price</td></tr></tbody></table></div>
+<p class="note">Source: the spans in <code>agent_traces/</code> on the public ledger branch (one per model call: model, prompt version, tokens, latency, requested tools, repair flag, error; no prompt or answer text). The daily token cap is enforced from the run manifests, see <a href="status.html">Status</a>. Offline re-tests on past questions are on <a href="evals.html">LLM evals</a>.</p>
+<section class="card" aria-labelledby="otlp-h"><h2 id="otlp-h">Trace export (OpenTelemetry)</h2>
+<p>The same spans as OTLP/JSON, one file per batch day, with attribute names from the OpenTelemetry GenAI conventions. Load one into any OpenTelemetry collector, for example <code>curl -X POST -H 'Content-Type: application/json' --data @traces-DAY.json http://localhost:4318/v1/traces</code>.</p>
+<ul><li><a href="data/otlp/traces-2026-10-25.json">traces-2026-10-25.json</a></li><li><a href="data/otlp/traces-2026-10-24.json">traces-2026-10-24.json</a></li><li><a href="data/otlp/traces-2026-10-23.json">traces-2026-10-23.json</a></li><li><a href="data/otlp/traces-2026-10-22.json">traces-2026-10-22.json</a></li><li><a href="data/otlp/traces-2026-10-21.json">traces-2026-10-21.json</a></li></ul></section></div></main>
+<footer><div class="wrap">
+<div class="footer-grid">
+<div>
+<p><strong>Research project, not advice.</strong> Forecast Arena is a research benchmark. Nothing on this site is financial, investment, energy-purchasing or any other kind of advice. Probabilities are experimental outputs and may be wrong.</p>
+<p><strong>AI disclosure.</strong> Forecasters labelled "AI" are generated automatically by a large language model; their numbers and rationales are machine-generated and published without human editing.</p>
+</div>
+<nav aria-label="Footer"><ul class="footer-links">
+<li><a href="de.html" lang="de" hreflang="de">Auf Deutsch</a></li>
+<li><a href="guide.html">Guide &amp; FAQ</a></li>
+<li><a href="imprint.html">Imprint</a></li>
+<li><a href="privacy.html">Privacy</a></li>
+<li><a href="data.html">Open data &amp; SQL</a></li>
+<li><a href="feed.xml">Feed (Atom)</a></li>
+<li><a href="https://github.com/JASHD12/forecast-arena">Source code and ledger</a></li>
+</ul></nav>
+</div>
+<p class="attrib">Data: electricity prices: Bundesnetzagentur | SMARD.de (CC BY 4.0; daily statistics computed by this project); weather: Deutscher Wetterdienst (DWD), via Bright Sky (CC BY 4.0; daily values computed by this project); attention: Wikimedia Foundation pageview statistics (wikimedia.org REST API); exchange rates: European Central Bank, euro foreign exchange reference rates (log returns computed by Forecast Arena); news headlines for the agent: GDELT Project (https://www.gdeltproject.org/).</p>
+<p>Built 2026-10-27 00:00 UTC from the public ledger. No cookies, no trackers, no third-party requests unless you opt in on Ask the Arena.</p>
+</div></footer>
+</body>
+</html>

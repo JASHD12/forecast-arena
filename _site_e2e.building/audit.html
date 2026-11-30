@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#10162a">
+<meta name="description" content="Forecast Arena: a live research benchmark where simple baselines, a classical ML model and AI forecasters predict tomorrow's electricity prices, weather, Wikipedia attention and more, and are scored against reality.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forecast Arena">
+<meta property="og:title" content="Forecast audit - Forecast Arena">
+<meta property="og:description" content="Can AI predict tomorrow better than a classical ML model? Forecasts published before the facts, scored in public.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; form-action 'self'"><title>Forecast audit - Forecast Arena</title>
+<link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/style.css">
+<meta property="og:image" content="file:///home/user/forecast-arena/_site_e2e/static/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script src="static/app.js" defer></script>
+<link rel="alternate" type="application/atom+xml" title="Forecast Arena: daily questions" href="feed.xml">
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+<a class="skip" href="#main">Skip to content</a>
+<a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="14" fill="none" stroke="#9ea4ff" stroke-width="3"/><circle cx="16" cy="16" r="8" fill="none" stroke="#f08bcf" stroke-width="3"/><circle cx="16" cy="16" r="3" fill="#ffffff"/></svg>Forecast Arena</a>
+<a class="phase-pill" href="methods.html#official-start" title="Rehearsal: 0 of 5 clean days in a row so far. The official record starts the day after the 5th, not before a start date the owner fixes in advance (not set yet); until then results are shown but don&#39;t count towards headline scores.">Rehearsal</a><button type="button" class="theme-toggle" hidden>Theme: auto</button>
+<details class="menu-m"><summary>Menu</summary>
+<ul aria-label="All pages">
+<li><a href="index.html">Home</a></li>
+<li><a href="questions/index.html">Questions</a></li>
+<li><a href="leaderboard.html">Leaderboard</a></li>
+<li><a href="play.html">Play</a></li>
+<li><a href="guide.html">How it works</a></li>
+<li><a href="stack.html">Tech stack</a></li>
+<li><a href="recruiters.html">For recruiters</a></li>
+<li><a href="findings.html">Findings</a></li>
+<li><a href="calibration.html">Calibration</a></li>
+<li><a href="backtests.html">Backtests</a></li>
+<li><a href="experiments.html">Experiments</a></li>
+<li><a href="evals.html">LLM evals</a></li>
+<li><a href="lab.html">Experiments lab</a></li>
+<li><a href="llm-engineering.html">LLM engineering</a></li>
+<li><a href="ask.html">Ask the Arena</a></li>
+<li><a href="audit.html" aria-current="page">Forecast audit</a></li>
+<li><a href="llm.html">LLM observability</a></li>
+<li><a href="data.html">Open data and SQL</a></li>
+<li><a href="api.html">JSON API</a></li>
+<li><a href="methods.html">Methods</a></li>
+<li><a href="status.html">Status</a></li>
+<li><a href="about.html">About</a></li>
+<li class="menu-theme"><button type="button" class="theme-toggle" hidden>Theme: auto</button></li></ul></details>
+<nav aria-label="Main"><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="questions/index.html">Questions</a></li>
+<li><a href="leaderboard.html">Leaderboard</a></li>
+<li><a href="play.html">Play</a></li>
+<li><a href="guide.html">How it works</a></li>
+<li><a href="stack.html">Tech stack</a></li>
+<li><a href="recruiters.html">For recruiters</a></li>
+</ul>
+<details class="nav-more"><summary class="is-current">More</summary><ul>
+<li><a href="findings.html">Findings</a></li>
+<li><a href="calibration.html">Calibration</a></li>
+<li><a href="backtests.html">Backtests</a></li>
+<li><a href="experiments.html">Experiments</a></li>
+<li><a href="evals.html">LLM evals</a></li>
+<li><a href="lab.html">Experiments lab</a></li>
+<li><a href="llm-engineering.html">LLM engineering</a></li>
+<li><a href="ask.html">Ask the Arena</a></li>
+<li><a href="audit.html" aria-current="page">Forecast audit</a></li>
+<li><a href="llm.html">LLM observability</a></li>
+<li><a href="data.html">Open data and SQL</a></li>
+<li><a href="api.html">JSON API</a></li>
+<li><a href="methods.html">Methods</a></li>
+<li><a href="status.html">Status</a></li>
+<li><a href="about.html">About</a></li>
+</ul></details></nav>
+</div></header>
+<main id="main"><div class="wrap">
+<header class="page-head">
+<p class="kicker-dark">Open-source tool and worked case</p>
+<h1>Would the extra model have changed any alert?</h1>
+<p class="lead">In 46 historical German evening-price cases the base rate had the better Brier score (0.2337 against 0.2499), yet both models triggered an alert on exactly the same days at a 20% alert threshold; 17 of those alerts were false. Lower Brier is better.</p></header>
+
+<p class="note"><strong>Replay, not a live result.</strong> 46 German/Luxembourg evening-price questions with target days <span class="nw">2026-10-02</span> to <span class="nw">2026-11-16</span> (29 YES, 17 NO). Probabilities are stamped with the as-of time recorded in the frozen question set, so the timing label is <strong>replayed</strong>, not ledger-verified. Costs are <strong>assumed</strong> (a false alert costs 1, a missed event 4, arbitrary units), so an operator alerts when the probability is at least 0.20. Research project, not advice.</p>
+
+<section class="card" aria-labelledby="a-decision"><h2 id="a-decision">The decision</h2>
+<p>An operations analyst reviews tomorrow's 17:00-20:00 (Berlin time) price block. Is it worth raising an alert because the mean evening price will exceed that question's published threshold? A forecast probability is only useful if acting on it beats a simple rule, so two models are compared on <em>decisions</em> as well as on probability scores: the <strong>base rate</strong> (how often such evenings were expensive before) and a <strong>fine-tuned 1.5B language model</strong> (stored scores of the open model that runs in this project, with its pinned calibration).</p>
+</section>
+
+<h2 id="a-result">The result</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Alerts and loss by policy"><table class="proof">
+<caption>Alerts and total loss over 46 cases (lower Brier and lower loss are better)</caption>
+<thead><tr><th scope="col">Policy</th><th scope="col">Brier</th><th scope="col">Alerts</th><th scope="col">False alerts</th><th scope="col">Misses</th><th scope="col">Loss</th></tr></thead>
+<tbody><tr><th scope="row">Base rate</th><td>0.2337</td><td>46</td><td>17</td><td>0</td><td>17</td></tr><tr><th scope="row">Fine-tuned 1.5B model</th><td>0.2499</td><td>46</td><td>17</td><td>0</td><td>17</td></tr><tr><th scope="row">Always alert</th><td>n/a (fixed action)</td><td>46</td><td>17</td><td>0</td><td>17</td></tr><tr><th scope="row">Never alert</th><td>n/a (fixed action)</td><td>0</td><td>0</td><td>29</td><td>116</td></tr></tbody></table></div>
+<p><strong>The base rate has the better probability score, and both models make exactly the same 46 decisions.</strong> The base rate's probabilities range from 0.609 to 0.696, the model's from 0.457 to 0.573; every value is above the 0.20 alert threshold, so the extra model changed no action under these costs. Paired day-block interval of the daily loss difference: 0.000 to 0.000 over 46 days.</p>
+
+<h2 id="a-costs">What if the costs were different?</h2>
+<figure class="chart-fig"><svg class="audit-chart audit-wide" viewBox="0 0 680 300" role="img" aria-labelledby="ac-t-w ac-d-w"><title id="ac-t-w">Total loss by policy and cost ratio</title><desc id="ac-d-w">Grouped bars of the total illustrative loss of the base rate, the fine-tuned model and always alerting, for three ratios of the cost of a missed event to the cost of a false alert. The same numbers are in the table below.</desc><line class="grid" x1="48" x2="668" y1="244.0" y2="244.0"/><text class="tick" x="43" y="248.0" text-anchor="end">0</text><line class="grid" x1="48" x2="668" y1="207.7" y2="207.7"/><text class="tick" x="43" y="211.7" text-anchor="end">5</text><line class="grid" x1="48" x2="668" y1="171.3" y2="171.3"/><text class="tick" x="43" y="175.3" text-anchor="end">10</text><line class="grid" x1="48" x2="668" y1="135.0" y2="135.0"/><text class="tick" x="43" y="139.0" text-anchor="end">15</text><line class="grid" x1="48" x2="668" y1="98.7" y2="98.7"/><text class="tick" x="43" y="102.7" text-anchor="end">20</text><line class="grid" x1="48" x2="668" y1="62.3" y2="62.3"/><text class="tick" x="43" y="66.3" text-anchor="end">25</text><line class="grid" x1="48" x2="668" y1="26.0" y2="26.0"/><text class="tick" x="43" y="30.0" text-anchor="end">30</text><rect class="bar s-ref" x="91.3" y="120.5" width="37.0" height="123.5"><title>Base rate: 17</title></rect><text class="tick" x="109.8" y="116.5" text-anchor="middle">17</text><rect class="bar s-1" x="131.3" y="62.3" width="37.0" height="181.7"><title>Fine-tuned 1.5B model: 25</title></rect><text class="tick" x="149.8" y="58.3" text-anchor="middle">25</text><rect class="bar s-5" x="171.3" y="120.5" width="37.0" height="123.5"><title>Always alert: 17</title></rect><text class="tick" x="189.8" y="116.5" text-anchor="middle">17</text><text class="tick" x="151.3" y="262" text-anchor="middle">1 : 1</text><rect class="bar s-ref" x="298.0" y="120.5" width="37.0" height="123.5"><title>Base rate: 17</title></rect><text class="tick" x="316.5" y="116.5" text-anchor="middle">17</text><rect class="bar s-1" x="338.0" y="120.5" width="37.0" height="123.5"><title>Fine-tuned 1.5B model: 17</title></rect><text class="tick" x="356.5" y="116.5" text-anchor="middle">17</text><rect class="bar s-5" x="378.0" y="120.5" width="37.0" height="123.5"><title>Always alert: 17</title></rect><text class="tick" x="396.5" y="116.5" text-anchor="middle">17</text><text class="tick" x="358.0" y="262" text-anchor="middle">1 : 4</text><rect class="bar s-ref" x="504.7" y="120.5" width="37.0" height="123.5"><title>Base rate: 17</title></rect><text class="tick" x="523.2" y="116.5" text-anchor="middle">17</text><rect class="bar s-1" x="544.7" y="120.5" width="37.0" height="123.5"><title>Fine-tuned 1.5B model: 17</title></rect><text class="tick" x="563.2" y="116.5" text-anchor="middle">17</text><rect class="bar s-5" x="584.7" y="120.5" width="37.0" height="123.5"><title>Always alert: 17</title></rect><text class="tick" x="603.2" y="116.5" text-anchor="middle">17</text><text class="tick" x="564.7" y="262" text-anchor="middle">1 : 9</text><text class="tick" x="358.0" y="280" text-anchor="middle">false alert : missed event cost</text></svg><svg class="audit-chart audit-narrow" viewBox="0 0 360 340" role="img" aria-labelledby="ac-t-n ac-d-n"><title id="ac-t-n">Total loss by policy and cost ratio</title><desc id="ac-d-n">Grouped bars of the total illustrative loss of the base rate, the fine-tuned model and always alerting, for three ratios of the cost of a missed event to the cost of a false alert. The same numbers are in the table below.</desc><line class="grid" x1="36" x2="352" y1="270.0" y2="270.0"/><text class="tick" x="31" y="274.0" text-anchor="end">0</text><line class="grid" x1="36" x2="352" y1="229.3" y2="229.3"/><text class="tick" x="31" y="233.3" text-anchor="end">5</text><line class="grid" x1="36" x2="352" y1="188.7" y2="188.7"/><text class="tick" x="31" y="192.7" text-anchor="end">10</text><line class="grid" x1="36" x2="352" y1="148.0" y2="148.0"/><text class="tick" x="31" y="152.0" text-anchor="end">15</text><line class="grid" x1="36" x2="352" y1="107.3" y2="107.3"/><text class="tick" x="31" y="111.3" text-anchor="end">20</text><line class="grid" x1="36" x2="352" y1="66.7" y2="66.7"/><text class="tick" x="31" y="70.7" text-anchor="end">25</text><line class="grid" x1="36" x2="352" y1="26.0" y2="26.0"/><text class="tick" x="31" y="30.0" text-anchor="end">30</text><rect class="bar s-ref" x="51.0" y="131.7" width="22.1" height="138.3"><title>Base rate: 17</title></rect><text class="tick" x="62.1" y="127.7" text-anchor="middle">17</text><rect class="bar s-1" x="76.1" y="66.7" width="22.1" height="203.3"><title>Fine-tuned 1.5B model: 25</title></rect><text class="tick" x="87.2" y="62.7" text-anchor="middle">25</text><rect class="bar s-5" x="101.2" y="131.7" width="22.1" height="138.3"><title>Always alert: 17</title></rect><text class="tick" x="112.2" y="127.7" text-anchor="middle">17</text><text class="tick" x="88.7" y="288" text-anchor="middle">1 : 1</text><rect class="bar s-ref" x="156.4" y="131.7" width="22.1" height="138.3"><title>Base rate: 17</title></rect><text class="tick" x="167.4" y="127.7" text-anchor="middle">17</text><rect class="bar s-1" x="181.5" y="131.7" width="22.1" height="138.3"><title>Fine-tuned 1.5B model: 17</title></rect><text class="tick" x="192.5" y="127.7" text-anchor="middle">17</text><rect class="bar s-5" x="206.5" y="131.7" width="22.1" height="138.3"><title>Always alert: 17</title></rect><text class="tick" x="217.6" y="127.7" text-anchor="middle">17</text><text class="tick" x="194.0" y="288" text-anchor="middle">1 : 4</text><rect class="bar s-ref" x="261.7" y="131.7" width="22.1" height="138.3"><title>Base rate: 17</title></rect><text class="tick" x="272.8" y="127.7" text-anchor="middle">17</text><rect class="bar s-1" x="286.8" y="131.7" width="22.1" height="138.3"><title>Fine-tuned 1.5B model: 17</title></rect><text class="tick" x="297.8" y="127.7" text-anchor="middle">17</text><rect class="bar s-5" x="311.9" y="131.7" width="22.1" height="138.3"><title>Always alert: 17</title></rect><text class="tick" x="322.9" y="127.7" text-anchor="middle">17</text><text class="tick" x="299.3" y="288" text-anchor="middle">1 : 9</text><text class="tick" x="194.0" y="306" text-anchor="middle">false alert : missed event cost</text></svg>
+<ul class="audit-key" aria-label="Bar order in every group"><li><span class="dot-key s-ref" aria-hidden="true"></span>Base rate</li><li><span class="dot-key s-1" aria-hidden="true"></span>Fine-tuned 1.5B model</li><li><span class="dot-key s-5" aria-hidden="true"></span>Always alert</li></ul>
+<figcaption>Total loss for each cost ratio. "Never alert" is left out of the chart (it loses 29, 116, 261 at these ratios) but is in the table.</figcaption></figure>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Loss by cost ratio"><table class="proof">
+<caption>Total loss by cost ratio (false alert : missed event) and policy</caption>
+<thead><tr><th scope="col">Cost ratio</th><th scope="col">Alert threshold</th><th scope="col">Base rate</th><th scope="col">Fine-tuned 1.5B model</th><th scope="col">Always alert</th><th scope="col">Never alert</th></tr></thead>
+<tbody><tr><th scope="row">1 : 1</th><td>0.50</td><td>17</td><td>25</td><td>17</td><td>29</td></tr><tr><th scope="row">1 : 4 (primary)</th><td>0.20</td><td>17</td><td>17</td><td>17</td><td>116</td></tr><tr><th scope="row">1 : 9</th><td>0.10</td><td>17</td><td>17</td><td>17</td><td>261</td></tr></tbody></table></div>
+
+<section class="card" aria-labelledby="a-days"><h2 id="a-days">Two days, chosen by a stated rule</h2>
+<p>At the equal-cost threshold (0.50) the model sometimes stays silent where the base rate would alert. The rule: the <strong>first day by target date</strong> on which that happens, once for each outcome. No other days were looked at.</p>
+<ul>
+<li><strong>Helped (<span class="nw">2026-10-13</span>):</strong> the model gave 0.483 (below the threshold, no alert), the base rate 0.620. The evening stayed below the price threshold, so a false alert was avoided.</li><li><strong>Hurt (<span class="nw">2026-10-02</span>):</strong> the model gave 0.489 (no alert), the base rate 0.609. The evening exceeded the price threshold, so the event was missed.</li></ul></section>
+
+
+<section class="card" aria-labelledby="a-try"><h2 id="a-try">Run it on your own predictions</h2>
+<p>Two CSV files and a standard-library Python 3.12 script; nothing is uploaded and no key or package is needed. It also counts the days your model had no on-time prediction, and shows what the fallback did to the loss.</p>
+<pre tabindex="0"><code>python3 examples/forecast-audit/report.py --cases cases.csv --predictions predictions.csv \
+  --candidate my_model --baseline reference --false-alert-cost 1 --miss-cost 4 --out report/</code></pre>
+<p>The files, the input rules and the outputs are described in the <a href="https://github.com/JASHD12/forecast-arena/blob/main/examples/forecast-audit/SCHEMA.md">contract</a>; the tool is <a href="https://github.com/JASHD12/forecast-arena/blob/main/examples/forecast-audit/forecast_audit.py">one file</a>; this case can be rebuilt with <a href="https://github.com/JASHD12/forecast-arena/tree/main/examples/forecast-audit/german-electricity">its manifest and a SQL cross-check</a>.</p>
+</section>
+
+<section class="card" aria-labelledby="a-limits"><h2 id="a-limits">What this cannot show</h2>
+<ul>
+<li>The costs are assumed, not an operator's; there is no load profile and no measured saving.</li>
+<li>These are replayed days that were studied before; the numbers do not predict future performance.</li>
+<li>The classical gradient-boosted model is not in this comparison: the row-level predictions of its original backtest were not kept. It can be added from a separately identified replay.</li>
+<li>Data: Bundesnetzagentur | SMARD.de (CC BY 4.0). Only yes/no events and probabilities are shipped, no price series; the licence page says wholesale-price licensing is under review.</li>
+</ul></section>
+</div></main>
+<footer><div class="wrap">
+<div class="footer-grid">
+<div>
+<p><strong>Research project, not advice.</strong> Forecast Arena is a research benchmark. Nothing on this site is financial, investment, energy-purchasing or any other kind of advice. Probabilities are experimental outputs and may be wrong.</p>
+<p><strong>AI disclosure.</strong> Forecasters labelled "AI" are generated automatically by a large language model; their numbers and rationales are machine-generated and published without human editing.</p>
+</div>
+<nav aria-label="Footer"><ul class="footer-links">
+<li><a href="de.html" lang="de" hreflang="de">Auf Deutsch</a></li>
+<li><a href="guide.html">Guide &amp; FAQ</a></li>
+<li><a href="imprint.html">Imprint</a></li>
+<li><a href="privacy.html">Privacy</a></li>
+<li><a href="data.html">Open data &amp; SQL</a></li>
+<li><a href="feed.xml">Feed (Atom)</a></li>
+<li><a href="https://github.com/JASHD12/forecast-arena">Source code and ledger</a></li>
+</ul></nav>
+</div>
+<p class="attrib">Data: electricity prices: Bundesnetzagentur | SMARD.de (CC BY 4.0; daily statistics computed by this project); weather: Deutscher Wetterdienst (DWD), via Bright Sky (CC BY 4.0; daily values computed by this project); attention: Wikimedia Foundation pageview statistics (wikimedia.org REST API); exchange rates: European Central Bank, euro foreign exchange reference rates (log returns computed by Forecast Arena); news headlines for the agent: GDELT Project (https://www.gdeltproject.org/).</p>
+<p>Built 2026-10-27 00:00 UTC from the public ledger. No cookies, no trackers, no third-party requests unless you opt in on Ask the Arena.</p>
+</div></footer>
+</body>
+</html>

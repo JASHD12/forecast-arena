@@ -1653,3 +1653,13 @@ and evidence requirements. Do not backfill historical ML forecasts.
 - Decision: a replay result alone launches nothing and switches nothing off. `llm_vision` and `agent_vision` stay live as experiments by the owner's decision of 2026-11-28 and the live comparison after 30 official days judges them (their frozen versions are unchanged, I8).
 - Date: 2026-11-29.
 
+
+## 2026-11-30 · Seven experimental forecasters retired (owner decision, cost and usefulness)
+
+- Date: 2026-11-30.
+- Context: the owner looked at the live leaderboard (20 rows) and asked to retire the experimental AI agents that cost money and do not help a reader. The first full batch with every flag on (2026-11-30) ran 13 experimental forecasters; only `agent_analyst` met a pre-registered rule.
+- Decision: `agent_quant`, `llm_vision`, `agent_vision`, `agent_hybrid`, `agent_hybrid_skills`, `agent_graph_skills` and `llm_context_cal` stop forecasting: `retired=True` in the catalog, status "retired", flag defaults 0 in `morning.yml`. Kept live: `agent_analyst`, `agent_skills`, `agent_committee`, `llm_local_ft`, `bandit_hedge` (and the headline `agent`, `agent_graph`).
+- Why this is not tuning on the live record (I8): the reasons are cost and the pre-registered replay results (no evaluation of their own, rules not met, no gain over the text counterpart), not how any live question resolved.
+- Records: nothing is deleted or edited (I2); earlier forecasts, scores, cards and the Lab entries stay; ids are never reused. Retired rows leave the live board because the site shows a retired id only when it forecast in the latest batch.
+- Token cap: left at 1,500,000 until the first retired-set day's usage is read from the manifests; lowering it is a separate measured step (I5).
+- Alternatives: keep everything running (clutter and cost); retire only the paid ones (leaves two free ones that did not help).

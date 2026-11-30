@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#10162a">
+<meta name="description" content="Forecast Arena: a live research benchmark where simple baselines, a classical ML model and AI forecasters predict tomorrow's electricity prices, weather, Wikipedia attention and more, and are scored against reality.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forecast Arena">
+<meta property="og:title" content="Experiments - Forecast Arena">
+<meta property="og:description" content="Can AI predict tomorrow better than a classical ML model? Forecasts published before the facts, scored in public.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; form-action 'self'"><title>Experiments - Forecast Arena</title>
+<link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/style.css">
+<meta property="og:image" content="file:///home/user/forecast-arena/_site_e2e/static/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script src="static/app.js" defer></script>
+<link rel="alternate" type="application/atom+xml" title="Forecast Arena: daily questions" href="feed.xml">
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+<a class="skip" href="#main">Skip to content</a>
+<a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="14" fill="none" stroke="#9ea4ff" stroke-width="3"/><circle cx="16" cy="16" r="8" fill="none" stroke="#f08bcf" stroke-width="3"/><circle cx="16" cy="16" r="3" fill="#ffffff"/></svg>Forecast Arena</a>
+<a class="phase-pill" href="methods.html#official-start" title="Rehearsal: 0 of 5 clean days in a row so far. The official record starts the day after the 5th, not before a start date the owner fixes in advance (not set yet); until then results are shown but don&#39;t count towards headline scores.">Rehearsal</a><button type="button" class="theme-toggle" hidden>Theme: auto</button>
+<details class="menu-m"><summary>Menu</summary>
+<ul aria-label="All pages">
+<li><a href="index.html">Home</a></li>
+<li><a href="questions/index.html">Questions</a></li>
+<li><a href="leaderboard.html">Leaderboard</a></li>
+<li><a href="play.html">Play</a></li>
+<li><a href="guide.html">How it works</a></li>
+<li><a href="stack.html">Tech stack</a></li>
+<li><a href="recruiters.html">For recruiters</a></li>
+<li><a href="findings.html">Findings</a></li>
+<li><a href="calibration.html">Calibration</a></li>
+<li><a href="backtests.html">Backtests</a></li>
+<li><a href="experiments.html" aria-current="page">Experiments</a></li>
+<li><a href="evals.html">LLM evals</a></li>
+<li><a href="lab.html">Experiments lab</a></li>
+<li><a href="llm-engineering.html">LLM engineering</a></li>
+<li><a href="ask.html">Ask the Arena</a></li>
+<li><a href="audit.html">Forecast audit</a></li>
+<li><a href="llm.html">LLM observability</a></li>
+<li><a href="data.html">Open data and SQL</a></li>
+<li><a href="api.html">JSON API</a></li>
+<li><a href="methods.html">Methods</a></li>
+<li><a href="status.html">Status</a></li>
+<li><a href="about.html">About</a></li>
+<li class="menu-theme"><button type="button" class="theme-toggle" hidden>Theme: auto</button></li></ul></details>
+<nav aria-label="Main"><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="questions/index.html">Questions</a></li>
+<li><a href="leaderboard.html">Leaderboard</a></li>
+<li><a href="play.html">Play</a></li>
+<li><a href="guide.html">How it works</a></li>
+<li><a href="stack.html">Tech stack</a></li>
+<li><a href="recruiters.html">For recruiters</a></li>
+</ul>
+<details class="nav-more"><summary class="is-current">More</summary><ul>
+<li><a href="findings.html">Findings</a></li>
+<li><a href="calibration.html">Calibration</a></li>
+<li><a href="backtests.html">Backtests</a></li>
+<li><a href="experiments.html" aria-current="page">Experiments</a></li>
+<li><a href="evals.html">LLM evals</a></li>
+<li><a href="lab.html">Experiments lab</a></li>
+<li><a href="llm-engineering.html">LLM engineering</a></li>
+<li><a href="ask.html">Ask the Arena</a></li>
+<li><a href="audit.html">Forecast audit</a></li>
+<li><a href="llm.html">LLM observability</a></li>
+<li><a href="data.html">Open data and SQL</a></li>
+<li><a href="api.html">JSON API</a></li>
+<li><a href="methods.html">Methods</a></li>
+<li><a href="status.html">Status</a></li>
+<li><a href="about.html">About</a></li>
+</ul></details></nav>
+</div></header>
+<main id="main" data-fold><div class="wrap">
+<header class="page-head">
+<p class="kicker-dark">MLOps</p>
+<h1>Experiments</h1>
+<p class="lead">Champion/challenger retraining every Sunday, with promotion decisions, drift reports and feature importance, published to the public ledger.</p></header>
+
+<p>Every weekly retraining run, newest first. Each run trains a candidate model per domain, scores it next to the current model on the last 28 days of real questions, and promotes it only if it is not worse (rule in <code>src/arena/ops/weekly.py</code>). The runs are logged with MLflow to a file; this page shows the summaries that each run publishes to the public ledger.</p>
+<section class="card" aria-labelledby="ch-h"><h2 id="ch-h">Challengers against the champion <span class="label label-warn">backtest</span></h2>
+<p>Until the weekly job has run on the live record, these are the challengers' results in the one-year electricity backtest: past days replayed through the production code, <strong>not the live record</strong>. Paired Brier difference against the champion <code>ml</code> (negative means the challenger is better), with its 95% day-block interval. The weekly job promotes a challenger only by the written rule.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Challenger backtests (scrolls sideways on small screens)"><table>
+<thead><tr><th scope="col">Challenger</th><th scope="col">Brier</th><th scope="col">Champion</th><th scope="col">Difference</th><th scope="col">95% interval</th><th scope="col">Verdict</th></tr></thead>
+<tbody><tr><th scope="row">LightGBM, tuned with Optuna<br><code class="muted">ml_lgbm</code></th><td class="num">0.1884</td><td class="num">0.1930</td><td class="num">-0.0045</td><td class="num">[-0.0069, -0.0021]</td><td><span class="yes">better than the champion</span></td></tr><tr><th scope="row">PyTorch quantile network<br><code class="muted">ml_mlp</code></th><td class="num">0.1927</td><td class="num">0.1930</td><td class="num">-0.0003</td><td class="num">[-0.0087, +0.0081]</td><td><span class="muted">no supported difference</span></td></tr><tr><th scope="row">ETS (statsmodels)<br><code class="muted">ts_ets</code></th><td class="num">0.2441</td><td class="num">0.1930</td><td class="num">+0.0511</td><td class="num">[+0.0355, +0.0671]</td><td><span class="no">worse than the champion</span></td></tr><tr><th scope="row">SARIMAX (statsmodels)<br><code class="muted">ts_sarimax</code></th><td class="num">0.2279</td><td class="num">0.1930</td><td class="num">+0.0349</td><td class="num">[+0.0240, +0.0458]</td><td><span class="no">worse than the champion</span></td></tr><tr><th scope="row">Chronos-Bolt (pretrained)<br><code class="muted">ts_chronos</code></th><td class="num">0.2142</td><td class="num">0.1930</td><td class="num">+0.0212</td><td class="num">[+0.0109, +0.0318]</td><td><span class="no">worse than the champion</span></td></tr><tr><th scope="row">Chronos-2 (pretrained)<br><code class="muted">ts_chronos2</code></th><td class="num">0.2073</td><td class="num">0.1930</td><td class="num">+0.0143</td><td class="num">[+0.0045, +0.0235]</td><td><span class="no">worse than the champion</span></td></tr></tbody></table></div>
+<p class="note">From the model cards on <a href="backtests.html">Backtests</a>. The first weekly run on the live record replaces this table with its own champion/challenger results.</p></section>
+<p class="empty">No weekly runs on the live record yet. The first runs on Sunday at 02:00 UTC.</p></div></main>
+<footer><div class="wrap">
+<div class="footer-grid">
+<div>
+<p><strong>Research project, not advice.</strong> Forecast Arena is a research benchmark. Nothing on this site is financial, investment, energy-purchasing or any other kind of advice. Probabilities are experimental outputs and may be wrong.</p>
+<p><strong>AI disclosure.</strong> Forecasters labelled "AI" are generated automatically by a large language model; their numbers and rationales are machine-generated and published without human editing.</p>
+</div>
+<nav aria-label="Footer"><ul class="footer-links">
+<li><a href="de.html" lang="de" hreflang="de">Auf Deutsch</a></li>
+<li><a href="guide.html">Guide &amp; FAQ</a></li>
+<li><a href="imprint.html">Imprint</a></li>
+<li><a href="privacy.html">Privacy</a></li>
+<li><a href="data.html">Open data &amp; SQL</a></li>
+<li><a href="feed.xml">Feed (Atom)</a></li>
+<li><a href="https://github.com/JASHD12/forecast-arena">Source code and ledger</a></li>
+</ul></nav>
+</div>
+<p class="attrib">Data: electricity prices: Bundesnetzagentur | SMARD.de (CC BY 4.0; daily statistics computed by this project); weather: Deutscher Wetterdienst (DWD), via Bright Sky (CC BY 4.0; daily values computed by this project); attention: Wikimedia Foundation pageview statistics (wikimedia.org REST API); exchange rates: European Central Bank, euro foreign exchange reference rates (log returns computed by Forecast Arena); news headlines for the agent: GDELT Project (https://www.gdeltproject.org/).</p>
+<p>Built 2026-10-27 00:00 UTC from the public ledger. No cookies, no trackers, no third-party requests unless you opt in on Ask the Arena.</p>
+</div></footer>
+</body>
+</html>

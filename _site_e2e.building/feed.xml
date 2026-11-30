@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+<title>Forecast Arena: daily questions</title>
+<subtitle>Yes/no questions about tomorrow, forecast before the facts. Research only, not advice.</subtitle>
+<id>file:///home/user/forecast-arena/_site_e2e/</id>
+<link rel="alternate" href="file:///home/user/forecast-arena/_site_e2e/"/>
+<link rel="self" href="file:///home/user/forecast-arena/_site_e2e/feed.xml"/>
+<updated>2026-10-27T00:00:00Z</updated>
+<author><name>Forecast Arena</name></author>
+<entry>
+<title>Questions for 2026-10-25 (6)</title>
+<id>file:///home/user/forecast-arena/_site_e2e/batch/2026-10-25</id>
+<link rel="alternate" href="file:///home/user/forecast-arena/_site_e2e/questions/index.html"/>
+<updated>2026-10-25T09:30:00Z</updated>
+<content type="html">&lt;ul&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-evening_gt-DE_LU-2026-10-26-v1.html"&gt;Will the German evening power price (5-8 pm) top 224 €/MWh on Mon 26 Oct?&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-max_gt-DE_LU-2026-10-26-v1.html"&gt;Will German electricity peak above 262 €/MWh on Mon 26 Oct?&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-mean_gt-DE_LU-2026-10-26-v1.html"&gt;Will German electricity average more than 169 €/MWh on Mon 26 Oct?&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-min_lt-DE_LU-2026-10-26-v1.html"&gt;Will German electricity drop below 0 €/MWh at some hour on Mon 26 Oct?&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-spread_gt-DE_LU-2026-10-26-v1.html"&gt;Will German power prices swing by more than 149 €/MWh on Mon 26 Oct?&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-up_vs_today-DE_LU-2026-10-26-v1.html"&gt;Will German electricity be pricier than today&#39;s 13.12 €/MWh on Mon 26 Oct?&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;</content>
+</entry>
+<entry>
+<title>Questions for 2026-10-24 (6)</title>
+<id>file:///home/user/forecast-arena/_site_e2e/batch/2026-10-24</id>
+<link rel="alternate" href="file:///home/user/forecast-arena/_site_e2e/questions/index.html"/>
+<updated>2026-10-24T09:30:00Z</updated>
+<content type="html">&lt;ul&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-evening_gt-DE_LU-2026-10-25-v1.html"&gt;Will the German evening power price (5-8 pm) top 224 €/MWh on Sun 25 Oct?&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-max_gt-DE_LU-2026-10-25-v1.html"&gt;Will German electricity peak above 262 €/MWh on Sun 25 Oct?&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-mean_gt-DE_LU-2026-10-25-v1.html"&gt;Will German electricity average more than 169 €/MWh on Sun 25 Oct?&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-min_lt-DE_LU-2026-10-25-v1.html"&gt;Will German electricity drop below 0 €/MWh at some hour on Sun 25 Oct?&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-spread_gt-DE_LU-2026-10-25-v1.html"&gt;Will German power prices swing by more than 154 €/MWh on Sun 25 Oct?&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-up_vs_today-DE_LU-2026-10-25-v1.html"&gt;Will German electricity be pricier than today&#39;s 30.12 €/MWh on Sun 25 Oct?&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;</content>
+</entry>
+<entry>
+<title>Questions for 2026-10-23 (6)</title>
+<id>file:///home/user/forecast-arena/_site_e2e/batch/2026-10-23</id>
+<link rel="alternate" href="file:///home/user/forecast-arena/_site_e2e/questions/index.html"/>
+<updated>2026-10-23T09:30:00Z</updated>
+<content type="html">&lt;ul&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-evening_gt-DE_LU-2026-10-24-v1.html"&gt;Will the German evening power price (5-8 pm) top 224 €/MWh on Sat 24 Oct?&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-max_gt-DE_LU-2026-10-24-v1.html"&gt;Will German electricity peak above 262 €/MWh on Sat 24 Oct?&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-mean_gt-DE_LU-2026-10-24-v1.html"&gt;Will German electricity average more than 169 €/MWh on Sat 24 Oct?&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-min_lt-DE_LU-2026-10-24-v1.html"&gt;Will German electricity drop below 0 €/MWh at some hour on Sat 24 Oct?&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-spread_gt-DE_LU-2026-10-24-v1.html"&gt;Will German power prices swing by more than 162 €/MWh on Sat 24 Oct?&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-up_vs_today-DE_LU-2026-10-24-v1.html"&gt;Will German electricity be pricier than today&#39;s 137.59 €/MWh on Sat 24 Oct?&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;</content>
+</entry>
+<entry>
+<title>Questions for 2026-10-22 (6)</title>
+<id>file:///home/user/forecast-arena/_site_e2e/batch/2026-10-22</id>
+<link rel="alternate" href="file:///home/user/forecast-arena/_site_e2e/questions/index.html"/>
+<updated>2026-10-22T09:30:00Z</updated>
+<content type="html">&lt;ul&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-evening_gt-DE_LU-2026-10-23-v1.html"&gt;Will the German evening power price (5-8 pm) top 234 €/MWh on Fri 23 Oct?&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-max_gt-DE_LU-2026-10-23-v1.html"&gt;Will German electricity peak above 265 €/MWh on Fri 23 Oct?&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-mean_gt-DE_LU-2026-10-23-v1.html"&gt;Will German electricity average more than 172 €/MWh on Fri 23 Oct?&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-min_lt-DE_LU-2026-10-23-v1.html"&gt;Will German electricity drop below 0 €/MWh at some hour on Fri 23 Oct?&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-spread_gt-DE_LU-2026-10-23-v1.html"&gt;Will German power prices swing by more than 167 €/MWh on Fri 23 Oct?&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-up_vs_today-DE_LU-2026-10-23-v1.html"&gt;Will German electricity be pricier than today&#39;s 148.61 €/MWh on Fri 23 Oct?&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;</content>
+</entry>
+<entry>
+<title>Questions for 2026-10-21 (6)</title>
+<id>file:///home/user/forecast-arena/_site_e2e/batch/2026-10-21</id>
+<link rel="alternate" href="file:///home/user/forecast-arena/_site_e2e/questions/index.html"/>
+<updated>2026-10-21T09:30:00Z</updated>
+<content type="html">&lt;ul&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-evening_gt-DE_LU-2026-10-22-v1.html"&gt;Will the German evening power price (5-8 pm) top 226 €/MWh on Thu 22 Oct?&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-max_gt-DE_LU-2026-10-22-v1.html"&gt;Will German electricity peak above 265 €/MWh on Thu 22 Oct?&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-mean_gt-DE_LU-2026-10-22-v1.html"&gt;Will German electricity average more than 172 €/MWh on Thu 22 Oct?&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-min_lt-DE_LU-2026-10-22-v1.html"&gt;Will German electricity drop below 0 €/MWh at some hour on Thu 22 Oct?&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-spread_gt-DE_LU-2026-10-22-v1.html"&gt;Will German power prices swing by more than 167 €/MWh on Thu 22 Oct?&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href="file:///home/user/forecast-arena/_site_e2e/questions/power-up_vs_today-DE_LU-2026-10-22-v1.html"&gt;Will German electricity be pricier than today&#39;s 211.94 €/MWh on Thu 22 Oct?&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;</content>
+</entry>
+</feed>

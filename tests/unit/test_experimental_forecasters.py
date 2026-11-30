@@ -18,7 +18,8 @@ IDS = (
 
 def test_names_say_experimental_and_colours_are_distinct() -> None:
     for fid in IDS:
-        assert titles.forecaster_name(fid).endswith("(experimental)")
+        # retired on 2026-11-30 by the owner: the name then says so, the colour stays
+        assert titles.forecaster_name(fid).endswith(("(experimental)", "(retired)"))
         assert charts.series_class(fid) in {
             "s-9",
             "s-10",

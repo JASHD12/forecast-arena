@@ -12,14 +12,8 @@ LIVE_BY_DEFAULT = {
     f"ARENA_{x}": "1"
     for x in (
         "AGENT_SKILLS",
-        "AGENT_HYBRID",
-        "AGENT_QUANT",
         "AGENT_ANALYST",
-        "AGENT_GRAPH_SKILLS",
-        "AGENT_HYBRID_SKILLS",
         "AGENT_COMMITTEE",
-        "AGENT_VISION",
-        "LLM_VISION",
     )
 }
 AGENT_LINES = re.findall(

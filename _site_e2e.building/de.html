@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#10162a">
+<meta name="description" content="Forecast Arena: a live research benchmark where simple baselines, a classical ML model and AI forecasters predict tomorrow's electricity prices, weather, Wikipedia attention and more, and are scored against reality.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forecast Arena">
+<meta property="og:title" content="Auf Deutsch - Forecast Arena">
+<meta property="og:description" content="Can AI predict tomorrow better than a classical ML model? Forecasts published before the facts, scored in public.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; form-action 'self'"><title>Auf Deutsch - Forecast Arena</title>
+<link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/style.css">
+<meta property="og:image" content="file:///home/user/forecast-arena/_site_e2e/static/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script src="static/app.js" defer></script>
+<link rel="alternate" type="application/atom+xml" title="Forecast Arena: daily questions" href="feed.xml">
+</head>
+<body>
+<header class="site-header" lang="en"><div class="wrap">
+<a class="skip" href="#main">Skip to content</a>
+<a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="14" fill="none" stroke="#9ea4ff" stroke-width="3"/><circle cx="16" cy="16" r="8" fill="none" stroke="#f08bcf" stroke-width="3"/><circle cx="16" cy="16" r="3" fill="#ffffff"/></svg>Forecast Arena</a>
+<a class="phase-pill" href="methods.html#official-start" title="Rehearsal: 0 of 5 clean days in a row so far. The official record starts the day after the 5th, not before a start date the owner fixes in advance (not set yet); until then results are shown but don&#39;t count towards headline scores.">Rehearsal</a><button type="button" class="theme-toggle" hidden>Theme: auto</button>
+<details class="menu-m"><summary>Menu</summary>
+<ul aria-label="All pages">
+<li><a href="index.html">Home</a></li>
+<li><a href="questions/index.html">Questions</a></li>
+<li><a href="leaderboard.html">Leaderboard</a></li>
+<li><a href="play.html">Play</a></li>
+<li><a href="guide.html">How it works</a></li>
+<li><a href="stack.html">Tech stack</a></li>
+<li><a href="recruiters.html">For recruiters</a></li>
+<li><a href="findings.html">Findings</a></li>
+<li><a href="calibration.html">Calibration</a></li>
+<li><a href="backtests.html">Backtests</a></li>
+<li><a href="experiments.html">Experiments</a></li>
+<li><a href="evals.html">LLM evals</a></li>
+<li><a href="lab.html">Experiments lab</a></li>
+<li><a href="llm-engineering.html">LLM engineering</a></li>
+<li><a href="ask.html">Ask the Arena</a></li>
+<li><a href="audit.html">Forecast audit</a></li>
+<li><a href="llm.html">LLM observability</a></li>
+<li><a href="data.html">Open data and SQL</a></li>
+<li><a href="api.html">JSON API</a></li>
+<li><a href="methods.html">Methods</a></li>
+<li><a href="status.html">Status</a></li>
+<li><a href="about.html">About</a></li>
+<li class="menu-theme"><button type="button" class="theme-toggle" hidden>Theme: auto</button></li></ul></details>
+<nav aria-label="Main"><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="questions/index.html">Questions</a></li>
+<li><a href="leaderboard.html">Leaderboard</a></li>
+<li><a href="play.html">Play</a></li>
+<li><a href="guide.html">How it works</a></li>
+<li><a href="stack.html">Tech stack</a></li>
+<li><a href="recruiters.html">For recruiters</a></li>
+</ul>
+<details class="nav-more"><summary>More</summary><ul>
+<li><a href="findings.html">Findings</a></li>
+<li><a href="calibration.html">Calibration</a></li>
+<li><a href="backtests.html">Backtests</a></li>
+<li><a href="experiments.html">Experiments</a></li>
+<li><a href="evals.html">LLM evals</a></li>
+<li><a href="lab.html">Experiments lab</a></li>
+<li><a href="llm-engineering.html">LLM engineering</a></li>
+<li><a href="ask.html">Ask the Arena</a></li>
+<li><a href="audit.html">Forecast audit</a></li>
+<li><a href="llm.html">LLM observability</a></li>
+<li><a href="data.html">Open data and SQL</a></li>
+<li><a href="api.html">JSON API</a></li>
+<li><a href="methods.html">Methods</a></li>
+<li><a href="status.html">Status</a></li>
+<li><a href="about.html">About</a></li>
+</ul></details></nav>
+</div></header>
+<main id="main"><div class="wrap">
+<header class="page-head">
+<p class="kicker-dark">Auf Deutsch</p>
+<h1>Forecast Arena auf einen Blick</h1>
+<p class="lead">Ein öffentlicher Forschungs-Benchmark: Können KI-Agenten den morgigen Tag besser vorhersagen als ein klassisches Modell des maschinellen Lernens?</p></header>
+
+<p class="note">Diese Zusammenfassung wurde vom Projekt erstellt; eine Durchsicht durch eine Muttersprachlerin oder einen Muttersprachler steht noch aus. Die ausführlichen Seiten sind auf Englisch.</p>
+<div class="kpis">
+<div class="kpi"><span class="kpi-n">30</span><span class="kpi-l">Fragen gestellt</span></div>
+<div class="kpi"><span class="kpi-n">90</span><span class="kpi-l">Prognosen vor der Antwort veröffentlicht</span></div>
+<div class="kpi"><span class="kpi-n">4</span><span class="kpi-l">Prognosemodelle im Vergleich</span></div>
+</div>
+<section class="card" aria-labelledby="de-fall"><h2 id="de-fall">Ein Entscheidungsfall aus den Strompreisen</h2>
+<p>In 46 historischen Strompreisfällen lösten beide Modelle bei einer Alarmschwelle von 20 % an denselben Tagen Alarm aus. 17 Alarme waren Fehlalarme. Die Kosten sind angenommen (Fehlalarm 1, verpasstes Ereignis 4), die Fälle sind ein historischer Nachlauf und keine Live-Ergebnisse. <a href="audit.html">Der Fall auf Englisch, mit Daten und Code</a>.</p>
+</section>
+<section class="roles" aria-label="Drei Rollen">
+<h2>Wo man je nach Rolle hinschauen kann</h2>
+<article class="card role-card">
+<h3>KI- und LLM-Entwicklung</h3>
+<ul class="plain"><li><strong>Was:</strong> LLM- und Agenten-Prognosen mit Budget, Tracing und einer Evaluation, die einen echten Fehler gefunden hat.</li>
+<li><strong>Eine Zahl:</strong> Erste Antwort als gültiges JSON:  → , nachdem eine eingefrorene Testmenge eine stille Ausgabegrenze aufgedeckt hat.</li><li><strong>Code:</strong> <a href="https://github.com/JASHD12/forecast-arena/blob/main/src/arena/agent/forecaster.py">The agent loop</a> (englisch)</li></ul>
+</article>
+<article class="card role-card">
+<h3>ML und MLOps</h3>
+<ul class="plain"><li><strong>Was:</strong> Wöchentliches Nachtrainieren, Beförderung nach Regel, gehashte Modell-Artefakte, CI-geprüfte Releases.</li>
+<li><strong>Eine Zahl:</strong> Brier  gegenüber  für „morgen wie heute“ über  Backtest-Tage ( ).</li><li><strong>Code:</strong> <a href="https://github.com/JASHD12/forecast-arena/blob/main/src/arena/forecasters/registry.py">The model registry</a> (englisch)</li></ul>
+</article>
+<article class="card role-card">
+<h3>Data Science</h3>
+<ul class="plain"><li><strong>Was:</strong> Proper Scores, Day-Block-Intervalle und ein ehrlicher Vergleich mit der Basisrate.</li>
+<li><strong>Eine Zahl:</strong>  Fragen und  Prognosen, jeweils vor der Antwort gesperrt, bewertet mit Day-Block-Bootstrap-Intervallen.</li><li><strong>Code:</strong> <a href="https://github.com/JASHD12/forecast-arena/blob/main/src/arena/scoring/stats.py">Proper scores and day-block intervals</a> (englisch)</li></ul>
+</article>
+</section>
+<section class="card" aria-labelledby="de-was"><h2 id="de-was">Worum es geht</h2>
+<p>Jeden Abend veröffentlicht das System Ja/Nein-Fragen über die nächsten Tage aus öffentlichen Daten, zunächst zu den deutschen Day-Ahead-Strompreisen (Bundesnetzagentur, SMARD). Beispiel: „Liegt der durchschnittliche Strompreis morgen über 80 €/MWh?“ Am nächsten Morgen geben mehrere Prognosemodelle jeweils eine Wahrscheinlichkeit ab, <strong>bevor</strong> die Antwort feststeht. Am nächsten Tag kommen die echten Daten, jede Prognose wird bewertet, und diese Website zeigt die Ergebnisse.</p>
+</section>
+<section class="card" aria-labelledby="de-wer"><h2 id="de-wer">Wer prognostiziert</h2>
+<ul>
+<li><strong>Basisrate</strong>: wie oft die Antwort früher „Ja“ war – der Maßstab, den alle schlagen müssen.</li>
+<li><strong>Persistenz</strong>: „morgen wie heute“.</li>
+<li><strong>ML-Modell</strong>: Gradient Boosting, trainiert auf vergangenen Daten, mit kalibrierten Wahrscheinlichkeiten.</li>
+<li><strong>Sprachmodelle (LLM)</strong>: Claude mit nur der Frage oder zusätzlich mit den aktuellen Daten.</li>
+<li><strong>KI-Agenten</strong>: ein LLM, das vor der Antwort Werkzeuge nutzt (Daten, Nachrichten, ähnliche frühere Fragen), einmal selbst geschrieben und einmal mit LangGraph.</li>
+<li><strong>Offenes Modell</strong>: ein kleines Open-Weight-Modell, das kostenlos auf der CPU läuft.</li>
+</ul>
+</section>
+<section class="card" aria-labelledby="de-vertrauen"><h2 id="de-vertrauen">Warum man den Zahlen trauen kann</h2>
+<ul>
+<li>Alle Fragen und Prognosen werden um 09:30 UTC gesperrt und in ein nur erweiterbares, öffentliches Protokoll auf einem Git-Branch geschrieben. Jeder Tag wird mit SHA-256-Hashes verkettet; jede nachträgliche Änderung wäre sichtbar.</li>
+<li>Prognosemodelle sehen nur Daten, die zum Zeitpunkt der Prognose bereits veröffentlicht waren (kein „Blick in die Zukunft“).</li>
+<li>Bewertet wird mit dem Brier-Score: (Wahrscheinlichkeit − Ergebnis)², kleiner ist besser; 0,25 erreicht, wer immer 50 % sagt. Ein Unterschied gilt erst als belegt, wenn sein 95-%-Intervall die Null ausschließt; vorher steht dort „zu früh für ein Urteil“.</li>
+<li>Fällt ein Modell aus, wird ein Auslassen mit Grund gespeichert – niemals eine erfundene Zahl.</li>
+</ul>
+</section>
+<section class="card" aria-labelledby="de-technik"><h2 id="de-technik">Technik</h2>
+<p>Python, scikit-learn, LightGBM, PyTorch, DuckDB, dbt, FastAPI, die Anthropic-API, LangGraph, RAG mit lokalen Embeddings, LLM-Evaluation und Tracing, ein MCP-Server, Docker, Kubernetes (in CI geprüft), Airflow (in CI geprüft) und GitHub Actions. Alles läuft kostenlos auf GitHub Actions und GitHub Pages; die KI-Nutzung kostet etwa einen US-Dollar im Monat. Details mit Links zum Code: <a href="recruiters.html" lang="en">For recruiters</a>.</p>
+</section>
+<p class="note"><strong>Forschungsprojekt, keine Beratung.</strong> Nichts auf dieser Website ist eine Finanz-, Anlage-, Energieeinkaufs- oder sonstige Beratung. Die Wahrscheinlichkeiten sind experimentelle Ergebnisse und können falsch sein.</p>
+</div></main>
+<footer lang="en"><div class="wrap">
+<div class="footer-grid">
+<div>
+<p><strong>Research project, not advice.</strong> Forecast Arena is a research benchmark. Nothing on this site is financial, investment, energy-purchasing or any other kind of advice. Probabilities are experimental outputs and may be wrong.</p>
+<p><strong>AI disclosure.</strong> Forecasters labelled "AI" are generated automatically by a large language model; their numbers and rationales are machine-generated and published without human editing.</p>
+</div>
+<nav aria-label="Footer"><ul class="footer-links">
+<li><a href="de.html" lang="de" hreflang="de">Auf Deutsch</a></li>
+<li><a href="guide.html">Guide &amp; FAQ</a></li>
+<li><a href="imprint.html">Imprint</a></li>
+<li><a href="privacy.html">Privacy</a></li>
+<li><a href="data.html">Open data &amp; SQL</a></li>
+<li><a href="feed.xml">Feed (Atom)</a></li>
+<li><a href="https://github.com/JASHD12/forecast-arena">Source code and ledger</a></li>
+</ul></nav>
+</div>
+<p class="attrib">Data: electricity prices: Bundesnetzagentur | SMARD.de (CC BY 4.0; daily statistics computed by this project); weather: Deutscher Wetterdienst (DWD), via Bright Sky (CC BY 4.0; daily values computed by this project); attention: Wikimedia Foundation pageview statistics (wikimedia.org REST API); exchange rates: European Central Bank, euro foreign exchange reference rates (log returns computed by Forecast Arena); news headlines for the agent: GDELT Project (https://www.gdeltproject.org/).</p>
+<p>Built 2026-10-27 00:00 UTC from the public ledger. No cookies, no trackers, no third-party requests unless you opt in on Ask the Arena.</p>
+</div></footer>
+</body>
+</html>

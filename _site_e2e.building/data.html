@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#10162a">
+<meta name="description" content="Forecast Arena: a live research benchmark where simple baselines, a classical ML model and AI forecasters predict tomorrow's electricity prices, weather, Wikipedia attention and more, and are scored against reality.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forecast Arena">
+<meta property="og:title" content="Open data &amp; SQL - Forecast Arena">
+<meta property="og:description" content="Can AI predict tomorrow better than a classical ML model? Forecasts published before the facts, scored in public.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; form-action 'self'"><title>Open data &amp; SQL - Forecast Arena</title>
+<link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/style.css">
+<meta property="og:image" content="file:///home/user/forecast-arena/_site_e2e/static/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script src="static/app.js" defer></script>
+<link rel="alternate" type="application/atom+xml" title="Forecast Arena: daily questions" href="feed.xml">
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+<a class="skip" href="#main">Skip to content</a>
+<a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="14" fill="none" stroke="#9ea4ff" stroke-width="3"/><circle cx="16" cy="16" r="8" fill="none" stroke="#f08bcf" stroke-width="3"/><circle cx="16" cy="16" r="3" fill="#ffffff"/></svg>Forecast Arena</a>
+<a class="phase-pill" href="methods.html#official-start" title="Rehearsal: 0 of 5 clean days in a row so far. The official record starts the day after the 5th, not before a start date the owner fixes in advance (not set yet); until then results are shown but don&#39;t count towards headline scores.">Rehearsal</a><button type="button" class="theme-toggle" hidden>Theme: auto</button>
+<details class="menu-m"><summary>Menu</summary>
+<ul aria-label="All pages">
+<li><a href="index.html">Home</a></li>
+<li><a href="questions/index.html">Questions</a></li>
+<li><a href="leaderboard.html">Leaderboard</a></li>
+<li><a href="play.html">Play</a></li>
+<li><a href="guide.html">How it works</a></li>
+<li><a href="stack.html">Tech stack</a></li>
+<li><a href="recruiters.html">For recruiters</a></li>
+<li><a href="findings.html">Findings</a></li>
+<li><a href="calibration.html">Calibration</a></li>
+<li><a href="backtests.html">Backtests</a></li>
+<li><a href="experiments.html">Experiments</a></li>
+<li><a href="evals.html">LLM evals</a></li>
+<li><a href="lab.html">Experiments lab</a></li>
+<li><a href="llm-engineering.html">LLM engineering</a></li>
+<li><a href="ask.html">Ask the Arena</a></li>
+<li><a href="audit.html">Forecast audit</a></li>
+<li><a href="llm.html">LLM observability</a></li>
+<li><a href="data.html" aria-current="page">Open data and SQL</a></li>
+<li><a href="api.html">JSON API</a></li>
+<li><a href="methods.html">Methods</a></li>
+<li><a href="status.html">Status</a></li>
+<li><a href="about.html">About</a></li>
+<li class="menu-theme"><button type="button" class="theme-toggle" hidden>Theme: auto</button></li></ul></details>
+<nav aria-label="Main"><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="questions/index.html">Questions</a></li>
+<li><a href="leaderboard.html">Leaderboard</a></li>
+<li><a href="play.html">Play</a></li>
+<li><a href="guide.html">How it works</a></li>
+<li><a href="stack.html">Tech stack</a></li>
+<li><a href="recruiters.html">For recruiters</a></li>
+</ul>
+<details class="nav-more"><summary class="is-current">More</summary><ul>
+<li><a href="findings.html">Findings</a></li>
+<li><a href="calibration.html">Calibration</a></li>
+<li><a href="backtests.html">Backtests</a></li>
+<li><a href="experiments.html">Experiments</a></li>
+<li><a href="evals.html">LLM evals</a></li>
+<li><a href="lab.html">Experiments lab</a></li>
+<li><a href="llm-engineering.html">LLM engineering</a></li>
+<li><a href="ask.html">Ask the Arena</a></li>
+<li><a href="audit.html">Forecast audit</a></li>
+<li><a href="llm.html">LLM observability</a></li>
+<li><a href="data.html" aria-current="page">Open data and SQL</a></li>
+<li><a href="api.html">JSON API</a></li>
+<li><a href="methods.html">Methods</a></li>
+<li><a href="status.html">Status</a></li>
+<li><a href="about.html">About</a></li>
+</ul></details></nav>
+</div></header>
+<main id="main"><div class="wrap">
+<section class="hero hero-small" aria-labelledby="data-title">
+<p class="kicker">Open data</p>
+<h1 id="data-title">Open data &amp; SQL</h1>
+<p>The whole public record as Parquet files, and the SQL behind the numbers below. Every query runs with DuckDB on each build of this site, straight from the ledger.</p>
+</section>
+<nav class="toc" aria-label="On this page"><details open><summary>On this page (7 sections)</summary><ol><li><a href="#downloads">Downloads</a></li><li><a href="#data-dictionary">Data dictionary</a></li><li><a href="#dbt-marts">dbt marts</a></li><li><a href="#mean-brier-score-by-forecaster-and-topic">Mean Brier score by forecaster and topic</a></li><li><a href="#how-often-the-answer-was-yes-per-questio">How often the answer was YES, per question type</a></li><li><a href="#how-bold-is-each-forecaster">How bold is each forecaster?</a></li><li><a href="#recorded-skips-by-forecaster-and-reason">Recorded skips by forecaster and reason</a></li></ol></details></nav>
+
+
+<h2 id="downloads">Downloads</h2>
+<ul class="filelist"><li><a href="data/questions.parquet" download><code>questions.parquet</code></a></li><li><a href="data/forecasts.parquet" download><code>forecasts.parquet</code></a></li><li><a href="data/resolutions.parquet" download><code>resolutions.parquet</code></a></li><li><a href="data/skips.parquet" download><code>skips.parquet</code></a></li></ul>
+<p class="note">Licence: the forecasts and outcomes are this project's own data; source data stays under its source's terms (see the credits below). Read them with, for example: <code>duckdb -c "SELECT * FROM 'forecasts.parquet' LIMIT 5"</code> or <code>pandas.read_parquet("forecasts.parquet")</code>.</p>
+
+<p>Prefer JSON? The same data is available as a small static <a href="api.html">JSON API</a> with schemas.</p>
+<h2 id="data-dictionary">Data dictionary</h2>
+<p class="note">Every column of every file. Probabilities are stored exactly as published; scores clip them to [0.01, 0.99]. Questions excluded by a void have no resolution row. A source revision keeps the first resolution and its score; revision warnings remain visible on the question page and in the JSON API. The original ledger retains every resolution and void.</p>
+<h3><code>questions.parquet</code></h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Columns of questions"><table>
+<thead><tr><th scope="col">Column</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead>
+<tbody><tr><th scope="row"><code>question_id</code></th><td><code>VARCHAR</code></td><td>Unique id: domain-template-entity-target date-template version</td></tr><tr><th scope="row"><code>domain</code></th><td><code>VARCHAR</code></td><td>Topic: power, weather, attention, markets or crypto</td></tr><tr><th scope="row"><code>template</code></th><td><code>VARCHAR</code></td><td>The question rule it was made from, e.g. mean_gt</td></tr><tr><th scope="row"><code>entity</code></th><td><code>VARCHAR</code></td><td>What it is about, e.g. DE_LU (the electricity zone) or a city</td></tr><tr><th scope="row"><code>batch_date</code></th><td><code>DATE</code></td><td>Day the question was asked (UTC); forecasts lock 09:30 UTC that day</td></tr><tr><th scope="row"><code>target_date</code></th><td><code>DATE</code></td><td>Day the question is about</td></tr><tr><th scope="row"><code>threshold</code></th><td><code>DOUBLE</code></td><td>The number in the question (empty when the question compares two days)</td></tr><tr><th scope="row"><code>text</code></th><td><code>VARCHAR</code></td><td>The full question as published</td></tr></tbody></table></div><h3><code>forecasts.parquet</code></h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Columns of forecasts"><table>
+<thead><tr><th scope="col">Column</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead>
+<tbody><tr><th scope="row"><code>question_id</code></th><td><code>VARCHAR</code></td><td>Which question</td></tr><tr><th scope="row"><code>forecaster_id</code></th><td><code>VARCHAR</code></td><td>Who answered, e.g. base_rate, ml, llm_context, agent</td></tr><tr><th scope="row"><code>forecaster_version</code></th><td><code>VARCHAR</code></td><td>Exact model and prompt version that produced it</td></tr><tr><th scope="row"><code>probability</code></th><td><code>DOUBLE</code></td><td>Published probability of YES, between 0 and 1 (raw, not clipped)</td></tr><tr><th scope="row"><code>created_at</code></th><td><code>TIMESTAMPTZ</code></td><td>When it was written; always before the question&#39;s lock time</td></tr></tbody></table></div><h3><code>resolutions.parquet</code></h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Columns of resolutions"><table>
+<thead><tr><th scope="col">Column</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead>
+<tbody><tr><th scope="row"><code>question_id</code></th><td><code>VARCHAR</code></td><td>Which question</td></tr><tr><th scope="row"><code>outcome</code></th><td><code>INTEGER</code></td><td>1 = YES, 0 = NO (first resolution; excluded voids omitted, source revisions kept)</td></tr><tr><th scope="row"><code>observed_value</code></th><td><code>DOUBLE</code></td><td>The measured value the outcome was computed from</td></tr></tbody></table></div><h3><code>skips.parquet</code></h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Columns of skips"><table>
+<thead><tr><th scope="col">Column</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead>
+<tbody><tr><th scope="row"><code>question_id</code></th><td><code>VARCHAR</code></td><td>Which question</td></tr><tr><th scope="row"><code>forecaster_id</code></th><td><code>VARCHAR</code></td><td>Who did not answer</td></tr><tr><th scope="row"><code>reason_code</code></th><td><code>VARCHAR</code></td><td>Why: not_sampled, budget_exhausted, parse_failure, model_missing, error</td></tr></tbody></table></div><p class="note">A notebook that explores these files with pandas and DuckDB is in the repository: <a href="https://github.com/JASHD12/forecast-arena/blob/main/notebooks/explore.ipynb"><code>notebooks/explore.ipynb</code></a> (it runs in CI on every push).</p>
+
+<h2 id="dbt-marts">dbt marts</h2>
+<p class="note">Tables defined as <a href="https://github.com/JASHD12/forecast-arena/tree/main/analytics/dbt">dbt models</a> over these files. In CI, <code>dbt build</code> creates them and runs their tests (unique and non-null ids, allowed values, foreign keys); here the same model SQL runs on this build's data.</p>
+<h3><code>mart_daily_scores</code></h3><p class="note">Mean Brier score per forecaster and batch day. Source: <a href="https://github.com/JASHD12/forecast-arena/blob/main/analytics/dbt/models/marts/mart_daily_scores.sql"><code>analytics/dbt/models/marts/mart_daily_scores.sql</code></a>.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="mart_daily_scores"><table>
+<thead><tr><th scope="col">batch_date</th><th scope="col">forecaster_id</th><th scope="col">n</th><th scope="col">brier</th></tr></thead>
+<tbody><tr><td><span class="nw">2026-10-21</span></td><td>agent</td><td>3</td><td>0.2500</td></tr><tr><td><span class="nw">2026-10-21</span></td><td>base_rate</td><td>6</td><td>0.2060</td></tr><tr><td><span class="nw">2026-10-21</span></td><td>llm_context</td><td>3</td><td>0.2500</td></tr><tr><td><span class="nw">2026-10-21</span></td><td>persistence</td><td>6</td><td>0.2106</td></tr><tr><td><span class="nw">2026-10-22</span></td><td>agent</td><td>3</td><td>0.2500</td></tr><tr><td><span class="nw">2026-10-22</span></td><td>base_rate</td><td>6</td><td>0.2710</td></tr><tr><td><span class="nw">2026-10-22</span></td><td>llm_context</td><td>3</td><td>0.2500</td></tr><tr><td><span class="nw">2026-10-22</span></td><td>persistence</td><td>6</td><td>0.2970</td></tr><tr><td><span class="nw">2026-10-23</span></td><td>agent</td><td>3</td><td>0.2500</td></tr><tr><td><span class="nw">2026-10-23</span></td><td>base_rate</td><td>6</td><td>0.2682</td></tr><tr><td><span class="nw">2026-10-23</span></td><td>llm_context</td><td>3</td><td>0.2500</td></tr><tr><td><span class="nw">2026-10-23</span></td><td>persistence</td><td>6</td><td>0.1695</td></tr><tr><td><span class="nw">2026-10-24</span></td><td>agent</td><td>3</td><td>0.2500</td></tr><tr><td><span class="nw">2026-10-24</span></td><td>base_rate</td><td>6</td><td>0.3542</td></tr><tr><td><span class="nw">2026-10-24</span></td><td>llm_context</td><td>3</td><td>0.2500</td></tr><tr><td><span class="nw">2026-10-24</span></td><td>persistence</td><td>6</td><td>0.2667</td></tr><tr><td><span class="nw">2026-10-25</span></td><td>agent</td><td>3</td><td>0.2500</td></tr><tr><td><span class="nw">2026-10-25</span></td><td>base_rate</td><td>6</td><td>0.2328</td></tr><tr><td><span class="nw">2026-10-25</span></td><td>llm_context</td><td>3</td><td>0.2500</td></tr><tr><td><span class="nw">2026-10-25</span></td><td>persistence</td><td>6</td><td>0.2732</td></tr></tbody></table></div><h3><code>mart_forecaster_topic</code></h3><p class="note">Mean Brier score per forecaster and topic (display only; intervals are on the site). Source: <a href="https://github.com/JASHD12/forecast-arena/blob/main/analytics/dbt/models/marts/mart_forecaster_topic.sql"><code>analytics/dbt/models/marts/mart_forecaster_topic.sql</code></a>.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="mart_forecaster_topic"><table>
+<thead><tr><th scope="col">forecaster_id</th><th scope="col">domain</th><th scope="col">n</th><th scope="col">brier</th></tr></thead>
+<tbody><tr><td>agent</td><td>power</td><td>15</td><td>0.2500</td></tr><tr><td>base_rate</td><td>power</td><td>30</td><td>0.2665</td></tr><tr><td>llm_context</td><td>power</td><td>15</td><td>0.2500</td></tr><tr><td>persistence</td><td>power</td><td>30</td><td>0.2434</td></tr></tbody></table></div>
+<section class="sqlblock" id="brier-by-forecaster-domain">
+<h2 id="mean-brier-score-by-forecaster-and-topic">Mean Brier score by forecaster and topic</h2>
+<p class="note">Proper scoring rule on clipped probabilities, per topic. Lower is better.</p>
+<details class="faq"><summary>Show the SQL</summary><pre class="sql"><code>SELECT q.domain, f.forecaster_id,
+       count(*) AS n,
+       round(avg(power(least(greatest(f.probability, 0.01), 0.99)
+                       - r.outcome, 2)), 4) AS brier
+FROM forecasts f
+JOIN resolutions r USING (question_id)
+JOIN questions q USING (question_id)
+GROUP BY ALL
+ORDER BY q.domain, brier, f.forecaster_id</code></pre></details>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Mean Brier score by forecaster and topic"><table>
+<thead><tr><th scope="col">domain</th><th scope="col">forecaster_id</th><th scope="col">n</th><th scope="col">brier</th></tr></thead>
+<tbody><tr><td>Electricity</td><td>Same as last time</td><td>30</td><td>0.2434</td></tr><tr><td>Electricity</td><td>AI agent with tools</td><td>15</td><td>0.25</td></tr><tr><td>Electricity</td><td>AI with data</td><td>15</td><td>0.25</td></tr><tr><td>Electricity</td><td>Base rate</td><td>30</td><td>0.2665</td></tr></tbody></table></div>
+</section>
+<section class="sqlblock" id="yes-rate-by-template">
+<h2 id="how-often-the-answer-was-yes-per-questio">How often the answer was YES, per question type</h2>
+<p class="note">Base rates: question templates are designed to be neither almost-always YES nor NO.</p>
+<details class="faq"><summary>Show the SQL</summary><pre class="sql"><code>SELECT q.domain, q.template,
+       count(*) AS resolved,
+       round(avg(r.outcome), 3) AS yes_rate
+FROM questions q
+JOIN resolutions r USING (question_id)
+GROUP BY ALL
+ORDER BY q.domain, q.template</code></pre></details>
+<div class="table-scroll" tabindex="0" role="region" aria-label="How often the answer was YES, per question type"><table>
+<thead><tr><th scope="col">domain</th><th scope="col">template</th><th scope="col">resolved</th><th scope="col">yes_rate</th></tr></thead>
+<tbody><tr><td>Electricity</td><td>evening_gt</td><td>5</td><td>0.4</td></tr><tr><td>Electricity</td><td>max_gt</td><td>5</td><td>0.2</td></tr><tr><td>Electricity</td><td>mean_gt</td><td>5</td><td>0.0</td></tr><tr><td>Electricity</td><td>min_lt</td><td>5</td><td>0.2</td></tr><tr><td>Electricity</td><td>spread_gt</td><td>5</td><td>0.4</td></tr><tr><td>Electricity</td><td>up_vs_today</td><td>5</td><td>0.2</td></tr></tbody></table></div>
+</section>
+<section class="sqlblock" id="sharpness">
+<h2 id="how-bold-is-each-forecaster">How bold is each forecaster?</h2>
+<p class="note">Mean distance of the forecast from 50% (sharpness). Bold and right is good; bold and wrong is punished by the Brier score.</p>
+<details class="faq"><summary>Show the SQL</summary><pre class="sql"><code>SELECT forecaster_id,
+       count(*) AS forecasts,
+       round(avg(abs(probability - 0.5)), 3) AS mean_distance_from_50,
+       round(avg(probability), 3) AS mean_probability
+FROM forecasts
+GROUP BY ALL
+ORDER BY mean_distance_from_50 DESC, forecaster_id</code></pre></details>
+<div class="table-scroll" tabindex="0" role="region" aria-label="How bold is each forecaster?"><table>
+<thead><tr><th scope="col">forecaster_id</th><th scope="col">forecasts</th><th scope="col">mean_distance_from_50</th><th scope="col">mean_probability</th></tr></thead>
+<tbody><tr><td>Same as last time</td><td>30</td><td>0.118</td><td>0.454</td></tr><tr><td>Base rate</td><td>30</td><td>0.1</td><td>0.503</td></tr><tr><td>AI agent with tools</td><td>15</td><td>0.0</td><td>0.5</td></tr><tr><td>AI with data</td><td>15</td><td>0.0</td><td>0.5</td></tr></tbody></table></div>
+</section>
+<section class="sqlblock" id="skips">
+<h2 id="recorded-skips-by-forecaster-and-reason">Recorded skips by forecaster and reason</h2>
+<p class="note">A failure is recorded as a skip with a reason, never replaced by a guess.</p>
+<details class="faq"><summary>Show the SQL</summary><pre class="sql"><code>SELECT forecaster_id, reason_code, count(*) AS skips
+FROM skips
+GROUP BY ALL
+ORDER BY skips DESC, forecaster_id, reason_code</code></pre></details>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Recorded skips by forecaster and reason"><table>
+<thead><tr><th scope="col">forecaster_id</th><th scope="col">reason_code</th><th scope="col">skips</th></tr></thead>
+<tbody><tr><td>ML model</td><td>model_missing</td><td>30</td></tr><tr><td>AI agent with tools</td><td>not_sampled</td><td>15</td></tr><tr><td>AI with data</td><td>not_sampled</td><td>15</td></tr></tbody></table></div>
+</section>
+<p class="note">Exploratory views. The headline comparison, with confidence intervals, is on the <a href="leaderboard.html">leaderboard</a>.</p>
+</div></main>
+<footer><div class="wrap">
+<div class="footer-grid">
+<div>
+<p><strong>Research project, not advice.</strong> Forecast Arena is a research benchmark. Nothing on this site is financial, investment, energy-purchasing or any other kind of advice. Probabilities are experimental outputs and may be wrong.</p>
+<p><strong>AI disclosure.</strong> Forecasters labelled "AI" are generated automatically by a large language model; their numbers and rationales are machine-generated and published without human editing.</p>
+</div>
+<nav aria-label="Footer"><ul class="footer-links">
+<li><a href="de.html" lang="de" hreflang="de">Auf Deutsch</a></li>
+<li><a href="guide.html">Guide &amp; FAQ</a></li>
+<li><a href="imprint.html">Imprint</a></li>
+<li><a href="privacy.html">Privacy</a></li>
+<li><a href="data.html">Open data &amp; SQL</a></li>
+<li><a href="feed.xml">Feed (Atom)</a></li>
+<li><a href="https://github.com/JASHD12/forecast-arena">Source code and ledger</a></li>
+</ul></nav>
+</div>
+<p class="attrib">Data: electricity prices: Bundesnetzagentur | SMARD.de (CC BY 4.0; daily statistics computed by this project); weather: Deutscher Wetterdienst (DWD), via Bright Sky (CC BY 4.0; daily values computed by this project); attention: Wikimedia Foundation pageview statistics (wikimedia.org REST API); exchange rates: European Central Bank, euro foreign exchange reference rates (log returns computed by Forecast Arena); news headlines for the agent: GDELT Project (https://www.gdeltproject.org/).</p>
+<p>Built 2026-10-27 00:00 UTC from the public ledger. No cookies, no trackers, no third-party requests unless you opt in on Ask the Arena.</p>
+</div></footer>
+</body>
+</html>

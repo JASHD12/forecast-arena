@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#10162a">
+<meta name="description" content="Forecast Arena: a live research benchmark where simple baselines, a classical ML model and AI forecasters predict tomorrow's electricity prices, weather, Wikipedia attention and more, and are scored against reality.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forecast Arena">
+<meta property="og:title" content="Methods - Forecast Arena">
+<meta property="og:description" content="Can AI predict tomorrow better than a classical ML model? Forecasts published before the facts, scored in public.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; form-action 'self'"><title>Methods - Forecast Arena</title>
+<link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/style.css">
+<meta property="og:image" content="file:///home/user/forecast-arena/_site_e2e/static/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script src="static/app.js" defer></script>
+<link rel="alternate" type="application/atom+xml" title="Forecast Arena: daily questions" href="feed.xml">
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+<a class="skip" href="#main">Skip to content</a>
+<a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="14" fill="none" stroke="#9ea4ff" stroke-width="3"/><circle cx="16" cy="16" r="8" fill="none" stroke="#f08bcf" stroke-width="3"/><circle cx="16" cy="16" r="3" fill="#ffffff"/></svg>Forecast Arena</a>
+<a class="phase-pill" href="methods.html#official-start" title="Rehearsal: 0 of 5 clean days in a row so far. The official record starts the day after the 5th, not before a start date the owner fixes in advance (not set yet); until then results are shown but don&#39;t count towards headline scores.">Rehearsal</a><button type="button" class="theme-toggle" hidden>Theme: auto</button>
+<details class="menu-m"><summary>Menu</summary>
+<ul aria-label="All pages">
+<li><a href="index.html">Home</a></li>
+<li><a href="questions/index.html">Questions</a></li>
+<li><a href="leaderboard.html">Leaderboard</a></li>
+<li><a href="play.html">Play</a></li>
+<li><a href="guide.html">How it works</a></li>
+<li><a href="stack.html">Tech stack</a></li>
+<li><a href="recruiters.html">For recruiters</a></li>
+<li><a href="findings.html">Findings</a></li>
+<li><a href="calibration.html">Calibration</a></li>
+<li><a href="backtests.html">Backtests</a></li>
+<li><a href="experiments.html">Experiments</a></li>
+<li><a href="evals.html">LLM evals</a></li>
+<li><a href="lab.html">Experiments lab</a></li>
+<li><a href="llm-engineering.html">LLM engineering</a></li>
+<li><a href="ask.html">Ask the Arena</a></li>
+<li><a href="audit.html">Forecast audit</a></li>
+<li><a href="llm.html">LLM observability</a></li>
+<li><a href="data.html">Open data and SQL</a></li>
+<li><a href="api.html">JSON API</a></li>
+<li><a href="methods.html" aria-current="page">Methods</a></li>
+<li><a href="status.html">Status</a></li>
+<li><a href="about.html">About</a></li>
+<li class="menu-theme"><button type="button" class="theme-toggle" hidden>Theme: auto</button></li></ul></details>
+<nav aria-label="Main"><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="questions/index.html">Questions</a></li>
+<li><a href="leaderboard.html">Leaderboard</a></li>
+<li><a href="play.html">Play</a></li>
+<li><a href="guide.html">How it works</a></li>
+<li><a href="stack.html">Tech stack</a></li>
+<li><a href="recruiters.html">For recruiters</a></li>
+</ul>
+<details class="nav-more"><summary class="is-current">More</summary><ul>
+<li><a href="findings.html">Findings</a></li>
+<li><a href="calibration.html">Calibration</a></li>
+<li><a href="backtests.html">Backtests</a></li>
+<li><a href="experiments.html">Experiments</a></li>
+<li><a href="evals.html">LLM evals</a></li>
+<li><a href="lab.html">Experiments lab</a></li>
+<li><a href="llm-engineering.html">LLM engineering</a></li>
+<li><a href="ask.html">Ask the Arena</a></li>
+<li><a href="audit.html">Forecast audit</a></li>
+<li><a href="llm.html">LLM observability</a></li>
+<li><a href="data.html">Open data and SQL</a></li>
+<li><a href="api.html">JSON API</a></li>
+<li><a href="methods.html" aria-current="page">Methods</a></li>
+<li><a href="status.html">Status</a></li>
+<li><a href="about.html">About</a></li>
+</ul></details></nav>
+</div></header>
+<main id="main" data-fold><div class="wrap">
+<header class="page-head">
+<p class="kicker-dark">How it works, precisely</p>
+<h1>Methods</h1>
+<p class="lead">The principles the system enforces in code, how scoring works, what each forecaster may see, and every model version that ever ran.</p></header>
+<nav class="toc" aria-label="On this page"><details open><summary>On this page (10 sections)</summary><ol><li><a href="#the-pipeline">The pipeline</a></li><li><a href="#principles-and-where-they-are-enforced">Principles and where they are enforced</a></li><li><a href="#scoring">Scoring</a></li><li><a href="#worked-h">A worked example</a></li><li><a href="#forecasters">Forecasters</a></li><li><a href="#version-changelog">Version changelog</a></li><li><a href="#question-template-versions">Question template versions</a></li><li><a href="#official-start">Rehearsal and the official start</a></li><li><a href="#eu-ai-act">EU AI Act and GDPR</a></li><li><a href="#limits">Limits</a></li></ol></details></nav>
+
+
+<h2 id="the-pipeline">The pipeline</h2>
+<figure class="arch" aria-labelledby="arch-cap">
+<ol class="arch-flow">
+<li class="arch-step"><span class="arch-k">1 · Sources</span><strong>Live public data</strong><span>SMARD · DWD/Bright Sky · Wikimedia · ECB · GDELT</span></li>
+<li class="arch-step"><span class="arch-k">2 · As-of gateway</span><strong>No look-ahead</strong><span>every value carries the time it became public; forecasters only see the past</span></li>
+<li class="arch-step"><span class="arch-k">3 · Forecasters</span><strong>Baselines · ML · LLMs · agent</strong><span>scikit-learn boosting, calibrated; Claude zero-shot, with data, with tools</span></li>
+<li class="arch-step"><span class="arch-k">4 · Ledger</span><strong>Append-only, hash-chained</strong><span>git branch, sealed before the 09:30 UTC lock</span></li>
+<li class="arch-step"><span class="arch-k">5 · Scoring</span><strong>Proper scores + uncertainty</strong><span>Brier, log, calibration, bootstrap CIs, DuckDB SQL</span></li>
+<li class="arch-step"><span class="arch-k">6 · Publish</span><strong>Static site + open data</strong><span>GitHub Pages, Parquet, Atom feed</span></li>
+</ol>
+<div class="arch-ops"><strong>Orchestration:</strong> GitHub Actions (evening, morning, resolve every three hours, weekly retraining with MLflow and Evidently) · CI gate: ruff, mypy, pytest, end-to-end run, axe-core · production runs only code that passed CI</div>
+<figcaption id="arch-cap" class="note">How a forecast travels from raw data to a score.</figcaption>
+</figure><h2 id="principles-and-where-they-are-enforced">Principles and where they are enforced</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Principles table"><table>
+<thead><tr><th scope="col">Principle</th><th scope="col">Rule</th><th scope="col">Enforced in</th></tr></thead>
+<tbody><tr><th scope="row">2.1 Forecast before truth</th><td>Every question locks at 09:30 UTC on its batch day; forecasts are written and committed before it. A late run writes nothing; nothing is backdated.</td><td><code>ops/jobs.py (lock re-checked before every append), models.py (created_at &lt;= lock), ledger/verify.py and ledger/gitcheck.py (created_at &lt; lock, commit times)</code></td></tr><tr><th scope="row">2.2 Append-only public ledger</th><td>Questions, forecasts, resolutions and run records are appended to files on the public ledger branch and sealed with a SHA-256 hash chain. Nothing is edited.</td><td><code>ledger/store.py (atomic appends, earlier bytes never change, sealed files immutable), ledger/seal.py, ledger/gitsync.py (never force-push)</code></td></tr><tr><th scope="row">2.3 No leakage</th><td>Forecasters only see data available at forecast time, through one as-of gateway with conservative availability rules; models train only on data available then.</td><td><code>domains/base.py (AsOfStore), sources/*.py (availability rules), forecasters/replay.py, backtest/harness.py, agent/tools.py (news ends at the forecast time)</code></td></tr><tr><th scope="row">2.4 Honest scoring</th><td>Proper scoring rules, the base rate on every board, intervals everywhere, live and backtest kept apart, voids counted and shown.</td><td><code>scoring/core.py, scoring/stats.py, scoring/boards.py, scoring/findings.py, backtest/harness.py (backtest records cannot enter the ledger)</code></td></tr><tr><th scope="row">2.5 Idempotent, restartable jobs</th><td>Any job can be re-run for any date; the second run changes nothing.</td><td><code>ops/jobs.py (existing ids skipped, seals written once), tests/e2e (schedule run twice)</code></td></tr><tr><th scope="row">2.6 Boring infrastructure</th><td>GitHub Actions, GitHub Pages and files on a branch; no servers to keep alive.</td><td><code>.github/workflows/, site/build.py (static pages, no JavaScript)</code></td></tr><tr><th scope="row">2.7 Hard budget caps on LLM usage</th><td>Daily request and token caps and a per-call output cap, counted across all runs of a UTC day from the provider&#39;s own usage figures.</td><td><code>llm/budget.py (checked before every call), forecasters/llm.py and agent/forecaster.py (budget_exhausted skips)</code></td></tr><tr><th scope="row">2.8 Not advice, no personal data</th><td>Research-only disclaimer on every page; person articles are excluded from the attention domain; the human panel is pseudonymous.</td><td><code>site/templates/base.html, domains/attention.py (Wikidata check, fails closed), forecasters/panel.py</code></td></tr><tr><th scope="row">2.9 Pre-registered official start</th><td>The official record starts the day after the first run of 5 consecutive clean days; the date is written once and never changed; headline scores use only official days.</td><td><code>scoring/boards.py and site/build.py (headline = official record only); ops/official.py (the clean-day streak and the one-time write; the start was written once, on the ledger branch, as meta/official_start.json)</code></td></tr></tbody></table></div>
+<h2 id="scoring">Scoring</h2>
+<p>Brier and log scores on probabilities clipped to [0.01, 0.99]; skill against the base rate on shared questions; calibration diagrams with expected calibration error and the Murphy decomposition; 95% day-block bootstrap intervals for every score and paired difference. A difference is called supported only when its interval excludes zero.</p>
+<section class="card" aria-labelledby="worked-h"><h2 id="worked-h">A worked example</h2>
+<p>Three questions, two forecasters (made-up numbers, real arithmetic). Outcome 1 = YES, 0 = NO; Brier = (p − outcome)², averaged.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Worked scoring example"><table>
+<thead><tr><th scope="col">Question</th><th scope="col" class="num">Outcome</th><th scope="col" class="num">Base rate p</th><th scope="col" class="num">Brier</th><th scope="col" class="num">Model p</th><th scope="col" class="num">Brier</th></tr></thead>
+<tbody>
+<tr><th scope="row">A</th><td class="num">1</td><td class="num">0.50</td><td class="num">0.2500</td><td class="num">0.80</td><td class="num">0.0400</td></tr>
+<tr><th scope="row">B</th><td class="num">0</td><td class="num">0.60</td><td class="num">0.3600</td><td class="num">0.30</td><td class="num">0.0900</td></tr>
+<tr><th scope="row">C</th><td class="num">0</td><td class="num">0.40</td><td class="num">0.1600</td><td class="num">0.995 → clipped 0.99</td><td class="num">0.9801</td></tr>
+<tr><th scope="row">Mean</th><td><span aria-label="not applicable">–</span></td><td><span aria-label="not applicable">–</span></td><td class="num">0.2567</td><td><span aria-label="not applicable">–</span></td><td class="num">0.3700</td></tr>
+</tbody></table></div>
+<p>The model was better on A and B, but one overconfident miss (C) makes its average worse than the base rate: skill = 1 − 0.3700 / 0.2567 = −0.44. Clipping to 0.99 keeps a single answer from being infinitely bad on the log score, but confident mistakes still cost a lot. With three questions no interval could exclude zero, so the site would say "too early to tell".</p>
+<p id="base-rate-note"><strong>Why a base rate can score worse than 0.25.</strong> A constant 50% always scores 0.25. The base rate here is the share of "yes" in past questions of the same template, so it can score above 0.25 when a template or a domain is new, has too few past instances, or its yes-rate shifts, and it can score below 0.25 when a template is lopsided. Early live rehearsal days (a few dozen questions) are therefore noisy for every forecaster; that is why the site keeps the "too early to tell" label until there are enough days.</p>
+</section>
+<h2 id="forecasters">Forecasters</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table>
+<thead><tr><th scope="col">Id</th><th scope="col">Sees</th><th scope="col">Answers</th><th scope="col">Status</th></tr></thead>
+<tbody><tr><th scope="row">Base rate<br><code class="muted">base_rate</code></th><td>Trailing outcomes of the same template and entity</td><td>all questions</td><td><span class="muted">core forecaster</span></td></tr><tr><th scope="row">Same as last time<br><code class="muted">persistence</code></th><td>Yesterday&#39;s outcome of the same template and entity</td><td>all questions</td><td><span class="muted">core forecaster</span></td></tr><tr><th scope="row">ML model<br><code class="muted">ml</code></th><td>The full as-of context</td><td>all questions</td><td><span class="muted">core forecaster</span></td></tr><tr><th scope="row">AI, question only (retired) <span class="label">AI</span><br><code class="muted">llm_plain</code></th><td>Question text, resolution rule, current date; no data, no tools (retired <span class="nw">2026-11-27</span>: no new forecasts, earlier ones stay)</td><td>daily sample</td><td><span class="muted">core forecaster</span></td></tr><tr><th scope="row">AI with data <span class="label">AI</span><br><code class="muted">llm_context</code></th><td>The above plus a compact rendering of the as-of context</td><td>daily sample</td><td><span class="muted">core forecaster</span></td></tr><tr><th scope="row">AI agent with tools <span class="label">AI</span><br><code class="muted">agent</code></th><td>As llm_context, plus read-only tools</td><td>daily sample</td><td><span class="muted">core forecaster</span></td></tr><tr><th scope="row">Open model (CPU) <span class="label">AI</span><br><code class="muted">llm_local</code></th><td>As llm_context, answered by an open model (Qwen2.5-1.5B) on the runner&#39;s CPU</td><td>daily sample</td><td><span class="muted">core forecaster</span></td></tr><tr><th scope="row">AI agent (LangGraph) <span class="label">AI</span><br><code class="muted">agent_graph</code></th><td>As agent, run as a LangGraph graph: plan, retrieved evidence, tools, self-check</td><td>1 question per topic per day</td><td><span class="muted">core forecaster</span></td></tr><tr><th scope="row">Fine-tuned open model (experimental) <span class="label">AI</span><br><code class="muted">llm_local_ft</code></th><td>As llm_context, answered by Qwen2.5-1.5B fine-tuned with QLoRA (experimental)</td><td>daily sample</td><td><strong>live experiment</strong>: no measurable edge in its evaluation (<a href="lab.html">cards on the Lab page</a>)</td></tr><tr><th scope="row">Cascade router (experimental) <span class="label">AI</span><br><code class="muted">llm_router</code></th><td>The forecasts of ml, llm_local_ft and llm_context for one question (experimental)</td><td>daily sample</td><td><strong>closed</strong>: its experiment ended (<a href="lab.html">cards on the Lab page</a>)</td></tr><tr><th scope="row">AI agent, hybrid retrieval (retired) <span class="label">AI</span><br><code class="muted">agent_hybrid</code></th><td>As agent, with hybrid retrieval of past questions and guarded tool text (experimental)</td><td>daily sample</td><td><strong>retired</strong>: retired by the owner to save cost: no evaluation of its own; earlier forecasts stay</td></tr><tr><th scope="row">AI agent with a calculator (retired) <span class="label">AI</span><br><code class="muted">agent_quant</code></th><td>As agent, plus a reference estimate computed from the stored data and a probability calculator (experimental)</td><td>daily sample</td><td><strong>retired</strong>: retired by the owner: its pre-registered rule was not met and the analyst replaced it; earlier forecasts stay (<a href="lab.html">cards on the Lab page</a>)</td></tr><tr><th scope="row">AI analyst reviewing the ML model (experimental) <span class="label">AI</span><br><code class="muted">agent_analyst</code></th><td>As agent, told to start from the ml forecast and change it only for evidence the model cannot see (experimental)</td><td>daily sample</td><td><strong>live experiment</strong>: switched on by the owner; it met its replay rule against the classical model (<a href="lab.html">cards on the Lab page</a>)</td></tr><tr><th scope="row">AI agent with skills (experimental) <span class="label">AI</span><br><code class="muted">agent_skills</code></th><td>As agent_quant, plus the load_skill tool: short topic notes written by the project team, loaded on demand (experimental)</td><td>daily sample</td><td><strong>live experiment</strong>: launched by the owner although its pre-registered rule was not met; judged live (<a href="lab.html">cards on the Lab page</a>)</td></tr><tr><th scope="row">AI agent (LangGraph) with skills (retired) <span class="label">AI</span><br><code class="muted">agent_graph_skills</code></th><td>As agent_graph (the LangGraph agent), plus the reference estimate, the probability calculator and the load_skill tool (experimental)</td><td>daily sample</td><td><strong>retired</strong>: retired by the owner to save cost: no evaluation of its own; earlier forecasts stay</td></tr><tr><th scope="row">AI agent, hybrid retrieval, with skills (retired) <span class="label">AI</span><br><code class="muted">agent_hybrid_skills</code></th><td>As agent_hybrid (hybrid retrieval and guarded tool text), plus the reference estimate, the probability calculator and the load_skill tool (experimental)</td><td>daily sample</td><td><strong>retired</strong>: retired by the owner to save cost: no evaluation of its own; earlier forecasts stay</td></tr><tr><th scope="row">AI committee of specialist agents (experimental) <span class="label">AI</span><br><code class="muted">agent_committee</code></th><td>A committee: a chair that calls four specialist agents over the A2A protocol (a reference estimate, the base rate and similar past questions, as-of headlines, and a skeptic that critiques the draft); it sees only the stored data, the base rate and tool results published before the forecast time, never the ML forecast (experimental)</td><td>daily sample</td><td><strong>live experiment</strong>: switched on by the owner although its pre-registered rules were not met; judged live (<a href="lab.html">cards on the Lab page</a>)</td></tr><tr><th scope="row">AI with data, recalibrated (retired) <span class="label">AI</span><br><code class="muted">llm_context_cal</code></th><td>The raw answer of llm_context for the same question, passed through one fixed logit map fitted on lab training answers (power questions only; other topics pass through unchanged); no tokens, no other data (experimental)</td><td>the daily sample of llm_context</td><td><strong>retired</strong>: retired by the owner: it did not help in its pre-registered tests; earlier forecasts stay (<a href="lab.html">cards on the Lab page</a>)</td></tr><tr><th scope="row">AI with data and a chart (retired) <span class="label">AI</span><br><code class="muted">llm_vision</code></th><td>As llm_context, plus a chart drawn from the same as-of data (the series, the threshold and the last day of data); the image is rebuilt from the morning snapshot and only its hash is recorded (experimental)</td><td>the daily sample of llm_context</td><td><strong>retired</strong>: retired by the owner: no gain over its text counterpart in the pre-registered replay; earlier forecasts stay (<a href="lab.html">cards on the Lab page</a>)</td></tr><tr><th scope="row">AI agent that can look at a chart (retired) <span class="label">AI</span><br><code class="muted">agent_vision</code></th><td>As agent, plus the get_chart tool: a chart drawn from the same as-of data (the series, the threshold and the last day of data) returned to the model as an image; each chart counts as one tool call and only its hash is recorded (experimental)</td><td>daily sample</td><td><strong>retired</strong>: retired by the owner: no gain over its text counterpart in the pre-registered replay; earlier forecasts stay (<a href="lab.html">cards on the Lab page</a>)</td></tr><tr><th scope="row">News-tone model for crypto (experimental, backtest only)<br><code class="muted">sentiment</code></th><td>The ml probability of the same crypto question and the news tone and article count of the days before it (GDELT, aggregate numbers only, each day counted 12 hours after it ended); backtest only so far, not running live (experimental)</td><td>crypto questions</td><td><strong>evaluated, off</strong>: no edge in backtest; not wired live (<a href="lab.html">cards on the Lab page</a>)</td></tr><tr><th scope="row">Learned blend of forecasters (experimental)<br><code class="muted">bandit_hedge</code></th><td>The other forecasters&#39; forecasts of the same question, blended with weights learned online from resolved questions (Hedge; experimental)</td><td>every question with two or more forecasts</td><td><strong>live experiment</strong>: switched on by the owner; outside the ensemble (<a href="lab.html">cards on the Lab page</a>)</td></tr></tbody>
+</table></div>
+<h2 id="version-changelog">Version changelog</h2>
+<p>Every forecaster version, with the first batch that used it. A version changes whenever a model artefact, an LLM model id or a prompt changes.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table><thead><tr><th scope="col">Since batch</th><th scope="col">Forecaster</th><th scope="col">Version</th></tr></thead>
+<tbody><tr><td><span class="nw">2026-10-21</span></td><td>AI agent with tools</td><td><code>fake-model-1|prompt-v1-c431eac3ad4a|tools-4|out-400</code></td></tr><tr><td><span class="nw">2026-10-21</span></td><td>Base rate</td><td><code>1</code></td></tr><tr><td><span class="nw">2026-10-21</span></td><td>AI with data</td><td><code>fake-model-1|prompt-v1-b60acd4b5b85|out-400</code></td></tr><tr><td><span class="nw">2026-10-21</span></td><td>Same as last time</td><td><code>1</code></td></tr></tbody></table></div>
+<h2 id="question-template-versions">Question template versions</h2>
+<p>A template's meaning never changes once questions use it; a change is a new version, and old questions keep theirs. The version is the last part of every question id.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Template versions (scrolls sideways on small screens)"><table><thead><tr><th scope="col">Batches</th><th scope="col">Topic</th><th scope="col">Template</th><th scope="col">Version</th><th scope="col">What it means</th></tr></thead>
+<tbody><tr><td><span class="nw">2026-10-21</span> to <span class="nw">2026-10-25</span></td><td>power</td><td><code>evening_gt</code></td><td>v1</td><td>published on the morning of the batch day</td></tr><tr><td><span class="nw">2026-10-21</span> to <span class="nw">2026-10-25</span></td><td>power</td><td><code>max_gt</code></td><td>v1</td><td>published on the morning of the batch day</td></tr><tr><td><span class="nw">2026-10-21</span> to <span class="nw">2026-10-25</span></td><td>power</td><td><code>mean_gt</code></td><td>v1</td><td>published on the morning of the batch day</td></tr><tr><td><span class="nw">2026-10-21</span> to <span class="nw">2026-10-25</span></td><td>power</td><td><code>min_lt</code></td><td>v1</td><td>published on the morning of the batch day</td></tr><tr><td><span class="nw">2026-10-21</span> to <span class="nw">2026-10-25</span></td><td>power</td><td><code>spread_gt</code></td><td>v1</td><td>published on the morning of the batch day</td></tr><tr><td><span class="nw">2026-10-21</span> to <span class="nw">2026-10-25</span></td><td>power</td><td><code>up_vs_today</code></td><td>v1</td><td>published on the morning of the batch day</td></tr></tbody></table></div>
+<h2 id="official-start">Rehearsal and the official start</h2>
+<p>The first days are a rehearsal: results are shown but don't count towards headline scores. The official record starts automatically after five clean days in a row (a successful morning run, no failed job or health check, the day sealed), and not before a date fixed in advance, so early changes never enter it.</p>
+<h2 id="eu-ai-act">EU AI Act and GDPR</h2>
+<p>This is a research benchmark, not a deployed decision system. It identifies, scores and ranks no person and decides access to nothing, so it is not in any high-risk area of Annex III of the AI Act. Model-written text is labelled as AI-generated and may be wrong; every model call is logged without prompt or answer text; no personal data is collected or shown. A company that built the electricity model into grid operation as a safety component would be in a different class and would need the high-risk obligations. The reading is the author's, not legal advice: <a href="https://github.com/JASHD12/forecast-arena/blob/main/docs/EU_AI_ACT.md">the full note</a>.</p>
+<h2 id="limits">Limits</h2>
+<p>Git timestamps are evidence, not cryptographic proof. The public branch history, the hash chain and the GitHub Actions run logs together make silent edits detectable by anyone who has cloned the ledger branch.</p>
+<ul><li>Git commit times are evidence, not cryptographic proof, and the hash chain is not externally anchored; see the ledger section of docs/METHODS.md.</li><li>Model artefacts under models/ are protected by their recorded SHA-256 and the branch history, not by day seals.</li><li>Replayed history for the baselines resolves past questions against values as stored today; a later source revision is reflected in the replayed outcome.</li><li>Power: the conservative availability rule (prices known from 14:00 Berlin on D-1) is an assumption checked against one observation, not a published guarantee.</li><li>Weather: the daily maximum is the highest hourly reading, not DWD&#39;s 10-minute extreme; the ml forecaster is a fixed rule until 60 days of forecast snapshots exist.</li><li>Attention: K uses top-list ratios with an upper bound for articles that drop out of the list, which slightly overestimates the typical ratio; per-article base rates are uninformative (always 0.5).</li><li>Markets: persistence equals the base rate because the previous fixing is published after the lock.</li><li>LLM forecasts are not reproducible bit-for-bit: providers may change models behind an id, and the current Anthropic models do not accept a temperature setting.</li><li>The agent&#39;s news search depends on GDELT, which throttles shared IP addresses; a failed search is shown to the agent as an error, never replaced.</li><li>Backtests use the same code as production but not the same information: historical forecasts (weather, power fundamentals) are not available, so they are not used.</li><li>With few official days, intervals are wide; most comparisons will be &#39;too early to tell&#39; for weeks.</li></ul>
+</div></main>
+<footer><div class="wrap">
+<div class="footer-grid">
+<div>
+<p><strong>Research project, not advice.</strong> Forecast Arena is a research benchmark. Nothing on this site is financial, investment, energy-purchasing or any other kind of advice. Probabilities are experimental outputs and may be wrong.</p>
+<p><strong>AI disclosure.</strong> Forecasters labelled "AI" are generated automatically by a large language model; their numbers and rationales are machine-generated and published without human editing.</p>
+</div>
+<nav aria-label="Footer"><ul class="footer-links">
+<li><a href="de.html" lang="de" hreflang="de">Auf Deutsch</a></li>
+<li><a href="guide.html">Guide &amp; FAQ</a></li>
+<li><a href="imprint.html">Imprint</a></li>
+<li><a href="privacy.html">Privacy</a></li>
+<li><a href="data.html">Open data &amp; SQL</a></li>
+<li><a href="feed.xml">Feed (Atom)</a></li>
+<li><a href="https://github.com/JASHD12/forecast-arena">Source code and ledger</a></li>
+</ul></nav>
+</div>
+<p class="attrib">Data: electricity prices: Bundesnetzagentur | SMARD.de (CC BY 4.0; daily statistics computed by this project); weather: Deutscher Wetterdienst (DWD), via Bright Sky (CC BY 4.0; daily values computed by this project); attention: Wikimedia Foundation pageview statistics (wikimedia.org REST API); exchange rates: European Central Bank, euro foreign exchange reference rates (log returns computed by Forecast Arena); news headlines for the agent: GDELT Project (https://www.gdeltproject.org/).</p>
+<p>Built 2026-10-27 00:00 UTC from the public ledger. No cookies, no trackers, no third-party requests unless you opt in on Ask the Arena.</p>
+</div></footer>
+</body>
+</html>

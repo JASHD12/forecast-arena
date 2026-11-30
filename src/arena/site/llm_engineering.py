@@ -280,6 +280,23 @@ def _replay_rows(res: Path) -> list[dict[str, Any]]:
                 "decision": "A replay result alone launches or switches off nothing; the live comparison decides.",
             }
         )
+    mem = res / "lab-agent-memory-r1.json"
+    if mem.is_file():
+        from arena.lab import memory_eval as me
+
+        r = LabResult.model_validate(json.loads(mem.read_text(encoding="utf-8")))
+        rules = " ".join(
+            f"{v['rule']}: {'met' if v['passed'] else 'not met'}." for v in me.verdicts(r)
+        )
+        out.append(
+            {
+                "key": "agent-memory-r1",
+                "title": "An agent with a memory of its own track record",
+                "result": f"Pre-registered rules on three walk-forward replays. {rules}",
+                "cost": r.cost_usd,
+                "decision": "A replay result alone launches or switches off nothing; the live comparison decides.",
+            }
+        )
     return out
 
 

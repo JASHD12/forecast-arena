@@ -1,0 +1,4000 @@
+{
+ "caps": {
+  "max_requests": 2640,
+  "max_tokens": 4000000
+ },
+ "created_at": "2026-11-30T16:05:35.339797+00:00",
+ "golden": "replay-weather-attention-2026-11-25.jsonl",
+ "golden_sha256": "4bd18abc3c0bf65560959ed464eaf2fe003575ff8d617765f36242036f68fd0a",
+ "kind": "evaluation",
+ "metrics": {
+  "agent": {
+   "answered": 120,
+   "base_rate_brier_same_items": 0.26307500468774186,
+   "brier": 0.11792166666666667,
+   "by_topic": {
+    "attention": {
+     "answered": 60,
+     "base_rate_brier_same_items": 0.25,
+     "brier": 0.113435,
+     "n": 60
+    },
+    "weather": {
+     "answered": 60,
+     "base_rate_brier_same_items": 0.2761500093754838,
+     "brier": 0.12240833333333333,
+     "n": 60
+    }
+   },
+   "cache_read_tokens": 0,
+   "cache_write_tokens": 0,
+   "calls": 160,
+   "cost_usd": 0.0821885,
+   "cost_usd_per_answered": 0.0006849041666666666,
+   "ece": 0.06849999999999999,
+   "input_tokens": 432960,
+   "json_valid_first_try": 0.975,
+   "log_score": 0.3787079153015427,
+   "model": "claude-haiku-5-5",
+   "n": 120,
+   "output_tokens": 77785,
+   "repair_rate": 0.025,
+   "skill_vs_base_rate": 0.5517564779419681,
+   "skips": {},
+   "stop_reasons": {
+    "end_turn": 121,
+    "max_tokens": 2,
+    "tool_use": 37
+   }
+  },
+  "agent_memory": {
+   "answered": 120,
+   "base_rate_brier_same_items": 0.26307500468774186,
+   "brier": 0.08435166666666666,
+   "by_topic": {
+    "attention": {
+     "answered": 60,
+     "base_rate_brier_same_items": 0.25,
+     "brier": 0.09001666666666666,
+     "n": 60
+    },
+    "weather": {
+     "answered": 60,
+     "base_rate_brier_same_items": 0.2761500093754838,
+     "brier": 0.07868666666666665,
+     "n": 60
+    }
+   },
+   "cache_read_tokens": 0,
+   "cache_write_tokens": 0,
+   "calls": 201,
+   "cost_usd": 0.1316334,
+   "cost_usd_per_answered": 0.001096945,
+   "ece": 0.069,
+   "input_tokens": 891959,
+   "json_valid_first_try": 0.9666666666666667,
+   "log_score": 0.28108708577280433,
+   "model": "claude-haiku-5-5",
+   "n": 120,
+   "output_tokens": 84875,
+   "repair_rate": 0.03333333333333333,
+   "skill_vs_base_rate": 0.6793626716198741,
+   "skips": {},
+   "stop_reasons": {
+    "end_turn": 124,
+    "tool_use": 77
+   }
+  },
+  "agent_skills": {
+   "answered": 120,
+   "base_rate_brier_same_items": 0.26307500468774186,
+   "brier": 0.07696916666666667,
+   "by_topic": {
+    "attention": {
+     "answered": 60,
+     "base_rate_brier_same_items": 0.25,
+     "brier": 0.08169,
+     "n": 60
+    },
+    "weather": {
+     "answered": 60,
+     "base_rate_brier_same_items": 0.2761500093754838,
+     "brier": 0.07224833333333333,
+     "n": 60
+    }
+   },
+   "cache_read_tokens": 0,
+   "cache_write_tokens": 0,
+   "calls": 223,
+   "cost_usd": 0.1348002,
+   "cost_usd_per_answered": 0.001123335,
+   "ece": 0.06791666666666667,
+   "input_tokens": 927732,
+   "json_valid_first_try": 0.9583333333333334,
+   "log_score": 0.26313907423006083,
+   "model": "claude-haiku-5-5",
+   "n": 120,
+   "output_tokens": 84054,
+   "repair_rate": 0.041666666666666664,
+   "skill_vs_base_rate": 0.707425010756816,
+   "skips": {},
+   "stop_reasons": {
+    "end_turn": 124,
+    "max_tokens": 1,
+    "tool_use": 98
+   }
+  }
+ },
+ "n_items": 120,
+ "paired": [
+  {
+   "a": "agent",
+   "b": "agent_skills",
+   "days": 9,
+   "diff": 0.04095250000000001,
+   "hi": 0.07207914194639603,
+   "lo": 0.009330328142380424,
+   "n": 120
+  },
+  {
+   "a": "agent",
+   "b": "agent_memory",
+   "days": 9,
+   "diff": 0.033569999999999996,
+   "hi": 0.06144274999999998,
+   "lo": 0.0049110529661016995,
+   "n": 120
+  },
+  {
+   "a": "agent_skills",
+   "b": "agent_memory",
+   "days": 9,
+   "diff": -0.0073824999999999984,
+   "hi": 0.0037865297131147386,
+   "lo": -0.01753276209677419,
+   "n": 120
+  }
+ ],
+ "paired_by_topic": [
+  {
+   "a": "agent",
+   "b": "agent_skills",
+   "days": 9,
+   "diff": 0.031745,
+   "hi": 0.06866538596491226,
+   "lo": -0.0014857357218402987,
+   "n": 60,
+   "topic": "attention"
+  },
+  {
+   "a": "agent",
+   "b": "agent_memory",
+   "days": 9,
+   "diff": 0.02341833333333333,
+   "hi": 0.060551693548387076,
+   "lo": -0.008070294691647143,
+   "n": 60,
+   "topic": "attention"
+  },
+  {
+   "a": "agent_skills",
+   "b": "agent_memory",
+   "days": 9,
+   "diff": -0.008326666666666668,
+   "hi": 0.009755145480225966,
+   "lo": -0.02829756547619049,
+   "n": 60,
+   "topic": "attention"
+  },
+  {
+   "a": "agent",
+   "b": "agent_skills",
+   "days": 9,
+   "diff": 0.050159999999999996,
+   "hi": 0.09135327380952378,
+   "lo": 0.007825166666666671,
+   "n": 60,
+   "topic": "weather"
+  },
+  {
+   "a": "agent",
+   "b": "agent_memory",
+   "days": 9,
+   "diff": 0.04372166666666667,
+   "hi": 0.08277422427035326,
+   "lo": 0.0038542372881355926,
+   "n": 60,
+   "topic": "weather"
+  },
+  {
+   "a": "agent_skills",
+   "b": "agent_memory",
+   "days": 9,
+   "diff": -0.00643833333333333,
+   "hi": 0.007434673654475171,
+   "lo": -0.02092163934426229,
+   "n": 60,
+   "topic": "weather"
+  }
+ ],
+ "rows": [
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "attention-views_ge-dewiki.19._November-2026-11-23-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-dewiki.ARD-2026-11-22-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "attention-views_ge-dewiki.Angel_Has_Fallen-2026-11-24-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-dewiki.Berlin-2026-11-24-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.55,
+   "question_id": "attention-views_ge-dewiki.Bond_26-2026-11-20-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.42,
+   "question_id": "attention-views_ge-dewiki.Der_Herr_der_Ringe%3A_Die_Ringe_der_Macht-2026-11-17-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.92,
+   "question_id": "attention-views_ge-dewiki.Der_Herr_der_Ringe%3A_Die_Ringe_der_Macht-2026-11-26-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-dewiki.Deutschland-2026-11-21-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-dewiki.Deutschland-2026-11-26-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "attention-views_ge-dewiki.Die_B%C3%BCcherdiebin_%28Film%29-2026-11-23-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "attention-views_ge-dewiki.Die_Odyssee_%282026%29-2026-11-18-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.08,
+   "question_id": "attention-views_ge-dewiki.Drei_Haseln%C3%BCsse_f%C3%BCr_Aschenbr%C3%B6del-2026-11-19-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.06,
+   "question_id": "attention-views_ge-dewiki.Freitag%2C_der_13.-2026-11-17-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.94,
+   "question_id": "attention-views_ge-dewiki.Grand_Theft_Auto_VI-2026-11-17-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.05,
+   "question_id": "attention-views_ge-dewiki.Grenze_zwischen_Brasilien_und_Frankreich-2026-11-23-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-dewiki.Heimsuchung_%E2%80%93_Eine_Jahrhundertgeschichte-2026-11-18-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.47,
+   "question_id": "attention-views_ge-dewiki.Iris_%E2%80%93_Die_Wahrheit-2026-11-19-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "attention-views_ge-dewiki.Jenseits_der_Spree-2026-11-24-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.15,
+   "question_id": "attention-views_ge-dewiki.Kaliningrader_Seeschifffahrtskanal-2026-11-18-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-dewiki.Liste_der_gr%C3%B6%C3%9Ften_Auslegerbr%C3%BCcken-2026-11-20-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.96,
+   "question_id": "attention-views_ge-dewiki.Liste_der_gr%C3%B6%C3%9Ften_Auslegerbr%C3%BCcken-2026-11-26-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.05,
+   "question_id": "attention-views_ge-dewiki.Milz-2026-11-20-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.05,
+   "question_id": "attention-views_ge-dewiki.Moulin_Rouge_%282001%29-2026-11-19-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.95,
+   "question_id": "attention-views_ge-dewiki.Periodensystem-2026-11-21-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.55,
+   "question_id": "attention-views_ge-dewiki.Riemannsche_Vermutung-2026-11-24-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "attention-views_ge-dewiki.Simone_Sommerland%2C_Karsten_Gl%C3%BCck_und_die_Kita%2DFr%C3%B6sche-2026-11-22-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "attention-views_ge-dewiki.The_Zone_of_Interest_%28Film%29-2026-11-22-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "attention-views_ge-dewiki.Thiel_und_Boerne-2026-11-19-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-dewiki.Vereinigte_Staaten-2026-11-21-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.03,
+   "question_id": "attention-views_ge-enwiki.Anna%27s_Archive-2026-11-26-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.05,
+   "question_id": "attention-views_ge-enwiki.Archive_of_Our_Own-2026-11-20-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.73,
+   "question_id": "attention-views_ge-enwiki.Bigg_Boss_%28Hindi_TV_series%29_season_20-2026-11-26-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.2,
+   "question_id": "attention-views_ge-enwiki.Cedric_Diggory-2026-11-20-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.45,
+   "question_id": "attention-views_ge-enwiki.ChatGPT-2026-11-21-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.4,
+   "question_id": "attention-views_ge-enwiki.Daayra-2026-11-18-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.45,
+   "question_id": "attention-views_ge-enwiki.Ebenezer_%282026_film%29-2026-11-18-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.45,
+   "question_id": "attention-views_ge-enwiki.Godzilla_Minus_Zero-2026-11-17-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.25,
+   "question_id": "attention-views_ge-enwiki.Grand_Theft_Auto_%28video_game%29-2026-11-24-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.6,
+   "question_id": "attention-views_ge-enwiki.Jailer_2-2026-11-19-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.13,
+   "question_id": "attention-views_ge-enwiki.Jensen_Huang_spying_scandal-2026-11-17-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "attention-views_ge-enwiki.List_of_highest%2Dgrossing_Indian_films-2026-11-18-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.35,
+   "question_id": "attention-views_ge-enwiki.Nvidia-2026-11-21-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "attention-views_ge-enwiki.Primetime_%28film%29-2026-11-17-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.86,
+   "question_id": "attention-views_ge-enwiki.Ramayana%3A_Part_1-2026-11-19-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "attention-views_ge-enwiki.Robert_Pattinson_filmography-2026-11-20-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.05,
+   "question_id": "attention-views_ge-enwiki.Rohingya_people-2026-11-23-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.45,
+   "question_id": "attention-views_ge-enwiki.SS_United_States-2026-11-19-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "attention-views_ge-enwiki.S_Club-2026-11-26-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "attention-views_ge-enwiki.Saturn_Devouring_His_Son-2026-11-21-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.94,
+   "question_id": "attention-views_ge-enwiki.Spider%2DMan%3A_Brand_New_Day-2026-11-18-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.4,
+   "question_id": "attention-views_ge-enwiki.The_Good_Daughter_%28American_TV_series%29-2026-11-22-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "attention-views_ge-enwiki.The_Hunger_Games%3A_Sunrise_on_the_Reaping-2026-11-24-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.85,
+   "question_id": "attention-views_ge-enwiki.The_Hunger_Games%3A_The_Ballad_of_Songbirds_%26_Snakes-2026-11-21-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.45,
+   "question_id": "attention-views_ge-enwiki.The_Lord_of_the_Rings%3A_The_Rings_of_Power-2026-11-20-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.55,
+   "question_id": "attention-views_ge-enwiki.The_Odyssey_%282026_film%29-2026-11-22-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "attention-views_ge-enwiki.The_Red_Clay_Strays-2026-11-23-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.66,
+   "question_id": "attention-views_ge-enwiki.UEFA_Nations_League-2026-11-17-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.7,
+   "question_id": "attention-views_ge-enwiki.Wild_Horse_Nine-2026-11-23-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.95,
+   "question_id": "attention-views_ge-enwiki.YouTube-2026-11-22-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.12,
+   "question_id": "attention-views_ge-enwiki.You_Can_See_Everything-2026-11-22-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.25,
+   "question_id": "weather-frost_day-frankfurt-2026-11-17-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.35,
+   "question_id": "weather-frost_day-frankfurt-2026-11-21-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.55,
+   "question_id": "weather-frost_day-frankfurt-2026-11-22-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.87,
+   "question_id": "weather-frost_day-frankfurt-2026-11-23-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "weather-frost_day-frankfurt-2026-11-24-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "weather-frost_day-munich-2026-11-19-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "weather-frost_day-munich-2026-11-20-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "weather-frost_day-munich-2026-11-21-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.3,
+   "question_id": "weather-frost_day-munich-2026-11-22-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.66,
+   "question_id": "weather-frost_day-munich-2026-11-26-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.85,
+   "question_id": "weather-gust_gt-frankfurt-2026-11-17-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.62,
+   "question_id": "weather-gust_gt-frankfurt-2026-11-20-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.1,
+   "question_id": "weather-gust_gt-frankfurt-2026-11-24-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "weather-gust_gt-hamburg-2026-11-17-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "weather-gust_gt-hamburg-2026-11-20-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.15,
+   "question_id": "weather-gust_gt-hamburg-2026-11-22-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.6,
+   "question_id": "weather-gust_gt-hamburg-2026-11-26-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.45,
+   "question_id": "weather-gust_gt-munich-2026-11-17-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "weather-gust_gt-munich-2026-11-18-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.75,
+   "question_id": "weather-gust_gt-munich-2026-11-20-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.4,
+   "question_id": "weather-tmax_gt-berlin-2026-11-19-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.4,
+   "question_id": "weather-tmax_gt-berlin-2026-11-20-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.07,
+   "question_id": "weather-tmax_gt-berlin-2026-11-22-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.87,
+   "question_id": "weather-tmax_gt-frankfurt-2026-11-18-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.1,
+   "question_id": "weather-tmax_gt-frankfurt-2026-11-23-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.02,
+   "question_id": "weather-tmax_gt-frankfurt-2026-11-26-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "weather-tmax_gt-hamburg-2026-11-19-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "weather-tmax_gt-hamburg-2026-11-24-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "weather-tmax_gt-hamburg-2026-11-26-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.93,
+   "question_id": "weather-tmax_gt-munich-2026-11-18-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "weather-tmax_gt-munich-2026-11-21-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.2,
+   "question_id": "weather-tmax_gt-munich-2026-11-23-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.02,
+   "question_id": "weather-tmax_gt-munich-2026-11-24-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.4,
+   "question_id": "weather-warmer_than-berlin_vs_munich-2026-11-17-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "weather-warmer_than-berlin_vs_munich-2026-11-21-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.55,
+   "question_id": "weather-warmer_than-berlin_vs_munich-2026-11-22-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.45,
+   "question_id": "weather-warmer_than-berlin_vs_munich-2026-11-23-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.44,
+   "question_id": "weather-warmer_than-berlin_vs_munich-2026-11-24-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.87,
+   "question_id": "weather-wet_day-berlin-2026-11-18-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.88,
+   "question_id": "weather-wet_day-berlin-2026-11-19-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.25,
+   "question_id": "weather-wet_day-berlin-2026-11-21-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.13,
+   "question_id": "weather-wet_day-berlin-2026-11-23-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "weather-wet_day-frankfurt-2026-11-18-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.92,
+   "question_id": "weather-wet_day-frankfurt-2026-11-19-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.25,
+   "question_id": "weather-wet_day-frankfurt-2026-11-20-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.14,
+   "question_id": "weather-wet_day-frankfurt-2026-11-22-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.86,
+   "question_id": "weather-wet_day-hamburg-2026-11-18-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.94,
+   "question_id": "weather-wet_day-hamburg-2026-11-19-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.75,
+   "question_id": "weather-wet_day-hamburg-2026-11-21-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "weather-wet_day-hamburg-2026-11-26-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.3,
+   "question_id": "weather-wet_day-munich-2026-11-17-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.75,
+   "question_id": "weather-wet_day-munich-2026-11-21-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.25,
+   "question_id": "weather-wet_day-munich-2026-11-22-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "weather-wet_day-munich-2026-11-24-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.4,
+   "question_id": "weather-wet_day-munich-2026-11-26-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.15,
+   "question_id": "weather-wetter_than-berlin_vs_munich-2026-11-17-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "weather-wetter_than-berlin_vs_munich-2026-11-18-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.7,
+   "question_id": "weather-wetter_than-berlin_vs_munich-2026-11-19-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.25,
+   "question_id": "weather-wetter_than-berlin_vs_munich-2026-11-20-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "weather-wetter_than-berlin_vs_munich-2026-11-23-v2",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "attention-views_ge-dewiki.19._November-2026-11-23-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-dewiki.ARD-2026-11-22-v2",
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "attention-views_ge-dewiki.Angel_Has_Fallen-2026-11-24-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-dewiki.Berlin-2026-11-24-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.35,
+   "question_id": "attention-views_ge-dewiki.Bond_26-2026-11-20-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.42,
+   "question_id": "attention-views_ge-dewiki.Der_Herr_der_Ringe%3A_Die_Ringe_der_Macht-2026-11-17-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.95,
+   "question_id": "attention-views_ge-dewiki.Der_Herr_der_Ringe%3A_Die_Ringe_der_Macht-2026-11-26-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.98,
+   "question_id": "attention-views_ge-dewiki.Deutschland-2026-11-21-v2",
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.98,
+   "question_id": "attention-views_ge-dewiki.Deutschland-2026-11-26-v2",
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "attention-views_ge-dewiki.Die_B%C3%BCcherdiebin_%28Film%29-2026-11-23-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.7,
+   "question_id": "attention-views_ge-dewiki.Die_Odyssee_%282026%29-2026-11-18-v1",
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.07,
+   "question_id": "attention-views_ge-dewiki.Drei_Haseln%C3%BCsse_f%C3%BCr_Aschenbr%C3%B6del-2026-11-19-v2",
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.05,
+   "question_id": "attention-views_ge-dewiki.Freitag%2C_der_13.-2026-11-17-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.93,
+   "question_id": "attention-views_ge-dewiki.Grand_Theft_Auto_VI-2026-11-17-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "attention-views_ge-dewiki.Grenze_zwischen_Brasilien_und_Frankreich-2026-11-23-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-dewiki.Heimsuchung_%E2%80%93_Eine_Jahrhundertgeschichte-2026-11-18-v1",
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.4,
+   "question_id": "attention-views_ge-dewiki.Iris_%E2%80%93_Die_Wahrheit-2026-11-19-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.06,
+   "question_id": "attention-views_ge-dewiki.Jenseits_der_Spree-2026-11-24-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "attention-views_ge-dewiki.Kaliningrader_Seeschifffahrtskanal-2026-11-18-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.98,
+   "question_id": "attention-views_ge-dewiki.Liste_der_gr%C3%B6%C3%9Ften_Auslegerbr%C3%BCcken-2026-11-20-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.98,
+   "question_id": "attention-views_ge-dewiki.Liste_der_gr%C3%B6%C3%9Ften_Auslegerbr%C3%BCcken-2026-11-26-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "attention-views_ge-dewiki.Milz-2026-11-20-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.06,
+   "question_id": "attention-views_ge-dewiki.Moulin_Rouge_%282001%29-2026-11-19-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.96,
+   "question_id": "attention-views_ge-dewiki.Periodensystem-2026-11-21-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.73,
+   "question_id": "attention-views_ge-dewiki.Riemannsche_Vermutung-2026-11-24-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "attention-views_ge-dewiki.Simone_Sommerland%2C_Karsten_Gl%C3%BCck_und_die_Kita%2DFr%C3%B6sche-2026-11-22-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "attention-views_ge-dewiki.The_Zone_of_Interest_%28Film%29-2026-11-22-v2",
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.06,
+   "question_id": "attention-views_ge-dewiki.Thiel_und_Boerne-2026-11-19-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-dewiki.Vereinigte_Staaten-2026-11-21-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-enwiki.Anna%27s_Archive-2026-11-26-v2",
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "attention-views_ge-enwiki.Archive_of_Our_Own-2026-11-20-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.74,
+   "question_id": "attention-views_ge-enwiki.Bigg_Boss_%28Hindi_TV_series%29_season_20-2026-11-26-v2",
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.08,
+   "question_id": "attention-views_ge-enwiki.Cedric_Diggory-2026-11-20-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.46,
+   "question_id": "attention-views_ge-enwiki.ChatGPT-2026-11-21-v2",
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.4,
+   "question_id": "attention-views_ge-enwiki.Daayra-2026-11-18-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.72,
+   "question_id": "attention-views_ge-enwiki.Ebenezer_%282026_film%29-2026-11-18-v1",
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.68,
+   "question_id": "attention-views_ge-enwiki.Godzilla_Minus_Zero-2026-11-17-v2",
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "attention-views_ge-enwiki.Grand_Theft_Auto_%28video_game%29-2026-11-24-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.6,
+   "question_id": "attention-views_ge-enwiki.Jailer_2-2026-11-19-v2",
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.2,
+   "question_id": "attention-views_ge-enwiki.Jensen_Huang_spying_scandal-2026-11-17-v2",
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "attention-views_ge-enwiki.List_of_highest%2Dgrossing_Indian_films-2026-11-18-v1",
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.42,
+   "question_id": "attention-views_ge-enwiki.Nvidia-2026-11-21-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.87,
+   "question_id": "attention-views_ge-enwiki.Primetime_%28film%29-2026-11-17-v2",
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.85,
+   "question_id": "attention-views_ge-enwiki.Ramayana%3A_Part_1-2026-11-19-v2",
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.07,
+   "question_id": "attention-views_ge-enwiki.Robert_Pattinson_filmography-2026-11-20-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.08,
+   "question_id": "attention-views_ge-enwiki.Rohingya_people-2026-11-23-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.45,
+   "question_id": "attention-views_ge-enwiki.SS_United_States-2026-11-19-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "attention-views_ge-enwiki.S_Club-2026-11-26-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.02,
+   "question_id": "attention-views_ge-enwiki.Saturn_Devouring_His_Son-2026-11-21-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-enwiki.Spider%2DMan%3A_Brand_New_Day-2026-11-18-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.33,
+   "question_id": "attention-views_ge-enwiki.The_Good_Daughter_%28American_TV_series%29-2026-11-22-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "attention-views_ge-enwiki.The_Hunger_Games%3A_Sunrise_on_the_Reaping-2026-11-24-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.85,
+   "question_id": "attention-views_ge-enwiki.The_Hunger_Games%3A_The_Ballad_of_Songbirds_%26_Snakes-2026-11-21-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "attention-views_ge-enwiki.The_Lord_of_the_Rings%3A_The_Rings_of_Power-2026-11-20-v2",
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "attention-views_ge-enwiki.The_Odyssey_%282026_film%29-2026-11-22-v2",
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "attention-views_ge-enwiki.The_Red_Clay_Strays-2026-11-23-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "attention-views_ge-enwiki.UEFA_Nations_League-2026-11-17-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "attention-views_ge-enwiki.Wild_Horse_Nine-2026-11-23-v2",
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-enwiki.YouTube-2026-11-22-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "attention-views_ge-enwiki.You_Can_See_Everything-2026-11-22-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.07,
+   "question_id": "weather-frost_day-frankfurt-2026-11-17-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.45,
+   "question_id": "weather-frost_day-frankfurt-2026-11-21-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "weather-frost_day-frankfurt-2026-11-22-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.93,
+   "question_id": "weather-frost_day-frankfurt-2026-11-23-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.85,
+   "question_id": "weather-frost_day-frankfurt-2026-11-24-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "weather-frost_day-munich-2026-11-19-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.07,
+   "question_id": "weather-frost_day-munich-2026-11-20-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "weather-frost_day-munich-2026-11-21-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.71,
+   "question_id": "weather-frost_day-munich-2026-11-22-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.93,
+   "question_id": "weather-frost_day-munich-2026-11-26-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.94,
+   "question_id": "weather-gust_gt-frankfurt-2026-11-17-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.92,
+   "question_id": "weather-gust_gt-frankfurt-2026-11-20-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.12,
+   "question_id": "weather-gust_gt-frankfurt-2026-11-24-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.85,
+   "question_id": "weather-gust_gt-hamburg-2026-11-17-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.17,
+   "question_id": "weather-gust_gt-hamburg-2026-11-20-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.06,
+   "question_id": "weather-gust_gt-hamburg-2026-11-22-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "weather-gust_gt-hamburg-2026-11-26-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.94,
+   "question_id": "weather-gust_gt-munich-2026-11-17-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.95,
+   "question_id": "weather-gust_gt-munich-2026-11-18-v1",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.93,
+   "question_id": "weather-gust_gt-munich-2026-11-20-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.75,
+   "question_id": "weather-tmax_gt-berlin-2026-11-19-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.45,
+   "question_id": "weather-tmax_gt-berlin-2026-11-20-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.15,
+   "question_id": "weather-tmax_gt-berlin-2026-11-22-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.93,
+   "question_id": "weather-tmax_gt-frankfurt-2026-11-18-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "weather-tmax_gt-frankfurt-2026-11-23-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "weather-tmax_gt-frankfurt-2026-11-26-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "weather-tmax_gt-hamburg-2026-11-19-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.02,
+   "question_id": "weather-tmax_gt-hamburg-2026-11-24-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.02,
+   "question_id": "weather-tmax_gt-hamburg-2026-11-26-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.96,
+   "question_id": "weather-tmax_gt-munich-2026-11-18-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.34,
+   "question_id": "weather-tmax_gt-munich-2026-11-21-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.07,
+   "question_id": "weather-tmax_gt-munich-2026-11-23-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.17,
+   "question_id": "weather-tmax_gt-munich-2026-11-24-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.06,
+   "question_id": "weather-warmer_than-berlin_vs_munich-2026-11-17-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.27,
+   "question_id": "weather-warmer_than-berlin_vs_munich-2026-11-21-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.72,
+   "question_id": "weather-warmer_than-berlin_vs_munich-2026-11-22-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.35,
+   "question_id": "weather-warmer_than-berlin_vs_munich-2026-11-23-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.63,
+   "question_id": "weather-warmer_than-berlin_vs_munich-2026-11-24-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.88,
+   "question_id": "weather-wet_day-berlin-2026-11-18-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.91,
+   "question_id": "weather-wet_day-berlin-2026-11-19-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.42,
+   "question_id": "weather-wet_day-berlin-2026-11-21-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.25,
+   "question_id": "weather-wet_day-berlin-2026-11-23-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "weather-wet_day-frankfurt-2026-11-18-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.92,
+   "question_id": "weather-wet_day-frankfurt-2026-11-19-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.93,
+   "question_id": "weather-wet_day-frankfurt-2026-11-20-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "weather-wet_day-frankfurt-2026-11-22-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.82,
+   "question_id": "weather-wet_day-hamburg-2026-11-18-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "weather-wet_day-hamburg-2026-11-19-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.87,
+   "question_id": "weather-wet_day-hamburg-2026-11-21-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "weather-wet_day-hamburg-2026-11-26-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.93,
+   "question_id": "weather-wet_day-munich-2026-11-17-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.78,
+   "question_id": "weather-wet_day-munich-2026-11-21-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.1,
+   "question_id": "weather-wet_day-munich-2026-11-22-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.25,
+   "question_id": "weather-wet_day-munich-2026-11-24-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.56,
+   "question_id": "weather-wet_day-munich-2026-11-26-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.1,
+   "question_id": "weather-wetter_than-berlin_vs_munich-2026-11-17-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "weather-wetter_than-berlin_vs_munich-2026-11-18-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.75,
+   "question_id": "weather-wetter_than-berlin_vs_munich-2026-11-19-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.42,
+   "question_id": "weather-wetter_than-berlin_vs_munich-2026-11-20-v2",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.45,
+   "question_id": "weather-wetter_than-berlin_vs_munich-2026-11-23-v2",
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.93,
+   "question_id": "weather-wet_day-munich-2026-11-17-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.15,
+   "question_id": "weather-frost_day-frankfurt-2026-11-17-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "weather-gust_gt-frankfurt-2026-11-17-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.85,
+   "question_id": "weather-gust_gt-hamburg-2026-11-17-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.92,
+   "question_id": "weather-gust_gt-munich-2026-11-17-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.06,
+   "question_id": "weather-warmer_than-berlin_vs_munich-2026-11-17-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.06,
+   "question_id": "weather-wetter_than-berlin_vs_munich-2026-11-17-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.35,
+   "question_id": "attention-views_ge-dewiki.Der_Herr_der_Ringe%3A_Die_Ringe_der_Macht-2026-11-17-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.88,
+   "question_id": "attention-views_ge-dewiki.Grand_Theft_Auto_VI-2026-11-17-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "attention-views_ge-dewiki.Freitag%2C_der_13.-2026-11-17-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.07,
+   "question_id": "attention-views_ge-enwiki.Jensen_Huang_spying_scandal-2026-11-17-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "attention-views_ge-enwiki.Godzilla_Minus_Zero-2026-11-17-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.68,
+   "question_id": "attention-views_ge-enwiki.UEFA_Nations_League-2026-11-17-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.87,
+   "question_id": "attention-views_ge-enwiki.Primetime_%28film%29-2026-11-17-v2",
+   "recalls": 1,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.93,
+   "question_id": "weather-wet_day-berlin-2026-11-18-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.92,
+   "question_id": "weather-tmax_gt-frankfurt-2026-11-18-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.88,
+   "question_id": "weather-wet_day-frankfurt-2026-11-18-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "weather-wet_day-hamburg-2026-11-18-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.93,
+   "question_id": "weather-tmax_gt-munich-2026-11-18-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.93,
+   "question_id": "weather-gust_gt-munich-2026-11-18-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.83,
+   "question_id": "weather-wetter_than-berlin_vs_munich-2026-11-18-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.2,
+   "question_id": "attention-views_ge-dewiki.Kaliningrader_Seeschifffahrtskanal-2026-11-18-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.72,
+   "question_id": "attention-views_ge-dewiki.Die_Odyssee_%282026%29-2026-11-18-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.96,
+   "question_id": "attention-views_ge-dewiki.Heimsuchung_%E2%80%93_Eine_Jahrhundertgeschichte-2026-11-18-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.55,
+   "question_id": "attention-views_ge-enwiki.List_of_highest%2Dgrossing_Indian_films-2026-11-18-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.45,
+   "question_id": "attention-views_ge-enwiki.Ebenezer_%282026_film%29-2026-11-18-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.4,
+   "question_id": "attention-views_ge-enwiki.Daayra-2026-11-18-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.95,
+   "question_id": "attention-views_ge-enwiki.Spider%2DMan%3A_Brand_New_Day-2026-11-18-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.78,
+   "question_id": "weather-tmax_gt-berlin-2026-11-19-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.88,
+   "question_id": "weather-wet_day-berlin-2026-11-19-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.94,
+   "question_id": "weather-wet_day-frankfurt-2026-11-19-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.07,
+   "question_id": "weather-tmax_gt-hamburg-2026-11-19-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.92,
+   "question_id": "weather-wet_day-hamburg-2026-11-19-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "weather-frost_day-munich-2026-11-19-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.74,
+   "question_id": "weather-wetter_than-berlin_vs_munich-2026-11-19-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.05,
+   "question_id": "attention-views_ge-dewiki.Thiel_und_Boerne-2026-11-19-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.06,
+   "question_id": "attention-views_ge-dewiki.Drei_Haseln%C3%BCsse_f%C3%BCr_Aschenbr%C3%B6del-2026-11-19-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.42,
+   "question_id": "attention-views_ge-dewiki.Iris_%E2%80%93_Die_Wahrheit-2026-11-19-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.06,
+   "question_id": "attention-views_ge-dewiki.Moulin_Rouge_%282001%29-2026-11-19-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.93,
+   "question_id": "attention-views_ge-enwiki.Ramayana%3A_Part_1-2026-11-19-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.72,
+   "question_id": "attention-views_ge-enwiki.Jailer_2-2026-11-19-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.6,
+   "question_id": "attention-views_ge-enwiki.SS_United_States-2026-11-19-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.45,
+   "question_id": "weather-tmax_gt-berlin-2026-11-20-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.92,
+   "question_id": "weather-wet_day-frankfurt-2026-11-20-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.87,
+   "question_id": "weather-gust_gt-frankfurt-2026-11-20-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.14,
+   "question_id": "weather-gust_gt-hamburg-2026-11-20-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.08,
+   "question_id": "weather-frost_day-munich-2026-11-20-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.93,
+   "question_id": "weather-gust_gt-munich-2026-11-20-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.32,
+   "question_id": "weather-wetter_than-berlin_vs_munich-2026-11-20-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-dewiki.Liste_der_gr%C3%B6%C3%9Ften_Auslegerbr%C3%BCcken-2026-11-20-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.05,
+   "question_id": "attention-views_ge-dewiki.Milz-2026-11-20-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.6,
+   "question_id": "attention-views_ge-dewiki.Bond_26-2026-11-20-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.05,
+   "question_id": "attention-views_ge-enwiki.Archive_of_Our_Own-2026-11-20-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.1,
+   "question_id": "attention-views_ge-enwiki.Robert_Pattinson_filmography-2026-11-20-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "attention-views_ge-enwiki.The_Lord_of_the_Rings%3A_The_Rings_of_Power-2026-11-20-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.06,
+   "question_id": "attention-views_ge-enwiki.Cedric_Diggory-2026-11-20-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.4,
+   "question_id": "weather-wet_day-berlin-2026-11-21-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "weather-wet_day-hamburg-2026-11-21-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "weather-tmax_gt-munich-2026-11-21-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.73,
+   "question_id": "weather-wet_day-munich-2026-11-21-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.4,
+   "question_id": "weather-frost_day-frankfurt-2026-11-21-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.4,
+   "question_id": "weather-frost_day-munich-2026-11-21-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.27,
+   "question_id": "weather-warmer_than-berlin_vs_munich-2026-11-21-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.99,
+   "question_id": "attention-views_ge-dewiki.Deutschland-2026-11-21-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.94,
+   "question_id": "attention-views_ge-dewiki.Periodensystem-2026-11-21-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-dewiki.Vereinigte_Staaten-2026-11-21-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "attention-views_ge-enwiki.Saturn_Devouring_His_Son-2026-11-21-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.37,
+   "question_id": "attention-views_ge-enwiki.Nvidia-2026-11-21-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "attention-views_ge-enwiki.ChatGPT-2026-11-21-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.85,
+   "question_id": "attention-views_ge-enwiki.The_Hunger_Games%3A_The_Ballad_of_Songbirds_%26_Snakes-2026-11-21-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.25,
+   "question_id": "weather-tmax_gt-berlin-2026-11-22-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.25,
+   "question_id": "weather-wet_day-frankfurt-2026-11-22-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.2,
+   "question_id": "weather-wet_day-munich-2026-11-22-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.66,
+   "question_id": "weather-frost_day-frankfurt-2026-11-22-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.07,
+   "question_id": "weather-gust_gt-hamburg-2026-11-22-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.7,
+   "question_id": "weather-frost_day-munich-2026-11-22-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.76,
+   "question_id": "weather-warmer_than-berlin_vs_munich-2026-11-22-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "attention-views_ge-dewiki.Simone_Sommerland%2C_Karsten_Gl%C3%BCck_und_die_Kita%2DFr%C3%B6sche-2026-11-22-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.85,
+   "question_id": "attention-views_ge-dewiki.The_Zone_of_Interest_%28Film%29-2026-11-22-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-dewiki.ARD-2026-11-22-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.45,
+   "question_id": "attention-views_ge-enwiki.The_Odyssey_%282026_film%29-2026-11-22-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.91,
+   "question_id": "attention-views_ge-enwiki.You_Can_See_Everything-2026-11-22-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-enwiki.YouTube-2026-11-22-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.35,
+   "question_id": "attention-views_ge-enwiki.The_Good_Daughter_%28American_TV_series%29-2026-11-22-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.25,
+   "question_id": "weather-wet_day-berlin-2026-11-23-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "weather-tmax_gt-frankfurt-2026-11-23-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "weather-tmax_gt-munich-2026-11-23-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.85,
+   "question_id": "weather-frost_day-frankfurt-2026-11-23-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.55,
+   "question_id": "weather-warmer_than-berlin_vs_munich-2026-11-23-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.45,
+   "question_id": "weather-wetter_than-berlin_vs_munich-2026-11-23-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "attention-views_ge-dewiki.Die_B%C3%BCcherdiebin_%28Film%29-2026-11-23-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.02,
+   "question_id": "attention-views_ge-dewiki.19._November-2026-11-23-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "attention-views_ge-dewiki.Grenze_zwischen_Brasilien_und_Frankreich-2026-11-23-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "attention-views_ge-enwiki.The_Red_Clay_Strays-2026-11-23-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.05,
+   "question_id": "attention-views_ge-enwiki.Rohingya_people-2026-11-23-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-22",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "attention-views_ge-enwiki.Wild_Horse_Nine-2026-11-23-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "wikipedia-attention"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.02,
+   "question_id": "weather-tmax_gt-hamburg-2026-11-24-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "weather-tmax_gt-munich-2026-11-24-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "weather-wet_day-munich-2026-11-24-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.95,
+   "question_id": "weather-frost_day-frankfurt-2026-11-24-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.11,
+   "question_id": "weather-gust_gt-frankfurt-2026-11-24-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.66,
+   "question_id": "weather-warmer_than-berlin_vs_munich-2026-11-24-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "attention-views_ge-dewiki.Riemannsche_Vermutung-2026-11-24-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.06,
+   "question_id": "attention-views_ge-dewiki.Angel_Has_Fallen-2026-11-24-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.07,
+   "question_id": "attention-views_ge-dewiki.Jenseits_der_Spree-2026-11-24-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-dewiki.Berlin-2026-11-24-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.45,
+   "question_id": "attention-views_ge-enwiki.The_Hunger_Games%3A_Sunrise_on_the_Reaping-2026-11-24-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.25,
+   "question_id": "attention-views_ge-enwiki.Grand_Theft_Auto_%28video_game%29-2026-11-24-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.02,
+   "question_id": "weather-tmax_gt-frankfurt-2026-11-26-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.02,
+   "question_id": "weather-tmax_gt-hamburg-2026-11-26-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.14,
+   "question_id": "weather-wet_day-hamburg-2026-11-26-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.55,
+   "question_id": "weather-wet_day-munich-2026-11-26-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "weather-gust_gt-hamburg-2026-11-26-v2",
+   "recalls": 0,
+   "skills_loaded": [
+    "weather-dwd-mosmix"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.92,
+   "question_id": "weather-frost_day-munich-2026-11-26-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-dewiki.Liste_der_gr%C3%B6%C3%9Ften_Auslegerbr%C3%BCcken-2026-11-26-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.72,
+   "question_id": "attention-views_ge-dewiki.Der_Herr_der_Ringe%3A_Die_Ringe_der_Macht-2026-11-26-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-dewiki.Deutschland-2026-11-26-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "attention-views_ge-enwiki.S_Club-2026-11-26-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-enwiki.Anna%27s_Archive-2026-11-26-v2",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.66,
+   "question_id": "attention-views_ge-enwiki.Bigg_Boss_%28Hindi_TV_series%29_season_20-2026-11-26-v2",
+   "recalls": 1,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  }
+ ],
+ "run_id": "eval-20261130T160535",
+ "versions": {
+  "agent": "claude-haiku-5-5|prompt-v1-c431eac3ad4a|tools-4|out-1024",
+  "agent_memory": "claude-haiku-5-5|prompt-v1-8e10e15e6fbe|tools-4|out-1024|quant-r2|skills-r2-9fd4d88f|memory-r1",
+  "agent_skills": "claude-haiku-5-5|prompt-v1-03d70e91e0e5|tools-4|out-1024|quant-r2|skills-r2-9fd4d88f"
+ }
+}

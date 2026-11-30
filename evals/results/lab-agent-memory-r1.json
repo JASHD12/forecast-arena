@@ -1,0 +1,536 @@
+{
+  "kind": "evaluation",
+  "experiment": "agent-memory-r1",
+  "title": "Does an agent that remembers its own track record forecast better? (walk-forward replay)",
+  "created_at": "2026-11-30T16:05:35.339797+00:00",
+  "why": "An agent that can see how its earlier forecasts of this kind of question compared with how they resolved might correct its own habits; whether it does, and whether it uses the memory at all, is the test.",
+  "prereg_sha256": "d3b8fba6522f07e612cb78695576a85daa2a8cc99313692645cdd8c788a08b51",
+  "dataset_sha256": {
+    "golden:power": "fd31d14b6c5123b30e1c95c18063b28dd41718414af7826d1de02da48801ceac",
+    "golden:weather-attention": "4bd18abc3c0bf65560959ed464eaf2fe003575ff8d617765f36242036f68fd0a",
+    "golden:crypto-markets": "98f101841613a43d622f1a37a480eaf3174e86e3e3bf3bc7ecf277dafdb982ce"
+  },
+  "artefacts": {
+    "eval_runs": "eval-20261130T155844, eval-20261130T160535, eval-20261130T160433"
+  },
+  "metrics": {
+    "agent / all": {
+      "n": 330,
+      "brier": 0.1727,
+      "log_score": 0.5118,
+      "ece": 0.0634
+    },
+    "agent_skills / all": {
+      "n": 330,
+      "brier": 0.1531,
+      "log_score": 0.4577,
+      "ece": 0.0558
+    },
+    "agent_memory / all": {
+      "n": 330,
+      "brier": 0.156,
+      "log_score": 0.4647,
+      "ece": 0.0663
+    },
+    "ml (replayed model) / all": {
+      "n": 330,
+      "brier": 0.1603,
+      "log_score": 0.4784,
+      "ece": 0.0517
+    },
+    "base_rate / all": {
+      "n": 330,
+      "brier": 0.244,
+      "log_score": 0.6798,
+      "ece": 0.0639
+    },
+    "agent / electricity": {
+      "n": 90,
+      "brier": 0.1358,
+      "log_score": 0.4295,
+      "ece": 0.0999
+    },
+    "agent_skills / electricity": {
+      "n": 90,
+      "brier": 0.1266,
+      "log_score": 0.4057,
+      "ece": 0.0903
+    },
+    "agent_memory / electricity": {
+      "n": 90,
+      "brier": 0.1299,
+      "log_score": 0.4125,
+      "ece": 0.087
+    },
+    "ml (replayed model) / electricity": {
+      "n": 90,
+      "brier": 0.1352,
+      "log_score": 0.4376,
+      "ece": 0.1741
+    },
+    "base_rate / electricity": {
+      "n": 90,
+      "brier": 0.203,
+      "log_score": 0.588,
+      "ece": 0.0564
+    },
+    "agent / weather": {
+      "n": 60,
+      "brier": 0.1224,
+      "log_score": 0.3913,
+      "ece": 0.1088
+    },
+    "agent_skills / weather": {
+      "n": 60,
+      "brier": 0.0722,
+      "log_score": 0.2624,
+      "ece": 0.0685
+    },
+    "agent_memory / weather": {
+      "n": 60,
+      "brier": 0.0787,
+      "log_score": 0.2798,
+      "ece": 0.0817
+    },
+    "ml (replayed model) / weather": {
+      "n": 60,
+      "brier": 0.0765,
+      "log_score": 0.2574,
+      "ece": 0.0517
+    },
+    "base_rate / weather": {
+      "n": 60,
+      "brier": 0.2762,
+      "log_score": 0.7546,
+      "ece": 0.1706
+    },
+    "agent / attention": {
+      "n": 60,
+      "brier": 0.1134,
+      "log_score": 0.3661,
+      "ece": 0.0468
+    },
+    "agent_skills / attention": {
+      "n": 60,
+      "brier": 0.0817,
+      "log_score": 0.2638,
+      "ece": 0.0673
+    },
+    "agent_memory / attention": {
+      "n": 60,
+      "brier": 0.09,
+      "log_score": 0.2824,
+      "ece": 0.0487
+    },
+    "ml (replayed model) / attention": {
+      "n": 60,
+      "brier": 0.0999,
+      "log_score": 0.3252,
+      "ece": 0.0389
+    },
+    "base_rate / attention": {
+      "n": 60,
+      "brier": 0.25,
+      "log_score": 0.6931,
+      "ece": 0.0167
+    },
+    "agent / crypto": {
+      "n": 60,
+      "brier": 0.2385,
+      "log_score": 0.6689,
+      "ece": 0.1188
+    },
+    "agent_skills / crypto": {
+      "n": 60,
+      "brier": 0.2288,
+      "log_score": 0.6482,
+      "ece": 0.11
+    },
+    "agent_memory / crypto": {
+      "n": 60,
+      "brier": 0.2327,
+      "log_score": 0.6572,
+      "ece": 0.118
+    },
+    "ml (replayed model) / crypto": {
+      "n": 60,
+      "brier": 0.2308,
+      "log_score": 0.6533,
+      "ece": 0.1146
+    },
+    "base_rate / crypto": {
+      "n": 60,
+      "brier": 0.2593,
+      "log_score": 0.7119,
+      "ece": 0.1312
+    },
+    "agent / currencies": {
+      "n": 60,
+      "brier": 0.2721,
+      "log_score": 0.7444,
+      "ece": 0.1192
+    },
+    "agent_skills / currencies": {
+      "n": 60,
+      "brier": 0.2694,
+      "log_score": 0.7344,
+      "ece": 0.1125
+    },
+    "agent_memory / currencies": {
+      "n": 60,
+      "brier": 0.2617,
+      "log_score": 0.7178,
+      "ece": 0.1032
+    },
+    "ml (replayed model) / currencies": {
+      "n": 60,
+      "brier": 0.2719,
+      "log_score": 0.7386,
+      "ece": 0.0909
+    },
+    "base_rate / currencies": {
+      "n": 60,
+      "brier": 0.252,
+      "log_score": 0.6971,
+      "ece": 0.058
+    },
+    "agent / cost": {
+      "n": 330,
+      "asked": 330,
+      "cost_usd_per_1k": 0.6673,
+      "parse_failure_rate": 0.0
+    },
+    "agent_skills / cost": {
+      "n": 330,
+      "asked": 330,
+      "cost_usd_per_1k": 1.2531,
+      "parse_failure_rate": 0.0
+    },
+    "agent_memory / cost": {
+      "n": 330,
+      "asked": 330,
+      "cost_usd_per_1k": 1.2816,
+      "parse_failure_rate": 0.0
+    },
+    "agent_memory / recall": {
+      "n": 132,
+      "share_recalled": 0.0076
+    }
+  },
+  "paired": [
+    {
+      "a": "agent_memory (all)",
+      "b": "agent_skills (all)",
+      "split": "all",
+      "diff": 0.0029,
+      "lo": -0.0037,
+      "hi": 0.0092,
+      "n": 330,
+      "days": 100
+    },
+    {
+      "a": "agent_memory (all)",
+      "b": "agent (all)",
+      "split": "all",
+      "diff": -0.0168,
+      "lo": -0.0302,
+      "hi": -0.0031,
+      "n": 330,
+      "days": 100
+    },
+    {
+      "a": "agent_memory (all)",
+      "b": "ml (all)",
+      "split": "all",
+      "diff": -0.0043,
+      "lo": -0.0181,
+      "hi": 0.009,
+      "n": 330,
+      "days": 100
+    },
+    {
+      "a": "agent_memory (all)",
+      "b": "base_rate (all)",
+      "split": "all",
+      "diff": -0.088,
+      "lo": -0.1169,
+      "hi": -0.0534,
+      "n": 330,
+      "days": 100
+    },
+    {
+      "a": "agent_skills (all)",
+      "b": "agent (all)",
+      "split": "all",
+      "diff": -0.0197,
+      "lo": -0.0336,
+      "hi": -0.0037,
+      "n": 330,
+      "days": 100
+    },
+    {
+      "a": "agent_memory (electricity)",
+      "b": "agent_skills (electricity)",
+      "split": "electricity",
+      "diff": 0.0033,
+      "lo": -0.009,
+      "hi": 0.0146,
+      "n": 90,
+      "days": 15
+    },
+    {
+      "a": "agent_memory (electricity)",
+      "b": "agent (electricity)",
+      "split": "electricity",
+      "diff": -0.0059,
+      "lo": -0.0255,
+      "hi": 0.0158,
+      "n": 90,
+      "days": 15
+    },
+    {
+      "a": "agent_memory (electricity)",
+      "b": "ml (electricity)",
+      "split": "electricity",
+      "diff": -0.0053,
+      "lo": -0.0376,
+      "hi": 0.0307,
+      "n": 90,
+      "days": 15
+    },
+    {
+      "a": "agent_memory (electricity)",
+      "b": "base_rate (electricity)",
+      "split": "electricity",
+      "diff": -0.0731,
+      "lo": -0.1135,
+      "hi": -0.0269,
+      "n": 90,
+      "days": 15
+    },
+    {
+      "a": "agent_skills (electricity)",
+      "b": "agent (electricity)",
+      "split": "electricity",
+      "diff": -0.0092,
+      "lo": -0.0311,
+      "hi": 0.0135,
+      "n": 90,
+      "days": 15
+    },
+    {
+      "a": "agent_memory (weather)",
+      "b": "agent_skills (weather)",
+      "split": "weather",
+      "diff": 0.0064,
+      "lo": -0.0074,
+      "hi": 0.0209,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "agent_memory (weather)",
+      "b": "agent (weather)",
+      "split": "weather",
+      "diff": -0.0437,
+      "lo": -0.0828,
+      "hi": -0.0039,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "agent_memory (weather)",
+      "b": "ml (weather)",
+      "split": "weather",
+      "diff": 0.0022,
+      "lo": -0.0116,
+      "hi": 0.014,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "agent_memory (weather)",
+      "b": "base_rate (weather)",
+      "split": "weather",
+      "diff": -0.1975,
+      "lo": -0.3035,
+      "hi": -0.0935,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "agent_skills (weather)",
+      "b": "agent (weather)",
+      "split": "weather",
+      "diff": -0.0502,
+      "lo": -0.0914,
+      "hi": -0.0078,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "agent_memory (attention)",
+      "b": "agent_skills (attention)",
+      "split": "attention",
+      "diff": 0.0083,
+      "lo": -0.0098,
+      "hi": 0.0283,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "agent_memory (attention)",
+      "b": "agent (attention)",
+      "split": "attention",
+      "diff": -0.0234,
+      "lo": -0.0606,
+      "hi": 0.0081,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "agent_memory (attention)",
+      "b": "ml (attention)",
+      "split": "attention",
+      "diff": -0.0098,
+      "lo": -0.0511,
+      "hi": 0.0329,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "agent_memory (attention)",
+      "b": "base_rate (attention)",
+      "split": "attention",
+      "diff": -0.16,
+      "lo": -0.1857,
+      "hi": -0.137,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "agent_skills (attention)",
+      "b": "agent (attention)",
+      "split": "attention",
+      "diff": -0.0317,
+      "lo": -0.0687,
+      "hi": 0.0015,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "agent_memory (crypto)",
+      "b": "agent_skills (crypto)",
+      "split": "crypto",
+      "diff": 0.0039,
+      "lo": -0.0052,
+      "hi": 0.013,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "agent_memory (crypto)",
+      "b": "agent (crypto)",
+      "split": "crypto",
+      "diff": -0.0058,
+      "lo": -0.0168,
+      "hi": 0.0052,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "agent_memory (crypto)",
+      "b": "ml (crypto)",
+      "split": "crypto",
+      "diff": 0.0019,
+      "lo": -0.009,
+      "hi": 0.0119,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "agent_memory (crypto)",
+      "b": "base_rate (crypto)",
+      "split": "crypto",
+      "diff": -0.0267,
+      "lo": -0.048,
+      "hi": -0.0039,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "agent_skills (crypto)",
+      "b": "agent (crypto)",
+      "split": "crypto",
+      "diff": -0.0097,
+      "lo": -0.0173,
+      "hi": -0.002,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "agent_memory (currencies)",
+      "b": "agent_skills (currencies)",
+      "split": "currencies",
+      "diff": -0.0076,
+      "lo": -0.0281,
+      "hi": 0.0104,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "agent_memory (currencies)",
+      "b": "agent (currencies)",
+      "split": "currencies",
+      "diff": -0.0104,
+      "lo": -0.0352,
+      "hi": 0.0107,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "agent_memory (currencies)",
+      "b": "ml (currencies)",
+      "split": "currencies",
+      "diff": -0.0102,
+      "lo": -0.028,
+      "hi": 0.0063,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "agent_memory (currencies)",
+      "b": "base_rate (currencies)",
+      "split": "currencies",
+      "diff": 0.0097,
+      "lo": -0.0194,
+      "hi": 0.0366,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "agent_skills (currencies)",
+      "b": "agent (currencies)",
+      "split": "currencies",
+      "diff": -0.0027,
+      "lo": -0.0332,
+      "hi": 0.0257,
+      "n": 60,
+      "days": 60
+    }
+  ],
+  "cost_usd": 1.056679,
+  "notes": [
+    "Runs: power eval-20261130T155844 on power-2026-11a.jsonl (90 questions); weather-attention eval-20261130T160535 on replay-weather-attention-2026-11-25.jsonl (120 questions); crypto-markets eval-20261130T160433 on replay-crypto-markets-history.jsonl (120 questions); walk-forward replays, labelled evaluation, never the live record.",
+    "The memory starts with the outcomes of golden questions outside the sample and gains each scored item with the arm's own answer; a recall returns only cases whose answer arrived before the forecast time. The replay has no news backend and no retriever; the replayed `ml` is a reference, not an arm.",
+    "Versions: agent `claude-haiku-5-5|prompt-v1-c431eac3ad4a|tools-4|out-1024`; agent_skills `claude-haiku-5-5|prompt-v1-03d70e91e0e5|tools-4|out-1024|quant-r2|skills-r2-9fd4d88f`; agent_memory `claude-haiku-5-5|prompt-v1-8e10e15e6fbe|tools-4|out-1024|quant-r2|skills-r2-9fd4d88f|memory-r1`.",
+    "Skips per arm (all runs): agent 0; agent_skills 0; agent_memory 0. Tokens used 7,973,527.",
+    "Paired differences are Brier(first) minus Brier(second) with day-block 95% intervals on the questions every arm answered; negative means the first is better. The pooled block is `all`."
+  ],
+  "limits": [
+    "330 questions from three frozen sets over one model and one regime; two confirmatory tests without multiplicity correction; effects of about 0.005 Brier cannot be separated from zero.",
+    "The first days of each set have little memory by design; the calibration card reads a pattern only from enough earlier forecasts of the same kind.",
+    "A replay result alone launches or switches off nothing."
+  ],
+  "card": "docs/lab/agent-memory-r1.md"
+}

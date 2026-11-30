@@ -1672,3 +1672,19 @@ and evidence requirements. Do not backfill historical ML forecasts.
 - I8 reading: the memory grows as questions resolve, but the algorithm, constants and prompt are frozen under `memory-r1` and versioned, like `similar_past_questions` and `bandit_hedge`; this is a designed learning mechanism, not tuning on a specific live result.
 - Rejected: an LLM that writes lessons after each resolution (Reflexion-style): a paid call per resolved question, and the lessons can carry hindsight; kept as a possible `memory-r2` after r1 is read. A vector store of memories: `similar_past_questions` already covers retrieval and the memory is small.
 - New component, no new dependency. Lab limit raised from US$5.00 to US$6.50 by the owner (US$4.06 spent) for one run of about US$1.1 (US$1.6 at the caps), dispatched from `main` with the owner's OK.
+
+## 2026-11-30 · T422b · The first agent-memory run was cut off by the provider's account limit; it is repeated unchanged
+
+- Date: 2026-11-30.
+- What happened: the three runs (46451031246, 46451037410, 46451043731) finished "successfully" as jobs, but the Anthropic account's own API usage limit was reached during them (every failed call says: "You have reached your specified API usage limits. You will regain access on 2026-12-01 at 00:00 UTC"). `agent` answered all 330 questions; `agent_skills` answered 63; `agent_memory` answered none (each unanswered question is a recorded `error` skip, I6). About US$0.31 was spent (LAB_BUDGET).
+- Decision: no result is built or published from these runs; the arms are not comparable (different question sets answered) and the cause is infrastructure, not data. `lab/prereg/agent-memory-r1.md` says "one run, once"; a run invalidated before it produced data for the arm under test, by an external limit, is repeated **unchanged** (same sets, arms, seeds, caps, code) once access is back, and this entry is written before the repeat. Nothing is tuned between the attempts (I8).
+- Cost: total US$4.37 after the attempt; the repeat is about US$1.1 (US$1.6 at the caps), inside the approved US$6.50 limit.
+- Note for the owner: the provider-side limit is separate from the arena's own caps; it is set in the Anthropic console, and the daily forecasts share it with lab runs (HUMAN_TODO H58).
+
+## 2026-11-30 · T422b · Agent memory result (agent-memory-r1): the memory was not used, so nothing is credited to it; stays off
+
+- Date: 2026-11-30. Runs 46453490952, 46453495594, 46453501244 (the repeat after the provider limit was reset; US$1.06; total US$5.43 of US$6.50). Card `docs/lab/agent-memory-r1.md`, result `evals/results/lab-agent-memory-r1.json`.
+- Result (330 questions, day-block 95% intervals): H-M1 not met (agent_memory minus agent_skills +0.0029 [-0.0037, +0.0092]); H-M2 met (minus agent -0.0168 [-0.0302, -0.0031]), but the same gap exists for agent_skills (-0.0197 [-0.0336, -0.0037]), so it comes from the skills, not the memory; H-M3 not met: the agent called `recall_memory` on 3 of 330 questions (0.8% of the 132 answered questions after the first ten batch days of each set; the rule needed 50%); H-M4 met (1.02 times the cost of agent_skills, 0% parse failures).
+- Reading: the experiment mostly compared agent_skills with itself. The model preferred loading skills (it loaded one on 196 of 330 answers) and almost never used a tool it was merely offered, even with an instruction to call it once early. This is a tool-use result, not evidence about whether a memory of the agent's own record could help.
+- Decision: nothing launches and nothing changes (I8). `agent_memory` stays off (status "evaluated, off"). The pre-registration allows one run; a `memory-r2` would need a new pre-registration and the owner's OK. Proposal for the owner (not built): put the calibration card into the prompt (no tool call needed), keeping the same code-built memory and the same as-of filter, and test it the same way.
+

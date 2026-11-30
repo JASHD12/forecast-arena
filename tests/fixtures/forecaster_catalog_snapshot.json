@@ -42,7 +42,7 @@
   ],
   [
    "agent_hybrid",
-   "AI agent, hybrid retrieval (retired)"
+   "AI agent, hybrid retrieval (experimental)"
   ],
   [
    "agent_quant",
@@ -58,11 +58,11 @@
   ],
   [
    "agent_graph_skills",
-   "AI agent (LangGraph) with skills (retired)"
+   "AI agent (LangGraph) with skills (experimental)"
   ],
   [
    "agent_hybrid_skills",
-   "AI agent, hybrid retrieval, with skills (retired)"
+   "AI agent, hybrid retrieval, with skills (experimental)"
   ],
   [
    "agent_committee",
@@ -323,9 +323,6 @@
   "llm_vision"
  ],
  "retired": [
-  "agent_graph_skills",
-  "agent_hybrid",
-  "agent_hybrid_skills",
   "agent_quant",
   "agent_vision",
   "llm_context_cal",

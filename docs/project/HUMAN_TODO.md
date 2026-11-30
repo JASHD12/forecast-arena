@@ -400,5 +400,5 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
   - You: merge that branch into `main` in the way you prefer (for example, open a pull request from `claude/elegant-noether-e5b2qq` to `main` on GitHub and merge it), then tell the agent. It then dispatches the three runs from `main` (about US$1.0, worst case US$1.4; lab limit US$5.00).
 
 
-- [ ] H56 · Check repository variables after the retirement of seven forecasters (2026-11-30)
-  - The workflow defaults for `ARENA_AGENT_QUANT`, `ARENA_LLM_VISION`, `ARENA_AGENT_VISION`, `ARENA_AGENT_HYBRID`, `ARENA_AGENT_HYBRID_SKILLS`, `ARENA_AGENT_GRAPH_SKILLS` and `ARENA_LLM_CONTEXT_CAL` are now 0. If any of those exists as a repository variable set to 1 (Settings, Secrets and variables, Actions, Variables), it overrides the default and the forecaster keeps running: delete it or set it to 0. The agent cannot change repository variables.
+- [ ] H56 · Check repository variables after the retirement of four forecasters (2026-11-30)
+  - The workflow defaults for `ARENA_AGENT_QUANT`, `ARENA_LLM_VISION`, `ARENA_AGENT_VISION` and `ARENA_LLM_CONTEXT_CAL` are now 0. If any of those exists as a repository variable set to 1 (Settings, Secrets and variables, Actions, Variables), it overrides the default and the forecaster keeps running: delete it or set it to 0. The agent cannot change repository variables.

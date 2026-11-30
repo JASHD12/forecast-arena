@@ -14,12 +14,12 @@ One card per forecaster in one format (intended use, data, metrics with interval
 | [AI agent (LangGraph)](agent_graph.md) | ai | live |
 | [Fine-tuned open model (experimental)](llm_local_ft.md) | ai | experimental |
 | [Cascade router (experimental)](llm_router.md) | ai | experimental |
-| [AI agent, hybrid retrieval (retired)](agent_hybrid.md) | ai | retired |
+| [AI agent, hybrid retrieval (experimental)](agent_hybrid.md) | ai | experimental |
 | [AI agent with a calculator (retired)](agent_quant.md) | ai | retired |
 | [AI analyst reviewing the ML model (experimental)](agent_analyst.md) | ai | experimental |
 | [AI agent with skills (experimental)](agent_skills.md) | ai | experimental |
-| [AI agent (LangGraph) with skills (retired)](agent_graph_skills.md) | ai | retired |
-| [AI agent, hybrid retrieval, with skills (retired)](agent_hybrid_skills.md) | ai | retired |
+| [AI agent (LangGraph) with skills (experimental)](agent_graph_skills.md) | ai | experimental |
+| [AI agent, hybrid retrieval, with skills (experimental)](agent_hybrid_skills.md) | ai | experimental |
 | [AI committee of specialist agents (experimental)](agent_committee.md) | ai | experimental |
 | [AI with data, recalibrated (retired)](llm_context_cal.md) | ai | retired |
 | [AI with data and a chart (retired)](llm_vision.md) | ai | retired |

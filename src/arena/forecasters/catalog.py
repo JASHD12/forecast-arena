@@ -196,11 +196,12 @@ CATALOG: tuple[Entry, ...] = (
     ),
     Entry(
         id="agent_quant",
-        name="AI agent with a calculator (experimental)",
+        name="AI agent with a calculator (retired)",
         kind="ai",
         slot=13,
         ai=True,
         experimental=True,
+        retired=True,
         flag="agent_quant",
         display=11,
         race=8,
@@ -307,11 +308,12 @@ CATALOG: tuple[Entry, ...] = (
     ),
     Entry(
         id="llm_context_cal",
-        name="AI with data, recalibrated (experimental)",
+        name="AI with data, recalibrated (retired)",
         kind="ai",
         slot=19,
         ai=True,
         experimental=True,
+        retired=True,
         flag="llm_context_cal",
         display=17,
         race=14,
@@ -326,11 +328,12 @@ CATALOG: tuple[Entry, ...] = (
     ),
     Entry(
         id="llm_vision",
-        name="AI with data and a chart (experimental)",
+        name="AI with data and a chart (retired)",
         kind="ai",
         slot=21,
         ai=True,
         experimental=True,
+        retired=True,
         flag="llm_vision",
         display=19,
         race=15,
@@ -345,11 +348,12 @@ CATALOG: tuple[Entry, ...] = (
     ),
     Entry(
         id="agent_vision",
-        name="AI agent that can look at a chart (experimental)",
+        name="AI agent that can look at a chart (retired)",
         kind="ai",
         slot=22,
         ai=True,
         experimental=True,
+        retired=True,
         flag="agent_vision",
         display=20,
         race=16,
@@ -440,6 +444,7 @@ STATUS_LABELS = {
     "evaluated_off": "evaluated, off",
     "built_off": "built, off",
     "closed": "closed",
+    "retired": "retired",
 }
 #: id -> (status, one-line reason without numbers, card or pre-registration path or None).
 #: Numbers live in the cards, which are generated from the lab results (I5).
@@ -451,8 +456,8 @@ STATUS: dict[str, tuple[str, str, str | None]] = {
         "docs/lab/agent-skills-r2.md",
     ),
     "agent_quant": (
-        "live",
-        "switched on by the owner although its pre-registered rule was not met; judged live",
+        "retired",
+        "retired by the owner: rule not met, the analyst replaced it; earlier forecasts stay",
         "docs/lab/agent-quant-r2.md",
     ),
     "agent_committee": (
@@ -461,8 +466,8 @@ STATUS: dict[str, tuple[str, str, str | None]] = {
         "docs/lab/agent-committee-r3.md",
     ),
     "llm_context_cal": (
-        "live",
-        "switched on by the owner; no tokens; it did not help in its pre-registered tests",
+        "retired",
+        "retired by the owner: it did not help in its pre-registered tests; earlier forecasts stay",
         "docs/lab/analyst-and-calibration.md",
     ),
     "agent_analyst": (
@@ -470,7 +475,11 @@ STATUS: dict[str, tuple[str, str, str | None]] = {
         "switched on by the owner; it met its replay rule against the classical model",
         "docs/lab/analyst-and-calibration.md",
     ),
-    "agent_hybrid": ("live", "switched on by the owner; no evaluation of its own yet", None),
+    "agent_hybrid": (
+        "live",
+        "switched on by the owner; no evaluation of its own yet",
+        None,
+    ),
     "agent_graph_skills": (
         "live",
         "switched on by the owner; no evaluation of its own yet",
@@ -487,13 +496,13 @@ STATUS: dict[str, tuple[str, str, str | None]] = {
         "docs/lab/bandit.md",
     ),
     "llm_vision": (
-        "live",
-        "switched on by the owner; no gain over its text counterpart in the pre-registered replay",
+        "retired",
+        "retired by the owner: no gain over its text twin in the replay; earlier forecasts stay",
         "docs/lab/vision-charts-r1.md",
     ),
     "agent_vision": (
-        "live",
-        "switched on by the owner; no gain over its text counterpart in the pre-registered replay",
+        "retired",
+        "retired by the owner: no gain over its text twin in the replay; earlier forecasts stay",
         "docs/lab/vision-charts-r1.md",
     ),
     "sentiment": (

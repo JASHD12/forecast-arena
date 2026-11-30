@@ -16,7 +16,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 25  # T284: the suite takes 11-13 min on the runner plus 2 min install; 15 min was too tight
+    timeout-minutes: 40  # T284: the suite takes 11-20 min on the runner plus 2 min install; 25 min cut a run off on 2026-11-30 (cancelled, not failed)
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -32,7 +32,7 @@ jobs:
         run: |
           set -o pipefail
           # T188: coverage floor; README badges must not overstate what CI measures
-          make check PYTEST_ARGS="--cov=arena --cov-report=term --cov-report=xml --junitxml=junit.xml --cov-fail-under=87" | tee check.log
+          make check PYTEST_ARGS="--cov=arena --cov-report=term --cov-report=xml --junitxml=junit.xml --cov-fail-under=87 --durations=15" | tee check.log
           .venv/bin/python scripts/badges.py --check coverage.xml junit.xml
       - name: Coverage summary
         if: always()

@@ -62,3 +62,12 @@ def test_evaluation_on_the_real_documents_is_deterministic() -> None:
     first = evaluate(idx, rows)
     assert first == evaluate(idx, rows)
     assert first["hit_pct"] >= 50 and first["correct_refusal_pct"] >= 80
+
+
+def test_a_long_line_after_a_line_break_does_not_loop_forever() -> None:
+    """A window that starts with a line break and holds no other one used to make no progress."""
+    from arena.lab.docs_assistant import MAX_CHARS, chunk_markdown
+
+    text = "# Title\n\n" + "word " * (MAX_CHARS // 2) + "\n"
+    chunks = chunk_markdown("doc.md", "short\n" + "x" * (MAX_CHARS - 3) + "\n" + text)
+    assert chunks and all(len(c.text) <= MAX_CHARS + 1 for c in chunks)

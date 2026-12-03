@@ -19,21 +19,21 @@ Every input goes through the as-of gateway, so it sees only data published befor
 
 ## Metrics
 
-**Official record since 2026-11-23, 36 common questions over 4 days (too early to tell).** Lower Brier is better; always saying 50% scores 0.250.
+**Official record since 2026-11-23, 114 common questions over 9 days (too early to tell).** Lower Brier is better; always saying 50% scores 0.250.
 
 | Questions | Brier | 95% interval | Brier difference to the base rate |
 |---|---|---|---|
-| 36 | 0.205 | [0.134, 0.258] | -0.0210 [-0.0901, +0.0284] |
+| 114 | 0.190 | [0.156, 0.217] | -0.0443 [-0.0721, -0.0184] |
 
 **By topic (rehearsal and official days together):**
 
 | Topic | Questions | Brier | 95% interval | Brier difference to the base rate |
 |---|---|---|---|---|
-| Electricity | 24 | 0.175 | [0.099, 0.250] | -0.1091 [-0.2279, +0.0161] |
-| Weather | 27 | 0.181 | [0.115, 0.249] | -0.0678 [-0.1153, -0.0241] |
-| Wikipedia | 27 | 0.088 | [0.047, 0.134] | -0.1622 [-0.2027, -0.1165] |
-| Currencies | 23 | 0.269 | [0.240, 0.294] | +0.0044 [-0.0336, +0.0403] |
-| Crypto | 6 | 0.282 | [0.163, 0.401] | +0.0328 [-0.0775, +0.1430] |
+| Electricity | 39 | 0.196 | [0.139, 0.256] | -0.0774 [-0.1602, +0.0052] |
+| Weather | 45 | 0.146 | [0.102, 0.196] | -0.0775 [-0.1122, -0.0448] |
+| Wikipedia | 45 | 0.104 | [0.067, 0.145] | -0.1457 [-0.1830, -0.1045] |
+| Currencies | 32 | 0.254 | [0.228, 0.278] | -0.0063 [-0.0354, +0.0246] |
+| Crypto | 24 | 0.272 | [0.224, 0.325] | +0.0180 [-0.0262, +0.0662] |
 
 
 ## Limits

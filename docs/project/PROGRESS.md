@@ -5,6 +5,8 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
+**Status (2026-12-03).** Health check: `main` 673b69d, CI green, every morning, evening, resolve and players run since 1 Dec succeeded, no open incidents, deployed site (built 12:22 UTC) shows the memory result and vLLM, a crawl of 90 pages found no broken link; the ledger batches of 1 to 3 Dec are sealed with 15 forecasters each (none of the four retired ones, not `agent_memory`). Snapshots refreshed from the ledger on 3 Dec: README first screen and standings (114 official questions over 9 days), interview numbers, model cards, `docs/case-study.pdf` (one page). Watch item: `agent_committee` records 2 to 8 `error` skips a day (its skeptic returns unparseable JSON; recorded, not guessed): T429.
+
 **Session summary (2026-11-30).**
 - **First full live morning read (T418, batch 2026-11-30, from the ledger):** every experimental forecaster published (15 each; `agent_committee` 11 with 4 `error` skips: "skeptic failed: no JSON object in the reply", recorded, not a guess; `agent_graph` and `agent_graph_skills` 5; `llm_local` 14 with 1 `parse_failure`); no `budget_exhausted` on any core forecaster and no `run_time_budget` skips; the morning health checks were green. Seven forecasters were not retired by this read: the owner retired four on 2026-11-30 for cost (`agent_quant`, `llm_vision`, `agent_vision`, `llm_context_cal`; PR #78) and kept the three untested ones for the live comparison.
 - **CI:** PR #78's `check` job was cancelled at the 25-minute limit by an endless loop in the docs chunker (`chunk_markdown`), exposed by a long docs line; fixed (a window that starts with a line break), limit raised to 40 minutes, `--durations=15` added.

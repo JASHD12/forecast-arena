@@ -1200,76 +1200,80 @@ Paired Brier differences (95% day-block interval):
 <!-- lab:end -->
 
 <!-- standings:start -->
-## Standings snapshot of 2026-11-28 (`docs/data/standings.json`)
+## Standings snapshot of 2026-12-03 (`docs/data/standings.json`)
 
-Official record since 2026-11-23, 4 days. Brier, 95% interval and the difference to the base rate.
+Official record since 2026-11-23, 9 days. Brier, 95% interval and the difference to the base rate.
 
-### Official, overall (36 questions, too early to tell)
-
-| Forecaster | n | Brier | 95% interval | vs base rate |
-|---|---|---|---|---|
-| ml | 36 | 0.1843 | [0.1265, 0.2401] | -0.0416 [-0.1118, +0.0286] |
-| llm_context | 36 | 0.2050 | [0.1343, 0.2582] | -0.0210 [-0.0901, +0.0284] |
-| agent | 36 | 0.2058 | [0.1236, 0.2704] | -0.0202 [-0.1008, +0.0374] |
-| base_rate | 36 | 0.2259 | [0.2105, 0.2453] | reference |
-
-### All days, attention (27 questions, too early to tell)
+### Official, overall (114 questions, too early to tell)
 
 | Forecaster | n | Brier | 95% interval | vs base rate |
 |---|---|---|---|---|
-| agent | 27 | 0.0785 | [0.0400, 0.1204] | -0.1715 [-0.2100, -0.1296] |
-| llm_context | 27 | 0.0878 | [0.0473, 0.1335] | -0.1622 [-0.2027, -0.1165] |
-| ml | 27 | 0.0884 | [0.0241, 0.1590] | -0.1616 [-0.2259, -0.0910] |
-| base_rate | 27 | 0.2500 | [0.2500, 0.2500] | reference |
+| llm_context | 114 | 0.1895 | [0.1560, 0.2169] | -0.0443 [-0.0721, -0.0184] |
+| agent | 114 | 0.1939 | [0.1561, 0.2254] | -0.0399 [-0.0710, -0.0114] |
+| ml | 114 | 0.1940 | [0.1668, 0.2211] | -0.0399 [-0.0680, -0.0137] |
+| base_rate | 114 | 0.2338 | [0.2182, 0.2472] | reference |
 
-### All days, crypto (6 questions, too early to tell)
-
-| Forecaster | n | Brier | 95% interval | vs base rate |
-|---|---|---|---|---|
-| base_rate | 6 | 0.2491 | [0.2403, 0.2580] | reference |
-| agent | 6 | 0.2630 | [0.1319, 0.3942] | +0.0139 [-0.1084, +0.1362] |
-| ml | 6 | 0.2804 | [0.1646, 0.3963] | +0.0313 [-0.0757, +0.1383] |
-| llm_context | 6 | 0.2819 | [0.1628, 0.4010] | +0.0328 [-0.0775, +0.1430] |
-
-### All days, markets (23 questions, too early to tell)
+### All days, attention (45 questions, too early to tell)
 
 | Forecaster | n | Brier | 95% interval | vs base rate |
 |---|---|---|---|---|
-| ml | 23 | 0.2444 | [0.2332, 0.2554] | -0.0202 [-0.0586, +0.0227] |
-| base_rate | 23 | 0.2646 | [0.2304, 0.2974] | reference |
-| llm_context | 23 | 0.2690 | [0.2404, 0.2941] | +0.0044 [-0.0336, +0.0403] |
-| agent | 23 | 0.2744 | [0.2470, 0.3001] | +0.0098 [-0.0210, +0.0369] |
+| agent | 45 | 0.1041 | [0.0605, 0.1538] | -0.1459 [-0.1895, -0.0962] |
+| llm_context | 45 | 0.1043 | [0.0670, 0.1455] | -0.1457 [-0.1830, -0.1045] |
+| ml | 45 | 0.1459 | [0.0790, 0.2220] | -0.1041 [-0.1710, -0.0280] |
+| base_rate | 45 | 0.2500 | [0.2500, 0.2500] | reference |
 
-### All days, power (24 questions, too early to tell)
-
-| Forecaster | n | Brier | 95% interval | vs base rate |
-|---|---|---|---|---|
-| ml | 24 | 0.1508 | [0.0984, 0.2086] | -0.1329 [-0.2386, -0.0301] |
-| llm_context | 24 | 0.1747 | [0.0986, 0.2498] | -0.1091 [-0.2279, +0.0161] |
-| agent | 24 | 0.1822 | [0.0968, 0.2692] | -0.1016 [-0.2145, +0.0197] |
-| base_rate | 24 | 0.2837 | [0.2179, 0.3606] | reference |
-
-### All days, weather (27 questions, too early to tell)
+### All days, crypto (24 questions, too early to tell)
 
 | Forecaster | n | Brier | 95% interval | vs base rate |
 |---|---|---|---|---|
-| ml | 27 | 0.0829 | [0.0474, 0.1159] | -0.1655 [-0.2355, -0.1013] |
-| agent | 27 | 0.1283 | [0.0777, 0.1848] | -0.1202 [-0.1852, -0.0763] |
-| llm_context | 27 | 0.1807 | [0.1146, 0.2495] | -0.0678 [-0.1153, -0.0241] |
-| base_rate | 27 | 0.2485 | [0.1814, 0.3171] | reference |
+| base_rate | 24 | 0.2536 | [0.2443, 0.2626] | reference |
+| agent | 24 | 0.2701 | [0.2155, 0.3238] | +0.0165 [-0.0335, +0.0653] |
+| llm_context | 24 | 0.2717 | [0.2241, 0.3252] | +0.0180 [-0.0262, +0.0662] |
+| ml | 24 | 0.2766 | [0.2246, 0.3302] | +0.0230 [-0.0268, +0.0745] |
+
+### All days, markets (32 questions, too early to tell)
+
+| Forecaster | n | Brier | 95% interval | vs base rate |
+|---|---|---|---|---|
+| ml | 32 | 0.2458 | [0.2332, 0.2576] | -0.0140 [-0.0533, +0.0261] |
+| llm_context | 32 | 0.2535 | [0.2283, 0.2779] | -0.0063 [-0.0354, +0.0246] |
+| agent | 32 | 0.2591 | [0.2347, 0.2827] | -0.0007 [-0.0282, +0.0257] |
+| base_rate | 32 | 0.2598 | [0.2297, 0.2885] | reference |
+
+### All days, power (39 questions, too early to tell)
+
+| Forecaster | n | Brier | 95% interval | vs base rate |
+|---|---|---|---|---|
+| ml | 39 | 0.1790 | [0.1328, 0.2323] | -0.0942 [-0.1685, -0.0169] |
+| agent | 39 | 0.1938 | [0.1382, 0.2532] | -0.0793 [-0.1569, -0.0031] |
+| llm_context | 39 | 0.1957 | [0.1386, 0.2558] | -0.0774 [-0.1602, +0.0052] |
+| base_rate | 39 | 0.2731 | [0.2311, 0.3215] | reference |
+
+### All days, weather (45 questions, too early to tell)
+
+| Forecaster | n | Brier | 95% interval | vs base rate |
+|---|---|---|---|---|
+| ml | 45 | 0.0662 | [0.0403, 0.0947] | -0.1576 [-0.2009, -0.1171] |
+| agent | 45 | 0.1229 | [0.0895, 0.1604] | -0.1009 [-0.1431, -0.0706] |
+| llm_context | 45 | 0.1463 | [0.1015, 0.1964] | -0.0775 [-0.1122, -0.0448] |
+| base_rate | 45 | 0.2238 | [0.1816, 0.2704] | reference |
 <!-- standings:end -->
 
 <!-- live:start -->
-## Live record (ledger commit fa353ef 2026-11-13T16:40:44+00:00)
+## Live record (ledger commit 76d41b3 2026-12-03T12:24:29+00:00)
 
 Source: `arena report cv` and `arena ledger verify` on the ledger branch.
 
 ```
-Days with questions: 1 (2026-11-13 to 2026-11-13)
-Official record: not started (rehearsal only); 0 official days
-Questions: 6; resolved: 6; voided: 0; forecasts: 18
-Headline (common set, official record): 0 questions, forecasters none
+Days with questions: 20 (2026-11-13 to 2026-12-03)
+Official record: since 2026-11-23; 9 official days
+Questions: 717; resolved: 612; voided: 20; forecasts: 3740
+Headline (common set, official record): 114 questions, forecasters agent, base_rate, llm_context, ml
+  llm_context: Brier 0.1895 [0.1560, 0.2169] (n=114)
+  agent: Brier 0.1939 [0.1561, 0.2254] (n=114)
+  ml: Brier 0.1940 [0.1668, 0.2211] (n=114)
+  base_rate: Brier 0.2338 [0.2182, 0.2472] (n=114)
 Comparisons: too early to tell - no forecaster may be described as beating another yet.
-ledger verify: PASS: 26 files, 1 batch seals, 1 day seals, 18 forecasts checked
+ledger verify: PASS: 1337 files, 20 batch seals, 21 day seals, 3740 forecasts checked
 ```
 <!-- live:end -->

@@ -7,12 +7,12 @@
 [![Standings of the four headline forecasters](https://jashd12.github.io/forecast-arena/standings.svg)](https://jashd12.github.io/forecast-arena/leaderboard.html)
 
 <!-- topcaption:start -->
-*Chart: the live official record since 2026-11-23, rebuilt daily with the site; Brier score, lower is better; bars are 95% intervals. The comparisons below are a snapshot of 2026-11-28 (36 official questions over 4 days; **too early to tell.**); research project, not advice.*
+*Chart: the live official record since 2026-11-23, rebuilt daily with the site; Brier score, lower is better; bars are 95% intervals. The comparisons below are a snapshot of 2026-12-03 (114 official questions over 9 days; **too early to tell.**); research project, not advice.*
 <!-- topcaption:end -->
 
 <!-- top:start -->
-- **Where the ML model wins, and why:** on weather it scores Brier 0.083 against 0.128 for the AI agent and 0.181 for the AI with data (27 questions, rehearsal and official days together); on electricity 0.151 against 0.182. The ML model turns the DWD forecast into a probability with a fixed error model; the language models only read the same forecast as numbers. Too early to tell, but that is the pattern.
-- **Where the AI agent wins:** on Wikipedia attention, a news-driven topic, the AI agent scores 0.079, ahead of the ML model's 0.088 (27 questions; the intervals overlap).
+- **Where the ML model wins, and why:** on weather it scores Brier 0.066 against 0.123 for the AI agent and 0.146 for the AI with data (45 questions, rehearsal and official days together); on electricity 0.179 against 0.194. The ML model turns the DWD forecast into a probability with a fixed error model; the language models only read the same forecast as numbers. Too early to tell, but that is the pattern.
+- **Where the AI agent wins:** on Wikipedia attention, a news-driven topic, the AI agent scores 0.104, ahead of the ML model's 0.146 (45 questions; the intervals overlap).
 - **One honest negative result:** a committee of specialist agents did not beat one agent with skills (Brier difference +0.0060 [-0.0036, +0.0152], 87 questions) and cost about 1.4 times as much per question; a QLoRA fine-tune of a 1.5B model was worse than the base rate (+0.0145 [+0.0021, +0.0262], 186 questions) ([committee](docs/lab/agent-committee-r2.md), [fine-tune](docs/lab/qlora-r1.md)).
 - **Pre-registered, tested, negative:** news tone from GDELT added no measurable gain to `ml` on crypto moves (Brier difference +0.0035 [-0.0005, +0.0077], 1000 questions; backtest; [card](docs/lab/sentiment.md)).
 <!-- top:end -->

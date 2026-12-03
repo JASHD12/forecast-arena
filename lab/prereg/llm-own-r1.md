@@ -43,3 +43,9 @@ No Claude output is used for training until the owner has decided H62 (Anthropic
 
 ## Limits
 One model family, one regime, a few weeks of live data; the history replay is not the live record; the 4B model may not beat `ml` on numeric topics (a valid, published result); free GPU sessions limit training length (stages checkpoint and resume); the architecture is new (hybrid linear attention) and its training kernels on a T4 are checked in the notebooks' first cell.
+
+## Amendment 2026-12-03: open-model teacher arm (written before any teacher run)
+- **Teacher:** `Qwen/Qwen3.5-9B` at revision `c202236235762e1c871ad0ccb60c8ee5ba337b9a`, Apache-2.0 (SOURCES, 2026-12-03), run in 4-bit on the owner's free GPU, thinking off. It scores `margin = logit(YES) - logit(NO)` on exactly the student's prompt and template (one forward pass, no text, no rationale); `p_teacher = sigmoid(margin)`.
+- **Leakage rule:** the teacher's pre-training may contain real prices and outcomes. The card states no knowledge cutoff, so the cutoff is set conservatively to the release, **2026-03-02**: teacher probabilities are used only for rows whose batch day is after it; earlier rows get `w_teacher = 0`. Test rows are never scored by the teacher.
+- **Grid and rule:** `w_teacher` in {0, 0.2, 0.3} (with `w_out` from the existing grid and the rest on `ml`), chosen on validation. The arm is kept only if it lowers validation Brier by at least 0.002, like every other ablation; teacher Brier and calibration on validation are reported descriptively whatever they show. If the licence or revision check fails at run time, the arm is dropped; no other teacher is substituted.
+- **Not changed:** the Claude teacher stays locked (H62); hypotheses H-O1 to H-O5, the splits and the decision rule are unchanged.

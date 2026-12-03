@@ -108,7 +108,7 @@ def build_deps() -> dict[str, Any]:
         ),
         "llm": BedrockConverseLLM(
             os.environ["MODEL_ID"],
-            region=os.environ.get("AWS_REGION", "us-east-2"),
+            region=os.environ.get("BEDROCK_REGION") or os.environ.get("AWS_REGION", "eu-north-1"),
             guardrail=(os.environ["GUARDRAIL_ID"], os.environ["GUARDRAIL_VERSION"]),
         ),
     }

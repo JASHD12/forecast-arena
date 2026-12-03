@@ -133,6 +133,7 @@ resource "aws_lambda_function" "ask" {
   environment {
     variables = {
       MODEL_ID          = var.ask_model_id
+      BEDROCK_REGION    = var.bedrock_region
       GUARDRAIL_ID      = aws_bedrock_guardrail.ask[0].guardrail_id
       GUARDRAIL_VERSION = "DRAFT"
       METER_TABLE       = aws_dynamodb_table.ask_meter[0].name

@@ -47,7 +47,7 @@ jobs:
       ARENA_LLM_MODEL: ${{ inputs.model_id }}
       ARENA_LLM_EFFORT: ${{ inputs.effort }}
       ARENA_LLM_MAX_OUTPUT_TOKENS: "1024"
-      ARENA_AWS_REGION: ${{ vars.AWS_REGION || 'us-east-2' }}
+      ARENA_AWS_REGION: ${{ vars.AWS_BEDROCK_REGION || vars.AWS_REGION || 'eu-north-1' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -64,7 +64,7 @@ jobs:
       - uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.AWS_ROLE_BEDROCK }}
-          aws-region: ${{ vars.AWS_REGION || 'us-east-2' }}
+          aws-region: ${{ vars.AWS_BEDROCK_REGION || vars.AWS_REGION || 'eu-north-1' }}
       - name: Run the evaluation
         env:
           GOLDEN: ${{ inputs.golden }}

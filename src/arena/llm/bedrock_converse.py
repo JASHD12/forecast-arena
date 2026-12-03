@@ -44,7 +44,7 @@ class BedrockConverseLLM:
         self,
         model: str,
         *,
-        region: str = "us-east-2",
+        region: str = "eu-north-1",
         effort: str | None = None,
         temperature: float = 0.0,
         guardrail: tuple[str, str] | None = None,

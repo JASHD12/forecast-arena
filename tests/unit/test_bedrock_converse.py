@@ -29,7 +29,7 @@ MODEL = "global.amazon.ergo-1.0"
 def _client():
     c = boto3.client(
         "bedrock-runtime",
-        region_name="us-east-2",
+        region_name="eu-north-1",
         aws_access_key_id="test",
         aws_secret_access_key="test",
     )
@@ -189,6 +189,6 @@ def test_factory_builds_bedrock_without_an_api_key(monkeypatch):
 
     monkeypatch.setenv("AWS_ACCESS_KEY_ID", "test")
     monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "test")
-    s = Settings(llm_provider="bedrock", llm_model=MODEL, aws_region="us-east-2")
+    s = Settings(llm_provider="bedrock", llm_model=MODEL, aws_region="eu-north-1")
     client = client_from_settings(s)
     assert client is not None and client.provider == "bedrock" and client.model == MODEL

@@ -1,7 +1,7 @@
 variable "region" {
-  description = "AWS region (eu-central-1 is Frankfurt, close to the German data sources)."
+  description = "AWS region. eu-north-1 (Stockholm) is the only region where the account's service control policy allows creating buckets, Lambdas and tables (checked 2026-12-04)."
   type        = string
-  default     = "eu-central-1"
+  default     = "eu-north-1"
 }
 
 variable "name_prefix" {
@@ -53,6 +53,12 @@ variable "ask_api_package" {
 
 variable "ask_api_hash" {
   description = "Base64 SHA-256 of the zip (the apply workflow passes `openssl dgst -sha256 -binary | base64`); kept as a variable so `terraform validate` needs no file."
+  type        = string
+  default     = ""
+}
+
+variable "bedrock_region" {
+  description = "Region the Ask API sends model calls to. Empty means the stack region. Model calls are allowed from any region by the account policy, but the guardrail lives in the stack region, so leave this empty unless Ergo is not available there."
   type        = string
   default     = ""
 }

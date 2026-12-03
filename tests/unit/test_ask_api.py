@@ -142,7 +142,7 @@ def test_meter_limits_with_dynamodb():
     boto3 = pytest.importorskip("boto3")
     moto = pytest.importorskip("moto")
     with moto.mock_aws():
-        ddb = boto3.resource("dynamodb", region_name="us-east-2")
+        ddb = boto3.resource("dynamodb", region_name="eu-north-1")
         t = ddb.create_table(
             TableName="m",
             KeySchema=[{"AttributeName": "pk", "KeyType": "HASH"}],

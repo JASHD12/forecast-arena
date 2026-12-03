@@ -1,7 +1,7 @@
 variable "region" {
-  description = "Region of the state bucket and the roles' Bedrock access (Ergo's US profile routes through us-east-2)."
+  description = "Region of the state bucket and the batch bucket. eu-north-1 (Stockholm) is the only region where the account's service control policy allows creating buckets (checked 2026-12-04); Bedrock model calls are allowed from any region."
   type        = string
-  default     = "us-east-2"
+  default     = "eu-north-1"
 }
 
 variable "name_prefix" {

@@ -4,7 +4,7 @@
 terraform {
   backend "s3" {
     key          = "forecast-arena/main.tfstate"
-    region       = "us-east-2"
+    region       = "eu-north-1"
     encrypt      = true
     use_lockfile = true
   }

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import timedelta
+from datetime import date, timedelta
 from pathlib import Path
 
 import click
@@ -401,6 +401,136 @@ def lab_vllm_bench(golden: Path, limit: int, out: Path | None) -> None:
     click.echo(f"wrote {path}")
     for v in vb.verdicts(r):
         click.echo(f"{v['rule']}: {'PASS' if v['passed'] else 'NOT MET'} - {v['text']}")
+
+
+@lab.command("own-dataset")
+@click.option(
+    "--out", type=click.Path(path_type=Path), default=Path("lab/data/own"), show_default=True
+)
+@click.option("--power-first", default="2019-03-01", show_default=True)
+@click.option("--crypto-first", default="2026-01-15", show_default=True)
+@click.option("--markets-first", default="2019-07-01", show_default=True)
+@click.option("--last", default="2026-11-10", show_default=True, help="Last replayed batch day.")
+@click.option("--val-start", default="2026-07-01", show_default=True)
+@click.option("--test-start", default="2026-10-01", show_default=True)
+@click.option("--topics", default="power,crypto,markets", show_default=True)
+@click.pass_obj
+def lab_own_dataset(
+    obj: Ctx,
+    out: Path,
+    power_first: str,
+    crypto_first: str,
+    markets_first: str,
+    last: str,
+    val_start: str,
+    test_start: str,
+    topics: str,
+) -> None:
+    """Build the `llm_own` training files (corpus, sft, val, rl, test); no model call."""
+    from datetime import UTC, datetime
+
+    from arena.lab import own_export as ex
+    from arena.lab import own_replay as rp
+
+    wanted = {t.strip() for t in topics.split(",") if t.strip()}
+    d = date.fromisoformat
+    resolve_at = datetime(d(last).year, d(last).month, d(last).day, tzinfo=UTC) + timedelta(days=4)
+    history, p_ml = _own_history(
+        obj, wanted, d(power_first), d(crypto_first), d(markets_first), d(last), resolve_at, rp
+    )
+    frozen, frozen_p, frozen_days = _own_frozen()
+    p_ml.update(frozen_p)
+    exp = ex.build_export(
+        history,
+        frozen,
+        p_ml,
+        val_start=d(val_start),
+        test_start=d(test_start),
+        docs=[Path("docs/SPEC.md"), Path("docs/EU_AI_ACT.md")],
+        excluded_days=frozen_days,
+    )
+    manifest = ex.write_all(exp, out)
+    click.echo(json.dumps(manifest, indent=1, sort_keys=True))
+
+
+def _own_frozen() -> tuple[list, dict[str, float], frozenset[date]]:
+    """The comparison sets of all agents (the subsets the evaluations used), their replayed `ml`
+    probabilities, and the batch days of every question in those files."""
+    from arena.evals import golden
+    from arena.evals.run import sample_per_topic
+
+    sets = (
+        ("power-2026-11a.jsonl", "ml-probs-power-11a.json", None),
+        (
+            "replay-weather-attention-2026-11-25.jsonl",
+            "replay-weather-attention-2026-11-25.ml-probs.json",
+            60,
+        ),
+        ("replay-crypto-markets-history.jsonl", "replay-crypto-markets-history.ml-probs.json", 60),
+    )
+    items: list = []
+    probs: dict[str, float] = {}
+    days: set[date] = set()
+    for gold, ml, per_topic in sets:
+        got, _ = golden.load(Path("evals/golden") / gold)
+        days |= {i.question.batch_date for i in got}
+        items.extend(got if per_topic is None else sample_per_topic(got, per_topic))
+        probs.update(json.loads((Path("evals/golden") / ml).read_text())["probabilities"])
+    return items, probs, frozenset(days)
+
+
+def _own_history(obj, wanted, power_first, crypto_first, markets_first, last, resolve_at, rp):
+    """Replayed questions and their `ml` probabilities for the topics replayable offline."""
+    import gzip
+
+    from arena.evals.golden import build
+
+    items: list = []
+    p_ml: dict[str, float] = {}
+    if "power" in wanted:
+        from arena.domains.power import PowerDomain
+        from arena.domains.power_history import HISTORY_START, PRICE_KEY, PowerHistory
+        from arena.forecasters.ml_power import train
+        from arena.sources.http import HttpClient
+        from arena.sources.smard import SmardClient
+
+        client = SmardClient(
+            HttpClient(obj.settings.user_agent()), cache_dir=obj.settings.cache_dir
+        )
+        store = PowerHistory(client).store([PRICE_KEY], HISTORY_START, last + timedelta(days=3))
+        dom = PowerDomain(store)
+        got = build(dom, power_first, last, resolve_at)
+        items += got
+        p_ml.update(rp.walk_forward(got, lambda end: train(dom, end, folds=2, max_iter=100)))
+    root = Path("tests/fixtures")
+    if "crypto" in wanted:
+        from arena.domains.crypto import COINS, crypto_domain_from_prices
+        from arena.forecasters.ml_crypto import CryptoModel
+        from arena.sources.coingecko import parse_daily
+
+        prices = {
+            c: parse_daily(
+                json.loads(gzip.decompress((root / "coingecko" / f"{c}_365d.json.gz").read_bytes()))
+            )
+            for c in COINS
+        }
+        cdom = crypto_domain_from_prices(prices, {c: (f"fixture://{c}", "c" * 64) for c in COINS})
+        got = build(cdom, crypto_first, last, resolve_at)
+        items += got
+        p_ml.update(rp.stateless({"crypto": CryptoModel()}, got))
+    if "markets" in wanted:
+        from arena.domains.markets import markets_domain_from_rates
+        from arena.forecasters.ml_markets import MarketsModel
+        from arena.sources.ecb import parse_csv
+
+        text = gzip.decompress(
+            (root / "ecb" / "exr_usd_jpy_2019-01-01.csv.gz").read_bytes()
+        ).decode()
+        mdom = markets_domain_from_rates(parse_csv(text), "fixture://ecb", "e" * 64)
+        got = build(mdom, markets_first, last, resolve_at)
+        items += got
+        p_ml.update(rp.stateless({"markets": MarketsModel()}, got))
+    return items, p_ml
 
 
 @lab.command("own-update")

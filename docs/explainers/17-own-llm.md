@@ -12,6 +12,9 @@ A small open model (Qwen3.5-4B, Apache-2.0) is adapted in three stages on free G
 - **No leakage.** Splits are by day blocks; the corpus and datasets refuse any item on or after their cut; the test sets are the three frozen replay sets.
 - **Daily update.** Promote or keep: a new adapter is used only if its rolling-window Brier is not worse than the current one by more than 0.003; a drift alarm freezes promotion.
 
+## The training data (`arena lab own-dataset`)
+Rows are replayed mornings: the same prompt the live forecaster will see (question, `ml` probability, base rate, digested numbers, stored data), the outcome, and a weight that is higher where `ml` was wrong or near 50%. Power uses a walk-forward `ml` (refit every 91 days, only on earlier days); crypto and currencies use the unfitted production models. The three frozen comparison sets are the `test` file and their days never enter train or validation. Weather and attention have no replayable history (past DWD forecasts are not archived), which is stated, not hidden. Rows without an `ml` probability are dropped and counted, never filled.
+
 ## Why this way, and what was rejected
 From-scratch pre-training (impossible at this budget); imitating Claude's reasoning text (the earlier fine-tune answered near 50%); training on Claude outputs (Anthropic's terms restrict it without authorisation, so the teacher is locked until the owner decides H62); a 4-bit export without measuring (the earlier export lost the gain).
 

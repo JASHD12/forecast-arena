@@ -56,6 +56,12 @@ class Features:
     memory: bool = True
 
 
+#: The blocks the training data carries. History has no peer forecasts and no track-record memory,
+#: so the live forecaster must not show them either (what the model sees in training is what it
+#: sees live); a later revision that trains with them changes `FEATURES_REVISION`.
+TRAIN_FEATURES = Features(ml=True, peers=False, digested=True, memory=False)
+
+
 def _fmt(x: float | None, digits: int = 3) -> str:
     return "n/a" if x is None else f"{x:.{digits}f}"
 

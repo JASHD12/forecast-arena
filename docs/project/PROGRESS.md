@@ -5,6 +5,8 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
+**Remaining tasks (2026-12-03, one PR).** T429 fixed (`skeptic-r4`, 2,048 tokens; check the 4 Dec ledger for committee `error` skips); T222b closed (SMARD D+1 forecasts appear at about 17:06 UTC, after the lock every day); T301b done (stacking card); T093 waits for the batch of Monday 2026-12-07 (the ensemble registers itself); T279 and T398 ticked. Open items that need the owner: H06, H15, H11, H27/H29, H33, H45, H46; T327 waits until 2026-12-24.
+
 **Status (2026-12-03).** Health check: `main` 673b69d, CI green, every morning, evening, resolve and players run since 1 Dec succeeded, no open incidents, deployed site (built 12:22 UTC) shows the memory result and vLLM, a crawl of 90 pages found no broken link; the ledger batches of 1 to 3 Dec are sealed with 15 forecasters each (none of the four retired ones, not `agent_memory`). Snapshots refreshed from the ledger on 3 Dec: README first screen and standings (114 official questions over 9 days), interview numbers, model cards, `docs/case-study.pdf` (one page). Watch item: `agent_committee` records 2 to 8 `error` skips a day (its skeptic returns unparseable JSON; recorded, not guessed): T429.
 
 **Session summary (2026-11-30).**

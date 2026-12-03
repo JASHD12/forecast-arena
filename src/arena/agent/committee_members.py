@@ -41,13 +41,15 @@ REVISIONS = {
     QUANT_MEMBER: "quant-r2",  # the member uses the r2 estimate (T399); committee r3 follows (T401)
     HISTORIAN: "hist-r1",
     SCOUT: "scout-r2",
-    SKEPTIC: "skeptic-r3",
+    SKEPTIC: "skeptic-r4",  # r4 (2026-12-03): 2,048 output tokens, r3 was cut off at 1,024 (T429)
 }
 NO_EVIDENCE = "no evidence available"
 MAX_ITEMS = 5
 #: r2: 1,024 (r1 used 300 and 119 of 316 model calls ended at the limit, see DECISIONS 2026-11-26).
 SCOUT_MAX_TOKENS = 1024
-SKEPTIC_MAX_TOKENS = 1024
+#: r4: 2,048. In the live record of 2026-12-01 to 2026-12-03 the skeptic's first call and its repair
+#: both stopped at 1,024 (`max_tokens`) on 18 questions, so the JSON object was cut off (T429).
+SKEPTIC_MAX_TOKENS = 2048
 _TOPIC_SKILL = {
     "power": "electricity-day-ahead",
     "weather": "weather-dwd-mosmix",

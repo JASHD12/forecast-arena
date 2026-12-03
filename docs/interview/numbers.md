@@ -999,14 +999,14 @@ Source: `evals/results/lab-stacking.json`; card `docs/lab/stacking.md`
 
 | Arm | Questions | Brier |
 |---|---|---|
-| equal_mean | 32 | 0.1722 |
-| ml | 32 | 0.1077 |
-| stacking | 32 | 0.0987 |
+| equal_mean | 472 | 0.1826 |
+| ml | 472 | 0.152 |
+| stacking | 472 | 0.1502 |
 
 Paired Brier differences (95% day-block interval):
 
-- stacking minus equal_mean (all, n=32): -0.0735 [-0.1130, -0.0662]
-- stacking minus ml (all, n=32): -0.0091 [-0.0450, -0.0024]
+- stacking minus equal_mean (all, n=472): -0.0324 [-0.0490, -0.0192]
+- stacking minus ml (all, n=472): -0.0018 [-0.0087, +0.0047]
 
 ### The committee, version r2 (output budget and reply parsing fixed), against one agent with skills
 

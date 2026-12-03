@@ -95,6 +95,8 @@ class Settings(BaseModel):
     llm_vision: bool = False
     #: T413: run `agent_vision`, `agent` plus a `get_chart` tool returning an image (experimental).
     agent_vision: bool = False
+    #: T443: run `llm_own`, our own trained open-weight model (needs the pin in lab/artefacts).
+    llm_own: bool = False
     #: T420: run `agent_memory`, `agent_skills` plus a recall of its own track record.
     agent_memory: bool = False
     #: T293: run `bandit_hedge`, online learning of which forecaster to trust (peers only).

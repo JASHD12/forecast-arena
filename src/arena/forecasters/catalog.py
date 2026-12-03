@@ -387,6 +387,26 @@ CATALOG: tuple[Entry, ...] = (
         ),
     ),
     Entry(
+        id="llm_own",
+        name="Our own trained AI (experimental)",
+        kind="ai",
+        slot=24,
+        ai=True,
+        experimental=True,
+        flag="llm_own",
+        display=22,
+        race=18,
+        info=(
+            (
+                "Qwen3.5-4B trained on this project's questions and outcomes: it reads the ML "
+                "probability, the base rate, a reference estimate and the other forecasters' "
+                "probabilities and scores YES or NO with a per-topic layer that can fall back "
+                "to the ML forecast (experimental)"
+            ),
+            "daily sample",
+        ),
+    ),
+    Entry(
         id="sentiment",
         name="News-tone model for crypto (experimental, backtest only)",
         kind="ml",
@@ -528,6 +548,11 @@ STATUS: dict[str, tuple[str, str, str | None]] = {
         "evaluated_off",
         "no gain over its skills counterpart in the replay: the agent almost never used the tool",
         "docs/lab/agent-memory-r1.md",
+    ),
+    "llm_own": (
+        "built_off",
+        "built and pre-registered; trained in free GPU notebooks run by the owner; no model yet",
+        "lab/prereg/llm-own-r1.md",
     ),
     "sentiment": (
         "evaluated_off",

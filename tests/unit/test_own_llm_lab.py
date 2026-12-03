@@ -146,3 +146,139 @@ def test_promote_or_keep_and_the_drift_alarm():
     assert pr.version_name(date(2026, 12, 4)) == "llm_own-r1-d20261204"
     assert pr.drift_alarm([0.3] * 7, [0.2] * 7) and not pr.drift_alarm([0.3] * 6 + [0.1], [0.2] * 7)
     assert not pr.drift_alarm([0.3] * 3, [0.2] * 3)
+
+
+# ---- T443: the forecaster, its artefact pin and its registration -------------------------------
+
+
+def test_llm_own_skips_with_a_reason_when_the_model_is_missing():
+    from arena.forecasters.llm_own import LLMOwn
+
+    out = LLMOwn(None, None).forecast(Q, CTX, ASOF)
+    assert out.reason_code == "model_missing" and "not published" in out.detail
+
+
+class FakeScorer:
+    model = "fake-own"
+
+    def __init__(self, margin: float = 1.0, fail: bool = False):
+        self._m, self.fail, self.seen = margin, fail, []
+
+    def margin(self, system: str, user: str) -> float:
+        from arena.llm.client import LLMError
+
+        self.seen.append(user)
+        if self.fail:
+            raise LLMError("boom")
+        return self._m
+
+
+def _artefact(**kw):
+    from arena.lab.own_artefact import OwnArtefact
+
+    base = dict(
+        name="qwen3.5-4b-own-r1",
+        url="https://example.invalid/own.gguf",
+        sha256="ab" * 32,
+        filename="own.gguf",
+        yes_id=1,
+        no_id=2,
+        base_model="Qwen/Qwen3.5-4B",
+        base_revision="851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+        licence="Apache-2.0",
+        adapter_sha256="cd" * 32,
+        run_id="run1",
+        prereg_sha256="ef" * 32,
+        stack={"default": (0.5, 0.5, 0.0), "power": (1.0, 0.0, 0.0)},
+    )
+    base.update(kw)
+    return OwnArtefact(**base)
+
+
+def test_llm_own_ships_the_stacked_probability_and_records_its_inputs():
+    from arena.forecasters.llm_own import LLMOwn
+    from arena.models import Forecast
+
+    ctx = {**CTX, "peer_forecasts": {"ml": 0.30, "base_rate": 0.5, "agent": 0.4}}
+    sc = FakeScorer(margin=0.0)  # p_model = 0.5
+    out = LLMOwn(sc, _artefact()).forecast(Q, ctx, ASOF)
+    assert isinstance(out, Forecast) and out.forecaster_id == "llm_own"
+    # power uses (1.0, 0.0, 0.0): the layer is the model's own probability
+    assert out.probability == pytest.approx(0.5)
+    assert out.meta["p_ml"] == pytest.approx(0.30) and out.meta["stack"] == [1.0, 0.0, 0.0]
+    assert "ML model probability of YES: 0.300" in sc.seen[0] and "agent 0.40" in sc.seen[0]
+    assert out.forecast_id.endswith("::llm_own") and "gguf-abababab" in out.forecaster_version
+
+
+def test_llm_own_needs_an_ml_forecast_and_records_a_failed_call_as_a_skip():
+    from arena.forecasters.llm_own import LLMOwn
+
+    assert LLMOwn(FakeScorer(), _artefact()).forecast(Q, CTX, ASOF).reason_code == "not_sampled"
+    ctx = {**CTX, "peer_forecasts": {"ml": 0.3}}
+    out = LLMOwn(FakeScorer(fail=True), _artefact()).forecast(Q, ctx, ASOF)
+    assert out.reason_code == "error" and "boom" in out.detail
+
+
+def test_the_artefact_pin_refuses_a_licence_off_the_allow_list(tmp_path):
+    import json
+    from dataclasses import asdict
+
+    from arena.lab.own_artefact import check_licence, load_own_artefact
+
+    check_licence(_artefact())
+    check_licence(_artefact(licence="MIT"))
+    with pytest.raises(ValueError, match="not in"):
+        check_licence(_artefact(licence="Gemma"))
+    check_licence(_artefact(licence="Gemma", licence_decision_id="H63"))
+    pin = tmp_path / "llm_own.json"
+    pin.write_text(json.dumps({**asdict(_artefact(licence="Other"))}))
+    with pytest.raises(ValueError):
+        load_own_artefact(pin)
+    assert load_own_artefact(tmp_path / "missing.json") is None
+
+
+def test_the_committed_pin_if_any_has_an_allowed_licence():
+    from arena.lab.own_artefact import DEFAULT_PATH, load_own_artefact
+
+    art = load_own_artefact(DEFAULT_PATH)  # None until the owner has run the notebooks
+    assert art is None or art.base_model.startswith("Qwen/")
+
+
+def test_the_nothink_template_ends_with_an_empty_think_block():
+    t = feat.TEMPLATES["chatml-nothink"]("sys", "usr")
+    assert t.endswith("<|im_start|>assistant\n<think>\n\n</think>\n\n") and "usr" in t
+
+
+# ---- T444/T445: corpus and the daily update ------------------------------------------------------
+
+
+def test_the_corpus_refuses_items_on_or_after_the_cut():
+    from pathlib import Path
+
+    from arena.evals.golden import load
+    from arena.lab import own_corpus as oc
+
+    items, _ = load(Path("evals/golden/power-2026-10.jsonl"))
+    cut = max(i.question.batch_date for i in items)
+    texts = oc.build_corpus([i for i in items if i.question.batch_date < cut], cut)
+    assert texts and all("Question:" in t for t in texts)
+    with pytest.raises(ValueError, match="on or after the cut"):
+        oc.build_corpus(items, cut)
+
+
+def test_the_daily_update_reads_scores_and_decides():
+    from arena.lab import own_update as ou
+    from arena.scoring.core import Scored
+
+    def s(fid, day, p, y):
+        return Scored(f"q-{fid}-{day}", fid, "v", "power", day, p, y)
+
+    days = [date(2026, 12, d) for d in range(1, 10)]
+    rec = Record({}, {}, {}, [], [])
+    rec.scored = [s("llm_own", d, 0.9, 0) for d in days] + [s("ml", d, 0.1, 0) for d in days]
+    r = ou.report(rec, date(2026, 12, 10), candidate_brier=0.02)
+    assert r.drift_alarm and r.own_window_brier == pytest.approx(0.81)
+    assert r.decision.promote  # the candidate (0.02) is better than the current window (0.81)
+    keep = ou.report(rec, date(2026, 12, 10), candidate_brier=0.95)
+    assert not keep.decision.promote
+    assert ou.report(Record({}, {}, {}, [], []), date(2026, 12, 10)).own_window_brier is None

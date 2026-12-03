@@ -25,6 +25,7 @@ One card per forecaster in one format (intended use, data, metrics with interval
 | [AI with data and a chart (retired)](llm_vision.md) | ai | retired |
 | [AI agent that can look at a chart (retired)](agent_vision.md) | ai | retired |
 | [AI agent with memory of its own record (experimental)](agent_memory.md) | ai | experimental |
+| [Our own trained AI (experimental)](llm_own.md) | ai | experimental |
 | [News-tone model for crypto (experimental, backtest only)](sentiment.md) | ml | experimental |
 | [Learned blend of forecasters (experimental)](bandit_hedge.md) | combiner | experimental |
 | [Ensemble](ensemble.md) | combiner | live |

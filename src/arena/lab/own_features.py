@@ -17,12 +17,33 @@ from datetime import datetime
 from typing import Any
 
 from arena.forecasters.llm import render_context
+from arena.lab.ft_runtime import chatml
 from arena.models import Question
 
 #: Any change to the wording or the blocks needs a new revision (the revision is in the version).
 FEATURES_REVISION = "own-feat-r1"
 CONTEXT_CHARS = 1500
 MAX_SIMILAR = 3
+
+
+SYSTEM_PROMPT = (
+    "You are a careful probabilistic forecaster. You are given a yes/no question about a "
+    "publicly measurable outcome, the numbers a classical model computed, other forecasters' "
+    "probabilities and stored data. Start from the ML probability and move away from it only "
+    "when the data give a reason. Answer with the probability of YES."
+)
+
+
+def chatml_nothink(system: str, user: str) -> str:
+    """Qwen3-family chat text up to the answer with thinking off (an empty think block).
+
+    The exact text is checked against the tokenizer's chat template in the notebooks' first cell
+    and in the S0 timing run (the artefact pins the template name).
+    """
+    return chatml(system, user) + "<think>\n\n</think>\n\n"
+
+
+TEMPLATES = {"chatml": chatml, "chatml-nothink": chatml_nothink}
 
 
 @dataclass(frozen=True)

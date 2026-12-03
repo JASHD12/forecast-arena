@@ -13,9 +13,23 @@ import json
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Protocol
 
 DEFAULT_PATH = Path(__file__).resolve().parents[3] / "lab" / "artefacts" / "llm_local_ft.json"
 CHUNK = 1 << 20
+
+
+class Downloadable(Protocol):
+    """What `fetch` needs: where the file is, what it is called and its pinned SHA-256."""
+
+    @property
+    def url(self) -> str: ...
+
+    @property
+    def filename(self) -> str: ...
+
+    @property
+    def sha256(self) -> str: ...
 
 
 @dataclass(frozen=True)
@@ -59,7 +73,7 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def fetch(art: FtArtefact, cache_dir: Path, user_agent: str = "forecast-arena") -> Path:
+def fetch(art: Downloadable, cache_dir: Path, user_agent: str = "forecast-arena") -> Path:
     """The GGUF file in `cache_dir`, downloaded once and verified against the pin."""
     dest = cache_dir / art.filename
     if dest.is_file() and sha256_file(dest) == art.sha256:

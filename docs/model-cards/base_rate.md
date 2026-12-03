@@ -19,21 +19,21 @@ Every input goes through the as-of gateway, so it sees only data published befor
 
 ## Metrics
 
-**Official record since 2026-11-23, 36 common questions over 4 days (too early to tell).** Lower Brier is better; always saying 50% scores 0.250.
+**Official record since 2026-11-23, 114 common questions over 9 days (too early to tell).** Lower Brier is better; always saying 50% scores 0.250.
 
 | Questions | Brier | 95% interval | Brier difference to the base rate |
 |---|---|---|---|
-| 36 | 0.226 | [0.210, 0.245] | reference |
+| 114 | 0.234 | [0.218, 0.247] | reference |
 
 **By topic (rehearsal and official days together):**
 
 | Topic | Questions | Brier | 95% interval | Brier difference to the base rate |
 |---|---|---|---|---|
-| Electricity | 24 | 0.284 | [0.218, 0.361] | reference |
-| Weather | 27 | 0.248 | [0.181, 0.317] | reference |
-| Wikipedia | 27 | 0.250 | [0.250, 0.250] | reference |
-| Currencies | 23 | 0.265 | [0.230, 0.297] | reference |
-| Crypto | 6 | 0.249 | [0.240, 0.258] | reference |
+| Electricity | 39 | 0.273 | [0.231, 0.322] | reference |
+| Weather | 45 | 0.224 | [0.182, 0.270] | reference |
+| Wikipedia | 45 | 0.250 | [0.250, 0.250] | reference |
+| Currencies | 32 | 0.260 | [0.230, 0.288] | reference |
+| Crypto | 24 | 0.254 | [0.244, 0.263] | reference |
 
 
 ## Limits

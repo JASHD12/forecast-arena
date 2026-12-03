@@ -113,6 +113,7 @@ Each technique is tried against the project's baselines on questions it never sa
 | Price-regime clustering (k-means) as a feature for the next day's mean price | evaluated (not a live score) | [docs/lab/regimes.md](docs/lab/regimes.md) |
 | QLoRA fine-tune of Qwen2.5-1.5B on replayed power questions | evaluated (not a live score) | [docs/lab/qlora-r1.md](docs/lab/qlora-r1.md) |
 | Retrieval: dense vs BM25 vs hybrid with reranking | evaluated (not a live score) | [docs/lab/retrieval-hybrid.md](docs/lab/retrieval-hybrid.md) |
+| Router for Ask any question: rules against a trained intent classifier | evaluated (not a live score) | [docs/lab/router-r1.md](docs/lab/router-r1.md) |
 | Serving an open model with vLLM against llama.cpp (CPU runner) | evaluated (not a live score) | [docs/lab/vllm-serving-r1.md](docs/lab/vllm-serving-r1.md) |
 | Stacking with a scikit-learn Pipeline on pandas DataFrames | evaluated (not a live score) | [docs/lab/stacking.md](docs/lab/stacking.md) |
 | The committee, version r2 (output budget and reply parsing fixed), against one agent with skills | evaluated (not a live score) | [None](None) |

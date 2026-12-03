@@ -44,7 +44,7 @@ declare const module: { exports: unknown } | undefined;
     questions: QRow[]; boards: BoardData[]; docs: DocChunk[];
     // v2 (optional: a v1 pack still works)
     estimate_label?: string; estimates?: Estimate[]; estimate_gate?: Record<string, string>;
-    selector?: SelectorData; entities?: EntityRow[];
+    selector?: SelectorData; entities?: EntityRow[]; router?: RouterData;
   }
   interface Reply {
     tier: number;            // 0 lookup, 1 documents, -1 declined or refused
@@ -54,7 +54,14 @@ declare const module: { exports: unknown } | undefined;
     head?: string[];
     rows?: string[][];
     sources: string[];
+    intent?: string;         // set by paths that know it (estimate); otherwise derived from kind
+    route?: string;          // the route trace shown under the answer
   }
+  interface RouterModel {
+    kind: string; labels: string[]; vocab: Record<string, number>; idf: number[];
+    coef: number[][]; intercept: number[];
+  }
+  interface RouterData { model: RouterModel | null; use: 'rules' | 'classifier'; verdicts: Record<string, string | null> }
 
   const MIN_COVERAGE = 0.5;
   const DECISIVE = 0.15;
@@ -453,7 +460,7 @@ declare const module: { exports: unknown } | undefined;
     return Math.abs(x) >= 1000 ? x.toLocaleString('en-US', { maximumFractionDigits: 2 }) : String(Math.round(x * 10000) / 10000);
   }
   function declineEstimate(text: string, why: string, sources: string[] = []): Reply {
-    return { tier: -1, kind: 'decline', text, why, sources };
+    return { tier: -1, kind: 'decline', text, why, sources, intent: 'estimate' };
   }
 
   /** An estimate for a typed threshold, or a specific refusal; null when this is not that kind of question. */
@@ -500,7 +507,7 @@ declare const module: { exports: unknown } | undefined;
       '. ' + (sel ? 'Model route: the ML model; the selector test for thresholds (H-SEL3) was ' + (sel.verdicts['H-SEL3'] || 'not run') + '. ' : '') +
       (gate === 'met' ? 'Calibration check passed for this topic.' : 'Calibration for this topic is not yet measured.');
     return {
-      tier: 0, kind: 'estimate',
+      tier: 0, kind: 'estimate', intent: 'estimate',
       text: 'About ' + percent(p) + ' that ' + ent.entity.replace(/_/g, ' ') + ' (' + variable + ') is ' + word + ' ' + fmtNum(threshold) + unit +
         ' on ' + est.target + '. ' + (pack.estimate_label || ''),
       why,
@@ -657,7 +664,7 @@ declare const module: { exports: unknown } | undefined;
   }
 
   // ---- Orchestrator ------------------------------------------------------------------------
-  function answer(text: string, pack: Pack): Reply {
+  function answerRules(text: string, pack: Pack): Reply {
     const q = text.trim();
     const g = guard(q, pack);
     if (g.blocked) {
@@ -701,6 +708,101 @@ declare const module: { exports: unknown } | undefined;
     return nearestReply(m, pack);
   }
 
+  // ---- Router: which path answers a typed question, and why (Part A, router-r1) -------------
+  function classify(text: string, m: RouterModel): { intent: string; p: number } {
+    const toks = tokens(text);
+    const grams = toks.concat(toks.slice(1).map((t, i) => toks[i] + ' ' + t));
+    const feat: Record<number, number> = {};
+    grams.forEach((g) => {
+      const i = m.vocab[g];
+      if (i !== undefined) feat[i] = (feat[i] || 0) + 1;
+    });
+    let norm = 0;
+    Object.keys(feat).forEach((k) => { const v = feat[Number(k)] * m.idf[Number(k)]; feat[Number(k)] = v; norm += v * v; });
+    norm = Math.sqrt(norm) || 1;
+    const logits = m.coef.map((row, c) => {
+      let z = m.intercept[c];
+      Object.keys(feat).forEach((k) => { z += row[Number(k)] * feat[Number(k)] / norm; });
+      return z;
+    });
+    const top = Math.max.apply(null, logits);
+    const ex = logits.map((z) => Math.exp(z - top));
+    const sum = ex.reduce((a, b) => a + b, 0);
+    let best = 0;
+    ex.forEach((v, i) => { if (v > ex[best]) best = i; });
+    return { intent: m.labels[best], p: ex[best] / sum };
+  }
+  function intentOf(r: Reply): string {
+    if (r.intent) return r.intent;
+    if (r.kind === 'refusal') return 'refuse';
+    if (r.kind === 'status' || r.kind === 'board') return 'board';
+    if (r.kind === 'lookup') return 'lookup';
+    if (r.kind === 'docs') return 'docs';
+    return r.rows && r.rows.length ? 'lookup' : 'decline';
+  }
+  /** Arm (a): the intent the rule pipeline reaches. */
+  function routeRules(text: string, pack: Pack): string {
+    return intentOf(answerRules(text, pack));
+  }
+  /** Arm (b): the classifier, with the guard as a hard override. */
+  function routeHybrid(text: string, pack: Pack): { intent: string; by: string } {
+    const g = guard(text.trim(), pack);
+    if (g.blocked) return { intent: 'refuse', by: 'guard override' };
+    const m = pack.router && pack.router.model;
+    if (!m) return { intent: routeRules(text, pack), by: 'rules' };
+    const c = classify(text, m);
+    return { intent: c.intent, by: 'classifier ' + Math.round(c.p * 100) + '%' };
+  }
+  function executeIntent(intent: string, text: string, pack: Pack): Reply {
+    const q = text.trim();
+    const g = guard(q, pack);
+    if (g.blocked) return { tier: -1, kind: 'refusal', text: g.text, why: 'Refused by the guard (' + g.kind + ').', sources: [] };
+    if (intent === 'refuse') {
+      return { tier: -1, kind: 'refusal', text: 'I do not answer that kind of question. This is a research project, not advice of any kind.', why: 'Refused by the router.', sources: [] };
+    }
+    if (intent === 'estimate') {
+      const e = estimateReply(q, pack);
+      if (e) return e;
+      return { tier: -1, kind: 'decline', intent: 'estimate', text: 'I could not read a threshold, an entity and a day from that. Try: "Will Bitcoin be above 95,000 tomorrow?"', why: 'Declined: the estimate slots were incomplete.', sources: [] };
+    }
+    const today = pack.built;
+    const m = matchQuestions(q, pack, today);
+    if (intent === 'lookup') return m.length && m[0].exact ? lookupReply(m, pack, /\b(result|resolved|outcome)\b/i.test(q)) : nearestReply(m, pack);
+    if (intent === 'board') {
+      if (/\b(official|rehearsal|status|record start)\b/i.test(q)) return { tier: 0, kind: 'status', text: pack.status, why: 'Tier 0, lookup: the status line of this site.', sources: ['status.html'] };
+      return boardReply(q, pack) || docsReply(q, pack);
+    }
+    if (intent === 'docs') return docsReply(q, pack);
+    return nearestReply(m, pack);
+  }
+  function modelRoute(pack: Pack): string {
+    const sel = pack.selector;
+    if (!sel) return 'model route: fixed rule';
+    return 'model route: ' + (sel.lead === 'selector' ? 'trained selector' : 'ML model (selector H-SEL1 ' + (sel.verdicts['H-SEL1'] || 'not run') + ')');
+  }
+  /** The answer with its route: intent, who decided, the slots read and the model route. */
+  function answer(text: string, pack: Pack): Reply {
+    const useClassifier = !!(pack.router && pack.router.use === 'classifier' && pack.router.model);
+    let reply: Reply;
+    let by = 'rules';
+    if (useClassifier) {
+      const r = routeHybrid(text, pack);
+      reply = executeIntent(r.intent, text, pack);
+      by = r.by;
+    } else {
+      reply = answerRules(text, pack);
+    }
+    const slots: string[] = [];
+    const dom = parseDomain(text);
+    const day = parseDate(text, pack.built);
+    const thr = parseThreshold(text);
+    if (dom) slots.push('topic ' + dom);
+    if (day) slots.push('day ' + day);
+    if (thr !== null) slots.push('threshold ' + fmtNum(thr));
+    reply.route = 'intent ' + intentOf(reply) + ' (' + by + ')' + (slots.length ? '; ' + slots.join(', ') : '') + '; ' + modelRoute(pack);
+    return reply;
+  }
+
   // ---- Tier 2: an optional in-browser model may only rephrase the facts of a tier 0/1 answer ----
   type Rephraser = (facts: string) => Promise<string | null>;
   let rephraser: Rephraser | null = null;
@@ -722,6 +824,7 @@ declare const module: { exports: unknown } | undefined;
   const api = {
     tokens, terms, BM25, guard, parseDate, parseDomain, choose, answer, matchQuestions,
     grounded, factsOf, studentSf, normalSf, probAbove, probBelow, parseThreshold, estimateReply,
+    classify, routeRules, routeHybrid, answerRules, intentOf,
   };
 
   // ---- Page --------------------------------------------------------------------------------
@@ -757,6 +860,7 @@ declare const module: { exports: unknown } | undefined;
     const tier = reply.kind === 'estimate' ? 'Estimate (not part of the record)' : reply.tier === 0 ? 'Tier 0 (lookup)' : reply.tier === 1 ? 'Tier 1 (documents)' : 'No answer';
     const meta = el('p', 'ask-meta', tier + '. ' + reply.why + (reply.sources.length ? ' Sources: ' + reply.sources.join(', ') + '.' : ''));
     box.appendChild(meta);
+    if (reply.route) box.appendChild(el('p', 'ask-meta', 'Route: ' + reply.route + '.'));
     log.appendChild(box);
     log.scrollTop = log.scrollHeight;
     return box;

@@ -116,6 +116,22 @@ def _selector(rec: Record, today: date, results: Path) -> dict[str, Any]:
     }
 
 
+def _router(root: Path, results: Path) -> dict[str, Any]:
+    """The router block: which path decides (rules or the classifier) per `router-r1`, and the model
+    only when the pre-registered rule chose the classifier (otherwise it would be dead weight)."""
+    data = _json(results / "lab-router-r1.json")
+    notes = " ".join((data or {}).get("notes") or [])
+    use = "classifier" if "the page routes with classifier" in notes else "rules"
+    verdicts = {
+        h: ("met" if f"{h} met" in notes else "not met" if f"{h} not met" in notes else None)
+        for h in ("H-RT1", "H-RT2", "H-RT3", "H-RT4")
+    }
+    model = (
+        _json(root / "lab" / "artefacts" / "ask-router-r1.json") if use == "classifier" else None
+    )
+    return {"use": use, "model": model, "verdicts": verdicts, "card": "docs/lab/router-r1.md"}
+
+
 _ALIAS_KEYS = ("coin", "coin_name", "currency", "station_name", "city_a", "city_b")
 
 
@@ -229,6 +245,7 @@ def build_pack(
         "estimate_gate": _estimate_gate(results),
         "selector": _selector(rec, today, results),
         "entities": _entities(rec, keep),
+        "router": _router(root, results),
         "docs": [
             {"id": c.chunk_id, "path": c.path, "heading": c.heading, "text": c.text} for c in chunks
         ],

@@ -991,6 +991,17 @@ Source: `evals/results/lab-retrieval-hybrid.json`; card `docs/lab/retrieval-hybr
 | hybrid_rerank | 143 | 0.5557 | 0.7425 | 0.3762 | 382.68 |
 | hybrid_rrf | 143 | 0.3464 | 0.6656 | 0.2196 | 59.86 |
 
+### Router for Ask any question: rules against a trained intent classifier
+
+Source: `evals/results/lab-router-r1.json`; card `docs/lab/router-r1.md`
+
+| Arm | Questions |
+|---|---|
+| classifier alone | 107 |
+| decision | - |
+| rules | 107 |
+| rules+classifier | 107 |
+
 ### Serving an open model with vLLM against llama.cpp (CPU runner)
 
 Source: `evals/results/lab-vllm-serving-r1.json`; card `docs/lab/vllm-serving-r1.md`

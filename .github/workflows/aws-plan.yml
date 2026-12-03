@@ -1,0 +1,46 @@
+name: aws-plan
+
+# T461: `terraform plan` of infra/aws on pull requests that touch it. Keyless: the job assumes the
+# read-only plan role through GitHub OIDC (no AWS access key exists anywhere). It never applies. Until
+# the owner has created the account and set the repository variables (HUMAN_TODO H65 to H67) the job
+# is skipped, so this file is safe to merge first.
+
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+      - ".github/workflows/aws-plan.yml"
+
+permissions:
+  id-token: write   # OIDC token for the role below
+  contents: read
+
+concurrency:
+  group: aws-plan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    if: ${{ vars.AWS_ROLE_PLAN != '' && vars.AWS_STATE_BUCKET != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_PLAN }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-2' }}
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.17.2"
+      - name: Plan (no apply)
+        working-directory: infra/aws
+        env:
+          TF_VAR_budget_email: ${{ vars.AWS_BUDGET_EMAIL }}
+        run: |
+          set -o pipefail
+          terraform init -input=false -backend-config="bucket=${{ vars.AWS_STATE_BUCKET }}"
+          terraform plan -input=false -lock-timeout=60s -no-color | tee plan.txt
+          { echo "## terraform plan (not applied)"; echo '```'; tail -n 80 plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

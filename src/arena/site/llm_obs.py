@@ -22,6 +22,10 @@ from arena.ledger import Ledger, layout
 PRICES: dict[str, tuple[float, float]] = {
     "claude-haiku-5-5": (0.10, 0.50),
     "claude-sonnet-5-5": (2.00, 10.00),  # second judge model (T328); docs/SOURCES.md
+    # Amazon Ergo-1.0 on Bedrock, on-demand (Bedrock model card, read 2026-12-03; docs/SOURCES.md).
+    # Cache reads cost 0.03 of the input price there; the shared 0.1 multiplier over-counts (safe).
+    "global.amazon.ergo-1.0": (1.00, 3.00),
+    "us.amazon.ergo-1.0": (1.10, 3.30),
 }
 PRICE_SOURCE = "Anthropic list prices for Claude Haiku 5.5 as of 2026-11-03 (docs/SOURCES.md)"
 #: T190: prompt-cache reads and 5-minute cache writes, as multiples of the input price

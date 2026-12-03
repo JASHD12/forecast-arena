@@ -4,7 +4,9 @@
 # tested against an S3 emulator in the unit tests.
 #
 # Static site:  private S3 bucket -> CloudFront (origin access control, HTTPS, no public bucket)
-# REST API:     ECR image -> ECS Fargate service -> application load balancer
+# REST API:     ECR image -> ECS Fargate service -> application load balancer, designed but OFF by default
+#               (`enable_container_api = false`): the load balancer alone costs about US$16 a month, over
+#               the US$10 cap. The Lambda API in `ask_api.tf` replaces it.
 # Operations:   CloudWatch log group, least-privilege task roles, a monthly cost budget alarm
 #
 # Deliberately left out (a demo is not production): a custom domain and ACM certificate (so the load
@@ -135,6 +137,8 @@ resource "aws_ecr_repository" "api" {
 }
 
 resource "aws_cloudwatch_log_group" "api" {
+  count = var.enable_container_api ? 1 : 0
+
   name              = "/ecs/${var.name_prefix}-api"
   retention_in_days = 30
 }
@@ -153,21 +157,29 @@ data "aws_iam_policy_document" "ecs_tasks_assume" {
 # Pulls the image and writes logs. The container itself needs no AWS permission (it serves a
 # read-only snapshot), so the task role has none.
 resource "aws_iam_role" "task_execution" {
-  name               = "${var.name_prefix}-task-execution"
+  count = var.enable_container_api ? 1 : 0
+
+  name               = "${var.name_prefix}-app-task-execution"
   assume_role_policy = data.aws_iam_policy_document.ecs_tasks_assume.json
 }
 
 resource "aws_iam_role_policy_attachment" "task_execution" {
-  role       = aws_iam_role.task_execution.name
+  count = var.enable_container_api ? 1 : 0
+
+  role       = aws_iam_role.task_execution[0].name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
 }
 
 resource "aws_iam_role" "task" {
-  name               = "${var.name_prefix}-task"
+  count = var.enable_container_api ? 1 : 0
+
+  name               = "${var.name_prefix}-app-task"
   assume_role_policy = data.aws_iam_policy_document.ecs_tasks_assume.json
 }
 
 resource "aws_ecs_cluster" "main" {
+  count = var.enable_container_api ? 1 : 0
+
   name = var.name_prefix
 
   setting {
@@ -177,13 +189,15 @@ resource "aws_ecs_cluster" "main" {
 }
 
 resource "aws_ecs_task_definition" "api" {
+  count = var.enable_container_api ? 1 : 0
+
   family                   = "${var.name_prefix}-api"
   requires_compatibilities = ["FARGATE"]
   network_mode             = "awsvpc"
   cpu                      = 256
   memory                   = 512
-  execution_role_arn       = aws_iam_role.task_execution.arn
-  task_role_arn            = aws_iam_role.task.arn
+  execution_role_arn       = aws_iam_role.task_execution[0].arn
+  task_role_arn            = aws_iam_role.task[0].arn
 
   container_definitions = jsonencode([
     {
@@ -195,7 +209,7 @@ resource "aws_ecs_task_definition" "api" {
       logConfiguration = {
         logDriver = "awslogs"
         options = {
-          awslogs-group         = aws_cloudwatch_log_group.api.name
+          awslogs-group         = aws_cloudwatch_log_group.api[0].name
           awslogs-region        = var.region
           awslogs-stream-prefix = "api"
         }
@@ -205,6 +219,8 @@ resource "aws_ecs_task_definition" "api" {
 }
 
 resource "aws_security_group" "alb" {
+  count = var.enable_container_api ? 1 : 0
+
   name_prefix = "${var.name_prefix}-alb-"
   description = "Public HTTP to the load balancer"
   vpc_id      = data.aws_vpc.default.id
@@ -225,6 +241,8 @@ resource "aws_security_group" "alb" {
 }
 
 resource "aws_security_group" "service" {
+  count = var.enable_container_api ? 1 : 0
+
   name_prefix = "${var.name_prefix}-service-"
   description = "API tasks: port 8000 from the load balancer only"
   vpc_id      = data.aws_vpc.default.id
@@ -233,7 +251,7 @@ resource "aws_security_group" "service" {
     from_port       = 8000
     to_port         = 8000
     protocol        = "tcp"
-    security_groups = [aws_security_group.alb.id]
+    security_groups = [aws_security_group.alb[0].id]
   }
 
   egress {
@@ -245,13 +263,17 @@ resource "aws_security_group" "service" {
 }
 
 resource "aws_lb" "api" {
+  count = var.enable_container_api ? 1 : 0
+
   name               = "${var.name_prefix}-api"
   load_balancer_type = "application"
-  security_groups    = [aws_security_group.alb.id]
+  security_groups    = [aws_security_group.alb[0].id]
   subnets            = data.aws_subnets.default.ids
 }
 
 resource "aws_lb_target_group" "api" {
+  count = var.enable_container_api ? 1 : 0
+
   name        = "${var.name_prefix}-api"
   port        = 8000
   protocol    = "HTTP"
@@ -265,31 +287,35 @@ resource "aws_lb_target_group" "api" {
 }
 
 resource "aws_lb_listener" "http" {
-  load_balancer_arn = aws_lb.api.arn
+  count = var.enable_container_api ? 1 : 0
+
+  load_balancer_arn = aws_lb.api[0].arn
   port              = 80
   protocol          = "HTTP"
 
   default_action {
     type             = "forward"
-    target_group_arn = aws_lb_target_group.api.arn
+    target_group_arn = aws_lb_target_group.api[0].arn
   }
 }
 
 resource "aws_ecs_service" "api" {
+  count = var.enable_container_api ? 1 : 0
+
   name            = "${var.name_prefix}-api"
-  cluster         = aws_ecs_cluster.main.id
-  task_definition = aws_ecs_task_definition.api.arn
+  cluster         = aws_ecs_cluster.main[0].id
+  task_definition = aws_ecs_task_definition.api[0].arn
   desired_count   = var.api_desired_count
   launch_type     = "FARGATE"
 
   network_configuration {
     subnets          = data.aws_subnets.default.ids
-    security_groups  = [aws_security_group.service.id]
+    security_groups  = [aws_security_group.service[0].id]
     assign_public_ip = true
   }
 
   load_balancer {
-    target_group_arn = aws_lb_target_group.api.arn
+    target_group_arn = aws_lb_target_group.api[0].arn
     container_name   = "api"
     container_port   = 8000
   }

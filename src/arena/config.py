@@ -48,6 +48,8 @@ class Settings(BaseModel):
     llm_provider: str | None = None
     llm_model: str | None = None
     llm_base_url: str | None = None
+    #: Region of Amazon Bedrock (provider `bedrock`); credentials come from the AWS default chain.
+    aws_region: str = "us-east-2"
     llm_api_key: SecretStr | None = None
     llm_temperature: float = 0.0
     #: Anthropic `output_config.effort` (low|medium|high|xhigh|max); unset = provider default.

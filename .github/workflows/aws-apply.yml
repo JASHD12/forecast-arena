@@ -1,0 +1,65 @@
+name: aws-apply
+
+# T461: `terraform apply` of infra/aws, started by hand only (workflow_dispatch) and only for the
+# GitHub environment `aws`, whose deploy role trusts nothing else. Keyless (OIDC). The owner sets the
+# repository variables first (HUMAN_TODO H65 to H67); a hard US$10 monthly cap and its deny-all budget
+# action live in infra/aws/bootstrap. Every optional part is off unless an input switches it on.
+
+on:
+  workflow_dispatch:
+    inputs:
+      enable_ask_api:
+        description: "Create the opt-in Ask API (needs the owner's SPEC decision H68)"
+        type: boolean
+        default: false
+      enable_shadow:
+        description: "Create the shadow morning job (needs the shadow image to be pushed first)"
+        type: boolean
+        default: false
+      shadow_image:
+        description: "Shadow image URI (only with enable_shadow)"
+        type: string
+        default: ""
+
+permissions:
+  id-token: write   # OIDC token for the deploy role
+  contents: read
+
+concurrency:
+  group: aws-apply
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    if: ${{ vars.AWS_ROLE_DEPLOY != '' && vars.AWS_STATE_BUCKET != '' }}
+    runs-on: ubuntu-latest
+    environment: aws
+    timeout-minutes: 30
+    env:
+      TF_VAR_budget_email: ${{ vars.AWS_BUDGET_EMAIL }}
+      TF_VAR_enable_ask_api: ${{ inputs.enable_ask_api }}
+      TF_VAR_enable_shadow: ${{ inputs.enable_shadow }}
+      TF_VAR_shadow_image: ${{ inputs.shadow_image }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build the Ask API package
+        run: bash scripts/build_ask_api.sh build/ask_api.zip
+      - name: Hash of the package (a variable, so validate needs no file)
+        run: echo "TF_VAR_ask_api_hash=$(openssl dgst -sha256 -binary build/ask_api.zip | base64)" >> "$GITHUB_ENV"
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_DEPLOY }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-2' }}
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.17.2"
+      - name: Init, plan and apply
+        working-directory: infra/aws
+        run: |
+          set -o pipefail
+          terraform init -input=false -backend-config="bucket=${{ vars.AWS_STATE_BUCKET }}"
+          terraform plan -input=false -lock-timeout=60s -no-color -out=tfplan | tee plan.txt
+          terraform apply -input=false -lock-timeout=60s -no-color tfplan | tee apply.txt
+          { echo "## terraform apply"; echo '```'; tail -n 60 apply.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,93 @@
+name: ergo-eval
+
+# T464: the pre-registered Amazon Ergo replay (lab/prereg/ergo-r1.md) through Amazon Bedrock. Manual
+# only, keyless (OIDC, the Bedrock role of the GitHub environment `aws`), under a hard token cap that
+# keeps the run at or below US$5 (the lab limit is separate from the Anthropic one). Writes no ledger and
+# deploys nothing: the result is a workflow artifact the agent commits to evals/results/ (I4).
+
+on:
+  workflow_dispatch:
+    inputs:
+      golden:
+        description: "Frozen golden set (only batch days after the model's knowledge cutoff count, see the pre-registration)"
+        type: choice
+        options:
+          - power-2026-11a.jsonl
+          - replay-weather-attention-2026-11-25.jsonl
+        default: power-2026-11a.jsonl
+      variants:
+        description: "Comma-separated: llm_context, agent (the two pre-registered arms)"
+        default: "llm_context"
+      limit:
+        description: "Golden questions to sample (stratified, seeded)"
+        default: "24"
+      max_tokens:
+        description: "Hard token cap for this run (at US$3 per million output tokens, 1,500,000 is at most US$4.50)"
+        default: "200000"
+      model_id:
+        description: "Bedrock model or inference profile id"
+        default: "global.amazon.ergo-1.0"
+      effort:
+        description: "Reasoning effort (low, medium, high, xhigh, max)"
+        default: "low"
+
+permissions:
+  id-token: write   # OIDC token for the Bedrock role
+  contents: read
+
+jobs:
+  eval:
+    if: ${{ vars.AWS_ROLE_BEDROCK != '' }}
+    runs-on: ubuntu-latest
+    environment: aws
+    timeout-minutes: 90
+    env:
+      ARENA_CONTACT: ${{ vars.ARENA_CONTACT }}
+      ARENA_LLM_PROVIDER: bedrock
+      ARENA_LLM_MODEL: ${{ inputs.model_id }}
+      ARENA_LLM_EFFORT: ${{ inputs.effort }}
+      ARENA_LLM_MAX_OUTPUT_TOKENS: "1024"
+      ARENA_AWS_REGION: ${{ vars.AWS_REGION || 'us-east-2' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+      - name: Install pinned dependencies and boto3
+        run: |
+          make setup
+          .venv/bin/pip install -r requirements/cloud.txt
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_BEDROCK }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-2' }}
+      - name: Run the evaluation
+        env:
+          GOLDEN: ${{ inputs.golden }}
+          VARIANTS: ${{ inputs.variants }}
+          LIMIT: ${{ inputs.limit }}
+          MAX_TOKENS: ${{ inputs.max_tokens }}
+        run: |
+          set -o pipefail
+          if ! printf '%s' "$VARIANTS" | grep -Eq '^(llm_context|agent)(,(llm_context|agent))*$'; then
+            echo "refused: unknown variant in '$VARIANTS'" >&2; exit 2
+          fi
+          variants=""
+          for v in $(printf '%s' "$VARIANTS" | tr ',' ' '); do variants="$variants --variant $v"; done
+          .venv/bin/arena eval run --golden "evals/golden/$GOLDEN" \
+            --limit "$LIMIT" --max-tokens "$MAX_TOKENS" $variants | tee eval.log
+          { echo "## Amazon Ergo evaluation (not the live record)"; echo '```'; cat eval.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Print the result (the log is how the agent reads it back)
+        run: |
+          echo "::group::result json"
+          cat evals/results/*.json
+          echo "::endgroup::"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ergo-eval-result
+          path: evals/results/*.json
+          retention-days: 30

@@ -292,12 +292,12 @@ jobs:
         run: |
           make setup
           .venv/bin/pip install -r requirements/cloud.txt pytest
-      - name: S3 upload tests
+      - name: S3 upload, Bedrock adapter and Ask API tests (T463, T467)
         env:
           AWS_ACCESS_KEY_ID: test
           AWS_SECRET_ACCESS_KEY: test
           PYTHONPATH: tests/unit
-        run: .venv/bin/python -m pytest tests/unit/test_cloud_s3.py -q
+        run: .venv/bin/python -m pytest tests/unit/test_cloud_s3.py tests/unit/test_bedrock_converse.py tests/unit/test_ask_api.py -q
 
   terraform:
     # T292: the AWS infrastructure as code is formatted and valid (nothing is applied: no account).
@@ -311,6 +311,10 @@ jobs:
           $T fmt -check -recursive -diff
           $T init -backend=false -input=false
           $T validate
+          # T460: the one-time bootstrap stack (OIDC roles, state bucket, cost cap) is validated the same way
+          TB="docker run --rm -v $PWD/infra/aws/bootstrap:/w -w /w hashicorp/terraform:1.17.2"
+          $TB init -backend=false -input=false
+          $TB validate
 
   audit:
     # Vulnerability report for the pinned dependencies. Non-blocking: findings appear in

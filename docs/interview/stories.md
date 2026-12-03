@@ -8,8 +8,8 @@ generated [numbers.md](numbers.md), which holds every figure quoted here. Each e
 **Situation.** The project asks when an LLM agent beats a classical model. I expected the agent to win somewhere numeric. **Task.** Find out
 where, before the record could flatter me. **Action.** I pre-registered the comparison, scored every topic separately with day-block
 intervals, and read the weather code to see why. The ML model turns the DWD forecast into a probability with a fixed error model; the language
-models only get the same forecast as numbers and are told to start from the base rate. **Result.** On weather the ML model scores 0.0829
-against 0.1283 for the AI agent and 0.1807 for the AI with data; on Wikipedia attention the agent is level with it (0.0785 against 0.0884). It is
+models only get the same forecast as numbers and are told to start from the base rate. **Result.** On weather the ML model scores 0.0662
+against 0.1229 for the AI agent and 0.1463 for the AI with data; on Wikipedia attention the agent is ahead of it (0.1041 against 0.1459, intervals overlapping). It is
 too early to call, and I said so on the page. **Differently.** I would have given the agent an error-model tool from day one, and I would fit the
 weather error model on stored forecast errors instead of fixed spreads (that is the next planned task, gated on 60 days of data).
 

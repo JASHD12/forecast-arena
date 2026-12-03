@@ -247,7 +247,7 @@ def test_version_names_every_member_the_protocol_the_sdk_and_the_skill_fingerpri
     v = _agent(Script()).version()
     for part in (
         "committee-r3",
-        "quant-r2,hist-r1,scout-r2,skeptic-r3",
+        "quant-r2,hist-r1,scout-r2,skeptic-r4",
         "a2a-1.0",
         "sdk-1.3.1",
         "guards-r1",
@@ -293,7 +293,8 @@ def test_r2_reads_the_object_inside_a_fence_or_sentence_but_not_a_cut_off_reply(
 
 
 def test_r2_gives_the_model_members_the_full_output_budget() -> None:
-    assert committee_members.SCOUT_MAX_TOKENS == committee_members.SKEPTIC_MAX_TOKENS == 1024
+    assert committee_members.SCOUT_MAX_TOKENS == 1024
+    assert committee_members.SKEPTIC_MAX_TOKENS == 2048  # r4 (T429): r3 was cut off at 1,024
     seen: list[int] = []
 
     class Spy(FakeLLM):
@@ -311,7 +312,7 @@ def test_r2_gives_the_model_members_the_full_output_budget() -> None:
         ),
     ).forecast(_q(), CTX, ASOF)
     assert isinstance(out, Forecast)
-    assert seen.count(1024) >= 2  # the scout and the skeptic
+    assert seen.count(1024) >= 1 and seen.count(2048) >= 1  # the scout and the skeptic (r4)
 
 
 class _Recording(Script):

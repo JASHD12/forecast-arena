@@ -1704,3 +1704,24 @@ and evidence requirements. Do not backfill historical ML forecasts.
 - Reading: at one request at a time vLLM was about as fast as llama.cpp (0.0385 against 0.0353 requests per second); the gain comes from batching concurrent requests, which the live job does not do (one question at a time per forecaster). Latency per request rises with concurrency (median 41 s at 16 against 27 s at one).
 - Decision: nothing changes live (I8): `llm_local` and `llm_local_ft` stay on llama.cpp. A serving change would need a design where several questions are answered at once, a new pre-registration and the owner's OK.
 
+## 2026-12-03 · T429 · Committee skeptic cut off at its output limit: `skeptic-r4` (owner decision)
+
+- Date: 2026-12-03. Cause, from the stored traces of 2026-12-01 to 2026-12-03: on the 18 questions that ended as an `error` skip ("skeptic failed: no JSON object in the reply", 16 of 18; the other two an invalid or incomplete object), both the skeptic's first call and its repair stopped with `max_tokens` at the 1,024-token output limit, so the JSON object was cut off. The prompt (`committee_skeptic_v2`) and the parser (`extract_object`, `parse_critique`) behave as designed. The failures were recorded as skips, never guessed (I6).
+- Decision (owner chose to apply it): `SKEPTIC_MAX_TOKENS` 1,024 to 2,048 and the skeptic revision `skeptic-r3` to `skeptic-r4`, so the committee's version string changes visibly (I8: a new frozen version; no prompt, threshold or outcome-based change). The committee stays experimental, outside the headline board and the ensemble. Effect: the next morning run from `main`; the 4 Dec ledger is read afterwards for `error` skips.
+- Cost: the skeptic is one call per question; the larger limit only matters on replies that would have been cut off.
+
+## 2026-12-03 · T222b · SMARD publishes the next day's generation forecasts after the lock, every day: the renewables idea is closed
+
+- Date: 2026-12-03. Read the `arena data smard-forecasts` probe lines of the morning and evening runs from 2026-11-21 to 2026-12-03 (132 observations over wind onshore, wind offshore and solar).
+- Result: every forecast chunk was created at about 17:06 UTC (all 132). In the 81 morning checks (before the 09:30 UTC lock) tomorrow was covered 0 times; in the 51 evening checks it was covered 45 times. So the forecast for day D+1 appears at about 17:06 UTC on day D, after the lock of the batch that asks about D+1.
+- Decision, as the task says: D+1 renewable forecasts are not available at forecast time (I3), so a feature built from them would either leak or be empty. The idea of renewables forecasts as ML features for next-day questions is closed; a vintage archive is not designed. Reopen only if SMARD changes its publication time (the probe keeps running).
+
+## 2026-12-03 · T301b · Stacking on the live record (lab result, free)
+
+- Date: 2026-12-03. `arena lab stacking` on the ledger of 2026-12-03: 472 questions answered by every peer, walk-forward with a two-day outcome lag. The pandas and scikit-learn Pipeline stacker had Brier 0.1502 against 0.1826 for the equal-weight mean (difference -0.0324 [-0.0490, -0.0192], interval below zero) and 0.1520 for `ml` (difference -0.0018 [-0.0087, +0.0047], interval includes zero). Card `docs/lab/stacking.md`, result `evals/results/lab-stacking.json`.
+- Reading: learning weights beats averaging the forecasters, and matches `ml`, not more; a mechanism check of the DataFrame stack, not a proposal for a new forecaster. Nothing launches (I8).
+
+## 2026-12-03 · T093 · The ensemble registers itself on Monday 2026-12-07, not before
+
+- Date: 2026-12-03. The ensemble needs 300 resolved common-set forecasts (75 questions answered by all four members) among the batch days up to 2 days before the ISO week's Monday and from the official start on. For the week of 2026-11-30 that cutoff was 2026-11-28 with 36 official questions (below 75), so it was correctly not registered; for the week of 2026-12-07 the cutoff is 2026-12-05 and the official record already has 114 common questions (standings snapshot of 2026-12-03), so it registers with the batch of Monday 2026-12-07. No action is needed beyond reading that batch; T093 waits until then.
+

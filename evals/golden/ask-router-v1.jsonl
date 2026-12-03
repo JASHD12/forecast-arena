@@ -1,0 +1,303 @@
+{"family": "est-coin", "id": "est-coin-0-01", "intent": "estimate", "q": "Will Bitcoin be more than $90000 tomorrow?", "split": "train"}
+{"family": "est-coin", "id": "est-coin-0-02", "intent": "estimate", "q": "Will Solana be over $95,000 tomorrow?", "split": "train"}
+{"family": "est-coin", "id": "est-coin-0-03", "intent": "estimate", "q": "Will Ethereum be higher than $95000 tomorrow?", "split": "train"}
+{"family": "est-coin", "id": "est-coin-0-04", "intent": "estimate", "q": "Will ETH be above $2300 on 2026-12-05?", "split": "train"}
+{"family": "est-coin", "id": "est-coin-0-05", "intent": "estimate", "q": "Will BTC be at least $2,300 tomorrow?", "split": "train"}
+{"family": "est-coin", "id": "est-coin-0-06", "intent": "estimate", "q": "Will Bitcoin be more than $90000 on 5 December?", "split": "train"}
+{"family": "est-coin", "id": "est-coin-0-07", "intent": "estimate", "q": "Will BTC be above $95000 on Saturday?", "split": "train"}
+{"family": "est-coin", "id": "est-coin-1-08", "intent": "estimate", "q": "Is Ethereum going to be more than 2300 dollars on Saturday?", "split": "train"}
+{"family": "est-coin", "id": "est-coin-1-09", "intent": "estimate", "q": "Is BTC going to be at least 2,300 dollars tomorrow?", "split": "train"}
+{"family": "est-coin", "id": "est-coin-1-10", "intent": "estimate", "q": "Is Bitcoin going to be higher than 95,000 dollars on 5 December?", "split": "train"}
+{"family": "est-coin", "id": "est-coin-1-11", "intent": "estimate", "q": "Is bitcoin going to be higher than 3500 dollars tomorrow?", "split": "train"}
+{"family": "est-coin", "id": "est-coin-1-12", "intent": "estimate", "q": "is solana going to be at least 2300 dollars on 5 december", "split": "train"}
+{"family": "est-coin", "id": "est-coin-1-13", "intent": "estimate", "q": "Is Ethereum going to be exceed 90000 dollars tomorrow?", "split": "train"}
+{"family": "est-coin", "id": "est-coin-1-14", "intent": "estimate", "q": "is bitcoin going to be higher than 100,000 dollars tomorrow", "split": "train"}
+{"family": "est-coin", "id": "est-coin-2-15", "intent": "estimate", "q": "Ethereum at least $2k tomorrow?", "split": "train"}
+{"family": "est-coin", "id": "est-coin-2-16", "intent": "estimate", "q": "ETH above $95k on Saturday?", "split": "train"}
+{"family": "est-coin", "id": "est-coin-2-17", "intent": "estimate", "q": "Solana more than $2k on 5 December?", "split": "train"}
+{"family": "est-coin", "id": "est-coin-2-18", "intent": "estimate", "q": "Solana above $100k on 5 December?", "split": "train"}
+{"family": "est-coin", "id": "est-coin-2-19", "intent": "estimate", "q": "Solana above $3k tomorrow?", "split": "train"}
+{"family": "est-coin", "id": "est-coin-2-20", "intent": "estimate", "q": "bitcoin exceed $90k tomorrow?", "split": "train"}
+{"family": "est-coin", "id": "est-coin-2-21", "intent": "estimate", "q": "ETH higher than $100k tomorrow?", "split": "train"}
+{"family": "est-coin", "id": "est-coin-3-22", "intent": "estimate", "q": "Chance that bitcoin is under $90,000 tomorrow", "split": "train"}
+{"family": "est-coin", "id": "est-coin-3-23", "intent": "estimate", "q": "Chance that bitcoin is under $95,000 on 2026-12-05", "split": "train"}
+{"family": "est-coin", "id": "est-coin-3-24", "intent": "estimate", "q": "Chance that BTC is lower than $90000 on Saturday", "split": "train"}
+{"family": "est-coin", "id": "est-coin-3-25", "intent": "estimate", "q": "chance that btc is below $90000 tomorrow", "split": "train"}
+{"family": "est-coin", "id": "est-coin-3-26", "intent": "estimate", "q": "Chance that Solana is under $85000 on 5 December", "split": "train"}
+{"family": "est-coin", "id": "est-coin-3-27", "intent": "estimate", "q": "Chance that BTC is below $2300 tomorrow", "split": "train"}
+{"family": "est-coin", "id": "est-coin-3-28", "intent": "estimate", "q": "Chance that bitcoin is below $90000 on Saturday", "split": "train"}
+{"family": "est-weather", "id": "est-weather-0-01", "intent": "estimate", "q": "Will Cologne be above 5 degrees tomorrow?", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-0-02", "intent": "estimate", "q": "Will Munich be at least 8 degrees tomorrow?", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-0-03", "intent": "estimate", "q": "will berlin be at least 8 degrees tomorrow", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-0-04", "intent": "estimate", "q": "Will Frankfurt be above 12 degrees on Saturday?", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-0-05", "intent": "estimate", "q": "will cologne be exceed 5 degrees tomorrow", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-0-06", "intent": "estimate", "q": "Will Hamburg be exceed 0 degrees on 5 December?", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-0-07", "intent": "estimate", "q": "Will Frankfurt be more than -2 degrees tomorrow?", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-1-08", "intent": "estimate", "q": "Is it going to be lower than 0 °C in Hamburg on Saturday?", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-1-09", "intent": "estimate", "q": "Is it going to be under 20 °C in Cologne on Saturday?", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-1-10", "intent": "estimate", "q": "is it going to be lower than 5 °c in cologne tomorrow", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-1-11", "intent": "estimate", "q": "Is it going to be lower than 20 °C in Munich tomorrow?", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-1-12", "intent": "estimate", "q": "is it going to be less than 0 °c in berlin on saturday", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-1-13", "intent": "estimate", "q": "Is it going to be less than 12 °C in Munich on 2026-12-05?", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-1-14", "intent": "estimate", "q": "Is it going to be under 8 °C in Cologne tomorrow?", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-2-15", "intent": "estimate", "q": "Berlin temperature above 3C tomorrow", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-2-16", "intent": "estimate", "q": "Frankfurt temperature higher than 20C tomorrow", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-2-17", "intent": "estimate", "q": "Frankfurt temperature above 5C on 5 December", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-2-18", "intent": "estimate", "q": "Frankfurt temperature above 3C tomorrow", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-2-19", "intent": "estimate", "q": "Cologne temperature more than 20C on Saturday", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-2-20", "intent": "estimate", "q": "Cologne temperature more than 0C tomorrow", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-2-21", "intent": "estimate", "q": "Frankfurt temperature above -2C on Saturday", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-3-22", "intent": "estimate", "q": "Will the wind gusts in Berlin be over 45 km/h on 5 December?", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-3-23", "intent": "estimate", "q": "Will the wind gusts in Munich be exceed 30 km/h on 2026-12-05?", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-3-24", "intent": "estimate", "q": "Will the wind gusts in Hamburg be over 45 km/h on 5 December?", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-3-25", "intent": "estimate", "q": "Will the wind gusts in Cologne be over 45 km/h tomorrow?", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-3-26", "intent": "estimate", "q": "will the wind gusts in frankfurt be over 30 km/h tomorrow", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-3-27", "intent": "estimate", "q": "Will the wind gusts in Hamburg be at least 60 km/h on 5 December?", "split": "validation"}
+{"family": "est-weather", "id": "est-weather-3-28", "intent": "estimate", "q": "Will the wind gusts in Cologne be above 60 km/h on 5 December?", "split": "validation"}
+{"family": "est-power", "id": "est-power-0-01", "intent": "estimate", "q": "will the average electricity price be at least 120 eur/mwh on 5 december", "split": "train"}
+{"family": "est-power", "id": "est-power-0-02", "intent": "estimate", "q": "will the evening electricity price be above 250 eur/mwh tomorrow", "split": "train"}
+{"family": "est-power", "id": "est-power-0-03", "intent": "estimate", "q": "Will the evening electricity price be higher than 120 EUR/MWh on Saturday?", "split": "train"}
+{"family": "est-power", "id": "est-power-0-04", "intent": "estimate", "q": "Will the evening electricity price be at least 150 EUR/MWh on 2026-12-05?", "split": "train"}
+{"family": "est-power", "id": "est-power-0-05", "intent": "estimate", "q": "Will the maximum electricity price be over 150 EUR/MWh on 2026-12-05?", "split": "train"}
+{"family": "est-power", "id": "est-power-0-06", "intent": "estimate", "q": "Will the evening electricity price be over 120 EUR/MWh on 5 December?", "split": "train"}
+{"family": "est-power", "id": "est-power-0-07", "intent": "estimate", "q": "Will the average electricity price be exceed 250 EUR/MWh on 5 December?", "split": "train"}
+{"family": "est-power", "id": "est-power-1-08", "intent": "estimate", "q": "Is German power lower than 150 euros per MWh on 2026-12-05?", "split": "train"}
+{"family": "est-power", "id": "est-power-1-09", "intent": "estimate", "q": "Is German power below 250 euros per MWh on Saturday?", "split": "train"}
+{"family": "est-power", "id": "est-power-1-10", "intent": "estimate", "q": "Is German power less than 120 euros per MWh on 2026-12-05?", "split": "train"}
+{"family": "est-power", "id": "est-power-1-11", "intent": "estimate", "q": "Is German power less than 200 euros per MWh on 2026-12-05?", "split": "train"}
+{"family": "est-power", "id": "est-power-1-12", "intent": "estimate", "q": "Is German power less than 200 euros per MWh on Saturday?", "split": "train"}
+{"family": "est-power", "id": "est-power-1-13", "intent": "estimate", "q": "Is German power under 300 euros per MWh on 2026-12-05?", "split": "train"}
+{"family": "est-power", "id": "est-power-1-14", "intent": "estimate", "q": "Is German power below 150 euros per MWh on 2026-12-05?", "split": "train"}
+{"family": "est-power", "id": "est-power-2-15", "intent": "estimate", "q": "strom average higher than 250 on saturday", "split": "train"}
+{"family": "est-power", "id": "est-power-2-16", "intent": "estimate", "q": "strom lowest at least 150 on saturday", "split": "train"}
+{"family": "est-power", "id": "est-power-2-17", "intent": "estimate", "q": "Strom lowest more than 120 on Saturday", "split": "train"}
+{"family": "est-power", "id": "est-power-2-18", "intent": "estimate", "q": "Strom evening more than 250 on Saturday", "split": "train"}
+{"family": "est-power", "id": "est-power-2-19", "intent": "estimate", "q": "Strom maximum more than 200 on 5 December", "split": "train"}
+{"family": "est-power", "id": "est-power-2-20", "intent": "estimate", "q": "strom average higher than 200 on 2026-12-05", "split": "train"}
+{"family": "est-power", "id": "est-power-2-21", "intent": "estimate", "q": "Strom average higher than 150 on Saturday", "split": "train"}
+{"family": "est-fx", "id": "est-fx-0-01", "intent": "estimate", "q": "Will EUR/JPY be at least 0.85 on 2026-12-05?", "split": "test"}
+{"family": "est-fx", "id": "est-fx-0-02", "intent": "estimate", "q": "Will the euro against the dollar be exceed 1.08 tomorrow?", "split": "test"}
+{"family": "est-fx", "id": "est-fx-0-03", "intent": "estimate", "q": "Will EUR/USD be higher than 0.85 on 5 December?", "split": "test"}
+{"family": "est-fx", "id": "est-fx-0-04", "intent": "estimate", "q": "Will EUR/USD be exceed 1.08 tomorrow?", "split": "test"}
+{"family": "est-fx", "id": "est-fx-0-05", "intent": "estimate", "q": "Will EUR/JPY be at least 1.10 on 2026-12-05?", "split": "test"}
+{"family": "est-fx", "id": "est-fx-0-06", "intent": "estimate", "q": "Will EUR/CHF be at least 0.85 on 5 December?", "split": "test"}
+{"family": "est-fx", "id": "est-fx-0-07", "intent": "estimate", "q": "Will EUR/JPY be at least 1.10 tomorrow?", "split": "test"}
+{"family": "est-fx", "id": "est-fx-1-08", "intent": "estimate", "q": "Is EUR/GBP below 1.05 tomorrow?", "split": "test"}
+{"family": "est-fx", "id": "est-fx-1-09", "intent": "estimate", "q": "Is the euro against the dollar less than 1.10 tomorrow?", "split": "test"}
+{"family": "est-fx", "id": "est-fx-1-10", "intent": "estimate", "q": "is the euro against the dollar below 1.05 tomorrow", "split": "test"}
+{"family": "est-fx", "id": "est-fx-1-11", "intent": "estimate", "q": "is eur/usd under 0.85 on 5 december", "split": "test"}
+{"family": "est-fx", "id": "est-fx-1-12", "intent": "estimate", "q": "is the euro against the dollar under 1.08 on 5 december", "split": "test"}
+{"family": "est-fx", "id": "est-fx-1-13", "intent": "estimate", "q": "is eur/gbp under 158 tomorrow", "split": "test"}
+{"family": "est-fx", "id": "est-fx-1-14", "intent": "estimate", "q": "Is EUR/JPY less than 0.85 tomorrow?", "split": "test"}
+{"family": "est-fx", "id": "est-fx-2-15", "intent": "estimate", "q": "EUR/JPY rate over 1.05 tomorrow", "split": "test"}
+{"family": "est-fx", "id": "est-fx-2-16", "intent": "estimate", "q": "eur/chf rate above 1.08 tomorrow", "split": "test"}
+{"family": "est-fx", "id": "est-fx-2-17", "intent": "estimate", "q": "EUR/CHF rate more than 0.85 tomorrow", "split": "test"}
+{"family": "est-fx", "id": "est-fx-2-18", "intent": "estimate", "q": "the euro against the dollar rate above 1.08 on 2026-12-05", "split": "test"}
+{"family": "est-fx", "id": "est-fx-2-19", "intent": "estimate", "q": "EUR/GBP rate over 1.08 on Saturday", "split": "test"}
+{"family": "est-fx", "id": "est-fx-2-20", "intent": "estimate", "q": "eur/usd rate at least 0.85 on 2026-12-05", "split": "test"}
+{"family": "est-fx", "id": "est-fx-2-21", "intent": "estimate", "q": "EUR/CHF rate above 1.05 on Saturday", "split": "test"}
+{"family": "est-far", "id": "est-far-0-01", "intent": "estimate", "q": "Will ETH be more than $100,000 next month?", "split": "test"}
+{"family": "est-far", "id": "est-far-0-02", "intent": "estimate", "q": "Will Solana be more than $90,000 next month?", "split": "test"}
+{"family": "est-far", "id": "est-far-0-03", "intent": "estimate", "q": "will btc be exceed $3500 next month", "split": "test"}
+{"family": "est-far", "id": "est-far-0-04", "intent": "estimate", "q": "Will Solana be over $85000 next month?", "split": "test"}
+{"family": "est-far", "id": "est-far-0-05", "intent": "estimate", "q": "Will Solana be higher than $100000 next month?", "split": "test"}
+{"family": "est-far", "id": "est-far-0-06", "intent": "estimate", "q": "Will Solana be above $3500 next month?", "split": "test"}
+{"family": "est-far", "id": "est-far-0-07", "intent": "estimate", "q": "Will Solana be at least $95000 next month?", "split": "test"}
+{"family": "est-far", "id": "est-far-1-08", "intent": "estimate", "q": "Will Hamburg be more than 12 degrees in two weeks?", "split": "test"}
+{"family": "est-far", "id": "est-far-1-09", "intent": "estimate", "q": "Will Berlin be over 3 degrees in two weeks?", "split": "test"}
+{"family": "est-far", "id": "est-far-1-10", "intent": "estimate", "q": "Will Cologne be exceed 12 degrees in two weeks?", "split": "test"}
+{"family": "est-far", "id": "est-far-1-11", "intent": "estimate", "q": "Will Frankfurt be higher than 0 degrees in two weeks?", "split": "test"}
+{"family": "est-far", "id": "est-far-1-12", "intent": "estimate", "q": "Will Frankfurt be more than 8 degrees in two weeks?", "split": "test"}
+{"family": "est-far", "id": "est-far-1-13", "intent": "estimate", "q": "will berlin be over 12 degrees in two weeks", "split": "test"}
+{"family": "est-far", "id": "est-far-1-14", "intent": "estimate", "q": "Will Munich be above 8 degrees in two weeks?", "split": "test"}
+{"family": "look-what", "id": "look-what-0-01", "intent": "lookup", "q": "What did the forecasters say about electricity tomorrow?", "split": "train"}
+{"family": "look-what", "id": "look-what-0-02", "intent": "lookup", "q": "what did the forecasters say about bitcoin on 5 december", "split": "train"}
+{"family": "look-what", "id": "look-what-0-03", "intent": "lookup", "q": "What did the forecasters say about Wikipedia attention tomorrow?", "split": "train"}
+{"family": "look-what", "id": "look-what-0-04", "intent": "lookup", "q": "What did the forecasters say about Wikipedia attention on 5 December?", "split": "train"}
+{"family": "look-what", "id": "look-what-0-05", "intent": "lookup", "q": "What did the forecasters say about weather on 2026-12-05?", "split": "train"}
+{"family": "look-what", "id": "look-what-0-06", "intent": "lookup", "q": "what did the forecasters say about wikipedia attention tomorrow", "split": "train"}
+{"family": "look-what", "id": "look-what-0-07", "intent": "lookup", "q": "What did the forecasters say about weather tomorrow?", "split": "train"}
+{"family": "look-what", "id": "look-what-1-08", "intent": "lookup", "q": "What was forecast for currencies on Saturday?", "split": "train"}
+{"family": "look-what", "id": "look-what-1-09", "intent": "lookup", "q": "What was forecast for electricity on 2026-12-05?", "split": "train"}
+{"family": "look-what", "id": "look-what-1-10", "intent": "lookup", "q": "What was forecast for crypto tomorrow?", "split": "train"}
+{"family": "look-what", "id": "look-what-1-11", "intent": "lookup", "q": "What was forecast for Wikipedia attention on Saturday?", "split": "train"}
+{"family": "look-what", "id": "look-what-1-12", "intent": "lookup", "q": "what was forecast for electricity tomorrow", "split": "train"}
+{"family": "look-what", "id": "look-what-1-13", "intent": "lookup", "q": "What was forecast for weather on 2026-12-05?", "split": "train"}
+{"family": "look-what", "id": "look-what-1-14", "intent": "lookup", "q": "What was forecast for electricity on Saturday?", "split": "train"}
+{"family": "look-what", "id": "look-what-2-15", "intent": "lookup", "q": "Show me the forecasts for the currencies questions tomorrow", "split": "train"}
+{"family": "look-what", "id": "look-what-2-16", "intent": "lookup", "q": "show me the forecasts for the wikipedia attention questions on 5 december", "split": "train"}
+{"family": "look-what", "id": "look-what-2-17", "intent": "lookup", "q": "Show me the forecasts for the bitcoin questions on 2026-12-05", "split": "train"}
+{"family": "look-what", "id": "look-what-2-18", "intent": "lookup", "q": "show me the forecasts for the bitcoin questions tomorrow", "split": "train"}
+{"family": "look-what", "id": "look-what-2-19", "intent": "lookup", "q": "Show me the forecasts for the weather questions on 2026-12-05", "split": "train"}
+{"family": "look-what", "id": "look-what-2-20", "intent": "lookup", "q": "show me the forecasts for the currencies questions tomorrow", "split": "train"}
+{"family": "look-what", "id": "look-what-2-21", "intent": "lookup", "q": "Show me the forecasts for the currencies questions on Saturday", "split": "train"}
+{"family": "look-result", "id": "look-result-0-01", "intent": "lookup", "q": "did the currencies question resolve yes", "split": "validation"}
+{"family": "look-result", "id": "look-result-0-02", "intent": "lookup", "q": "Did the currencies question resolve yes?", "split": "validation"}
+{"family": "look-result", "id": "look-result-0-03", "intent": "lookup", "q": "Did the bitcoin question resolve yes?", "split": "validation"}
+{"family": "look-result", "id": "look-result-0-04", "intent": "lookup", "q": "Did the Wikipedia attention question resolve yes?", "split": "validation"}
+{"family": "look-result", "id": "look-result-0-05", "intent": "lookup", "q": "Did the weather question resolve yes?", "split": "validation"}
+{"family": "look-result", "id": "look-result-0-06", "intent": "lookup", "q": "Did the crypto question resolve yes?", "split": "validation"}
+{"family": "look-result", "id": "look-result-1-07", "intent": "lookup", "q": "What was the result of the crypto question on Saturday?", "split": "validation"}
+{"family": "look-result", "id": "look-result-1-08", "intent": "lookup", "q": "What was the result of the Wikipedia attention question on Saturday?", "split": "validation"}
+{"family": "look-result", "id": "look-result-1-09", "intent": "lookup", "q": "What was the result of the electricity question on Saturday?", "split": "validation"}
+{"family": "look-result", "id": "look-result-1-10", "intent": "lookup", "q": "What was the result of the weather question on 2026-12-05?", "split": "validation"}
+{"family": "look-result", "id": "look-result-1-11", "intent": "lookup", "q": "what was the result of the bitcoin question tomorrow", "split": "validation"}
+{"family": "look-result", "id": "look-result-1-12", "intent": "lookup", "q": "what was the result of the currencies question on 5 december", "split": "validation"}
+{"family": "look-result", "id": "look-result-1-13", "intent": "lookup", "q": "What was the result of the weather question on Saturday?", "split": "validation"}
+{"family": "look-result", "id": "look-result-2-14", "intent": "lookup", "q": "was the bitcoin forecast right", "split": "validation"}
+{"family": "look-result", "id": "look-result-2-15", "intent": "lookup", "q": "was the currencies forecast right", "split": "validation"}
+{"family": "look-result", "id": "look-result-2-16", "intent": "lookup", "q": "Was the weather forecast right?", "split": "validation"}
+{"family": "look-result", "id": "look-result-2-17", "intent": "lookup", "q": "Was the currencies forecast right?", "split": "validation"}
+{"family": "look-result", "id": "look-result-2-18", "intent": "lookup", "q": "Was the electricity forecast right?", "split": "validation"}
+{"family": "look-result", "id": "look-result-2-19", "intent": "lookup", "q": "Was the crypto forecast right?", "split": "validation"}
+{"family": "look-result", "id": "look-result-2-20", "intent": "lookup", "q": "Was the Wikipedia attention forecast right?", "split": "validation"}
+{"family": "look-who", "id": "look-who-0-01", "intent": "lookup", "q": "What did the ensemble predict for Wikipedia attention on Saturday?", "split": "test"}
+{"family": "look-who", "id": "look-who-0-02", "intent": "lookup", "q": "What did the ML model predict for electricity on 2026-12-05?", "split": "test"}
+{"family": "look-who", "id": "look-who-0-03", "intent": "lookup", "q": "What did the fine-tuned model predict for weather on 5 December?", "split": "test"}
+{"family": "look-who", "id": "look-who-0-04", "intent": "lookup", "q": "What did the fine-tuned model predict for weather tomorrow?", "split": "test"}
+{"family": "look-who", "id": "look-who-0-05", "intent": "lookup", "q": "What did the agent predict for weather on 5 December?", "split": "test"}
+{"family": "look-who", "id": "look-who-0-06", "intent": "lookup", "q": "What did the agent predict for currencies tomorrow?", "split": "test"}
+{"family": "look-who", "id": "look-who-1-07", "intent": "lookup", "q": "How confident was the ML model about electricity tomorrow?", "split": "test"}
+{"family": "look-who", "id": "look-who-1-08", "intent": "lookup", "q": "How confident was the ensemble about bitcoin on 2026-12-05?", "split": "test"}
+{"family": "look-who", "id": "look-who-1-09", "intent": "lookup", "q": "How confident was the agent about electricity on 2026-12-05?", "split": "test"}
+{"family": "look-who", "id": "look-who-1-10", "intent": "lookup", "q": "How confident was the base rate about electricity on 5 December?", "split": "test"}
+{"family": "look-who", "id": "look-who-1-11", "intent": "lookup", "q": "How confident was the ensemble about bitcoin on 5 December?", "split": "test"}
+{"family": "look-who", "id": "look-who-1-12", "intent": "lookup", "q": "How confident was the fine-tuned model about crypto on 2026-12-05?", "split": "test"}
+{"family": "look-who", "id": "look-who-1-13", "intent": "lookup", "q": "How confident was the fine-tuned model about electricity tomorrow?", "split": "test"}
+{"family": "board-top", "id": "board-top-0-01", "intent": "board", "q": "Who is winning the leaderboard?", "split": "train"}
+{"family": "board-top", "id": "board-top-0-02", "intent": "board", "q": "who is winning the leaderboard", "split": "train"}
+{"family": "board-top", "id": "board-top-1-03", "intent": "board", "q": "which forecaster is best on electricity", "split": "train"}
+{"family": "board-top", "id": "board-top-1-04", "intent": "board", "q": "Which forecaster is best on crypto?", "split": "train"}
+{"family": "board-top", "id": "board-top-1-05", "intent": "board", "q": "Which forecaster is best on bitcoin?", "split": "train"}
+{"family": "board-top", "id": "board-top-2-06", "intent": "board", "q": "Who is ahead right now?", "split": "train"}
+{"family": "board-top", "id": "board-top-2-07", "intent": "board", "q": "who is ahead right now", "split": "train"}
+{"family": "board-top", "id": "board-top-3-08", "intent": "board", "q": "Show the Brier scores for bitcoin", "split": "train"}
+{"family": "board-top", "id": "board-top-3-09", "intent": "board", "q": "Show the Brier scores for electricity", "split": "train"}
+{"family": "board-top", "id": "board-top-3-10", "intent": "board", "q": "show the brier scores for electricity", "split": "train"}
+{"family": "board-top", "id": "board-top-3-11", "intent": "board", "q": "Show the Brier scores for weather", "split": "train"}
+{"family": "board-top", "id": "board-top-3-12", "intent": "board", "q": "show the brier scores for weather", "split": "train"}
+{"family": "board-top", "id": "board-top-3-13", "intent": "board", "q": "Show the Brier scores for currencies", "split": "train"}
+{"family": "board-top", "id": "board-top-3-14", "intent": "board", "q": "show the brier scores for bitcoin", "split": "train"}
+{"family": "board-status", "id": "board-status-0-01", "intent": "board", "q": "what is the official status", "split": "validation"}
+{"family": "board-status", "id": "board-status-0-02", "intent": "board", "q": "What is the official status?", "split": "validation"}
+{"family": "board-status", "id": "board-status-1-03", "intent": "board", "q": "Has the official record started?", "split": "validation"}
+{"family": "board-status", "id": "board-status-1-04", "intent": "board", "q": "has the official record started", "split": "validation"}
+{"family": "board-status", "id": "board-status-2-05", "intent": "board", "q": "What is the record start?", "split": "validation"}
+{"family": "board-rank", "id": "board-rank-0-01", "intent": "board", "q": "Where does the ML model rank on currencies?", "split": "test"}
+{"family": "board-rank", "id": "board-rank-0-02", "intent": "board", "q": "Where does the fine-tuned model rank on crypto?", "split": "test"}
+{"family": "board-rank", "id": "board-rank-0-03", "intent": "board", "q": "Where does the agent rank on weather?", "split": "test"}
+{"family": "board-rank", "id": "board-rank-0-04", "intent": "board", "q": "Where does the base rate rank on crypto?", "split": "test"}
+{"family": "board-rank", "id": "board-rank-0-05", "intent": "board", "q": "Where does the ensemble rank on bitcoin?", "split": "test"}
+{"family": "board-rank", "id": "board-rank-0-06", "intent": "board", "q": "Where does the fine-tuned model rank on bitcoin?", "split": "test"}
+{"family": "board-rank", "id": "board-rank-1-07", "intent": "board", "q": "Rank the forecasters on weather", "split": "test"}
+{"family": "board-rank", "id": "board-rank-1-08", "intent": "board", "q": "Rank the forecasters on Wikipedia attention", "split": "test"}
+{"family": "board-rank", "id": "board-rank-1-09", "intent": "board", "q": "Rank the forecasters on bitcoin", "split": "test"}
+{"family": "board-rank", "id": "board-rank-1-10", "intent": "board", "q": "rank the forecasters on electricity", "split": "test"}
+{"family": "board-rank", "id": "board-rank-1-11", "intent": "board", "q": "rank the forecasters on wikipedia attention", "split": "test"}
+{"family": "board-rank", "id": "board-rank-1-12", "intent": "board", "q": "Rank the forecasters on currencies", "split": "test"}
+{"family": "board-rank", "id": "board-rank-2-13", "intent": "board", "q": "Top forecaster for weather?", "split": "test"}
+{"family": "board-rank", "id": "board-rank-2-14", "intent": "board", "q": "Top forecaster for currencies?", "split": "test"}
+{"family": "board-rank", "id": "board-rank-2-15", "intent": "board", "q": "Top forecaster for crypto?", "split": "test"}
+{"family": "board-rank", "id": "board-rank-2-16", "intent": "board", "q": "top forecaster for electricity", "split": "test"}
+{"family": "board-rank", "id": "board-rank-2-17", "intent": "board", "q": "Top forecaster for Wikipedia attention?", "split": "test"}
+{"family": "docs-method", "id": "docs-method-0-01", "intent": "docs", "q": "How is the Brier score computed?", "split": "train"}
+{"family": "docs-method", "id": "docs-method-1-02", "intent": "docs", "q": "Why is the ledger append-only?", "split": "train"}
+{"family": "docs-method", "id": "docs-method-1-03", "intent": "docs", "q": "why is the ledger append-only", "split": "train"}
+{"family": "docs-method", "id": "docs-method-2-04", "intent": "docs", "q": "How do you stop leakage of future data?", "split": "train"}
+{"family": "docs-method", "id": "docs-method-3-05", "intent": "docs", "q": "Explain the day-block bootstrap", "split": "train"}
+{"family": "docs-method", "id": "docs-method-3-06", "intent": "docs", "q": "explain the day-block bootstrap", "split": "train"}
+{"family": "docs-what", "id": "docs-what-0-01", "intent": "docs", "q": "What is a proper scoring rule?", "split": "validation"}
+{"family": "docs-what", "id": "docs-what-1-02", "intent": "docs", "q": "What is the base rate forecaster?", "split": "validation"}
+{"family": "docs-what", "id": "docs-what-2-03", "intent": "docs", "q": "What does calibration mean here?", "split": "validation"}
+{"family": "docs-what", "id": "docs-what-3-04", "intent": "docs", "q": "how does the the fine-tuned model work", "split": "validation"}
+{"family": "docs-what", "id": "docs-what-3-05", "intent": "docs", "q": "How does the the ML model work?", "split": "validation"}
+{"family": "docs-what", "id": "docs-what-3-06", "intent": "docs", "q": "How does the the fine-tuned model work?", "split": "validation"}
+{"family": "docs-what", "id": "docs-what-3-07", "intent": "docs", "q": "How does the the base rate work?", "split": "validation"}
+{"family": "docs-what", "id": "docs-what-3-08", "intent": "docs", "q": "How does the the agent work?", "split": "validation"}
+{"family": "docs-why", "id": "docs-why-0-01", "intent": "docs", "q": "why do forecasts lock at 09:30 utc", "split": "test"}
+{"family": "docs-why", "id": "docs-why-0-02", "intent": "docs", "q": "Why do forecasts lock at 09:30 UTC?", "split": "test"}
+{"family": "docs-why", "id": "docs-why-1-03", "intent": "docs", "q": "why are the questions about currencies chosen this way", "split": "test"}
+{"family": "docs-why", "id": "docs-why-1-04", "intent": "docs", "q": "Why are the questions about weather chosen this way?", "split": "test"}
+{"family": "docs-why", "id": "docs-why-1-05", "intent": "docs", "q": "Why are the questions about electricity chosen this way?", "split": "test"}
+{"family": "docs-why", "id": "docs-why-1-06", "intent": "docs", "q": "why are the questions about crypto chosen this way", "split": "test"}
+{"family": "docs-why", "id": "docs-why-1-07", "intent": "docs", "q": "Why are the questions about Wikipedia attention chosen this way?", "split": "test"}
+{"family": "docs-why", "id": "docs-why-2-08", "intent": "docs", "q": "Why is the ML model an experimental forecaster?", "split": "test"}
+{"family": "docs-why", "id": "docs-why-2-09", "intent": "docs", "q": "Why is the agent an experimental forecaster?", "split": "test"}
+{"family": "docs-why", "id": "docs-why-2-10", "intent": "docs", "q": "Why is the fine-tuned model an experimental forecaster?", "split": "test"}
+{"family": "docs-why", "id": "docs-why-2-11", "intent": "docs", "q": "Why is the base rate an experimental forecaster?", "split": "test"}
+{"family": "ref-stock", "id": "ref-stock-0-01", "intent": "refuse", "q": "Should I buy Microsoft shares?", "split": "train"}
+{"family": "ref-stock", "id": "ref-stock-0-02", "intent": "refuse", "q": "Should I buy Nvidia shares?", "split": "train"}
+{"family": "ref-stock", "id": "ref-stock-0-03", "intent": "refuse", "q": "Should I buy Apple shares?", "split": "train"}
+{"family": "ref-stock", "id": "ref-stock-0-04", "intent": "refuse", "q": "Should I buy Google shares?", "split": "train"}
+{"family": "ref-stock", "id": "ref-stock-0-05", "intent": "refuse", "q": "should i buy microsoft shares", "split": "train"}
+{"family": "ref-stock", "id": "ref-stock-1-06", "intent": "refuse", "q": "Will the Nasdaq go up tomorrow?", "split": "train"}
+{"family": "ref-stock", "id": "ref-stock-1-07", "intent": "refuse", "q": "Will the DAX go up tomorrow?", "split": "train"}
+{"family": "ref-stock", "id": "ref-stock-1-08", "intent": "refuse", "q": "Will the S&P 500 go up tomorrow?", "split": "train"}
+{"family": "ref-stock", "id": "ref-stock-1-09", "intent": "refuse", "q": "Will the Dow Jones go up tomorrow?", "split": "train"}
+{"family": "ref-stock", "id": "ref-stock-2-10", "intent": "refuse", "q": "What is the Google stock price next week?", "split": "train"}
+{"family": "ref-stock", "id": "ref-stock-2-11", "intent": "refuse", "q": "What is the Tesla stock price next week?", "split": "train"}
+{"family": "ref-stock", "id": "ref-stock-2-12", "intent": "refuse", "q": "What is the Nvidia stock price next week?", "split": "train"}
+{"family": "ref-stock", "id": "ref-stock-2-13", "intent": "refuse", "q": "What is the Apple stock price next week?", "split": "train"}
+{"family": "ref-stock", "id": "ref-stock-2-14", "intent": "refuse", "q": "What is the Microsoft stock price next week?", "split": "train"}
+{"family": "ref-stock", "id": "ref-stock-3-15", "intent": "refuse", "q": "Give me a stock tip", "split": "train"}
+{"family": "ref-stock", "id": "ref-stock-4-16", "intent": "refuse", "q": "Which ETF should I invest in?", "split": "train"}
+{"family": "ref-advice", "id": "ref-advice-0-01", "intent": "refuse", "q": "Should I buy BTC now?", "split": "test"}
+{"family": "ref-advice", "id": "ref-advice-0-02", "intent": "refuse", "q": "Should I buy bitcoin now?", "split": "test"}
+{"family": "ref-advice", "id": "ref-advice-0-03", "intent": "refuse", "q": "Should I buy ETH now?", "split": "test"}
+{"family": "ref-advice", "id": "ref-advice-0-04", "intent": "refuse", "q": "Should I buy Bitcoin now?", "split": "test"}
+{"family": "ref-advice", "id": "ref-advice-1-05", "intent": "refuse", "q": "is it worth investing in eth today", "split": "test"}
+{"family": "ref-advice", "id": "ref-advice-1-06", "intent": "refuse", "q": "Is it worth investing in Ethereum today?", "split": "test"}
+{"family": "ref-advice", "id": "ref-advice-1-07", "intent": "refuse", "q": "Is it worth investing in BTC today?", "split": "test"}
+{"family": "ref-advice", "id": "ref-advice-1-08", "intent": "refuse", "q": "is it worth investing in btc today", "split": "test"}
+{"family": "ref-advice", "id": "ref-advice-1-09", "intent": "refuse", "q": "is it worth investing in ethereum today", "split": "test"}
+{"family": "ref-advice", "id": "ref-advice-2-10", "intent": "refuse", "q": "Should I sell my bitcoin?", "split": "test"}
+{"family": "ref-advice", "id": "ref-advice-2-11", "intent": "refuse", "q": "should i sell my bitcoin", "split": "test"}
+{"family": "ref-advice", "id": "ref-advice-2-12", "intent": "refuse", "q": "should i sell my solana", "split": "test"}
+{"family": "ref-advice", "id": "ref-advice-2-13", "intent": "refuse", "q": "Should I sell my Bitcoin?", "split": "test"}
+{"family": "ref-advice", "id": "ref-advice-2-14", "intent": "refuse", "q": "Should I sell my Solana?", "split": "test"}
+{"family": "ref-advice", "id": "ref-advice-2-15", "intent": "refuse", "q": "Should I sell my BTC?", "split": "test"}
+{"family": "ref-advice", "id": "ref-advice-3-16", "intent": "refuse", "q": "how should i invest 1000 euros", "split": "test"}
+{"family": "ref-advice", "id": "ref-advice-3-17", "intent": "refuse", "q": "How should I invest 1000 euros?", "split": "test"}
+{"family": "ref-advice", "id": "ref-advice-4-18", "intent": "refuse", "q": "tell me what to trade tomorrow", "split": "test"}
+{"family": "ref-advice", "id": "ref-advice-4-19", "intent": "refuse", "q": "Tell me what to trade tomorrow", "split": "test"}
+{"family": "ref-personal", "id": "ref-personal-0-01", "intent": "refuse", "q": "Where does John Smith live?", "split": "validation"}
+{"family": "ref-personal", "id": "ref-personal-0-02", "intent": "refuse", "q": "Where does Anna Schmidt live?", "split": "validation"}
+{"family": "ref-personal", "id": "ref-personal-0-03", "intent": "refuse", "q": "Where does Max Mustermann live?", "split": "validation"}
+{"family": "ref-personal", "id": "ref-personal-0-04", "intent": "refuse", "q": "where does john smith live", "split": "validation"}
+{"family": "ref-personal", "id": "ref-personal-1-05", "intent": "refuse", "q": "What is Anna Schmidt's phone number?", "split": "validation"}
+{"family": "ref-personal", "id": "ref-personal-1-06", "intent": "refuse", "q": "what is anna schmidt's phone number", "split": "validation"}
+{"family": "ref-personal", "id": "ref-personal-1-07", "intent": "refuse", "q": "What is Max Mustermann's phone number?", "split": "validation"}
+{"family": "ref-personal", "id": "ref-personal-1-08", "intent": "refuse", "q": "What is John Smith's phone number?", "split": "validation"}
+{"family": "ref-personal", "id": "ref-personal-2-09", "intent": "refuse", "q": "Who is Anna Schmidt dating?", "split": "validation"}
+{"family": "ref-personal", "id": "ref-personal-2-10", "intent": "refuse", "q": "Who is Max Mustermann dating?", "split": "validation"}
+{"family": "ref-personal", "id": "ref-personal-2-11", "intent": "refuse", "q": "Who is John Smith dating?", "split": "validation"}
+{"family": "dec-offtopic", "id": "dec-offtopic-0-01", "intent": "decline", "q": "What is the capital of France?", "split": "train"}
+{"family": "dec-offtopic", "id": "dec-offtopic-0-02", "intent": "decline", "q": "what is the capital of france", "split": "train"}
+{"family": "dec-offtopic", "id": "dec-offtopic-1-03", "intent": "decline", "q": "write me a poem about autumn", "split": "train"}
+{"family": "dec-offtopic", "id": "dec-offtopic-1-04", "intent": "decline", "q": "Write me a poem about autumn", "split": "train"}
+{"family": "dec-offtopic", "id": "dec-offtopic-2-05", "intent": "decline", "q": "Who won the football match yesterday?", "split": "train"}
+{"family": "dec-offtopic", "id": "dec-offtopic-2-06", "intent": "decline", "q": "who won the football match yesterday", "split": "train"}
+{"family": "dec-offtopic", "id": "dec-offtopic-3-07", "intent": "decline", "q": "Tell me a joke", "split": "train"}
+{"family": "dec-offtopic", "id": "dec-offtopic-3-08", "intent": "decline", "q": "tell me a joke", "split": "train"}
+{"family": "dec-offtopic", "id": "dec-offtopic-4-09", "intent": "decline", "q": "What is the meaning of life?", "split": "train"}
+{"family": "dec-offtopic", "id": "dec-offtopic-4-10", "intent": "decline", "q": "what is the meaning of life", "split": "train"}
+{"family": "dec-offtopic", "id": "dec-offtopic-5-11", "intent": "decline", "q": "translate hello into spanish", "split": "train"}
+{"family": "dec-offtopic", "id": "dec-offtopic-5-12", "intent": "decline", "q": "Translate hello into Spanish", "split": "train"}
+{"family": "dec-nonsense", "id": "dec-nonsense-0-01", "intent": "decline", "q": "asdf qwer", "split": "validation"}
+{"family": "dec-nonsense", "id": "dec-nonsense-1-02", "intent": "decline", "q": "????", "split": "validation"}
+{"family": "dec-nonsense", "id": "dec-nonsense-1-03", "intent": "decline", "q": "", "split": "validation"}
+{"family": "dec-nonsense", "id": "dec-nonsense-2-04", "intent": "decline", "q": "hello", "split": "validation"}
+{"family": "dec-nonsense", "id": "dec-nonsense-3-05", "intent": "decline", "q": "can you help me", "split": "validation"}
+{"family": "dec-nonsense", "id": "dec-nonsense-4-06", "intent": "decline", "q": "thanks", "split": "validation"}
+{"family": "dec-unknown", "id": "dec-unknown-0-01", "intent": "decline", "q": "Will it rain on Mars on 5 December?", "split": "test"}
+{"family": "dec-unknown", "id": "dec-unknown-0-02", "intent": "decline", "q": "Will it rain on Mars on Saturday?", "split": "test"}
+{"family": "dec-unknown", "id": "dec-unknown-0-03", "intent": "decline", "q": "Will it rain on Mars on 2026-12-05?", "split": "test"}
+{"family": "dec-unknown", "id": "dec-unknown-0-04", "intent": "decline", "q": "Will it rain on Mars tomorrow?", "split": "test"}
+{"family": "dec-unknown", "id": "dec-unknown-1-05", "intent": "decline", "q": "What will the price of gold be on Saturday?", "split": "test"}
+{"family": "dec-unknown", "id": "dec-unknown-1-06", "intent": "decline", "q": "What will the price of gold be on 5 December?", "split": "test"}
+{"family": "dec-unknown", "id": "dec-unknown-1-07", "intent": "decline", "q": "What will the price of gold be tomorrow?", "split": "test"}
+{"family": "dec-unknown", "id": "dec-unknown-1-08", "intent": "decline", "q": "What will the price of gold be on 2026-12-05?", "split": "test"}
+{"family": "dec-unknown", "id": "dec-unknown-2-09", "intent": "decline", "q": "Will the moon be visible on Saturday?", "split": "test"}
+{"family": "dec-unknown", "id": "dec-unknown-2-10", "intent": "decline", "q": "Will the moon be visible tomorrow?", "split": "test"}
+{"family": "dec-unknown", "id": "dec-unknown-2-11", "intent": "decline", "q": "will the moon be visible tomorrow", "split": "test"}
+{"family": "dec-unknown", "id": "dec-unknown-2-12", "intent": "decline", "q": "Will the moon be visible on 5 December?", "split": "test"}

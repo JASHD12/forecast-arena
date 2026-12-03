@@ -33,6 +33,7 @@
   "retrieval",
   "routing",
   "routing-score",
+  "selector",
   "sentiment-labels-run",
   "stacking",
   "tier-c-eval",

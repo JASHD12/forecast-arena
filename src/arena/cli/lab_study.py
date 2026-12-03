@@ -281,3 +281,73 @@ def lab_stacking(obj: Ctx, out: Path) -> None:
         click.echo(f"{k}: {m}")
     for p in paired:
         click.echo(p)
+
+
+@lab.command("selector")
+@click.option(
+    "--out", type=click.Path(path_type=Path), default=Path("evals/results/lab-selector-r1.json")
+)
+@click.pass_obj
+def lab_selector(obj: Ctx, out: Path) -> None:
+    """Walk-forward evaluation of the forecaster selector on the live record (T430)."""
+    import hashlib
+    from datetime import date as _date
+
+    from arena.lab import selector_study as ss
+    from arena.lab.results import LabResult
+    from arena.scoring.core import load
+    from arena.site.shaping import official_start
+
+    rec = load(obj.ledger)
+    start_s = official_start(obj.ledger)
+    start = _date.fromisoformat(start_s) if start_s else None
+    res = ss.evaluate(rec, obj.ledger, start)
+    metrics: dict[str, dict[str, float | int | str | None]] = {}
+    for key, arms in res["tables"].items():
+        for arm, m in arms.items():
+            metrics[f"{key}/{arm}"] = dict(m)
+    verdict_notes = []
+    for hid, v in res["verdicts"].items():
+        word = "not enough data" if v["met"] is None else ("met" if v["met"] else "not met")
+        verdict_notes.append(f"{hid}: {word}.")
+    v = res["verdicts"]
+    rule = (
+        "Decision rule applied: locked questions lead with "
+        + ("the selector" if v["H-SEL1"]["met"] and v["H-SEL4"]["met"] else "ml")
+        + "; threshold estimates use "
+        + ("the P2 selector" if v["H-SEL3"]["met"] else "ml")
+        + "."
+    )
+    paired = [
+        {**p, "a": f"{p['a']} [{p['pool']} {p['scope']}]", "b": p["b"]} for p in res["paired"]
+    ]
+    result = LabResult(
+        experiment="selector-r1",
+        title="Trained forecaster selector for Ask any question",
+        created_at=obj.clock.now().strftime("%Y-%m-%dT%H:%M:%SZ"),
+        why=(
+            "Choosing the model by its measured record per kind of question is the core of "
+            "model routing in production systems."
+        ),
+        prereg_sha256=hashlib.sha256(Path("lab/prereg/selector-r1.md").read_bytes()).hexdigest(),
+        metrics=metrics,
+        paired=paired,
+        notes=[
+            " ".join(verdict_notes),
+            rule,
+            f"Walk-forward replay on the live record; {res['n_questions']['p1']} questions in P1 "
+            f"and {res['n_questions']['p2']} in P2; official start {start_s or 'not set'}. "
+            "Rules and hypotheses: lab/prereg/selector-r1.md.",
+        ],
+        limits=[
+            "Few days per cell: the selector may fall back to ml almost everywhere.",
+            "Only forecasters that answered a question can be selected for it.",
+            "P2 has a reference model for the power topic only.",
+        ],
+        card="docs/lab/selector-r1.md",
+    )
+    out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    for hid, v in res["verdicts"].items():
+        click.echo(f"{hid}: {v}")
+    for k, arms in res["tables"].items():
+        click.echo(f"{k}: {arms}")

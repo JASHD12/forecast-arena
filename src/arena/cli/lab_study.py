@@ -351,3 +351,71 @@ def lab_selector(obj: Ctx, out: Path) -> None:
         click.echo(f"{hid}: {v}")
     for k, arms in res["tables"].items():
         click.echo(f"{k}: {arms}")
+
+
+@lab.command("estimates")
+@click.option(
+    "--out", type=click.Path(path_type=Path), default=Path("evals/results/lab-estimates-r1.json")
+)
+@click.pass_obj
+def lab_estimates(obj: Ctx, out: Path) -> None:
+    """Calibration replay of the on-demand estimates on the live record (T433)."""
+    import hashlib
+
+    from arena.lab import estimates_eval as ee
+    from arena.lab.results import LabResult
+    from arena.scoring.core import load
+
+    rows = ee.cases(load(obj.ledger), obj.ledger)
+    summary = ee.summarise(rows)
+    if not summary:
+        raise click.ClickException("no resolved question has a model distribution yet")
+    metrics: dict[str, dict[str, float | int | str | None]] = {
+        dom: {"n": s["n"], "brier": s["brier"], "ece": s["ece"]} for dom, s in summary.items()
+    }
+    notes = [
+        f"{dom}: H-EST1 {s['h_est1']} (ECE {s['ece']}, {s['n']} cases)."
+        for dom, s in summary.items()
+    ]
+    offered = sorted(d for d, s in summary.items() if s["h_est1"] != "not met")
+    notes.append(
+        "Decision rule applied (prereg): estimates are offered only where H-EST1 is met or not "
+        "yet measurable; topics with a measured estimate: "
+        + (", ".join(offered) if offered else "none")
+        + ". Topics without a record here (power until its forecasts carry meta['dist']) stay "
+        "'not yet measured'."
+    )
+    notes.append(
+        "Five thresholds per question at the model's own quantiles 0.1, 0.3, 0.5, 0.7, 0.9; the "
+        "distribution is the published meta['dist'] or, for crypto, currencies and weather, "
+        "recomputed from the stored morning context. Power is measured once its forecasts carry "
+        "meta['dist'] (from 2026-12-04)."
+    )
+    for dom, s in summary.items():
+        notes.append(
+            f"Reliability {dom}: "
+            + "; ".join(
+                f"{b['low']}-{b['high']}: {b['forecast']} vs {b['observed']} (n={b['n']})"
+                for b in s["reliability"]
+            )
+        )
+    result = LabResult(
+        experiment="estimates-r1",
+        title="Calibration of on-demand estimates (any threshold)",
+        created_at=obj.clock.now().strftime("%Y-%m-%dT%H:%M:%SZ"),
+        why="Checking that a probability computed from a distribution is calibrated is the "
+        "standard test of any probabilistic forecast.",
+        prereg_sha256=hashlib.sha256(Path("lab/prereg/selector-r1.md").read_bytes()).hexdigest(),
+        metrics=metrics,
+        notes=notes,
+        limits=[
+            "Thresholds are drawn at the model's own quantiles: this measures calibration of the "
+            "distribution, not skill beyond the model.",
+            "Crypto and currencies are centred at zero drift; weather uses fixed error sds.",
+            "Attention has no distribution and is not estimated.",
+        ],
+        card="docs/lab/estimates-r1.md",
+    )
+    out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    for dom, s in summary.items():
+        click.echo(f"{dom}: n={s['n']} brier={s['brier']} ece={s['ece']} H-EST1={s['h_est1']}")

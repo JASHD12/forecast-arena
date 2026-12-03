@@ -12,6 +12,7 @@
   "distill-labels",
   "distill-merge",
   "docs-eval",
+  "estimates",
   "explain",
   "ft-calibrate",
   "ft-eval",

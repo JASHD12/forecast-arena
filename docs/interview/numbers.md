@@ -424,6 +424,16 @@ Paired Brier differences (95% day-block interval):
 - isotonic minus identity (all, n=1470): -0.0006 [-0.0035, +0.0025]
 - beta minus identity (all, n=1470): -0.0013 [-0.0032, +0.0007]
 
+### Calibration of on-demand estimates (any threshold)
+
+Source: `evals/results/lab-estimates-r1.json`; card `docs/lab/estimates-r1.md`
+
+| Arm | Questions | Brier | ECE |
+|---|---|---|---|
+| crypto | 200 | 0.118 | 0.123 |
+| markets | 120 | 0.21 | 0.1 |
+| weather | 885 | 0.1483 | 0.1384 |
+
 ### Conformal price bands: coverage by month
 
 Source: `evals/results/lab-conformal.json`; card `docs/lab/conformal.md`

@@ -94,7 +94,7 @@ class LlamaScorer:
             raise LLMError(f"local run time budget of {self.run_budget:.0f}s used up")
         start = self.monotonic()
         tokens = self.llm.tokenize(
-            self.template(system, user).encode(), add_bos=False, special=True
+            getattr(self, "template", chatml)(system, user).encode(), add_bos=False, special=True
         )
         if len(tokens) >= self.n_ctx:
             raise LLMError(f"prompt of {len(tokens)} tokens does not fit the context")

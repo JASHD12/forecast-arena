@@ -85,6 +85,10 @@
    "AI agent with memory of its own record (experimental)"
   ],
   [
+   "llm_own",
+   "Our own trained AI (experimental)"
+  ],
+  [
    "sentiment",
    "News-tone model for crypto (experimental, backtest only)"
   ],
@@ -181,6 +185,10 @@
   [
    "agent_memory",
    23
+  ],
+  [
+   "llm_own",
+   24
   ],
   [
    "sentiment",
@@ -306,6 +314,11 @@
    "daily sample"
   ],
   [
+   "llm_own",
+   "Qwen3.5-4B trained on this project's questions and outcomes: it reads the ML probability, the base rate, a reference estimate and the other forecasters' probabilities and scores YES or NO with a per-topic layer that can fall back to the ML forecast (experimental)",
+   "daily sample"
+  ],
+  [
    "sentiment",
    "The ml probability of the same crypto question and the news tone and article count of the days before it (GDELT, aggregate numbers only, each day counted 12 hours after it ended); backtest only so far, not running live (experimental)",
    "crypto questions"
@@ -332,6 +345,7 @@
   "llm_context_cal",
   "llm_local",
   "llm_local_ft",
+  "llm_own",
   "llm_plain",
   "llm_router",
   "llm_vision"
@@ -356,6 +370,7 @@
   "bandit_hedge",
   "llm_context_cal",
   "llm_local_ft",
+  "llm_own",
   "llm_router",
   "llm_vision",
   "sentiment"
@@ -378,7 +393,8 @@
   "llm_context_cal",
   "llm_vision",
   "agent_vision",
-  "agent_memory"
+  "agent_memory",
+  "llm_own"
  ],
  "display_order": [
   "base_rate",
@@ -402,7 +418,8 @@
   "bandit_hedge",
   "llm_vision",
   "agent_vision",
-  "agent_memory"
+  "agent_memory",
+  "llm_own"
  ],
  "core": [
   "agent",
@@ -463,6 +480,9 @@
   ],
   "agent_memory": [
    "agent_memory"
+  ],
+  "llm_own": [
+   "llm_own"
   ],
   "bandit": [
    "bandit_hedge"

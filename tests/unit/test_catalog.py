@@ -64,7 +64,7 @@ def test_every_flag_is_a_settings_field_and_ids_are_unique() -> None:
 def test_every_colour_slot_has_css_in_light_and_both_dark_blocks() -> None:
     css = (ROOT / "src/arena/site/static/style.css").read_text("utf-8")
     slots = set(C.SERIES_SLOTS.values())
-    assert max(slots) <= 23
+    assert max(slots) <= 24
     for n in slots:
         assert len(re.findall(rf"--s{n}:", css)) == 3, f"--s{n} must be defined in three blocks"
         assert re.search(rf"\.s-{n}\s*\{{\s*--c:\s*var\(--s{n}\)", css), f".s-{n} class missing"

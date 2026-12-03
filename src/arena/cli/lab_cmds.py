@@ -403,6 +403,23 @@ def lab_vllm_bench(golden: Path, limit: int, out: Path | None) -> None:
         click.echo(f"{v['rule']}: {'PASS' if v['passed'] else 'NOT MET'} - {v['text']}")
 
 
+@lab.command("own-update")
+@click.option("--apply", "apply_", is_flag=True, help="Not wired yet; the default is a dry run.")
+@click.option("--candidate-brier", type=float, default=None, help="Window Brier of the candidate.")
+@click.pass_obj
+def lab_own_update(obj: Ctx, apply_: bool, candidate_brier: float | None) -> None:
+    """Daily `llm_own` step: rolling scores, promote-or-keep, drift alarm (ledger read only)."""
+    import json
+
+    from arena.lab import own_update as ou
+    from arena.scoring.core import load as load_record
+
+    r = ou.report(load_record(obj.ledger), obj.day, candidate_brier)
+    click.echo(json.dumps(ou.as_dict(r), indent=1, default=str))
+    if apply_:
+        click.echo("apply is not wired yet: the candidate adapter comes from training", err=True)
+
+
 @lab.command("agent-eval")
 @click.argument("eval_run", type=click.Path(exists=True, path_type=Path))
 @click.option(

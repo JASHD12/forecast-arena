@@ -236,6 +236,38 @@ def _ft_forecaster(settings: Settings, n: int) -> Forecaster:
     return LLMLocalFT(scorer, art, n)
 
 
+def _own_forecaster(settings: Settings, n: int, ledger: Ledger) -> Forecaster:
+    """`llm_own`: CPU only, no API cost. A missing pin, a failed or mismatching download or a load
+    failure give `model_missing` skips with the reason (I6)."""
+    from arena.forecasters.llm_own import LLMOwn
+    from arena.lab import artefacts
+    from arena.lab.ft_runtime import LlamaScorer
+    from arena.lab.own_artefact import load_own_artefact
+    from arena.lab.own_features import TEMPLATES
+    from arena.memory.store import build_from_record
+    from arena.scoring.core import load as load_record
+
+    try:
+        art = load_own_artefact()
+    except ValueError as exc:  # a pin with a licence off the allow-list
+        return LLMOwn(None, None, n, missing=f"llm_own pin refused: {exc}")
+    if art is None:
+        return LLMOwn(None, None, n)
+    try:
+        path = artefacts.fetch(art, settings.models_dir / "own", settings.user_agent())
+        scorer = LlamaScorer(
+            path,
+            model=art.name,
+            yes_id=art.yes_id,
+            no_id=art.no_id,
+            template=TEMPLATES[art.template],
+        )
+        memory = build_from_record(load_record(ledger), "llm_own")
+    except Exception as exc:  # ImportError, download, hash or load failure
+        return LLMOwn(None, art, n, missing=f"llm_own unavailable: {type(exc).__name__}: {exc}")
+    return LLMOwn(scorer, art, n, memory=memory)
+
+
 def _hybrid_forecasters(
     ledger: Ledger,
     settings: Settings,
@@ -591,6 +623,8 @@ def _peer_readers(b: _Build) -> list[Forecaster]:
         out.append(
             bandit_mod.BanditForecaster(bandit_mod.train(load_record(b.ledger).scored, b.clk.now()))
         )
+    if b.settings.llm_own:  # T443: experimental; reads the peers' forecasts, listed after them
+        out.append(_own_forecaster(b.settings, b.n, b.ledger))
     ens = live_ensemble(b.ledger, b.clk.now())
     if ens is not None:  # listed last: it combines the forecasts the others just wrote
         out.append(ens)

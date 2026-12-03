@@ -60,9 +60,11 @@ class LlamaScorer:
         run_budget: float = 1800.0,
         n_ctx: int = 4096,
         monotonic: Callable[[], float] = _time.monotonic,
+        template: Callable[[str, str], str] = chatml,
     ) -> None:
         from llama_cpp import Llama
 
+        self.template = template
         self.model = model
         self.llm: Any = Llama(
             model_path=str(path), n_ctx=n_ctx, seed=0, n_threads=threads, verbose=False
@@ -91,7 +93,9 @@ class LlamaScorer:
         if self.spent >= self.run_budget:
             raise LLMError(f"local run time budget of {self.run_budget:.0f}s used up")
         start = self.monotonic()
-        tokens = self.llm.tokenize(chatml(system, user).encode(), add_bos=False, special=True)
+        tokens = self.llm.tokenize(
+            getattr(self, "template", chatml)(system, user).encode(), add_bos=False, special=True
+        )
         if len(tokens) >= self.n_ctx:
             raise LLMError(f"prompt of {len(tokens)} tokens does not fit the context")
         self.llm.reset()

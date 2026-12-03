@@ -410,3 +410,16 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
 - [x] H58 · Anthropic account usage limit reached on 2026-11-30 · the owner reset it the same day
   - What: the paid memory runs were cut off at about 15:35 UTC with "You have reached your specified API usage limits. You will regain access on 2026-12-01 at 00:00 UTC". That limit is set in the Anthropic console (Settings, Limits), outside this repository, and the daily forecasts use the same account. The evening and resolve jobs of 2026-11-30 may have had LLM calls refused (recorded as skips, not guessed); the next morning (09:00 UTC) is after the reset.
   - You: check the monthly limit in the Anthropic console and raise it if the project needs more room in December (the arena's own daily token cap is 1,500,000; lab runs add to it). The agent cannot change it.
+
+- [ ] H62 · Decide whether `llm_own` may be trained on Claude Haiku 5.5 outputs (T440, blocks the Haiku teacher)
+  - What I found (2026-12-03, quotes in `docs/SOURCES.md`): Anthropic's Usage Policy (effective 2026-11-12) lists "Use outputs to train an AI model (e.g., “model scraping” or “model distillation”)" among the things not to do "without prior authorization from Anthropic", and Commercial Terms D.4 say not to use the Services "to train competing AI models ... except as expressly approved by Anthropic". Neither page describes a self-serve exception. I do not interpret the terms for you.
+  - Effect today: the Haiku-teacher code is written but locked (`allow_claude_teacher=False`, needs an owner decision id); nothing trains on Claude outputs. `llm_own` can still be built and trained on real outcomes, the `ml` teacher and code-written rationales (the plan's fallback), which is what PR 1 prepares.
+  - Also for your attention (existing, not new): the 2026-11-22 distillation experiment (`lab/data/distill-run1-probs.json`, `distill-run2-probs.json`, `docs/lab/distill-r1.md`, student `distill_1_5b`) used Claude outputs as soft labels after 2026-11-12. You may want to decide whether to keep it, mark it, or ask Anthropic.
+  - You: (a) ask Anthropic for written authorization (the Usage Policy names "prior authorization"), or (b) decide the fallback is enough and tick this as "no Claude teacher", or (c) record your own decision. Then tell the agent: "H62: allow" (with the authorization reference) or "H62: no Claude teacher".
+
+- [ ] H59 · Run the three training notebooks on a free GPU (T444; after the PR with the notebooks is merged)
+  - Open `notebooks/lab/own_midtrain.ipynb`, `own_sft.ipynb` and `own_rl.ipynb` from the repository in Google Colab or Kaggle (your account, free GPU), run them in order, and attach the adapter files to the release the notebook names. Report the run times. The first cell checks the GPU, the `transformers` version and fp16 support and stops with a clear message if the model cannot be trained there.
+
+- [ ] H60 · Approve switching `ARENA_LLM_OWN=1` after the gate result (T446). The agent reports the pre-registered gate and the test-split comparison; the flag stays off until you decide.
+
+- [ ] H61 · Only if the daily update does not fit the CPU runner: run the weekly update notebook yourself (T445).

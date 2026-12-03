@@ -1,0 +1,47 @@
+name: own-update
+
+# T445: the daily-update decision for `llm_own` (lab/prereg/llm-own-r1.md, "daily update rule").
+# Manual only and a dry run by default: it reads the public ledger, prints the rolling-window
+# comparison and the promote-or-keep verdict, and writes nothing. No secret, no model call, no cost.
+# The adapter step itself is not scheduled here: it runs on the owner's notebook (H61) until a
+# CPU smoke run shows it fits the runner, and that is decided in the pre-registration first.
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_brier:
+        description: "Rolling-window Brier of the candidate adapter (leave empty to only report the current one)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: ledger
+          path: _ledger
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+      - name: Install pinned dependencies
+        run: make setup
+      - name: Report the rolling window and the promote-or-keep verdict (dry run)
+        env:
+          CANDIDATE: ${{ inputs.candidate_brier }}
+        run: |
+          if [ -n "$CANDIDATE" ]; then
+            .venv/bin/arena --ledger-dir _ledger lab own-update --candidate-brier "$CANDIDATE"
+          else
+            .venv/bin/arena --ledger-dir _ledger lab own-update
+          fi

@@ -8,7 +8,7 @@ The cells live here as plain Python so they can be reviewed and syntax-checked (
 compiles every code cell). The notebooks are run by the owner on a free GPU (HUMAN_TODO H59):
 `DRY = True` (the committed default) validates the data and prints the plan on a CPU without
 downloading weights; set `DRY = False` for a real run. They read prebuilt files in
-`lab/data/own/` (the history replay built by `arena lab own-dataset`, task T444b).
+`lab/data/own/*.jsonl.gz` (built by `arena lab own-dataset`, task T444b).
 """
 
 from __future__ import annotations
@@ -60,10 +60,12 @@ import json
 from pathlib import Path
 DATA = Path("lab/data/own")
 def read_jsonl(name):
-    path = DATA / name
+    import gzip
+    path = DATA / f"{name}.jsonl.gz"
     if not path.exists():
         raise SystemExit(f"{path} is missing: run `arena lab own-dataset` first (task T444b)")
-    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
 def load_model(path_or_id=BASE, revision=REV):
     from transformers import AutoModelForCausalLM, AutoTokenizer
     tok = AutoTokenizer.from_pretrained(path_or_id, revision=revision if path_or_id == BASE else None)
@@ -77,7 +79,7 @@ def load_model(path_or_id=BASE, revision=REV):
 
 MID = """# Cell 4 - stage M: continued pre-training (LoRA) on domain text from days before the training cut.
 from arena.lab.own_dataset import split_by_days  # the same leak guards as the tests (documentation)
-rows = read_jsonl("corpus.jsonl") if (DATA / "corpus.jsonl").exists() else []
+rows = read_jsonl("corpus") if (DATA / "corpus.jsonl.gz").exists() else []
 print(len(rows), "corpus rows")
 if DRY or not rows:
     print("DRY (or no corpus): nothing is trained. Gate M needs held-out perplexity to fall and the "
@@ -109,7 +111,7 @@ SFT = """# Cell 4 - stage S: SFT with a probability head. The loss is binary cro
 import torch.nn.functional as F
 from arena.lab.own_reward import soft_target
 from arena.lab.own_features import SYSTEM_PROMPT, TEMPLATES
-rows = read_jsonl("sft.jsonl") if (DATA / "sft.jsonl").exists() else []
+rows = read_jsonl("sft") if (DATA / "sft.jsonl.gz").exists() else []
 print(len(rows), "SFT rows (prompt, outcome, p_ml, weight)")
 if DRY or not rows:
     print("DRY (or no data): nothing is trained. Gate S: validation Brier below the untuned base.")
@@ -151,7 +153,7 @@ RL = """# Cell 4 - stage R: RL (GRPO) with the Brier reward on the hard cases, a
 # Check the current TRL documentation first and record the TRL version in docs/SOURCES.md.
 from arena.lab.own_reward import reward
 import re
-rows = read_jsonl("rl.jsonl") if (DATA / "rl.jsonl").exists() else []
+rows = read_jsonl("rl") if (DATA / "rl.jsonl.gz").exists() else []
 print(len(rows), "RL rows (hard cases: ML wrong or near 50%)")
 def parse_probability(text):
     m = re.search(r"(?<![\\d.])(0?\\.\\d+|1(?:\\.0+)?|0)(?![\\d.])", text.split("</think>")[-1])

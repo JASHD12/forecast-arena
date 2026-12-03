@@ -243,9 +243,7 @@ def _own_forecaster(settings: Settings, n: int, ledger: Ledger) -> Forecaster:
     from arena.lab import artefacts
     from arena.lab.ft_runtime import LlamaScorer
     from arena.lab.own_artefact import load_own_artefact
-    from arena.lab.own_features import TEMPLATES
-    from arena.memory.store import build_from_record
-    from arena.scoring.core import load as load_record
+    from arena.lab.own_features import TEMPLATES, TRAIN_FEATURES
 
     try:
         art = load_own_artefact()
@@ -262,10 +260,9 @@ def _own_forecaster(settings: Settings, n: int, ledger: Ledger) -> Forecaster:
             no_id=art.no_id,
             template=TEMPLATES[art.template],
         )
-        memory = build_from_record(load_record(ledger), "llm_own")
     except Exception as exc:  # ImportError, download, hash or load failure
         return LLMOwn(None, art, n, missing=f"llm_own unavailable: {type(exc).__name__}: {exc}")
-    return LLMOwn(scorer, art, n, memory=memory)
+    return LLMOwn(scorer, art, n, features=TRAIN_FEATURES)
 
 
 def _hybrid_forecasters(

@@ -1,4 +1,5 @@
-"""Claude-teacher rows for `llm_own` (T442), locked until the owner decides (HUMAN_TODO H62).
+"""Teachers for `llm_own`: the Claude teacher (T442, locked until H62) and the open-model teacher
+(T450, Qwen3.5-9B under Apache-2.0).
 
 Anthropic's Usage Policy and Commercial Terms restrict using outputs to train other models without
 prior authorization (quotes in docs/SOURCES.md). This module therefore refuses to return any row
@@ -8,10 +9,13 @@ the default and every test path is the locked one.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+import hashlib
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
+from typing import Any
 
+from arena.lab.own_artefact import ALLOWED_LICENCES
 from arena.scoring.core import Record, excluded
 
 TEACHER_MODEL_PREFIX = "claude-haiku-5-5"
@@ -73,3 +77,77 @@ def extract_teacher_rows(
 def code_rationale(facts: Iterable[tuple[str, str]]) -> str:
     """A rationale written by code from as-of facts only: `label: value` sentences, no outcome."""
     return " ".join(f"{label}: {value}." for label, value in facts)
+
+
+# ----- open-model teacher (T450) ------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class OpenTeacher:
+    """An open-weight teacher: its pin, licence and the day after which its labels may be used.
+
+    `cutoff` is the last day whose real outcomes the teacher's pre-training may contain; where the
+    model card states none, the release day (conservative). Labels of rows on or before it are
+    not used, so the student never learns a remembered outcome.
+    """
+
+    name: str
+    repo: str
+    revision: str
+    licence: str
+    cutoff: date
+
+
+OPEN_TEACHERS: dict[str, OpenTeacher] = {
+    "qwen3.5-9b": OpenTeacher(
+        name="qwen3.5-9b",
+        repo="Qwen/Qwen3.5-9B",
+        revision="c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+        licence="Apache-2.0",
+        cutoff=date(2026, 3, 2),
+    )
+}
+
+
+def check_open_teacher(t: OpenTeacher) -> None:
+    """Refuse a teacher whose licence is not on the allow-list (no output restriction)."""
+    if t.licence not in ALLOWED_LICENCES:
+        raise ValueError(f"teacher licence {t.licence!r} is not in {ALLOWED_LICENCES}")
+
+
+def prompt_sha256(prompt: str) -> str:
+    """Hash of the exact prompt the teacher scored (the join checks it)."""
+    return hashlib.sha256(prompt.encode("utf-8")).hexdigest()
+
+
+def rows_to_label(rows: Sequence[Mapping[str, Any]], t: OpenTeacher) -> list[Mapping[str, Any]]:
+    """The rows worth a GPU forward pass: after the teacher's cutoff (test rows never come here)."""
+    check_open_teacher(t)
+    return [r for r in rows if date.fromisoformat(str(r["batch_date"])) > t.cutoff]
+
+
+def teacher_probabilities(
+    rows: Sequence[Mapping[str, Any]],
+    labels: Iterable[Mapping[str, Any]],
+    t: OpenTeacher,
+) -> dict[str, float | None]:
+    """`p_teacher` per row id, or None where it may not be used (on or before the cutoff, or no
+    label). Raises if a label was made from another prompt or another revision."""
+    check_open_teacher(t)
+    by_id = {str(x["id"]): x for x in labels}
+    out: dict[str, float | None] = {}
+    for r in rows:
+        rid = str(r["id"])
+        lab = by_id.get(rid)
+        if lab is None or date.fromisoformat(str(r["batch_date"])) <= t.cutoff:
+            out[rid] = None
+            continue
+        if lab.get("revision") != t.revision:
+            raise ValueError(f"{rid}: label from revision {lab.get('revision')!r}, not the pin")
+        if lab.get("prompt_sha256") != prompt_sha256(str(r["prompt"])):
+            raise ValueError(f"{rid}: the teacher scored a different prompt")
+        p = float(lab["p_teacher"])
+        if not 0.0 <= p <= 1.0:
+            raise ValueError(f"{rid}: p_teacher {p} outside [0, 1]")
+        out[rid] = p
+    return out

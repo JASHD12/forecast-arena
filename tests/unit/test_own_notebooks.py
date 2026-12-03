@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-NAMES = ("own_midtrain", "own_sft", "own_rl")
+NAMES = ("own_midtrain", "own_sft", "own_rl", "own_teacher")
 
 
 def _cells(name: str) -> list[str]:

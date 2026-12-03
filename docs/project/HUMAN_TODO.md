@@ -420,6 +420,9 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
 - [ ] H59 · Run the three training notebooks on a free GPU (T444; after the PRs with the notebooks and the dataset export are merged; run `arena lab own-dataset` first, see the line below)
   - Open `notebooks/lab/own_midtrain.ipynb`, `own_sft.ipynb` and `own_rl.ipynb` from the repository in Google Colab or Kaggle (your account, free GPU), run them in order, and attach the adapter files to the release the notebook names. Report the run times. The first cell checks the GPU, the `transformers` version and fp16 support and stops with a clear message if the model cannot be trained there.
 
+- [ ] H64 · Run the teacher notebook before the SFT notebook (T451; optional arm, after the PRs are merged)
+  - Open `notebooks/lab/own_teacher.ipynb` in Colab or Kaggle (free GPU), first with `DRY = True`, then `DRY = False`. It loads `Qwen/Qwen3.5-9B` at the pinned revision in 4-bit and writes `lab/data/own/teacher-qwen3.5-9b.jsonl.gz` (resumable in chunks). Attach that file to the release the notebook names (or send it to the agent) and report the run time. Skip this item if you do not want the teacher arm; training then uses `ml` and outcomes only.
+
 - [ ] H60 · Approve switching `ARENA_LLM_OWN=1` after the gate result (T446). The agent reports the pre-registered gate and the test-split comparison; the flag stays off until you decide.
 
 - [ ] H61 · Only if the daily update does not fit the CPU runner: run the weekly update notebook yourself (T445).

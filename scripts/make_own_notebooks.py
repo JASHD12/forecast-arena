@@ -66,15 +66,24 @@ def read_jsonl(name):
         raise SystemExit(f"{path} is missing: run `arena lab own-dataset` first (task T444b)")
     with gzip.open(path, "rt", encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
-def load_model(path_or_id=BASE, revision=REV):
-    from transformers import AutoModelForCausalLM, AutoTokenizer
-    tok = AutoTokenizer.from_pretrained(path_or_id, revision=revision if path_or_id == BASE else None)
-    try:
-        model = AutoModelForCausalLM.from_pretrained(path_or_id, torch_dtype=DTYPE, device_map="auto")
-    except Exception:  # the checkpoint is a vision-language class: load it through that class
-        from transformers import AutoModelForImageTextToText
-        model = AutoModelForImageTextToText.from_pretrained(path_or_id, torch_dtype=DTYPE, device_map="auto")
-    return tok, model
+def load_model(path_or_id=BASE, revision=REV, four_bit=False):
+    import transformers
+    from transformers import AutoTokenizer
+    tok = AutoTokenizer.from_pretrained(path_or_id, revision=revision)
+    kw = dict(torch_dtype=DTYPE, device_map="auto", revision=revision)
+    if four_bit:
+        from transformers import BitsAndBytesConfig
+        kw["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_compute_dtype=DTYPE)
+    last = None
+    for name in ("AutoModelForMultimodalLM", "AutoModelForCausalLM", "AutoModelForImageTextToText"):
+        cls = getattr(transformers, name, None)  # Qwen3.5 is a vision-language class; names vary by version
+        if cls is None:
+            continue
+        try:
+            return tok, cls.from_pretrained(path_or_id, **kw)
+        except Exception as exc:
+            last = exc
+    raise last
 """
 
 MID = """# Cell 4 - stage M: continued pre-training (LoRA) on domain text from days before the training cut.
@@ -111,7 +120,13 @@ SFT = """# Cell 4 - stage S: SFT with a probability head. The loss is binary cro
 import torch.nn.functional as F
 from arena.lab.own_reward import soft_target
 from arena.lab.own_features import SYSTEM_PROMPT, TEMPLATES
+from arena.lab.own_teacher import OPEN_TEACHERS, teacher_probabilities
 rows = read_jsonl("sft") if (DATA / "sft.jsonl.gz").exists() else []
+PT = {}  # optional open-teacher probabilities (own_teacher.ipynb); only rows after its cutoff
+if rows and (DATA / "teacher-qwen3.5-9b.jsonl.gz").exists():
+    PT = teacher_probabilities(rows, read_jsonl("teacher-qwen3.5-9b"), OPEN_TEACHERS["qwen3.5-9b"])
+    print(sum(v is not None for v in PT.values()), "rows carry a teacher probability")
+W_TEACHER = 0.0  # grid {0, 0.2, 0.3} chosen on validation (prereg amendment 2026-12-03); 0 = arm off
 print(len(rows), "SFT rows (prompt, outcome, p_ml, weight)")
 if DRY or not rows:
     print("DRY (or no data): nothing is trained. Gate S: validation Brier below the untuned base.")
@@ -135,7 +150,7 @@ else:
             b = rows[i:i + 4]
             texts = [template(SYSTEM_PROMPT, r["prompt"]) for r in b]
             enc = tok(texts, return_tensors="pt", padding=True, truncation=True, max_length=2048).to(model.device)
-            target = torch.tensor([soft_target(r["outcome"], r["p_ml"], None, w_out=W_OUT) for r in b],
+            target = torch.tensor([soft_target(r["outcome"], r["p_ml"], PT.get(r["id"]), w_out=W_OUT, w_teacher=W_TEACHER) for r in b],
                                   device=model.device, dtype=torch.float32)
             weight = torch.tensor([r.get("weight", 1.0) for r in b], device=model.device)
             with torch.autocast("cuda", dtype=DTYPE):
@@ -181,10 +196,58 @@ else:
           "YES/NO logits: gate R decides whether it is kept.")
 """
 
+TEACHER = """# Cell 4 - the open-model teacher (optional arm): Qwen3.5-9B scores the same prompt the student sees.
+# Output: p_teacher = sigmoid(logit(YES) - logit(NO)) per row, no text. Only rows AFTER the teacher's
+# cutoff are scored (its pre-training may hold earlier real outcomes); test rows are never read.
+import gzip, math
+from arena.lab.own_features import SYSTEM_PROMPT, TEMPLATES
+from arena.lab.own_teacher import OPEN_TEACHERS, check_open_teacher, prompt_sha256, rows_to_label
+T = OPEN_TEACHERS["qwen3.5-9b"]
+check_open_teacher(T)
+need = []
+for name in ("sft", "val"):
+    if (DATA / f"{name}.jsonl.gz").exists():
+        need += read_jsonl(name)
+todo = rows_to_label(need, T)
+print(len(need), "rows,", len(todo), "after the teacher cutoff", T.cutoff)
+PART = DATA / "teacher-qwen3.5-9b.partial.jsonl"
+done = {json.loads(l)["id"] for l in PART.read_text().splitlines() if l.strip()} if PART.exists() else set()
+todo = [r for r in todo if r["id"] not in done]
+if DRY or not todo:
+    print("DRY (or nothing left): the teacher is not loaded.", len(todo), "rows would be scored.")
+else:
+    import time
+    tok, model = load_model(T.repo, T.revision, four_bit=True)
+    model.eval()
+    tok.padding_side = "left"
+    YES = tok.encode("YES", add_special_tokens=False); NO = tok.encode("NO", add_special_tokens=False)
+    assert len(YES) == 1 and len(NO) == 1, (YES, NO)
+    template = TEMPLATES["chatml-nothink"]  # the student's template: thinking off, as the pre-registration says
+    start = time.time()
+    with PART.open("a", encoding="utf-8") as out:
+        for i in range(0, len(todo), 4):
+            b = todo[i:i + 4]
+            enc = tok([template(SYSTEM_PROMPT, r["prompt"]) for r in b], return_tensors="pt", padding=True,
+                      truncation=True, max_length=2048).to(model.device)
+            with torch.no_grad():
+                logits = model(**enc).logits[:, -1, :].float()
+            for r, m in zip(b, (logits[:, YES[0]] - logits[:, NO[0]]).tolist()):
+                out.write(json.dumps({"id": r["id"], "margin": m, "p_teacher": 1 / (1 + math.exp(-m)),
+                                      "revision": T.revision, "prompt_sha256": prompt_sha256(r["prompt"])}) + "\\n")
+            out.flush()
+            if (i // 4) % 25 == 0:
+                print(i + len(b), "/", len(todo), round((time.time() - start) / (i + len(b)), 2), "s per row")
+    rows = [json.loads(l) for l in PART.read_text().splitlines() if l.strip()]
+    body = "".join(json.dumps(r, sort_keys=True) + "\\n" for r in sorted(rows, key=lambda r: r["id"])).encode()
+    (DATA / "teacher-qwen3.5-9b.jsonl.gz").write_bytes(gzip.compress(body, 9, mtime=0))
+    print("wrote teacher-qwen3.5-9b.jsonl.gz:", len(rows), "rows; attach it to the release and report the run time (H64)")
+"""
+
 NOTEBOOKS = {
     "own_midtrain.ipynb": ("llm_own stage M: mid-training", MID),
     "own_sft.ipynb": ("llm_own stage S: SFT with a probability head", SFT),
     "own_rl.ipynb": ("llm_own stage R: RL with a Brier reward", RL),
+    "own_teacher.ipynb": ("llm_own teacher: Qwen3.5-9B probabilities (optional arm)", TEACHER),
 }
 
 

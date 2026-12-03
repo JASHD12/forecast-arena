@@ -1,0 +1,1 @@
+{"code_sha": "227d6aad56da3124394750de03add0b4611c2e95", "event_sha": "227d6aad56da3124394750de03add0b4611c2e95", "intended_date": "2026-12-03", "job": "evening", "roster": ["agent", "base_rate", "llm_context", "ml", "persistence"], "started_at": "2026-12-03T20:02:10.059089+00:00", "workflow_attempt": "1", "workflow_run_id": "47191391711"}

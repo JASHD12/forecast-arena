@@ -417,8 +417,11 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
   - Also for your attention (existing, not new): the 2026-11-22 distillation experiment (`lab/data/distill-run1-probs.json`, `distill-run2-probs.json`, `docs/lab/distill-r1.md`, student `distill_1_5b`) used Claude outputs as soft labels after 2026-11-12. You may want to decide whether to keep it, mark it, or ask Anthropic.
   - You: (a) ask Anthropic for written authorization (the Usage Policy names "prior authorization"), or (b) decide the fallback is enough and tick this as "no Claude teacher", or (c) record your own decision. Then tell the agent: "H62: allow" (with the authorization reference) or "H62: no Claude teacher".
 
-- [ ] H59 · Run the three training notebooks on a free GPU (T444; after the PR with the notebooks is merged)
+- [ ] H59 · Run the three training notebooks on a free GPU (T444; after the PRs with the notebooks and the dataset export are merged; run `arena lab own-dataset` first, see the line below)
   - Open `notebooks/lab/own_midtrain.ipynb`, `own_sft.ipynb` and `own_rl.ipynb` from the repository in Google Colab or Kaggle (your account, free GPU), run them in order, and attach the adapter files to the release the notebook names. Report the run times. The first cell checks the GPU, the `transformers` version and fp16 support and stops with a clear message if the model cannot be trained there.
+
+- [ ] H64 · Run the teacher notebook before the SFT notebook (T451; optional arm, after the PRs are merged)
+  - Open `notebooks/lab/own_teacher.ipynb` in Colab or Kaggle (free GPU), first with `DRY = True`, then `DRY = False`. It loads `Qwen/Qwen3.5-9B` at the pinned revision in 4-bit and writes `lab/data/own/teacher-qwen3.5-9b.jsonl.gz` (resumable in chunks). Attach that file to the release the notebook names (or send it to the agent) and report the run time. Skip this item if you do not want the teacher arm; training then uses `ml` and outcomes only.
 
 - [ ] H60 · Approve switching `ARENA_LLM_OWN=1` after the gate result (T446). The agent reports the pre-registered gate and the test-split comparison; the flag stays off until you decide.
 

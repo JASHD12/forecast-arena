@@ -25,6 +25,7 @@
   "judge-sheet",
   "lineage",
   "memory-eval",
+  "own-dataset",
   "own-update",
   "prompt-final",
   "prompt-score",

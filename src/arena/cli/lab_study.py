@@ -371,7 +371,8 @@ def lab_estimates(obj: Ctx, out: Path) -> None:
     if not summary:
         raise click.ClickException("no resolved question has a model distribution yet")
     metrics: dict[str, dict[str, float | int | str | None]] = {
-        dom: {"n": s["n"], "brier": s["brier"], "ece": s["ece"]} for dom, s in summary.items()
+        dom: {"n": s["n"], "brier": s["brier"], "ece": s["ece"], "h_est1": s["h_est1"]}
+        for dom, s in summary.items()
     }
     notes = [
         f"{dom}: H-EST1 {s['h_est1']} (ECE {s['ece']}, {s['n']} cases)."

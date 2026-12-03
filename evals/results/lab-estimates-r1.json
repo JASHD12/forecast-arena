@@ -2,7 +2,7 @@
  "kind": "evaluation",
  "experiment": "estimates-r1",
  "title": "Calibration of on-demand estimates (any threshold)",
- "created_at": "2026-12-03T19:35:38Z",
+ "created_at": "2026-12-03T19:36:38Z",
  "why": "Checking that a probability computed from a distribution is calibrated is the standard test of any probabilistic forecast.",
  "prereg_sha256": "5ce24af10c4af3f5c07f732bc9f943413acfa0f1918d284315c914febe584dd4",
  "dataset_sha256": {},
@@ -11,17 +11,20 @@
   "crypto": {
    "n": 200,
    "brier": 0.118,
-   "ece": 0.123
+   "ece": 0.123,
+   "h_est1": "not met"
   },
   "markets": {
    "n": 120,
    "brier": 0.21,
-   "ece": 0.1
+   "ece": 0.1,
+   "h_est1": "not met"
   },
   "weather": {
    "n": 885,
    "brier": 0.1483,
-   "ece": 0.1384
+   "ece": 0.1384,
+   "h_est1": "not met"
   }
  },
  "paired": [],

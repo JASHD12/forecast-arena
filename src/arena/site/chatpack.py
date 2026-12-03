@@ -18,7 +18,7 @@ from arena.scoring.boards import Board
 from arena.scoring.core import Record, clip, excluded
 from arena.site.titles import DOMAIN_NAMES, FORECASTER_NAMES, plain_title
 
-PACK_VERSION = 1
+PACK_VERSION = 2
 MAX_BYTES = 1_500_000
 RECENT_BATCH_DAYS = 14
 #: Lab cards read by the document search, besides the explainers and the SPEC.
@@ -27,6 +27,117 @@ DISCLAIMER = (
     "Ask the Arena answers only from the published forecasts, results and documents of this "
     "research project. It makes no new predictions and gives no advice of any kind."
 )
+
+
+ESTIMATE_LABEL = (
+    "Estimate from this morning's model, not a locked forecast, not part of the record. "
+    "Research project, not advice."
+)
+SELECTOR_RESULT = "evals/results/lab-selector-r1.json"
+ESTIMATES_RESULT = "evals/results/lab-estimates-r1.json"
+
+
+def _json(path: Path) -> dict[str, Any] | None:
+    if not path.is_file():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return data if isinstance(data, dict) else None
+
+
+def _estimates(rec: Record) -> list[dict[str, Any]]:
+    """The distribution each `ml` forecast of the latest batch published (T431), one per quantity.
+
+    Only forecasts that carry `meta["dist"]` appear; nothing is recomputed here (I5)."""
+    batches = sorted({q.batch_date for q in rec.questions.values()})
+    if not batches:
+        return []
+    latest = batches[-1]
+    seen: set[tuple[str, str, str]] = set()
+    out: list[dict[str, Any]] = []
+    for f in sorted(rec.forecasts, key=lambda f: f.question_id):
+        q = rec.questions.get(f.question_id)
+        dist = f.meta.get("dist")
+        if (
+            f.forecaster_id != "ml"
+            or q is None
+            or q.batch_date != latest
+            or not isinstance(dist, dict)
+        ):
+            continue
+        variable = str(dist.get("variable") or dist.get("stat") or q.template)
+        key = (q.domain, q.entity, variable)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(
+            {
+                "domain": q.domain,
+                "entity": q.entity,
+                "variable": variable,
+                "target": q.target_date.isoformat(),
+                "batch": q.batch_date.isoformat(),
+                "lock": q.lock_time.strftime("%Y-%m-%d %H:%M UTC"),
+                "unit": q.unit,
+                "model": "ml",
+                "dist": dist,
+            }
+        )
+    return out
+
+
+def _estimate_gate(results: Path) -> dict[str, str]:
+    """Per topic: `met`, `not met` or `not yet measured` (H-EST1 of lab/prereg/selector-r1.md)."""
+    data = _json(results / "lab-estimates-r1.json")
+    gate: dict[str, str] = {}
+    for dom, m in ((data or {}).get("metrics") or {}).items():
+        if isinstance(m, dict) and m.get("h_est1"):
+            gate[dom] = str(m["h_est1"])
+    return gate
+
+
+def _selector(rec: Record, today: date, results: Path) -> dict[str, Any]:
+    """The cell rankings fitted for today, and which pre-registered hypotheses were met."""
+    from arena.lab import selector as sel
+
+    table = sel.current_table(sel.observations(rec), today)
+    data = _json(results / "lab-selector-r1.json")
+    notes = " ".join((data or {}).get("notes") or [])
+    verdict = {
+        h: ("met" if f"{h}: met" in notes else "not met" if f"{h}: not met" in notes else None)
+        for h in ("H-SEL1", "H-SEL2", "H-SEL3", "H-SEL4")
+    }
+    lead = "selector" if verdict["H-SEL1"] == "met" and verdict["H-SEL4"] == "met" else "ml"
+    return {
+        **table,
+        "verdicts": verdict,
+        "lead": lead,  # who leads a locked question: the selector only if H-SEL1 and H-SEL4 hold
+        "p2": "selector" if verdict["H-SEL3"] == "met" else "ml",
+        "card": "docs/lab/selector-r1.md",
+    }
+
+
+_ALIAS_KEYS = ("coin", "coin_name", "currency", "station_name", "city_a", "city_b")
+
+
+def _entities(rec: Record, batches: set[date]) -> list[dict[str, Any]]:
+    """The published entities with their units and the words a visitor may use for them."""
+    out: dict[tuple[str, str], dict[str, Any]] = {}
+    for q in rec.questions.values():
+        if q.batch_date not in batches:
+            continue
+        e = out.setdefault(
+            (q.domain, q.entity),
+            {"domain": q.domain, "entity": q.entity, "unit": q.unit, "aliases": set()},
+        )
+        words = {q.entity.lower().replace("_", " "), q.entity.lower().replace("_", "/")}
+        for k in _ALIAS_KEYS:
+            v = (q.params or {}).get(k)
+            if isinstance(v, str):
+                words.add(v.lower())
+        e["aliases"] |= words
+    return [
+        {**e, "aliases": sorted(e["aliases"])} for _, e in sorted(out.items(), key=lambda kv: kv[0])
+    ]
 
 
 def _doc_paths(root: Path) -> list[str]:
@@ -90,6 +201,7 @@ def build_pack(
     root: Path,
     today: date,
     recent_days: int = RECENT_BATCH_DAYS,
+    results_dir: Path | None = None,
 ) -> dict[str, Any]:
     """The pack as a plain dict: recent questions with every locked forecast, boards, documents."""
     batches = sorted({q.batch_date for q in rec.questions.values()})
@@ -101,6 +213,7 @@ def build_pack(
     ]
     chunks: list[Chunk] = load_chunks(root, _doc_paths(root))
     fids = sorted({f for q in questions for f in q["f"]})
+    results = results_dir if results_dir is not None else root / "evals" / "results"
     return {
         "version": PACK_VERSION,
         "built": today.isoformat(),
@@ -110,6 +223,12 @@ def build_pack(
         "domains": {d: DOMAIN_NAMES.get(d, d) for d in sorted({q["domain"] for q in questions})},
         "questions": questions,
         "boards": [_board(b) for b in boards],
+        # v2 (T431/T432): estimates for any threshold, the trained selector, the published entities
+        "estimate_label": ESTIMATE_LABEL,
+        "estimates": _estimates(rec),
+        "estimate_gate": _estimate_gate(results),
+        "selector": _selector(rec, today, results),
+        "entities": _entities(rec, keep),
         "docs": [
             {"id": c.chunk_id, "path": c.path, "heading": c.heading, "text": c.text} for c in chunks
         ],

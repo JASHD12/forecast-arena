@@ -2,7 +2,7 @@
 
 **EVALUATION: an experiment of the lab, not the live record (SPEC 17).**
 
-Result file: `evals/results/lab-estimates-r1.json`, created 2026-12-03T19:35:38Z.
+Result file: `evals/results/lab-estimates-r1.json`, created 2026-12-03T19:36:38Z.
 
 Why companies use it: Checking that a probability computed from a distribution is calibrated is the standard test of any probabilistic forecast.
 

@@ -129,6 +129,30 @@ class PowerModel:
             return raw
         return float(self.calib.predict_proba([[_logit(raw)]])[0, 1])
 
+    def dist(self, q: Question, ctx: dict[str, Any]) -> dict[str, Any] | None:
+        """The predicted quantiles and calibration map behind `probability` (T431).
+
+        `values` are the sorted quantile predictions of the question's statistic; P(stat <= t) is
+        `cdf_at(values, t)`; `platt` is the calibration applied to the logit of the raw P(YES)."""
+        stat = q.params.get("stat") if q.params else None
+        if stat not in self.models:
+            return None
+        vals = sorted(self.quantiles(str(stat), features(ctx["daily"], q.target_date)))
+        platt = None
+        if self.calib is not None:
+            platt = {
+                "coef": float(self.calib.coef_[0][0]),
+                "intercept": float(self.calib.intercept_[0]),
+            }
+        return {
+            "kind": "quantiles",
+            "stat": str(stat),
+            "levels": list(QUANTILES),
+            "values": [round(v, 4) for v in vals],
+            "platt": platt,
+            "unit": q.unit or "",
+        }
+
     def interval80(
         self, stat: str, ctx: dict[str, Any], target: date, margin: float
     ) -> tuple[float, float]:

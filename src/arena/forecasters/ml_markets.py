@@ -72,6 +72,29 @@ class MarketsModel:
         assert q.threshold is not None
         return float(2 * student_t.sf(q.threshold / scale, DOF))
 
+    def dist(self, q: Question, ctx: dict[str, Any]) -> dict[str, Any] | None:
+        """The return distribution behind `probability` (published in the forecast meta, T431).
+
+        Log change to the next fixing ~ Student t(DOF) with this scale, centred at 0; `spot` is
+        the fixing of the batch day (`f0_day`). Describes the model only: the probability is
+        unchanged."""
+        rows = [(date.fromisoformat(r["day"]), float(r["rate"])) for r in ctx.get("fixings", [])]
+        var = ewma_daily_variance(rows)
+        f0_day = date.fromisoformat(str(q.params["f0_day"]))
+        k = weekdays_between(f0_day, q.target_date)
+        sigma = math.sqrt(var * k)
+        if sigma <= 0:
+            return None
+        spot = next((r for d, r in reversed(rows) if d == f0_day), rows[-1][1])
+        return {
+            "kind": "student_t_return",
+            "spot": round(spot, 6),
+            "scale": float(f"{sigma * math.sqrt((DOF - 2) / DOF):.12g}"),
+            "dof": DOF,
+            "horizon_days": k,
+            "unit": q.unit or "",
+        }
+
     def model_hash(self) -> str:
         """No artefact; the version identifies the rule."""
         return VERSION

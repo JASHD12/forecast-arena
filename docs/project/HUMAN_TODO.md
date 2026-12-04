@@ -435,7 +435,7 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
   - You: in a terminal with your own AWS credentials: `export AWS_REGION=eu-north-1; cd infra/aws/bootstrap && terraform init && terraform apply -var budget_email=<your address>`. It creates the Terraform state bucket, the GitHub OIDC provider, three roles and the cost cap. Then in GitHub, Settings, Secrets and variables, Actions, **Variables** (not secrets): `AWS_ROLE_PLAN`, `AWS_ROLE_DEPLOY`, `AWS_ROLE_BEDROCK` (the three `role_*_arn` outputs), `AWS_STATE_BUCKET` (the `state_bucket` output), `AWS_REGION` (eu-north-1), `AWS_BUDGET_EMAIL`, and only if Ergo is enabled in another region `AWS_BEDROCK_REGION`; and create a GitHub environment named `aws` (add yourself as required reviewer if you want an approval before each apply). No access key is ever stored.
   - Until these exist, `aws-plan`, `aws-apply` and `ergo-eval` are skipped.
 
-- [ ] H67 · Standing approval for the AWS workflows (T461)
+- [x] H67 · Standing approval for the AWS workflows (T461)
   - The agent may not run them without it (`CLAUDE.md` lists what is pre-approved; AWS is not). Add to `CLAUDE.md` "Standing approvals" a line such as: "8. Starting this repository's `aws-apply.yml` and `ergo-eval.yml` with `gh workflow run`, which assume roles in the owner's AWS account through GitHub OIDC; calling Amazon Bedrock (Amazon Ergo) inside the US$10 monthly cap." Without it the first AWS step is marked `BLOCKED(permission)` and the agent continues with offline work.
 
 - [ ] H68 · Decide whether the opt-in Ask API may send a typed question to Amazon Bedrock (T467)

@@ -25,6 +25,10 @@ on purpose, so that routine project work is not refused:
 7. Committing workflows that pass the repository secret `ARENA_COINGECKO_API_KEY` to
    api.coingecko.com to fetch crypto prices (added by the repository owner's instruction,
    2026-11-22; HUMAN_TODO H12).
+8. Starting this repository's `aws-apply.yml` and `ergo-eval.yml` with `gh workflow run`,
+   which assume roles in the repository owner's AWS account through GitHub OIDC (no stored
+   keys), and calling Amazon Bedrock (Amazon Ergo) from them inside the US$10 monthly cap
+   (added by the repository owner's instruction, 2026-12-04; HUMAN_TODO H67).
 
 Nothing else is pre-approved. In particular: no force-push, no history rewriting, no
 changes to repository settings, visibility or secrets, no pushes or pull requests to any

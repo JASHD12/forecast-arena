@@ -54,6 +54,18 @@ resource "aws_bedrock_guardrail" "ask" {
   }
 }
 
+# A numbered version, so a later edit of the DRAFT cannot change what the live Lambda enforces (T483).
+resource "aws_bedrock_guardrail_version" "ask" {
+  count         = local.ask
+  guardrail_arn = aws_bedrock_guardrail.ask[0].guardrail_arn
+  description   = "Frozen copy of the Ask guardrail"
+  skip_destroy  = true
+
+  lifecycle {
+    replace_triggered_by = [aws_bedrock_guardrail.ask]
+  }
+}
+
 data "aws_iam_policy_document" "lambda_assume" {
   statement {
     actions = ["sts:AssumeRole"]
@@ -147,7 +159,7 @@ resource "aws_lambda_function" "ask" {
       MODEL_PRICE_OUT_USD_PER_M = tostring(var.ask_price_out_usd_per_m)
       BEDROCK_REGION            = var.bedrock_region
       GUARDRAIL_ID              = aws_bedrock_guardrail.ask[0].guardrail_id
-      GUARDRAIL_VERSION         = "DRAFT"
+      GUARDRAIL_VERSION         = aws_bedrock_guardrail_version.ask[0].version
       METER_TABLE               = aws_dynamodb_table.ask_meter[0].name
       PACK_BUCKET               = aws_s3_bucket.site.bucket
       DAILY_CALL_LIMIT          = tostring(var.ask_daily_call_limit)

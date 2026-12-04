@@ -119,6 +119,32 @@ def health_audit_workflows(
     _push(obj, remote, "workflow_audit", now.date())
 
 
+@health.command("shadow-parity")
+@click.argument("ledger_forecasts", type=click.Path(exists=True, dir_okay=False, path_type=Path))
+@click.argument("shadow_forecasts", type=click.Path(exists=True, dir_okay=False, path_type=Path))
+@click.option(
+    "--forecaster", "forecasters", multiple=True, help="Only these forecaster ids (default all)."
+)
+@click.option("--out", type=click.Path(dir_okay=False, path_type=Path), default=None)
+def health_shadow_parity(
+    ledger_forecasts: Path, shadow_forecasts: Path, forecasters: tuple[str, ...], out: Path | None
+) -> None:
+    """Compare a shadow run's forecasts with the sealed ledger batch; exit 1 on a difference."""
+    from arena.ops.shadow_parity import compare, parse_jsonl
+
+    result = compare(
+        parse_jsonl(ledger_forecasts.read_text(encoding="utf-8")),
+        parse_jsonl(shadow_forecasts.read_text(encoding="utf-8")),
+        set(forecasters) or None,
+    )
+    text = json.dumps(result, indent=1, sort_keys=True) + "\n"
+    if out:
+        out.write_text(text, encoding="utf-8")
+    click.echo(text, nl=False)
+    if not result["identical"]:
+        sys.exit(1)
+
+
 @official.command("update")
 @click.option("--push", is_flag=True, help="Commit and push the ledger afterwards.")
 @click.pass_obj

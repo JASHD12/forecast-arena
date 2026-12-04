@@ -1,0 +1,76 @@
+"""T461: the AWS workflows are keyless and manual where they spend or change anything.
+
+No long-lived AWS key may appear (OIDC only), `aws-apply` and `ergo-eval` run only by hand and
+only in the GitHub environment `aws`, `aws-plan` never applies, and every AWS job is skipped
+until the owner has set its repository variable.
+"""
+
+from pathlib import Path
+
+import yaml
+
+WF = Path(__file__).resolve().parents[2] / ".github" / "workflows"
+
+
+def _load(name):
+    text = (WF / name).read_text(encoding="utf-8")
+    doc = yaml.safe_load(text)
+    doc["_on"] = doc.get("on", doc.get(True))
+    return text, doc
+
+
+def test_no_aws_access_keys_anywhere():
+    for name in ("aws-plan.yml", "aws-apply.yml", "ergo-eval.yml"):
+        text, doc = _load(name)
+        assert "secrets.AWS" not in text and "AWS_ACCESS_KEY_ID" not in text, name
+        assert doc["permissions"]["id-token"] == "write", name
+        assert doc["permissions"]["contents"] == "read", name
+        assert "aws-actions/configure-aws-credentials@" in text and "role-to-assume" in text, name
+
+
+def test_apply_and_eval_are_manual_and_in_the_aws_environment():
+    for name in ("aws-apply.yml", "ergo-eval.yml"):
+        _, doc = _load(name)
+        assert list(doc["_on"]) == ["workflow_dispatch"], name
+        (job,) = doc["jobs"].values()
+        assert job["environment"] == "aws", name
+        assert "vars.AWS_ROLE" in job["if"], name  # skipped until the owner sets the variable
+
+
+def test_plan_never_applies_and_only_reads_pull_requests():
+    text, doc = _load("aws-plan.yml")
+    assert list(doc["_on"]) == ["pull_request"]
+    assert "terraform apply" not in text and "AWS_ROLE_PLAN" in text
+
+
+def test_ergo_eval_has_a_token_cap_and_whitelisted_variants():
+    text, doc = _load("ergo-eval.yml")
+    assert "--max-tokens" in text and "refused: unknown variant" in text
+    assert doc["jobs"]["eval"]["env"]["ARENA_LLM_PROVIDER"] == "bedrock"
+    assert "ARENA_LLM_API_KEY" not in text
+
+
+def test_bootstrap_roles_are_scoped_to_this_repository_and_never_a_wildcard_subject():
+    tf = (WF.parents[1] / "infra" / "aws" / "bootstrap" / "main.tf").read_text(encoding="utf-8")
+    assert "token.actions.githubusercontent.com:sub" in tf
+    assert 'values   = ["repo:${local.repo}:environment:aws"]' in tf
+    assert "var.github_subject_prefix" in tf  # immutable claims: owner@id/name@id
+    assert "var.github_repository" not in tf
+    assert "repo:*" not in tf and ':sub", values = ["*"' not in tf
+    assert "aws_budgets_budget_action" in tf and "deny_all" in tf
+
+
+def test_ask_api_is_eu_only_and_cannot_be_enabled_without_an_eu_profile_and_prices():
+    root = WF.parents[1] / "infra" / "aws"
+    variables = (root / "variables.tf").read_text(encoding="utf-8")
+    ask = (root / "ask_api.tf").read_text(encoding="utf-8")
+    assert 'startswith(var.ask_model_id, "eu.")' in variables
+    assert "global." not in ask and "us." not in ask.replace("aws_", "").replace("status", "")
+    assert "inference-profile/${var.ask_model_id}" in ask and "arn:aws:bedrock:eu-*" in ask
+    assert "precondition" in ask and "MODEL_PRICE_IN_USD_PER_M" in ask
+
+
+def test_site_mirror_keeps_no_logs_and_old_versions_expire():
+    tf = (WF.parents[1] / "infra" / "aws" / "main.tf").read_text(encoding="utf-8")
+    assert "logging_config" not in tf.replace("`logging_config`", "")
+    assert "noncurrent_version_expiration" in tf and 'price_class         = "PriceClass_100"' in tf

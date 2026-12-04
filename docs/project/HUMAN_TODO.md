@@ -426,3 +426,22 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
 - [ ] H60 · Approve switching `ARENA_LLM_OWN=1` after the gate result (T446). The agent reports the pre-registered gate and the test-split comparison; the flag stays off until you decide.
 
 - [ ] H61 · Only if the daily update does not fit the CPU runner: run the weekly update notebook yourself (T445).
+
+- [ ] H65 · Create the AWS account and its safety net (T460; nothing in the AWS plan can run before this)
+  - You (your account, your payment details; the agent never does this, S1 and S2): (1) create or use an AWS account, turn on MFA for the root user, and do not create access keys; (2) in Billing, create a monthly cost budget of US$10 with e-mail alerts; (3) in Amazon Bedrock, open "Model access" and enable Amazon Ergo in **Europe (Stockholm) eu-north-1** (the account's organization policy allows creating resources only in eu-north-1, us-east-1 and us-west-2, and buckets and Lambdas only in eu-north-1; model calls are allowed from any region, so if Ergo is not offered in Stockholm, enable it where it is and set the repository variable `AWS_BEDROCK_REGION`).
+  - Why: the plan `docs/project/PROGRESS.md` / TASKS Part 7 keeps the whole AWS side under US$10 a month, with a deny-all budget action as the last backstop. If that action ever fires, detach the policy `forecast-arena-deny-all` from the roles `forecast-arena-gh-deploy` and `forecast-arena-gh-bedrock` to resume.
+
+- [ ] H66 · Run the one-time bootstrap and set the repository variables (T460)
+  - You: in a terminal with your own AWS credentials: `export AWS_REGION=eu-north-1; cd infra/aws/bootstrap && terraform init && terraform apply -var budget_email=<your address>`. It creates the Terraform state bucket, the GitHub OIDC provider, three roles and the cost cap. Then in GitHub, Settings, Secrets and variables, Actions, **Variables** (not secrets): `AWS_ROLE_PLAN`, `AWS_ROLE_DEPLOY`, `AWS_ROLE_BEDROCK` (the three `role_*_arn` outputs), `AWS_STATE_BUCKET` (the `state_bucket` output), `AWS_REGION` (eu-north-1), `AWS_BUDGET_EMAIL`, and only if Ergo is enabled in another region `AWS_BEDROCK_REGION`; and create a GitHub environment named `aws` (add yourself as required reviewer if you want an approval before each apply). No access key is ever stored.
+  - Until these exist, `aws-plan`, `aws-apply` and `ergo-eval` are skipped.
+
+- [x] H67 · Standing approval for the AWS workflows (T461)
+  - The agent may not run them without it (`CLAUDE.md` lists what is pre-approved; AWS is not). Add to `CLAUDE.md` "Standing approvals" a line such as: "8. Starting this repository's `aws-apply.yml` and `ergo-eval.yml` with `gh workflow run`, which assume roles in the owner's AWS account through GitHub OIDC; calling Amazon Bedrock (Amazon Ergo) inside the US$10 monthly cap." Without it the first AWS step is marked `BLOCKED(permission)` and the agent continues with offline work.
+
+- [ ] H68 · Decide whether the opt-in Ask API may send a typed question to Amazon Bedrock (T467)
+  - Today the site promises "nothing you type is sent anywhere" (SPEC 17.x). The Ask API is a separate, opt-in endpoint (an explicit checkbox on `ask.html`, rate-limited, a hard monthly cap, no question text logged) that sends the question to Amazon Bedrock to reword facts the site already publishes. It is built but off (`enable_ask_api = false`). Tick this only if you accept that change; otherwise the API stays unbuilt in the cloud and the page is unchanged.
+
+
+- [ ] H69 · EU and German data rules for the AWS parts (owner request 2026-12-04)
+  The AWS resources are in eu-north-1 (Stockholm). Amazon Ergo is offered only through the `us.` and `global.` inference profiles, and `global.` may route a request outside the EU. Before the Ask API (H68) is turned on, check this: (a) whether an EU-only Ergo profile exists by then; (b) if not, whether you accept the transfer, with a consent checkbox on `ask.html` and a privacy notice (Datenschutzerklärung) and Impressum on the German site; (c) a data-protection check by you or a lawyer. The agent gives no legal advice and keeps the Ask API off until you tick this and H68.
+  *Update 2026-12-04:* the code now refuses any non-EU model and any request without consent. To go live you also need to (1) choose an EU model in the Bedrock console and give me its `eu.` profile id and prices, (2) write your privacy notice and imprint, (3) tick H68 and H69. I then add the `ask.html` opt-in (T469) and apply with `enable_ask_api=true`.

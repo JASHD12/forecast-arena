@@ -10,7 +10,7 @@ output "site_bucket" {
 
 output "api_url" {
   description = "HTTP address of the REST API (load balancer)."
-  value       = "http://${aws_lb.api.dns_name}"
+  value       = var.enable_container_api ? "http://${aws_lb.api[0].dns_name}" : null
 }
 
 output "ecr_repository_url" {

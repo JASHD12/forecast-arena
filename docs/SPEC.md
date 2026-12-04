@@ -692,6 +692,14 @@ The daily LLM token cap is 1,500,000 and the request cap 600 in the live workflo
 
 A static page, `ask.html`, answers questions in the visitor's browser from `chat/pack.json`, a data file written at site build time from the ledger and the project documents. It makes no new predictions, answers nothing about stocks, funds or what to buy or sell, stores nothing and sends nothing. Every answer names its tier and sources. The lab result `lab-ask-arena` is an evaluation, not part of the live record.
 
+### 17.y Amazon Bedrock and AWS (added 2026-12-03, owner request)
+
+1. *Account and cap.* The AWS account, its US$10 monthly cap and every credential are the owner's (S1, S2). Workflows reach AWS only through GitHub OIDC roles; no access key is stored. A budget action attaches a deny-all policy to the deploy and Bedrock roles at 100% of the cap.
+2. *Amazon Ergo.* A lab arm (`ergo-r1`, `lab/prereg/ergo-r1.md`), evaluated only on batch days after its May 2026 knowledge cutoff, with its own spend column in `LAB_BUDGET.md`. It becomes an experimental forecaster `llm_ergo` (flag off, outside the headline board and the ensemble, L1) only if H-E1 and H-E3 are met, and goes live only by the owner's decision. Its outputs are not used for training.
+3. *Provider.* `ARENA_LLM_PROVIDER=bedrock` uses the Converse API with the AWS credential chain and needs no `ARENA_LLM_API_KEY`. The daily caps of 9.4 apply to it like any provider; real calls happen only in the GitHub Actions workflow `ergo-eval.yml`.
+4. *Ask API.* Optional and off until the owner decides (H68). It is a separate opt-in endpoint, never the default of `ask.html`: it rewords facts of the published record, applies the page's refusals first, drops a reply whose numbers are not in the facts, logs no question text, and stops at its daily call and monthly dollar limits. It makes no forecast of record (I1).
+5. *Shadow.* A shadow run on AWS may re-compute deterministic forecasters; it writes only to its own bucket, never to the ledger (I2), and `arena health shadow-parity` compares it with the sealed batch.
+
 **Amendment 2026-12-03 (owner decision D1 to D3; reverses the 2026-11-22 decision that declined thresholds nobody had published).**
 
 1. *Labelled estimates.* For next-day questions on power, weather, currencies and crypto the page may compute, in the visitor's browser, a probability for a threshold the visitor types, from the distribution the `ml` forecaster published that morning. Every such answer carries the label "estimate from this morning's model, not a locked forecast, not part of the record; research project, not advice". An estimate is never written to the ledger, never enters a board or a score, and is not a forecast of record, so I1 and I4 hold. Nothing typed is stored or sent.

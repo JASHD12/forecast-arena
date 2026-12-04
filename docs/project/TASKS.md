@@ -1059,6 +1059,25 @@ Part 3 is mostly subtraction and storytelling; no new technology is added. Every
 - [!] T453 · BLOCKED(needs H64) · Read the teacher arm in PR 2: teacher Brier and calibration on validation, `w_teacher` grid, kept only if it lowers validation Brier by at least 0.002
 - [!] T448 · BLOCKED(needs H59) · After the owner runs the notebooks: collect adapters, choose export precision, score the test split once, card `docs/lab/llm-own-r1.md`, artefact pin `lab/artefacts/llm_own.json`. Part B PR 2
 
+## Part 7 · AWS: Amazon Bedrock, Amazon Ergo, serverless, at minimum cost (owner request 2026-12-03)
+
+- [x] T460 · Done 2026-12-03 (offline): `infra/aws/bootstrap` (state bucket, GitHub OIDC provider, three roles scoped by subject, Bedrock batch role and bucket, a US$10 budget whose 100% action attaches a deny-all policy), the main stack reworked for cost (the ECS service and load balancer behind `enable_container_api = false`, S3 backend with a native lock file). Done when: formatted and valid in CI (`terraform` job validates both stacks); not applied.
+- [x] T461 · Done 2026-12-03 (offline): workflows `aws-plan.yml` (PR, read-only role), `aws-apply.yml` and `ergo-eval.yml` (manual, environment `aws`, OIDC only), tests that no AWS key appears and that they are manual and skipped until the variables exist. Done when: `tests/unit/test_aws_workflows.py` green.
+- [!] T462 · BLOCKED(needs H65, H66, H67) · Apply the stack from `main` with `aws-apply.yml`, read the plan output, report the resources and the month-to-date cost.
+- [x] T463 · Done 2026-12-03: `arena.llm.bedrock_converse` (Converse adapter with tools, cache tokens, guardrail config, refusals; botocore Stubber tests), provider `bedrock` in the factory (no API key; AWS credential chain), Ergo price rows. Done when: tests green in the cloud job, `make check` green.
+- [x] T464 · Done 2026-12-03: pre-registration `lab/prereg/ergo-r1.md` (H-E1 to H-E3, leakage cutoff May 2026, spend cap), written before any call. Done when: committed.
+- [!] T465 · BLOCKED(needs H65, H66, H67) · Run `ergo-eval.yml` from `main` (the first run is a 3-question smoke to confirm the reasoning-effort field), then the pre-registered runs; result file, card, a separate AWS column in LAB_BUDGET.
+- [ ] T466 · Bedrock batch inference for the `llm_context` arm: needs the Ergo batch input format read from the AWS docs first (SOURCES, "not yet verified"); not built.
+- [x] T467 · Done 2026-12-03 (offline): Ask API Lambda `apps/ask_api` (the site's guard in Python, retrieval from `chat/pack.json`, grounded-number check with fallback to the facts, no question text in logs), `scripts/build_ask_api.sh`, Terraform behind `enable_ask_api = false`. Done when: unit tests (guard never reaches the model, grounding, fallbacks).
+- [x] T468 · Done 2026-12-03 (offline): hard limits: API Gateway throttling, reserved concurrency 2, a DynamoDB meter (calls per UTC day and micro-dollars per month, conditional updates), max tokens 300; Bedrock Guardrail in Terraform. Done when: meter tested against moto's DynamoDB.
+- [ ] T469 · Opt-in checkbox and the call from `ask.html`, SPEC change: waits for H68 (no site change before the owner decides).
+- [ ] T470 · Shadow morning job runner (the Lambda image that re-computes deterministic forecasters from the stored morning inputs and writes them to the shadow bucket): Terraform exists, the runner does not; design needs the replay-from-snapshot step settled first (see DECISIONS).
+- [x] T471 · Done 2026-12-03: `arena health shadow-parity` and `arena.ops.shadow_parity` (compares a shadow batch with the sealed ledger batch, exit 1 on a difference). Done when: tests green.
+- [ ] T472 · Mirror deploy to S3 and CloudFront from the Pages workflow with the deploy role: after T462.
+- [x] T473 · Done 2026-12-03 (offline): CloudWatch alarms (Ask errors, spend meter at 80%) and a dashboard in Terraform. Done when: valid in CI.
+- [x] T474 · Done 2026-12-03: SPEC 17.y, SOURCES, DECISIONS, HUMAN_TODO H65 to H68, explainer `docs/explainers/18-aws-bedrock.md` with ten interview questions. Done when: files committed.
+
+
 ## Part 6 · Ask any question: estimates for any threshold, a trained selector and a router (owner request 2026-12-03)
 
 - [x] T430 · Done 2026-12-03: trained selector `arena.lab.selector` (shrunk per-cell Brier, `select` and `blend`, walk-forward with the two-day lag), pre-registration `lab/prereg/selector-r1.md` committed before the first run, `arena lab selector`, result `evals/results/lab-selector-r1.json`, card `docs/lab/selector-r1.md`. Done when: planted-future test, synthetic test that it picks the better forecaster, result and card committed. Result: H-SEL1 not met, H-SEL2, H-SEL3 and H-SEL4 met.
@@ -1072,3 +1091,5 @@ Part 3 is mostly subtraction and storytelling; no new technology is added. Every
 - [x] T458 · Done 2026-12-03: `route()` and the dispatch in `chat.ts`, route trace on every answer, hard refusal override. Done when: Node tests (route trace for typed questions, a refusal is never undone by the classifier, a v1 pack falls back).
 - [x] T459 · Done 2026-12-03: docs for the router (SPEC, DECISIONS, explainer 16 router section). Done when: files committed.
 - [ ] T435 · Horizon addendum, not started: estimates up to 7 days ahead behind a pre-registered gate per topic and lead (`lab/prereg/horizon-r1.md`). Proposal for the owner, see DECISIONS.
+
+- [x] T475 · AWS cost estimate and EU/German compliance review of the AWS parts (owner request 2026-12-04): `docs/AWS_COSTS.md`, new rows in `docs/COMPLIANCE.md`, S3 version expiry, CloudFront without access logs (tests). Done when: tests pass and the owner has the monthly estimate.

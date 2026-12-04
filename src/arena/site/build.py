@@ -244,6 +244,7 @@ def build_site(
     common = {
         "nav": NAV,
         "llm_page_available": llm_page is not None,
+        "has_aws_page": aws_page is not None,
         "nav_more": tuple(
             x
             for x in NAV_MORE

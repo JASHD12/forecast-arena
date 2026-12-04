@@ -58,3 +58,19 @@ def test_state_machine_svg_escapes_names() -> None:
     asl = {"StartAt": "A<b>", "States": {"A<b>": {"Type": "Succeed"}}}
     svg = state_machine_svg(asl)
     assert "A&lt;b&gt;" in svg and "<b>" not in svg
+
+
+def test_site_has_no_dangling_aws_link_where_infra_is_absent(tmp_path, monkeypatch) -> None:
+    """The Docker image has no `infra/aws`: no page is built, so no page may link to it."""
+    from datetime import UTC, datetime
+
+    from arena.clock import FixedClock
+    from arena.ledger import Ledger
+    from arena.site import build as site_build
+    from arena.site.linkcheck import check_site
+
+    monkeypatch.setattr(site_build, "load_aws_page", lambda: None)
+    clock = FixedClock(datetime(2026, 11, 13, tzinfo=UTC))
+    res = site_build.build_site(Ledger(tmp_path / "l"), tmp_path / "site", clock)
+    assert not (res.out_dir / "aws.html").exists()
+    assert check_site(res.out_dir) == []

@@ -91,7 +91,7 @@ Each technique is tried against the project's baselines on questions it never sa
 <!-- lab:start -->
 | Technique | Status | Card |
 |---|---|---|
-| A committee of specialist agents over A2A against one agent with skills | evaluated (not a live score) | [None](None) |
+| A committee of specialist agents over A2A against one agent with skills | evaluated (not a live score) | [docs/lab/agent-committee.md](docs/lab/agent-committee.md) |
 | Ask the Arena: tiered chat over the published record | evaluated (not a live score) | [docs/lab/ask-arena.md](docs/lab/ask-arena.md) |
 | Ask the project: cited answers over the project documents | evaluated (not a live score) | [docs/lab/docs-assistant.md](docs/lab/docs-assistant.md) |
 | Calibration methods compared: identity, Platt, isotonic, beta | evaluated (not a live score) | [docs/lab/calibration.md](docs/lab/calibration.md) |
@@ -103,7 +103,7 @@ Each technique is tried against the project's baselines on questions it never sa
 | Do models forecast better when they can see a chart of the data? (replay) | evaluated (not a live score) | [docs/lab/vision-charts-r1.md](docs/lab/vision-charts-r1.md) |
 | Does an agent that remembers its own track record forecast better? (walk-forward replay) | evaluated (not a live score) | [docs/lab/agent-memory-r1.md](docs/lab/agent-memory-r1.md) |
 | Estimates two to seven steps ahead (crypto and currencies, backtest) | evaluated (not a live score) | [docs/lab/horizon-r1.md](docs/lab/horizon-r1.md) |
-| Forecasting skills for the tool-using agent | evaluated (not a live score) | [None](None) |
+| Forecasting skills for the tool-using agent | evaluated (not a live score) | [docs/lab/agent-skills.md](docs/lab/agent-skills.md) |
 | Guardrails and red-team suite for untrusted tool and news text | evaluated (not a live score) | [docs/lab/guardrails.md](docs/lab/guardrails.md) |
 | LLM judge against the agent's own ratings (not human calibration) | evaluated (not a live score) | [docs/lab/judge-agent.md](docs/lab/judge-agent.md) |
 | LLM-as-judge for stored rationales | evaluated (not a live score) | [docs/lab/judge.md](docs/lab/judge.md) |
@@ -117,7 +117,7 @@ Each technique is tried against the project's baselines on questions it never sa
 | Router for Ask any question: rules against a trained intent classifier | evaluated (not a live score) | [docs/lab/router-r1.md](docs/lab/router-r1.md) |
 | Serving an open model with vLLM against llama.cpp (CPU runner) | evaluated (not a live score) | [docs/lab/vllm-serving-r1.md](docs/lab/vllm-serving-r1.md) |
 | Stacking with a scikit-learn Pipeline on pandas DataFrames | evaluated (not a live score) | [docs/lab/stacking.md](docs/lab/stacking.md) |
-| The committee, version r2 (output budget and reply parsing fixed), against one agent with skills | evaluated (not a live score) | [None](None) |
+| The committee, version r2 (output budget and reply parsing fixed), against one agent with skills | evaluated (not a live score) | [docs/lab/agent-committee-r2.md](docs/lab/agent-committee-r2.md) |
 | The tool-using agents on crypto and currency questions (replay from price history) | evaluated (not a live score) | [docs/lab/tier-d-crypto-currencies.md](docs/lab/tier-d-crypto-currencies.md) |
 | The tool-using agents on weather and Wikipedia attention (replay of live days) | evaluated (not a live score) | [docs/lab/tier-c-weather-attention.md](docs/lab/tier-c-weather-attention.md) |
 | Trained forecaster selector for Ask any question | evaluated (not a live score) | [docs/lab/selector-r1.md](docs/lab/selector-r1.md) |
@@ -125,9 +125,9 @@ Each technique is tried against the project's baselines on questions it never sa
 | Unsupervised data-anomaly detection on price windows (Isolation Forest) | evaluated (not a live score) | [docs/lab/anomaly.md](docs/lab/anomaly.md) |
 | Vector database: Qdrant against brute-force dense search | evaluated (not a live score) | [docs/lab/vectordb.md](docs/lab/vectordb.md) |
 | agent_analyst (starts from the ml forecast) and a calibrated llm_context | evaluated (not a live score) | [docs/lab/analyst-and-calibration.md](docs/lab/analyst-and-calibration.md) |
-| agent_committee r3: working repairs, topic guidance for the chair, a skeptic that sees the data | evaluated (not a live score) | [None](None) |
-| agent_quant r2: a better reference estimate and a prompt that may move away from it | evaluated (not a live score) | [None](None) |
-| agent_skills r2: topic-only skills index and skill text matching the new estimate | evaluated (not a live score) | [None](None) |
+| agent_committee r3: working repairs, topic guidance for the chair, a skeptic that sees the data | evaluated (not a live score) | [docs/lab/agent-committee-r3.md](docs/lab/agent-committee-r3.md) |
+| agent_quant r2: a better reference estimate and a prompt that may move away from it | evaluated (not a live score) | [docs/lab/agent-quant-r2.md](docs/lab/agent-quant-r2.md) |
+| agent_skills r2: topic-only skills index and skill text matching the new estimate | evaluated (not a live score) | [docs/lab/agent-skills-r2.md](docs/lab/agent-skills-r2.md) |
 | Agreement of the LLM judge with human labels | waits for 30 human labels; until then the judge scores are an uncalibrated ranking | - |
 | Cost routing with the simpler ml-first rule on fresh days | pre-registered 2026-11-23 (lab/prereg/routing-ml-only.md); evaluated after 2026-12-24 | - |
 | In-browser model tier for Ask the Arena: real-browser test | built and opt-in; tested with a fake engine only, a real-browser test is still open | - |

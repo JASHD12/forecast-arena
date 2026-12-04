@@ -260,7 +260,8 @@ def lab() -> str:
 
     rows = ["| Technique | Status | Card |", "|---|---|---|"]
     for r in sorted(load_lab_results(ROOT / "evals" / "results"), key=lambda r: r.title):
-        rows.append(f"| {r.title} | evaluated (not a live score) | [{r.card}]({r.card}) |")
+        card = f"[{r.card}]({r.card})" if r.card else "-"
+        rows.append(f"| {r.title} | evaluated (not a live score) | {card} |")
     for title, state in PLANNED:
         rows.append(f"| {title} | {state} | - |")
     rows.append("")

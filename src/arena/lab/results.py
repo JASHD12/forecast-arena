@@ -64,6 +64,15 @@ def load_lab_results(results_dir: Path | None) -> list[LabResult]:
         LabResult.model_validate(json.loads(p.read_text(encoding="utf-8")))
         for p in sorted(results_dir.glob("lab-*.json"))
     ]
+    docs = results_dir.parent.parent / "docs" / "lab"
+    # a result without a `card` path uses the card file named after its experiment, when one
+    # exists; otherwise it stays without one (never a link to nothing)
+    out = [
+        r.model_copy(update={"card": f"docs/lab/{r.experiment}.md"})
+        if not r.card and (docs / f"{r.experiment}.md").is_file()
+        else r
+        for r in out
+    ]
     return sorted(out, key=lambda r: r.created_at, reverse=True)
 
 

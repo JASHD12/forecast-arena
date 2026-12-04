@@ -367,7 +367,7 @@ Paired Brier difference: agent - agent_skills: +0.0410 [+0.0093, +0.0721] on 120
 
 ### A committee of specialist agents over A2A against one agent with skills
 
-Source: `evals/results/lab-agent-committee.json`; card `None`
+Source: `evals/results/lab-agent-committee.json`; card `docs/lab/agent-committee.md`
 
 | Arm | Questions | Brier | Log score | ECE | US$ per 1,000 |
 |---|---|---|---|---|---|
@@ -775,7 +775,7 @@ Source: `evals/results/lab-horizon-r1.json`; card `docs/lab/horizon-r1.md`
 
 ### Forecasting skills for the tool-using agent
 
-Source: `evals/results/lab-agent-skills.json`; card `None`
+Source: `evals/results/lab-agent-skills.json`; card `docs/lab/agent-skills.md`
 
 | Arm | Questions | Brier | Log score | ECE | US$ per 1,000 |
 |---|---|---|---|---|---|
@@ -1050,7 +1050,7 @@ Paired Brier differences (95% day-block interval):
 
 ### The committee, version r2 (output budget and reply parsing fixed), against one agent with skills
 
-Source: `evals/results/lab-agent-committee-r2.json`; card `None`
+Source: `evals/results/lab-agent-committee-r2.json`; card `docs/lab/agent-committee-r2.md`
 
 | Arm | Questions | Brier | Log score | ECE | US$ per 1,000 |
 |---|---|---|---|---|---|
@@ -1233,7 +1233,7 @@ Paired Brier differences (95% day-block interval):
 
 ### agent_committee r3: working repairs, topic guidance for the chair, a skeptic that sees the data
 
-Source: `evals/results/lab-agent-committee-r3.json`; card `None`
+Source: `evals/results/lab-agent-committee-r3.json`; card `docs/lab/agent-committee-r3.md`
 
 | Arm | Questions | Brier | Log score | ECE | US$ per 1,000 | US$ per 1,000 answered |
 |---|---|---|---|---|---|---|
@@ -1248,7 +1248,7 @@ Paired Brier differences (95% day-block interval):
 
 ### agent_quant r2: a better reference estimate and a prompt that may move away from it
 
-Source: `evals/results/lab-agent-quant-r2.json`; card `None`
+Source: `evals/results/lab-agent-quant-r2.json`; card `docs/lab/agent-quant-r2.md`
 
 | Arm | Questions | Brier | Log score | ECE | US$ per 1,000 | US$ per 1,000 answered |
 |---|---|---|---|---|---|---|
@@ -1262,7 +1262,7 @@ Paired Brier differences (95% day-block interval):
 
 ### agent_skills r2: topic-only skills index and skill text matching the new estimate
 
-Source: `evals/results/lab-agent-skills-r2.json`; card `None`
+Source: `evals/results/lab-agent-skills-r2.json`; card `docs/lab/agent-skills-r2.md`
 
 | Arm | Questions | Brier | Log score | ECE | US$ per 1,000 | US$ per 1,000 answered |
 |---|---|---|---|---|---|---|

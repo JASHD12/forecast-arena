@@ -125,3 +125,16 @@ def test_langsmith_export_is_manual_dry_by_default_and_never_prints_the_key():
     assert step["env"]["LANGSMITH_API_KEY"] == "${{ secrets.ARENA_LANGSMITH_API_KEY }}"
     assert "echo $LANGSMITH" not in text and "refused: bad day" in step["run"]
     assert "aws-actions" not in text and "id-token" not in text
+
+
+def test_ergo_eval_batch_smoke_is_opt_in_keyless_and_derives_names_from_the_account():
+    text, doc = _load("ergo-eval.yml")
+    inputs = doc[True]["workflow_dispatch"]["inputs"]
+    assert inputs["batch_smoke"]["default"] is False
+    steps = {s.get("name", ""): s for s in doc["jobs"]["eval"]["steps"]}
+    smoke = next(s for n, s in steps.items() if n.startswith("Batch smoke"))
+    assert smoke["if"] == "${{ inputs.batch_smoke }}"
+    assert "arena lab ergo-batch" in smoke["run"] and "forecast-arena-bedrock-batch" in smoke["run"]
+    assert "refused: batch_records must be a number" in smoke["run"]
+    assert steps["Run the evaluation"]["if"] == "${{ !inputs.batch_smoke }}"
+    assert "ARENA_LLM_API_KEY" not in text

@@ -12,6 +12,7 @@
   "distill-labels",
   "distill-merge",
   "docs-eval",
+  "ergo-batch",
   "estimates",
   "explain",
   "ft-calibrate",

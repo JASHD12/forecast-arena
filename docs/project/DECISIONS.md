@@ -1923,3 +1923,8 @@ Made by: agent (D1 and D2 by the owner)
 - Decision (owner): keep Inherit; the privacy notice says AWS may retain data briefly for abuse detection (draft in `docs/project/handoff/privacy-aws-draft.md`).
 - Alternatives: set `none` by CLI after a Haiku 5.5 smoke run. Revisit if the owner or a lawyer wants it.
 
+## 2026-12-04 - Ask API stays off
+- Context: enabling the cloud Ask API needs a privacy notice, consent wording, DPA confirmation and an Art. 50 review; the in-browser model already answers with no data leaving the browser.
+- Decision (owner): do not enable the Ask API. `enable_ask_api = false`, `ARENA_ASK_API_URL` unset. Code and Terraform stay in place, tested and dormant.
+- Alternatives: private launch with the URL unset, or full launch with the notice live. Revisit when the owner wants the better answers.
+

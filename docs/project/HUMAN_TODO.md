@@ -445,6 +445,7 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
 
 
 - [ ] H69 · EU and German data rules for the AWS parts (owner request 2026-12-04)
+  *Parked 2026-12-04: owner chose NOT to enable the Ask API (`enable_ask_api` stays false, `ARENA_ASK_API_URL` stays unset; DECISIONS 2026-12-04). Nothing here blocks anything while it is off. The draft notice and rules table are in `docs/project/handoff/privacy-aws-draft.md` for if you turn it on later. The H70 mirror also needs the privacy-notice text, so it is parked unless you want it.*
   The AWS resources are in eu-north-1 (Stockholm). Amazon Ergo is offered only through the `us.` and `global.` inference profiles, and `global.` may route a request outside the EU. Before the Ask API (H68) is turned on, check this: (a) whether an EU-only Ergo profile exists by then; (b) if not, whether you accept the transfer, with a consent checkbox on `ask.html` and a privacy notice (Datenschutzerklärung) and Impressum on the German site; (c) a data-protection check by you or a lawyer. The agent gives no legal advice and keeps the Ask API off until you tick this and H68.
   *Update 2026-12-04:* the code now refuses any non-EU model and any request without consent. To go live you also need to (1) choose an EU model in the Bedrock console and give me its `eu.` profile id and prices, (2) write your privacy notice and imprint, (3) tick H68 and H69. I then add the `ask.html` opt-in (T469) and apply with `enable_ask_api=true`.
 

@@ -76,15 +76,15 @@ variable "ask_price_out_usd_per_m" {
 }
 
 variable "ask_daily_call_limit" {
-  description = "Hard limit of model calls per UTC day (the counter table refuses above it)."
+  description = "Hard limit of model calls per UTC day (the counter table refuses above it). 20 since 2026-12-04: the owner wants the Ask API cost minimal."
   type        = number
-  default     = 30
+  default     = 20
 }
 
 variable "ask_monthly_usd_limit" {
-  description = "Hard limit of the Ask API's own spend meter per month, in US dollars."
+  description = "Hard limit of the Ask API's own spend meter per month, in US dollars. 1 since 2026-12-04 (owner: keep the cost minimal)."
   type        = number
-  default     = 3
+  default     = 1
 }
 
 variable "ask_allowed_origins" {

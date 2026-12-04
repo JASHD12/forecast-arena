@@ -1,0 +1,59 @@
+name: langsmith-export
+
+# Opt-in export of the LLM call spans (metadata only: model, token counts, prompt version, ids;
+# never prompt or question text) to LangSmith over OTLP, EU region by default. Manual only, a dry
+# run by default, read-only on the repository. It needs the repository secret ARENA_LANGSMITH_API_KEY
+# and the owner's go-ahead (HUMAN_TODO H72): without the secret it sends nothing and says so.
+on:
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "Batch day YYYY-MM-DD"
+        type: string
+        required: true
+      dry_run:
+        description: "Only count what would be sent"
+        type: boolean
+        default: true
+      project:
+        description: "LangSmith project name"
+        type: string
+        default: forecast-arena
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: ledger
+          path: _ledger
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+      - name: Install pinned dependencies
+        run: make setup
+      - name: Export the day's spans
+        env:
+          LANGSMITH_API_KEY: ${{ secrets.ARENA_LANGSMITH_API_KEY }}
+          DAY: ${{ inputs.day }}
+          DRY: ${{ inputs.dry_run }}
+          PROJECT: ${{ inputs.project }}
+        run: |
+          set -o pipefail
+          printf '%s' "$DAY" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' || { echo "refused: bad day" >&2; exit 2; }
+          printf '%s' "$PROJECT" | grep -Eq '^[A-Za-z0-9_.-]{1,64}$' || { echo "refused: bad project" >&2; exit 2; }
+          flag=""
+          if [ "$DRY" = "true" ]; then flag="--dry-run"; fi
+          .venv/bin/arena --ledger-dir _ledger lab langsmith-export --span-day "$DAY" --project "$PROJECT" $flag | tee export.log
+          { echo "## LangSmith export (opt-in)"; echo '```'; cat export.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

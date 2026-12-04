@@ -64,3 +64,21 @@ def test_the_check_catches_a_bare_env() -> None:
 
 def test_there_are_workflow_files() -> None:
     assert len(FILES) >= 20
+
+
+def test_t480_scheduled_gates_are_install_free_and_evidence_has_its_own_group() -> None:
+    for job in ("morning", "evening", "players"):
+        gate = yaml.safe_load((WF / f"{job}.yml").read_text())["jobs"]["gate"]
+        text = yaml.safe_dump(gate)
+        assert f"scripts/gate_due.py {job}" in text, job
+        assert "make setup" not in text and "setup-python" not in text, job
+    ev = yaml.safe_load((WF / "workflow-evidence.yml").read_text())
+    assert ev["concurrency"]["group"] == "workflow-evidence"
+    assert "skipped" in ev["jobs"]["observe"]["if"]
+
+
+def test_t480_data_cache_is_keyed_per_day_not_per_run() -> None:
+    for job in ("morning", "evening", "resolve", "weekly"):
+        text = (WF / f"{job}.yml").read_text()
+        assert "data-cache-${{ github.run_id }}" not in text, job
+        assert "key: data-cache-${{ steps.day.outputs.d }}" in text, job

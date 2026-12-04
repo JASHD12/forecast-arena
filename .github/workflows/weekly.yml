@@ -57,11 +57,14 @@ jobs:
           make setup
           .venv/bin/pip install -r requirements/tracking.txt -r requirements/ml.txt
           .venv/bin/pip install -r requirements/torch.txt
+      - name: Cache key (one entry a day, not one a run)
+        id: day
+        run: echo "d=$(date -u +%F)" >> "$GITHUB_OUTPUT"
       - name: Restore cached source data (SMARD history, Wikimedia top lists)
         uses: actions/cache@v6
         with:
           path: data_cache
-          key: data-cache-${{ github.run_id }}
+          key: data-cache-${{ steps.day.outputs.d }}
           restore-keys: data-cache-
       - name: Let git push the ledger branch with the built-in token
         env:

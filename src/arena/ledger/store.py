@@ -32,6 +32,7 @@ class Ledger:
 
     def __init__(self, root: Path | str) -> None:
         self.root = Path(root)
+        self._ids_cache: dict[str, tuple[tuple[tuple[str, int, int], ...], set[str]]] = {}
 
     # ----- paths -------------------------------------------------------------------
     def abspath(self, rel: str) -> Path:
@@ -93,8 +94,29 @@ class Ledger:
                     yield rel, rec
 
     def ids(self, family: str) -> set[str]:
-        """All record ids already present in a family."""
-        return {rec.record_id for _, rec in self.iter_family(family)}
+        """All record ids already present in a family.
+
+        The set is remembered per Ledger object and reused while the family's files are unchanged
+        (same names, sizes and modification times), so appending many files in one run does not
+        re-parse the whole family each time (T482). Any change made outside this object, or by an
+        earlier append of another instance, changes the signature and forces a full re-read;
+        `verify` never uses this cache.
+        """
+        sig = self._signature(family)
+        cached = self._ids_cache.get(family)
+        if cached is not None and cached[0] == sig:
+            return set(cached[1])
+        found = {rec.record_id for _, rec in self.iter_family(family)}
+        self._ids_cache[family] = (sig, found)
+        return set(found)
+
+    def _signature(self, family: str) -> tuple[tuple[str, int, int], ...]:
+        out = []
+        for rel in self.list_files(family):
+            if layout.family_of(rel) == family:
+                st = self.abspath(rel).stat()
+                out.append((rel, st.st_size, st.st_mtime_ns))
+        return tuple(out)
 
     # ----- sealing state -----------------------------------------------------------
     def sealed_reason(self, rel: str) -> str | None:
@@ -134,7 +156,12 @@ class Ledger:
             raise LedgerError(f"{rel} does not end with a newline; refusing to append")
         new = old + "".join(new_lines).encode("utf-8")
         self._atomic_write(path, new, prefix=old, rel=rel)
+        self._remember_ids(family, existing_ids)
         return len(records)
+
+    def _remember_ids(self, family: str, ids: set[str]) -> None:
+        """After an append, keep the grown id set under the new file signature."""
+        self._ids_cache[family] = (self._signature(family), ids)
 
     def write_json(self, rel: str, record: BaseModel) -> None:
         """Create a single-record JSON file (seal, manifest). Never overwrites."""

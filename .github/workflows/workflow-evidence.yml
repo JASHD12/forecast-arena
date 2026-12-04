@@ -21,11 +21,16 @@ permissions:
   issues: read
 
 concurrency:
-  group: arena-ledger
+  # T480: its own group. In `arena-ledger` this job (about 70 triggers a day) could replace a pending
+  # `morning` run near the lock. It pushes with `pull --rebase` and retries (SPEC 6), so a ledger
+  # writer running at the same time costs a retry, never a lost record.
+  group: workflow-evidence
   cancel-in-progress: false
 
 jobs:
   observe:
+    # a skipped triggering run has nothing to reconcile
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:

@@ -22,12 +22,18 @@
 - **Classical ML with champion/challenger promotion:** gradient boosting, calibration and a weekly CI-gated promotion rule ([`registry.py`](src/arena/forecasters/registry.py), [`weekly.py`](src/arena/ops/weekly.py)).
 - **LLM agents with tools, evals and cost caps:** tool-using, LangGraph and committee agents, golden-set evals, hard daily token caps ([`src/arena/agent/`](src/arena/agent/), [`src/arena/evals/`](src/arena/evals/)).
 - **A tamper-evident ledger:** append-only and hash-chained on a git branch, so a forecast written after its question locked is detectable ([`src/arena/ledger/`](src/arena/ledger/)).
-- **CI/CD and operations:** scheduled GitHub Actions, Docker, Kubernetes (kind), health checks with incident issues ([`.github/workflows/`](.github/workflows/), [`deploy/`](deploy/)).
+- **Cloud on AWS (Terraform, no stored keys, opt-in):** GitHub OIDC, an optional Lambda "Ask the Arena" API on Amazon Bedrock with a US$10 monthly cap and kill switch, and a shadow runner that replays the `ml` forecaster from a baked ledger copy; plan runs on every pull request, applying is a manual step by the owner ([`infra/aws/`](infra/aws/), [explainer](docs/explainers/18-aws-bedrock.md)).
+- **LLM inference engineering:** a paged-KV, chunked-prefill and prefix-cache simulator, a serving harness over five engines (vLLM, SGLang, llama.cpp, TensorRT-LLM, LiteRT-LM) and a pre-registered benchmark whose runs are still pending ([`engine_sim.py`](src/arena/lab/engine_sim.py), [`serving_backends.py`](src/arena/llm/serving_backends.py), [prereg](lab/prereg/serving-r2.md), [explainer](docs/explainers/19-inference-engines.md)).
+- **CI/CD and operations that fail loudly:** scheduled GitHub Actions with an install-free gate, a workflow-syntax test, idempotent jobs, Docker, Kubernetes (kind), health checks with incident issues ([`.github/workflows/`](.github/workflows/), [`gate_due.py`](scripts/gate_due.py), [`deploy/`](deploy/)).
 
 **For recruiters (60 s):** [the recruiter page](https://jashd12.github.io/forecast-arena/recruiters.html) · [live site](https://jashd12.github.io/forecast-arena/) · [one-page case study (PDF)](docs/case-study.pdf) · [model cards](docs/model-cards/README.md) · [code tour](docs/CODE_TOUR.md)
 <!-- contact:start -->
 **Contact and facts:** Open to relocating anywhere in Germany · English C1 (IELTS), German A1 (learning), Hindi (native) · [jashdeep188@gmail.com](mailto:jashdeep188@gmail.com)
 <!-- contact:end -->
+
+<!-- glance:start -->
+**At a glance:** 500+ passing tests, 87% coverage · 27 workflows · 37 lab evaluations · 20 explainers · official record since 2026-11-23 (9 days, too early to tell)
+<!-- glance:end -->
 
 <details>
 <summary><strong>More: what this is, results, experiments, how it works, how to run it</strong></summary>
@@ -43,7 +49,7 @@ append-only, hash-chained ledger. When the data arrives, every forecast is score
 | **Live since** | 13 November 2026, about 30 to 43 questions a day on five topics: electricity, weather, Wikipedia attention, exchange rates and, since 23 November 2026, crypto prices (forecasting exercise only, no trading, data from CoinGecko); crypto joins the overall boards after 30 days |
 | **Status** | the **official record started on 23 November 2026** (five clean days in a row, then the owner's fixed start date); days before that are rehearsal and are shown but do not count towards headline scores |
 | **Who forecasts** | base rate, persistence, a gradient-boosted ML model, Claude (with data, with tools, as a LangGraph agent; a question-only variant was retired on 2026-11-27), an open 1.5B model on CPU, and eight experimental variants that run live (agents with skills, hybrid retrieval, a committee, a reviewer of the ML forecast, a QLoRA-tuned model, a learned blend; four others were retired on 2026-11-30 for cost, their earlier forecasts stay), each outside the headline board with its status on the [Methods page](https://jashd12.github.io/forecast-arena/methods.html) |
-| **Honest so far** | the ML model beats the baselines in backtest; whether an LLM agent beats it live is too early to tell; the fine-tuned model is live as an experiment and, measured on 276 frozen test questions, has no edge over its untuned base (the 4-bit export lost the gain; the [evaluation card](docs/lab/qlora-r1.md) says why); the skills, calculator and committee agents run live by the owner's decision although they missed their pre-registered rules ([skills](docs/lab/agent-skills-r2.md), [calculator](docs/lab/agent-quant-r2.md), [committee](docs/lab/agent-committee-r3.md)); an LLM that starts from the ML forecast beat it on a replay of electricity questions ([card](docs/lab/analyst-and-calibration.md)) |
+| **Honest so far** | the ML model beats the baselines in backtest; whether an LLM agent beats it live is too early to tell; the fine-tuned model has no edge over its untuned base ([card](docs/lab/qlora-r1.md)); the skills, calculator and committee agents run live by the owner's decision although they missed their pre-registered rules ([lab page](https://jashd12.github.io/forecast-arena/lab.html)); an LLM that starts from the ML forecast beat it on a replay of electricity questions ([card](docs/lab/analyst-and-calibration.md)) |
 
 <!-- headline:start -->
 **Result so far (backtest, not the live record):** over 365 days of German day-ahead electricity, the gradient-boosted model scores Brier 0.1930 against 0.2205 for "same as last time" and 0.2466 for the base rate (lower is better; always saying 50% scores 0.25). Paired difference to persistence: -0.0275 [-0.0378, -0.0162], supported. Caveat: the 2190 questions come from only 365 independent days (about 6 correlated questions per day), so intervals resample whole days.
@@ -59,7 +65,7 @@ append-only, hash-chained ledger. When the data arrives, every forecast is score
 
 [![The home page](docs/img/home.png)](https://jashd12.github.io/forecast-arena/)
 
-*Screenshot of the site built from the public ledger on 2026-11-24. Research project, not advice.*
+*Screenshot of the site built from the public ledger on 2026-12-04. Research project, not advice.*
 
 ## What this shows
 
@@ -74,6 +80,8 @@ append-only, hash-chained ledger. When the data arrives, every forecast is score
 - **Prompt optimisation, pre-registered:** a search over eight prompt variants for the free 1.5B model, chosen on validation data only, beat the live prompt on the frozen test sets (-0.0076 [-0.0135, -0.0017]) but stayed worse than the base rate (+0.0375 [+0.0267, +0.0488]): prompting helps a little, it does not rescue a small model here.
 - **Uncertainty and serving:** conformal price bands raise 80% coverage from 71.0% to 79.4% over 7 months; LightGBM models are exported to ONNX with parity tests and served behind a REST endpoint; a cited, offline docs assistant answers 60% of a hand-written question set and refuses 83% of the out-of-scope ones.
 - **Serving an open model, benchmarked:** vLLM (continuous batching, OpenAI-compatible API) at 16 concurrent requests answered 8.8 times as many requests per second as the live llama.cpp setup on the same CPU runner (0.3123 against 0.0353), about as fast at one request at a time; its cold start was 120 s against a pre-registered limit of 120 s (not met by a hair). Evaluation only: the live open models stay on llama.cpp.
+- **How an inference engine spends tokens (simulation, not a measurement):** a paged-KV, chunked-prefill and prefix-cache simulator replays the project's real prompts (24 requests, 27868 proxy tokens): vLLM-style hash-chain caching saves 5296 prompt tokens (19.0%), SGLang-style radix caching 5575 (20.0%). A serving harness over five engines is pre-registered; its runs are pending (`lab/prereg/serving-r2.md`).
+- **Estimates beyond tomorrow, offered only where measured:** 12 of 12 topic-and-lead checks (crypto and currencies, two to seven steps ahead) met the pre-registered calibration rule in a backtest; the site answers a lead only when that rule is met and the live next-day check is not 'not met', and these are estimates, never forecasts of record ([card](docs/lab/horizon-r1.md)).
 <!-- highlights:end -->
 
 ## Where to look, by role
@@ -83,6 +91,8 @@ append-only, hash-chained ledger. When the data arrives, every forecast is score
 | **AI / LLM engineering** | [Evals](https://jashd12.github.io/forecast-arena/evals.html), [LLM page](https://jashd12.github.io/forecast-arena/llm.html), [What I measured about LLMs](https://jashd12.github.io/forecast-arena/llm-engineering.html), [Lab](https://jashd12.github.io/forecast-arena/lab.html) | frozen golden-set evals that caught a truncation bug, tool-using and LangGraph agents, forecasting skills loaded on demand, a committee of specialist agents over the A2A protocol (built and off, pre-registered evaluation), hybrid retrieval with reranking, prompt-injection guards, and a QLoRA fine-tune with its published negative result |
 | **ML / MLOps** | [Backtests](https://jashd12.github.io/forecast-arena/backtests.html), [`registry.py`](src/arena/forecasters/registry.py), [`onnx_power.py`](src/arena/forecasters/onnx_power.py) | champion/challenger promotion by a written rule, artefact hashes, ONNX serving with parity tests, CI with Docker, Kubernetes (kind), dbt and Airflow |
 | **Data science** | [Leaderboard](https://jashd12.github.io/forecast-arena/leaderboard.html), [Findings](https://jashd12.github.io/forecast-arena/findings.html), [Methods](https://jashd12.github.io/forecast-arena/methods.html) | proper scoring rules, day-block bootstrap intervals, calibration and conformal studies, honest negative results |
+| **Cloud / platform** | [`infra/aws/`](infra/aws/), [explainer 18](docs/explainers/18-aws-bedrock.md), [`aws-plan.yml`](.github/workflows/aws-plan.yml), [`gate_due.py`](scripts/gate_due.py) | Terraform, GitHub OIDC without stored keys, a Lambda API on Amazon Bedrock with a monthly spending kill switch, a shadow runner with parity checks, install-free scheduling gates and a plan check on every pull request |
+| **LLM inference / serving** | [Explainer 19](docs/explainers/19-inference-engines.md), [explainer 15 (vLLM)](docs/explainers/15-vllm-serving.md), [`serving-r2` pre-registration](lab/prereg/serving-r2.md), [Colab notebook](lab/notebooks/litertlm_qwen4_colab.ipynb) | a simulator of paged KV memory, chunked prefill and prefix caching (labelled simulation), one harness over five engines, hardware checks that record "not runnable" instead of inventing a number, and a vLLM benchmark with its pre-registered limits |
 
 ## Experiments lab
 
@@ -91,7 +101,7 @@ Each technique is tried against the project's baselines on questions it never sa
 <!-- lab:start -->
 | Technique | Status | Card |
 |---|---|---|
-| A committee of specialist agents over A2A against one agent with skills | evaluated (not a live score) | [None](None) |
+| A committee of specialist agents over A2A against one agent with skills | evaluated (not a live score) | [docs/lab/agent-committee.md](docs/lab/agent-committee.md) |
 | Ask the Arena: tiered chat over the published record | evaluated (not a live score) | [docs/lab/ask-arena.md](docs/lab/ask-arena.md) |
 | Ask the project: cited answers over the project documents | evaluated (not a live score) | [docs/lab/docs-assistant.md](docs/lab/docs-assistant.md) |
 | Calibration methods compared: identity, Platt, isotonic, beta | evaluated (not a live score) | [docs/lab/calibration.md](docs/lab/calibration.md) |
@@ -103,7 +113,7 @@ Each technique is tried against the project's baselines on questions it never sa
 | Do models forecast better when they can see a chart of the data? (replay) | evaluated (not a live score) | [docs/lab/vision-charts-r1.md](docs/lab/vision-charts-r1.md) |
 | Does an agent that remembers its own track record forecast better? (walk-forward replay) | evaluated (not a live score) | [docs/lab/agent-memory-r1.md](docs/lab/agent-memory-r1.md) |
 | Estimates two to seven steps ahead (crypto and currencies, backtest) | evaluated (not a live score) | [docs/lab/horizon-r1.md](docs/lab/horizon-r1.md) |
-| Forecasting skills for the tool-using agent | evaluated (not a live score) | [None](None) |
+| Forecasting skills for the tool-using agent | evaluated (not a live score) | [docs/lab/agent-skills.md](docs/lab/agent-skills.md) |
 | Guardrails and red-team suite for untrusted tool and news text | evaluated (not a live score) | [docs/lab/guardrails.md](docs/lab/guardrails.md) |
 | LLM judge against the agent's own ratings (not human calibration) | evaluated (not a live score) | [docs/lab/judge-agent.md](docs/lab/judge-agent.md) |
 | LLM-as-judge for stored rationales | evaluated (not a live score) | [docs/lab/judge.md](docs/lab/judge.md) |
@@ -117,7 +127,7 @@ Each technique is tried against the project's baselines on questions it never sa
 | Router for Ask any question: rules against a trained intent classifier | evaluated (not a live score) | [docs/lab/router-r1.md](docs/lab/router-r1.md) |
 | Serving an open model with vLLM against llama.cpp (CPU runner) | evaluated (not a live score) | [docs/lab/vllm-serving-r1.md](docs/lab/vllm-serving-r1.md) |
 | Stacking with a scikit-learn Pipeline on pandas DataFrames | evaluated (not a live score) | [docs/lab/stacking.md](docs/lab/stacking.md) |
-| The committee, version r2 (output budget and reply parsing fixed), against one agent with skills | evaluated (not a live score) | [None](None) |
+| The committee, version r2 (output budget and reply parsing fixed), against one agent with skills | evaluated (not a live score) | [docs/lab/agent-committee-r2.md](docs/lab/agent-committee-r2.md) |
 | The tool-using agents on crypto and currency questions (replay from price history) | evaluated (not a live score) | [docs/lab/tier-d-crypto-currencies.md](docs/lab/tier-d-crypto-currencies.md) |
 | The tool-using agents on weather and Wikipedia attention (replay of live days) | evaluated (not a live score) | [docs/lab/tier-c-weather-attention.md](docs/lab/tier-c-weather-attention.md) |
 | Trained forecaster selector for Ask any question | evaluated (not a live score) | [docs/lab/selector-r1.md](docs/lab/selector-r1.md) |
@@ -125,14 +135,16 @@ Each technique is tried against the project's baselines on questions it never sa
 | Unsupervised data-anomaly detection on price windows (Isolation Forest) | evaluated (not a live score) | [docs/lab/anomaly.md](docs/lab/anomaly.md) |
 | Vector database: Qdrant against brute-force dense search | evaluated (not a live score) | [docs/lab/vectordb.md](docs/lab/vectordb.md) |
 | agent_analyst (starts from the ml forecast) and a calibrated llm_context | evaluated (not a live score) | [docs/lab/analyst-and-calibration.md](docs/lab/analyst-and-calibration.md) |
-| agent_committee r3: working repairs, topic guidance for the chair, a skeptic that sees the data | evaluated (not a live score) | [None](None) |
-| agent_quant r2: a better reference estimate and a prompt that may move away from it | evaluated (not a live score) | [None](None) |
-| agent_skills r2: topic-only skills index and skill text matching the new estimate | evaluated (not a live score) | [None](None) |
+| agent_committee r3: working repairs, topic guidance for the chair, a skeptic that sees the data | evaluated (not a live score) | [docs/lab/agent-committee-r3.md](docs/lab/agent-committee-r3.md) |
+| agent_quant r2: a better reference estimate and a prompt that may move away from it | evaluated (not a live score) | [docs/lab/agent-quant-r2.md](docs/lab/agent-quant-r2.md) |
+| agent_skills r2: topic-only skills index and skill text matching the new estimate | evaluated (not a live score) | [docs/lab/agent-skills-r2.md](docs/lab/agent-skills-r2.md) |
 | Agreement of the LLM judge with human labels | waits for 30 human labels; until then the judge scores are an uncalibrated ranking | - |
 | Cost routing with the simpler ml-first rule on fresh days | pre-registered 2026-11-23 (lab/prereg/routing-ml-only.md); evaluated after 2026-12-24 | - |
+| Serving engines compared (vLLM, SGLang, llama.cpp, TensorRT-LLM), golden questions | pre-registered 2026-12-04 (lab/prereg/serving-r2.md); runs pending (not_runnable) | - |
+| LiteRT-LM serving of Qwen4-35B-A3B on a Colab GPU | pre-registered (arms H-LR1, H-LR2); pending the owner's Colab run (H75) | - |
 | In-browser model tier for Ask the Arena: real-browser test | built and opt-in; tested with a fake engine only, a real-browser test is still open | - |
 
-Live experimental forecasters (all frozen, pre-registered where an evaluation exists, and outside the headline board and the ensemble): the QLoRA-tuned model, the agent with skills, the ML-forecast reviewer, the committee of specialist agents over the A2A protocol, the learned blend, and the hybrid-retrieval, hybrid skills and LangGraph skills agents (kept for the pre-registered live comparison because a replay cannot test them). Four others (the calculator agent, the two chart-reading forecasters and the recalibrated copy) were **retired on 2026-11-30** by the owner for cost, because none showed an edge; their earlier forecasts and cards stay. Several of the live ones also missed their pre-registered rules; each page says which. The agent with a **memory of its own track record** (`agent_memory`, built by code from resolved questions, with an as-of filter) was evaluated and stays off: in its pre-registered replay the agent almost never called the memory tool, so nothing is credited to the memory. The cascade router was **not built**: its pre-registered rule saved no paid calls (the routing card has the numbers). None of them enters the headline board. Details: [Lab page](https://jashd12.github.io/forecast-arena/lab.html), [what I measured about LLMs](https://jashd12.github.io/forecast-arena/llm-engineering.html), [explainer](docs/explainers/06-experiments-lab.md).
+Live experimental forecasters stay outside the headline board and the ensemble; several missed their pre-registered rules, and four were **retired on 2026-11-30** for cost (their earlier forecasts and cards stay). Each status, the retired list and the cascade router that was **not built** are on the [Lab page](https://jashd12.github.io/forecast-arena/lab.html); see also [what I measured about LLMs](https://jashd12.github.io/forecast-arena/llm-engineering.html) and the [explainer](docs/explainers/06-experiments-lab.md).
 <!-- lab:end -->
 
 ## An open-source tool from this project
@@ -151,7 +163,7 @@ make forecast-audit-demo
 <summary><strong>Tech stack</strong></summary>
 
 <!-- stack:start -->
-**Stack:** Python, typing, testing · SQL, DuckDB, Parquet, Polars · dbt · scikit-learn, calibration · LightGBM, Optuna, SHAP · PyTorch · Time-series models · MLOps: MLflow, Evidently, champion/challenger · Statistics · LLM APIs, prompts, structured output · and 23 more in the table below
+**Stack:** Python, typing, testing · SQL, DuckDB, Parquet, Polars · dbt · scikit-learn, calibration · LightGBM, Optuna, SHAP · PyTorch · Time-series models · MLOps: MLflow, Evidently, champion/challenger · Statistics · LLM APIs, prompts, structured output · and 24 more in the table below
 <!-- stack:end -->
 
 Airflow, kind and dbt are validated in CI; production runs on GitHub Actions.
@@ -221,6 +233,7 @@ All numbers below are **backtests**: past days replayed through the production c
 | ONNX export and serving | LightGBM quantile models exported to ONNX, parity-tested, served with ONNX Runtime behind a REST endpoint in the container | `src/arena/forecasters/onnx_power.py`<br>`src/arena/api/app.py` |
 | Vector database (Qdrant) | Past-question search on Qdrant with the forecast-time rule as a filter inside the store, checked against brute force; tested against a real server in CI | `src/arena/agent/vectorstore.py`<br>`tests/unit/test_vectorstore.py` |
 | Cloud as code (Terraform, AWS, S3) | Keyless GitHub OIDC to three scoped AWS roles and a US$10 budget action that denies spend (bootstrap applied in Stockholm); Terraform for an S3 + CloudFront mirror, an opt-in serverless Ask API on an EU-only Bedrock profile with consent, and Amazon Ergo as a pre-registered lab arm; planned on every pull request; main stack applied (S3 bucket, CloudFront, ECR) on 2026-12-04 | `infra/aws/main.tf`<br>`infra/aws/bootstrap/main.tf`<br>`.github/workflows/aws-plan.yml` |
+| LLM inference engineering (vLLM, KV cache, batching) | A labelled simulator of paged KV memory, chunked prefill and prefix caching, one serving harness over five engines, and a pre-registered engine comparison whose runs are pending | `src/arena/lab/engine_sim.py`<br>`src/arena/llm/serving_backends.py` |
 | Observability (Prometheus, Jaeger, OpenTelemetry) | /metrics with bounded-cardinality labels scraped by Prometheus, OTLP traces stored in Jaeger, both real servers in a CI job | `src/arena/api/metrics.py`<br>`scripts/smoke_observability.sh` |
 | TypeScript | The site's scripts are strict TypeScript compiled to single files, including the orchestrator of the Ask the Arena chat; CI fails if the committed output is stale | `site_ts/app.ts`<br>`site_ts/chat.ts`<br>`tools/site-ts/tsconfig.json` |
 | Retrieval-grounded chat with refusals | A free in-browser chat over the published record: guard, exact lookup, BM25 document search with citations, decline with the nearest question; evaluated offline for refusals and invented numbers | `src/arena/site/chatpack.py`<br>`site_ts/chat.ts`<br>`tests/unit/test_chat_orchestrator.py` |
@@ -308,7 +321,16 @@ flowchart LR
   Sources --> R --> L
   L --> R --> P
   L --> T --> L
+  L -. baked copy .-> SH[AWS shadow runner: replays ml]
+  AP[Ask API: Lambda + Bedrock + kill switch] -. reads published record .- P
 ```
+
+**AWS path (optional, additive, applied only by the owner).** GitHub Actions and the ledger stay
+the system of record. An AWS stack (Terraform in `infra/aws/`, reached through GitHub OIDC with
+no stored keys) holds an opt-in Ask API on Amazon Bedrock behind a US$10 monthly cap and kill
+switch, and a shadow runner that replays the `ml` forecaster from a baked copy of the ledger to
+check parity. It writes no forecasts and nothing to the ledger
+([explainer](docs/explainers/18-aws-bedrock.md)).
 
 Times are the intended ones; GitHub can start scheduled jobs late, so each job is scheduled
 many times and a gate lets the first run with work do it (`src/arena/ops/schedule.py`).
@@ -441,7 +463,9 @@ Day-Ahead-Strompreise, Wetter, Wikipedia-Aufmerksamkeit, Wechselkurse). Am Morge
 Sprachmodelle und zwei KI-Agenten ihre Wahrscheinlichkeit ab, **bevor** die Antwort feststeht; alles wird in
 ein öffentliches, nur erweiterbares und per Hash verkettetes Protokoll geschrieben und am
 nächsten Tag mit dem Brier-Score bewertet. Forschungsfrage: Wann schlägt ein KI-Agent ein
-klassisches Modell, und wann nicht? Eine Kurzfassung steht auf der Seite
+klassisches Modell, und wann nicht? Dazu gehören eine AWS-Umgebung (Terraform, Lambda, Amazon
+Bedrock mit monatlicher Kostenbremse) und ein Labor zu Inferenz-Engines (Simulator, vorab
+registrierter Vergleich von fünf Servern). Eine Kurzfassung steht auf der Seite
 [Auf Deutsch](https://jashd12.github.io/forecast-arena/de.html). Forschungsprojekt, keine
 Beratung. (Die deutsche Fassung wartet noch auf eine muttersprachliche Durchsicht.)
 
@@ -481,7 +505,9 @@ decision logged in `docs/project/DECISIONS.md` and the agent's state in `docs/pr
 - [EU and German rules checklist](docs/COMPLIANCE.md)
 - [Verified external sources](docs/SOURCES.md)
 - [Model cards](docs/models/)
-- [Explainers](docs/explainers/README.md)
+- [Explainers](docs/explainers/README.md): including [AWS and Bedrock](docs/explainers/18-aws-bedrock.md) and [inference engines](docs/explainers/19-inference-engines.md)
+- [Code tour](docs/CODE_TOUR.md)
+- [Handover briefs](docs/project/handoff/)
 - [Human panel setup](docs/PANEL_SETUP.md)
 - [Demo script](docs/DEMO.md)
 - [Design decisions](docs/project/DECISIONS.md)

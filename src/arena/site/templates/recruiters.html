@@ -36,8 +36,8 @@
 <li><a href="guide.html#verify"><strong>Verify the record yourself.</strong></a> One command re-checks every hash and that no forecast was written after its question locked.</li>
 <li><a href="backtests.html"><strong>A year of backtests.</strong></a> The champion model against baselines and challengers (LightGBM, a PyTorch network, Chronos, SARIMAX, ETS), losers included.</li>
 <li><a href="evals.html"><strong>The eval that caught a bug.</strong></a> A frozen golden set showed answers cut off by an output cap{% if json_change %}; first-try valid JSON went from {{ json_change.before }} to {{ json_change.after }}{% endif %}.</li>
-<li><a href="stack.html"><strong>The architecture.</strong></a> Live data with an as-of gateway against look-ahead, an append-only ledger, proper scoring, MLOps, CI-gated releases.</li>
-<li><a href="{{ repo_url }}/blob/main/src/arena/agent/forecaster.py"><strong>Read the agent loop.</strong></a> A tool-calling agent whose limits (calls, time, tokens) are enforced by the harness, not the prompt.</li>
+<li><a href="stack.html"><strong>AWS as code, no stored keys.</strong></a> Terraform, GitHub OIDC roles, a US$10 monthly kill switch and a plan check on every pull request; optional parts stay off until the owner applies them.</li>
+<li><a href="stack.html#inference"><strong>How an inference engine spends tokens.</strong></a> A simulator of paged KV memory and prefix caching (labelled a simulation) and a serving harness over five engines; the engine comparison is pre-registered and its runs are pending.</li>
 </ol></section>
 </div>
 {% if personal %}<section class="card" aria-labelledby="r-me"><h2 id="r-me">About me</h2><div class="prose">{{ personal }}</div></section>{% endif %}

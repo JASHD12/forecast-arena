@@ -151,6 +151,13 @@ PROOFS: tuple[tuple[str, str, str, tuple[str, ...]], ...] = (
         ("infra/aws/main.tf", "infra/aws/bootstrap/main.tf", ".github/workflows/aws-plan.yml"),
     ),
     (
+        "LLM inference engineering (vLLM, KV cache, batching)",
+        "A labelled simulator of paged KV memory, chunked prefill and prefix caching, one serving "
+        "harness over five engines, and a pre-registered engine comparison whose runs are pending",
+        "stack.html#inference",
+        ("src/arena/lab/engine_sim.py", "src/arena/llm/serving_backends.py"),
+    ),
+    (
         "Observability (Prometheus, Jaeger, OpenTelemetry)",
         "/metrics with bounded-cardinality labels scraped by Prometheus, OTLP traces stored in "
         "Jaeger, both real servers in a CI job",
@@ -255,7 +262,7 @@ PROOFS: tuple[tuple[str, str, str, tuple[str, ...]], ...] = (
 )
 
 
-#: Three reading paths for the three role families (P2). Each entry: (role, why, links) with
+#: Reading paths for the role families (P2). Each entry: (role, why, links) with
 #: links as (label, site page or repository path, is_repo_path). A test checks every one
 #: resolves; a repository path must exist and be run by CI.
 ROLE_PATHS: tuple[tuple[str, str, tuple[tuple[str, str, bool], ...]], ...] = (
@@ -297,6 +304,33 @@ ROLE_PATHS: tuple[tuple[str, str, tuple[tuple[str, str, bool], ...]], ...] = (
             ("The SQL behind the numbers", "data.html", False),
             ("Retrieval and grounding experiments", "lab.html", False),
             ("Conformal coverage study (code)", "src/arena/lab/conformal_study.py", True),
+        ),
+    ),
+    (
+        "Cloud and platform",
+        "AWS as code with no stored keys, a hard spending cap and gates that fail loudly.",
+        (
+            (
+                "AWS bootstrap: OIDC roles and budget action (code)",
+                "infra/aws/bootstrap/main.tf",
+                True,
+            ),
+            ("AWS main stack (code)", "infra/aws/main.tf", True),
+            ("Plan on every pull request (workflow)", ".github/workflows/aws-plan.yml", True),
+            ("Install-free schedule gate (code)", "scripts/gate_due.py", True),
+            ("Pipeline status", "status.html", False),
+            ("The tech stack", "stack.html", False),
+        ),
+    ),
+    (
+        "LLM inference",
+        "How an engine spends tokens: a labelled simulator and a pre-registered serving harness.",
+        (
+            ("Inference engines compared", "stack.html#inference", False),
+            ("Engine simulator (code)", "src/arena/lab/engine_sim.py", True),
+            ("Serving backends (code)", "src/arena/llm/serving_backends.py", True),
+            ("Serving benchmark harness (code)", "src/arena/lab/serve_bench.py", True),
+            ("Experiments lab", "lab.html", False),
         ),
     ),
 )
@@ -360,7 +394,23 @@ ROLE_CODE = {
     "AI engineering": ("The agent loop", "src/arena/agent/forecaster.py"),
     "ML and MLOps": ("The model registry", "src/arena/forecasters/registry.py"),
     "Data science": ("Proper scores and day-block intervals", "src/arena/scoring/stats.py"),
+    "Cloud and platform": ("Keyless AWS bootstrap in Terraform", "infra/aws/bootstrap/main.tf"),
+    "LLM inference": ("The engine simulator", "src/arena/lab/engine_sim.py"),
 }
+
+
+def engine_sim_numbers(evals_dir: Path | None) -> dict[str, Any] | None:
+    """Prompt tokens saved by prefix caching in the committed simulation, or None (I5)."""
+    path = (evals_dir or Path()) / "engine-sim-r1.json"
+    if evals_dir is None or not path.is_file():
+        return None
+    pol = {p["policy"]: p for p in json.loads(path.read_text(encoding="utf-8"))["policies"]}
+    base = pol["none"]["prompt_tokens"]
+    return {
+        "requests": pol["none"]["requests"],
+        "hash_pct": f"{100 * pol['hash_chain']['prefill_saved'] / base:.1f}%",
+        "radix_pct": f"{100 * pol['radix']['prefill_saved'] / base:.1f}%",
+    }
 
 
 def role_cards(
@@ -368,8 +418,9 @@ def role_cards(
     hero: dict[str, str] | None,
     json_change: dict[str, str] | None,
     kpis: dict[str, Any],
+    sim: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
-    """Three short cards, one per role: what, one number and one code link (T391).
+    """Short cards, one per role: what, one number and one code link (T391).
 
     Every number is copied from the backtest card, the eval results or the ledger counts; with
     no data the card shows no number rather than a guessed one (I5)."""
@@ -392,6 +443,13 @@ def role_cards(
             if kpis
             else None
         ),
+        "LLM inference": (
+            f"In a simulation (not a measurement) prefix caching saves {sim['hash_pct']} "
+            f"(vLLM-style) to {sim['radix_pct']} (SGLang-style) of the prompt tokens of "
+            f"{sim['requests']} real prompts; the engine benchmark runs are pending."
+            if sim
+            else None
+        ),
     }
     cards = []
     for role, what, links in roles:
@@ -401,8 +459,13 @@ def role_cards(
                 "role": role,
                 "what": what,
                 "number": numbers.get(role),
-                "values": {"json": json_change, "hero": hero, "kpis": kpis}.get(
-                    {"AI engineering": "json", "ML and MLOps": "hero", "Data science": "kpis"}[role]
+                "values": {"json": json_change, "hero": hero, "kpis": kpis, "sim": sim}.get(
+                    {
+                        "AI engineering": "json",
+                        "ML and MLOps": "hero",
+                        "Data science": "kpis",
+                        "LLM inference": "sim",
+                    }.get(role, "")
                 ),
                 "code": (label, target),
                 "more": [x for x in links if x[1] != target],

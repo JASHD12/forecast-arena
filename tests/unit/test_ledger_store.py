@@ -85,3 +85,36 @@ def test_paths_cannot_escape_root(led: Ledger) -> None:
             led.abspath(bad)
     with pytest.raises(LedgerError, match="not a record file"):
         led.append("notes.txt", [question()])
+
+
+def test_id_cache_gives_the_same_ids_as_a_full_scan_and_saves_parsing(
+    led: Ledger, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """T482: many appends in one run parse the family once, not once per append."""
+    reads = {"n": 0}
+    real = Ledger.read
+
+    def counting(self: Ledger, rel: str):  # type: ignore[no-untyped-def]
+        reads["n"] += 1
+        return real(self, rel)
+
+    qs = [question(f"E{i}") for i in range(6)]
+    led.append(layout.questions_path(B), [qs[0]])  # first append: one full scan, then remembered
+    monkeypatch.setattr(Ledger, "read", counting)
+    for q in qs[1:]:
+        led.append(layout.questions_path(B), [q])
+    assert reads["n"] <= 1  # not one parse of the file per append
+    monkeypatch.undo()
+    fresh = Ledger(led.root)
+    assert led.ids("questions") == fresh.ids("questions") == {q.record_id for q in qs}
+
+
+def test_id_cache_sees_changes_made_by_another_ledger_object(led: Ledger) -> None:
+    other = Ledger(led.root)
+    q1, q2 = question("A"), question("B")
+    led.append(layout.questions_path(B), [q1])
+    assert led.ids("questions") == {q1.record_id}  # cached now
+    other.append("questions/2026/11/13.jsonl", [q2])  # written behind the first object's back
+    assert led.ids("questions") == {q1.record_id, q2.record_id}
+    with pytest.raises(LedgerError, match="duplicate"):
+        led.append(layout.questions_path(B), [q2])  # still refused through the stale object

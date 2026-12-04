@@ -121,3 +121,15 @@ def test_top_bullets_are_generated_from_committed_data() -> None:
     assert f"{weather['ml']['brier']:.3f}" in text and f"{weather['agent']['brier']:.3f}" in text
     assert snap["official_start"] in rs.top_caption()
     assert "too early to tell" in rs.top_caption() or snap["official"]["label"] is None
+
+
+def test_lab_table_never_links_to_none() -> None:
+    """A result without a card path gets the card named after its experiment, or a dash."""
+    import sys
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import readme_sections as rs
+
+    rows = rs.lab()
+    assert "](None)" not in rows
+    assert "(docs/lab/agent-committee-r3.md)" in rows

@@ -1860,3 +1860,48 @@ Made by: agent (D1 and D2 by the owner)
 - Decision: the runner replays a **sealed** batch (default: the newest in the image; `event.batch` overrides) from `snapshots/<domain>/<date>/morning_context.json.gz`, with the model time set to the `created_at` of the ledger's own `ml` record (so registry champions are chosen as they were). It is a reproducibility check of the model code and artefacts on another cloud, one batch behind the ledger, not a live second forecaster, and it never writes a forecast of record (I1, I2). `base_rate` and `persistence` are excluded: their history reads prices and load from the network. A question without a stored context gives a row with no probability and a reason (I6). The image carries the ledger as of the build; rebuild with `shadow-image.yml` to compare newer batches.
 - Alternatives: fetching the ledger from GitHub inside the Lambda (needs network and a token, rejected); replaying today's batch at 09:05 (no snapshot yet); including the base forecasters (needs network).
 - Limits: the image grows with the ledger (rebuilt by hand, cost only ECR storage of 3 images); one parity check per image build.
+
+## 2026-12-04 · T480 · Install-free gates, own evidence group, per-day data cache
+- Context: review B1. The gate jobs (66 slots a day) each ran `make setup` only to read two file names; `workflow-evidence` (about 70 triggers a day) shared the `arena-ledger` group, where a queued run can replace a pending `morning` run; `data_cache` keys were per run.
+- Decision: `scripts/gate_due.py` (standard library and git) fetches only the ledger tree and answers exactly like `arena.ops.schedule.is_due` (a test compares both over a time grid and every ledger state; constants are tested against the library). An unreadable ledger means "due" (a wrong "due" costs an empty run, a wrong "not due" could lose a batch). `workflow-evidence` has its own group and skips runs whose trigger concluded `skipped`; ledger pushes already pull-rebase and retry (SPEC 6). `data_cache` is keyed per UTC day (the cache action saves only when the key is new, so the first run of a day saves, later runs restore).
+- Alternatives: cron-only evidence (loses the per-run reconcile); keeping `make setup` in the gate (wasted minutes).
+- Limit: the first real morning cycle after the merge must be checked; the old `arena schedule due --sync` command stays for manual use.
+
+## 2026-12-04 · T481 · CI speed: pip cache only; the riskier levers stay proposals
+- Context: review B1 items 4 and 5. CI on main takes 15 to 23 minutes (measured from the run list, not profiled).
+- Decision: `cache: pip` with `cache-dependency-path: requirements/*.txt` on every `setup-python` that installs packages (the pattern `morning.yml` already uses); not on `forecast-audit`, whose contract is a bare Python.
+- Proposals for the owner (not built): (a) `paths-ignore` for docs-only changes: `promote` advances `stable` from a green CI run of the pushed commit, so a skipped CI would stall it; needs a change to `promote` first. (b) `COVERAGE_CORE=sysmon`: on Python 3.12 it does not measure branches; measure the effect and the coverage figure before adopting. (c) pytest-xdist: new dependency and tests that share files or ports must be checked. (d) one Docker build shared by the `docker` and `kind` jobs through a build action or an artifact.
+
+## 2026-12-04 · T482 · Ledger id index built; scoring vectorisation left as a proposal
+- Decision: `Ledger.ids` is remembered per object and reused while the family's files keep the same names, sizes and modification times; an append updates it. A file changed behind its back changes the signature and forces a full read; `ledger verify` always reads everything. The duplicate-id refusal is unchanged (tested through a stale object).
+- Not built: replacing the Python sums in `scoring/core.brier` and `log_score` with numpy changes the order of floating-point summation, so a published score could differ in the last digit; the scoring rules are fixed by SPEC 10 (AGENTS 3). Proposal: keep the Python sums, vectorise only the bootstrap and the bins (which are already numpy), and measure before changing anything else. The sealed-day parse cache, the single read pass for load and verify and the site-build indexes each need a byte-identical test on the e2e ledger and stay open (T482).
+
+## Proposals 2026-12-04 · T484 and T486 (for the owner; nothing built, nothing changes the live record)
+**LLM layer (T484, review B3).** Each item below changes cost accounting, timing or possible outputs, so each needs a new version label, a dry run and, where noted, the owner (I8):
+1. *Explicit `cache_control`* on the stable system and tool prefix and in agent tool loops (turn 2 onward re-reads the history). Estimated about half of agent input cost; dollar value unmeasured. Automatic caching was turned off on purpose (T190: one-shot calls paid the write and never read). Needs a measured dry run with `usage` logging first.
+2. *Per-question parallel forecasters*: first make `BudgetGuard.record/check` thread-safe (`llm/budget.py`), then a thread pool. The budget accounting is an integrity feature (S8), so this needs its own tests and review.
+3. *Per-run memo* of GDELT and Wikipedia tool calls and of peer probabilities: only identical inputs inside one run; it changes agent traces, so it needs a version label.
+4. *One explicit, budget-reserved retry* for 429/529 with jitter, counted by the guard. Hidden SDK retries stay off.
+5. *Structured outputs* for the one-shot JSON contract (T190: 83 percent valid first try): new version label, backtest.
+6. *Message Batches API* (50 percent price) for the latency-tolerant lab workflows (`llm-eval`, `lab-judge`, `lab-distill-labels`, `lab-sentiment-labels`), reusing the shape of `bedrock_batch_run`. Spends money in the lab workflows, so it needs the owner's budget decision.
+7. *Local model threads* (`llm/local.py`: `n_threads` to the physical cores): a different thread count can change floating-point order and so greedy output; treat as a model-version change, not a free speed-up.
+
+**Methodology (T486, review B5).**
+1. *Multiplicity on the head-to-head matrix* (`site/matrices.py`): about 45 pairwise tests at 95 percent for 10 forecasters; use Holm or a max-t band from the shared bootstrap draws and say so on the page. If SPEC 10 defines the matrix, this needs the owner's tick.
+2. *CORP reliability diagrams* (isotonic) next to the binned ECE, which depends on bin choice.
+3. *Shrunk ensemble weights* toward equal weights with blocked time-series cross-validation; a new `ensemble` version, backtest first (I4, I8).
+
+
+## 2026-12-04 · README and site refresh for a hiring-manager reader (handoff readme-site-refresh)
+
+- **Context:** cloud (AWS), inference engineering and multi-step estimates were missing from the
+  README and site; the lab table printed `[None](None)` for results without a `card` path.
+- **Decision:** (1) `load_lab_results` fills a missing `card` with `docs/lab/<experiment>.md` when
+  that file exists, the README prints "-" when there is none; (2) new generated README parts
+  (`glance`, the engine-sim and horizon highlights) read counts and numbers from files (I5);
+  (3) two role cards ("Cloud and platform", "LLM inference") whose only number is the engine
+  simulation, labelled as such; (4) `engine-sim-r1.json` stays out of the lab loader because it is
+  not a `LabResult`; it is shown on the stack, LLM-engineering and recruiter pages from the same
+  file; (5) serving-r2 and the LiteRT-LM arm are listed under "planned" with "runs pending".
+- **Alternatives:** rename the file to `lab-*.json` (rejected: schema mismatch); hand-typed counts
+  (rejected: I5).

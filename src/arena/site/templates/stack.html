@@ -76,6 +76,13 @@
 <li><strong>Idempotent, restartable jobs</strong> with atomic writes; time injected through a clock; Europe/Berlin day handling (23/25-hour days).</li>
 </ul>
 
+<h2 id="inference">LLM inference and serving</h2>
+<ul class="checks">
+<li><strong>Engine simulator (a simulation, not a measurement):</strong> a paged key-value block allocator, token-budget chunked prefill, and two prefix-cache designs (a vLLM-style hash chain and an SGLang-style radix tree) replayed over the project's real prompts.{% if sim %} Hash-chain caching saves {{ sim.hash_pct }} of the prompt tokens, radix caching {{ sim.radix_pct }} ({{ sim.requests }} prompts).{% endif %} Code: <a href="{{ repo_url }}/blob/main/src/arena/lab/engine_sim.py"><code>engine_sim.py</code></a>.</li>
+<li><strong>One serving harness, five engines:</strong> vLLM, SGLang, llama.cpp, TensorRT-LLM and LiteRT-LM behind one interface, with hardware checks that record <code>not_runnable</code> instead of inventing a number. Code: <a href="{{ repo_url }}/blob/main/src/arena/llm/serving_backends.py"><code>serving_backends.py</code></a>.</li>
+<li><strong>Measured so far:</strong> vLLM against llama.cpp on the same CPU runner (see the benchmark above). The wider engine comparison and a Qwen4-35B-A3B arm on LiteRT-LM are <strong>pre-registered; the runs are pending</strong> (the second needs the owner's GPU session), so no number from them is shown.</li>
+</ul>
+
 <h2>Infrastructure and quality</h2>
 <ul class="checks">
 <li><strong>GitHub Actions</strong> schedules (evening, morning, resolve every three hours, weekly), <strong>GitHub Pages</strong> hosting, Docker image.</li>

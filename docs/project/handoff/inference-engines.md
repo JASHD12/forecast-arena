@@ -37,3 +37,5 @@ official documentation, dated in `docs/SOURCES.md`.
 **Rules the agent must follow.** Read the current official docs of vLLM, SGLang and TensorRT-LLM before any flag or endpoint, and record versions and facts with dates in `docs/SOURCES.md` (AGENTS.md 2.2b). New dependencies only in a separate requirements file with a DECISIONS line. Live forecasters stay on llama.cpp; nothing serves the live record from this lab. No model output from proprietary APIs used for training.
 
 **Done when.** Simulator tests green in `make check`; harness tests green with fakes; prereg committed before the first run; CPU arm result file and card; GPU arm either a result or a blocked item H73.
+
+**Added 2026-12-04:** a LiteRT-LM arm (Qwen4-35B-A3B on Google Colab), T487, brief `docs/project/handoff/litertlm-qwen4.md`.

@@ -50,6 +50,14 @@ PLANNED: tuple[tuple[str, str], ...] = (
         "pre-registered 2026-11-23 (lab/prereg/routing-ml-only.md); evaluated after 2026-12-24",
     ),
     (
+        "Serving engines compared (vLLM, SGLang, llama.cpp, TensorRT-LLM), golden questions",
+        "pre-registered 2026-12-04 (lab/prereg/serving-r2.md); runs pending (not_runnable)",
+    ),
+    (
+        "LiteRT-LM serving of Qwen4-35B-A3B on a Colab GPU",
+        "pre-registered (arms H-LR1, H-LR2); pending the owner's Colab run (H75)",
+    ),
+    (
         "In-browser model tier for Ask the Arena: real-browser test",
         "built and opt-in; tested with a fake engine only, a real-browser test is still open",
     ),
@@ -63,6 +71,15 @@ def load_lab_results(results_dir: Path | None) -> list[LabResult]:
     out = [
         LabResult.model_validate(json.loads(p.read_text(encoding="utf-8")))
         for p in sorted(results_dir.glob("lab-*.json"))
+    ]
+    docs = results_dir.parent.parent / "docs" / "lab"
+    # a result without a `card` path uses the card file named after its experiment, when one
+    # exists; otherwise it stays without one (never a link to nothing)
+    out = [
+        r.model_copy(update={"card": f"docs/lab/{r.experiment}.md"})
+        if not r.card and (docs / f"{r.experiment}.md").is_file()
+        else r
+        for r in out
     ]
     return sorted(out, key=lambda r: r.created_at, reverse=True)
 

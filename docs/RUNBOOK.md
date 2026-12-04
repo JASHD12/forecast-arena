@@ -10,7 +10,7 @@ writers share the concurrency group `arena-ledger`, so two jobs never push at on
 
 | Cron slots (UTC) | Workflow | What it does |
 |---|---|---|
-| hourly 00:15 to 08:15 | `morning.yml` | A `gate` job asks `arena schedule due --job morning` whether the batch is still unsealed and before the lock; only then does the run generate any missing questions, run every forecaster, snapshot the inputs, seal the batch, push the `ledger` branch, verify it, and rebuild and deploy the site. Later slots are no-ops. |
+| hourly 00:15 to 08:15 | `morning.yml` | A `gate` job (python and git only, `scripts/gate_due.py morning`, same answer as `arena schedule due --job morning`) asks whether the batch is still unsealed and before the lock; only then does the run generate any missing questions, run every forecaster, snapshot the inputs, seal the batch, push the `ledger` branch, verify it, and rebuild and deploy the site. Later slots are no-ops. |
 | 09:30 | (lock) | Every question of the day locks. A run after this writes nothing ("late run" in its manifest). |
 | hourly 16:00 to 23:00 | `evening.yml` | Publishes tomorrow's questions (template v2) once, via the same gate. |
 | 08:40, 09:00, 09:15 | `players.yml` | Writes the public players' forecasts shortly before the lock (needs H15). |

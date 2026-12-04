@@ -63,13 +63,18 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
       - name: Install pinned dependencies
         run: make setup
+      - name: Cache key (one entry a day, not one a run)
+        id: day
+        run: echo "d=$(date -u +%F)" >> "$GITHUB_OUTPUT"
       - name: Restore cached source data
         uses: actions/cache@v6
         with:
           path: data_cache
-          key: data-cache-${{ github.run_id }}
+          key: data-cache-${{ steps.day.outputs.d }}
           restore-keys: data-cache-
       - name: Mode
         id: mode

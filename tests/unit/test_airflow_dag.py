@@ -34,4 +34,6 @@ def test_schedules_match_the_intended_times() -> None:
     assert '"7,37 16-23 * * *"' in (wf / "evening.yml").read_text()  # covers 18:00
     assert '"30 */3 * * *"' in (wf / "resolve.yml").read_text()  # includes 03:30 ... 21:30
     for job in ("morning", "evening", "players"):
-        assert f"arena schedule due --job {job} --sync" in (wf / f"{job}.yml").read_text()
+        assert (
+            f"scripts/gate_due.py {job}" in (wf / f"{job}.yml").read_text()
+        )  # T480: same gate, no install

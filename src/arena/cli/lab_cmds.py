@@ -341,6 +341,130 @@ def lab_memory_eval(
         click.echo(f"{v['rule']}: {state} - {v['text']}")
 
 
+@lab.command("engine-sim")
+@click.option(
+    "--golden",
+    type=click.Path(exists=True, path_type=Path),
+    default=Path("evals/golden/power-2026-11a.jsonl"),
+)
+@click.option("--limit", type=int, default=24, show_default=True)
+@click.option("--block-size", type=int, default=16, show_default=True)
+@click.option("--decode-tokens", type=int, default=100, show_default=True)
+@click.option("--out", type=click.Path(path_type=Path), default=None)
+def lab_engine_sim(
+    golden: Path, limit: int, block_size: int, decode_tokens: int, out: Path | None
+) -> None:
+    """Simulate paged KV and prefix caching on the real `llm_context` prompts (T477)."""
+    import json
+
+    from arena.evals.golden import load
+    from arena.evals.run import sample
+    from arena.forecasters.llm import LLMContext
+    from arena.lab import engine_sim as es
+    from arena.llm import prompts
+
+    items, _ = load(golden)
+    f = LLMContext(None)
+    system = prompts.load("system", f.prompt_version)
+    texts = [
+        system + "\n" + f.user_prompt(i.question, i.context, i.asof) for i in sample(items, limit)
+    ]
+    reqs = es.prompt_requests(texts, decode_tokens)
+    results = es.compare(reqs, block_size=block_size)
+    r = es.card(
+        results, source=golden.name, chars_per_token=es.CHARS_PER_TOKEN, block_size=block_size
+    )
+    click.echo("simulation, not a measurement")
+    for p in r["policies"]:  # type: ignore[attr-defined]
+        click.echo(
+            f"{p['policy']:<11} computed {p['prefill_computed']:>7}  saved {p['prefill_saved']:>7} "
+            f"(hit {p['hit_rate']:.1%})  steps {p['steps']}  peak blocks {p['peak_blocks']}"
+        )
+    if out is not None:
+        out.write_text(json.dumps(r, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+@lab.command("serve-bench")
+@click.option(
+    "--backend",
+    required=True,
+    type=click.Choice(["vllm", "sglang", "llamacpp", "trtllm", "litertlm"]),
+)
+@click.option("--model", required=True, help="Model id, or the model file for llamacpp/litertlm.")
+@click.option("--served-name", default=None, help="Model name sent in requests (default: --model).")
+@click.option(
+    "--golden",
+    type=click.Path(exists=True, path_type=Path),
+    default=Path("evals/golden/power-2026-11a.jsonl"),
+)
+@click.option("--limit", type=int, default=24, show_default=True)
+@click.option("--concurrency", default="1", show_default=True, help="Comma-separated levels.")
+@click.option("--repeats", type=int, default=2, show_default=True)
+@click.option("--option", "options", multiple=True, help="Backend option as key=value.")
+@click.option("--startup-timeout", type=float, default=1800.0, show_default=True)
+@click.option("--out", type=click.Path(path_type=Path), required=True)
+def lab_serve_bench(
+    backend: str,
+    model: str,
+    served_name: str | None,
+    golden: Path,
+    limit: int,
+    concurrency: str,
+    repeats: int,
+    options: tuple[str, ...],
+    startup_timeout: float,
+    out: Path,
+) -> None:
+    """Serving benchmark of one engine on the same questions as vllm-serving-r1 (T478)."""
+    import functools
+    import json
+
+    from arena.evals.golden import load
+    from arena.evals.run import sample
+    from arena.forecasters.llm import LLMContext
+    from arena.lab import serve_bench as sb
+    from arena.lab import vllm_bench as vb
+    from arena.llm.openai_compatible import OpenAICompatibleLLM, urllib_post
+    from arena.llm.serving_backends import ServingServer
+
+    items, sha = load(golden)
+    items = sample(items, limit)
+    opts = dict(o.split("=", 1) for o in options)
+    levels = [int(x) for x in concurrency.split(",")]
+    runs: list[dict[str, float]] = []
+    cells: dict[int, dict[str, float | int | None]] = {}
+    with ServingServer(backend, model, options=opts, startup_timeout=startup_timeout) as server:
+        client = OpenAICompatibleLLM(
+            served_name or model,
+            "none",
+            server.base_url,
+            post=functools.partial(urllib_post, timeout=1800.0),
+            retries=0,
+        )
+        vb.measure(client, items[:2], 1, make_forecaster=LLMContext)  # warm-up, not recorded
+        for level in levels:
+            cells[level] = vb.measure(client, items, level, make_forecaster=LLMContext)
+            click.echo(f"{backend} / c{level}: {cells[level]}")
+        for _ in range(repeats):
+            probs: dict[str, float] = {}
+            vb.measure(client, items, 1, make_forecaster=LLMContext, probabilities=probs)
+            runs.append(probs)
+        startup = server.startup_seconds
+    result = sb.build(
+        backend=backend,
+        model=model,
+        cells=cells,
+        startup_seconds=startup,
+        golden=golden.name,
+        golden_sha256=sha,
+        repeats=runs,
+        n=len(items),
+        options=opts,
+    )
+    out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    click.echo(f"wrote {out}")
+
+
 @lab.command("vllm-bench")
 @click.option(
     "--golden",

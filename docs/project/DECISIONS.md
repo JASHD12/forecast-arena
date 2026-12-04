@@ -1875,3 +1875,18 @@ Made by: agent (D1 and D2 by the owner)
 ## 2026-12-04 · T482 · Ledger id index built; scoring vectorisation left as a proposal
 - Decision: `Ledger.ids` is remembered per object and reused while the family's files keep the same names, sizes and modification times; an append updates it. A file changed behind its back changes the signature and forces a full read; `ledger verify` always reads everything. The duplicate-id refusal is unchanged (tested through a stale object).
 - Not built: replacing the Python sums in `scoring/core.brier` and `log_score` with numpy changes the order of floating-point summation, so a published score could differ in the last digit; the scoring rules are fixed by SPEC 10 (AGENTS 3). Proposal: keep the Python sums, vectorise only the bootstrap and the bins (which are already numpy), and measure before changing anything else. The sealed-day parse cache, the single read pass for load and verify and the site-build indexes each need a byte-identical test on the e2e ledger and stay open (T482).
+
+## Proposals 2026-12-04 · T484 and T486 (for the owner; nothing built, nothing changes the live record)
+**LLM layer (T484, review B3).** Each item below changes cost accounting, timing or possible outputs, so each needs a new version label, a dry run and, where noted, the owner (I8):
+1. *Explicit `cache_control`* on the stable system and tool prefix and in agent tool loops (turn 2 onward re-reads the history). Estimated about half of agent input cost; dollar value unmeasured. Automatic caching was turned off on purpose (T190: one-shot calls paid the write and never read). Needs a measured dry run with `usage` logging first.
+2. *Per-question parallel forecasters*: first make `BudgetGuard.record/check` thread-safe (`llm/budget.py`), then a thread pool. The budget accounting is an integrity feature (S8), so this needs its own tests and review.
+3. *Per-run memo* of GDELT and Wikipedia tool calls and of peer probabilities: only identical inputs inside one run; it changes agent traces, so it needs a version label.
+4. *One explicit, budget-reserved retry* for 429/529 with jitter, counted by the guard. Hidden SDK retries stay off.
+5. *Structured outputs* for the one-shot JSON contract (T190: 83 percent valid first try): new version label, backtest.
+6. *Message Batches API* (50 percent price) for the latency-tolerant lab workflows (`llm-eval`, `lab-judge`, `lab-distill-labels`, `lab-sentiment-labels`), reusing the shape of `bedrock_batch_run`. Spends money in the lab workflows, so it needs the owner's budget decision.
+7. *Local model threads* (`llm/local.py`: `n_threads` to the physical cores): a different thread count can change floating-point order and so greedy output; treat as a model-version change, not a free speed-up.
+
+**Methodology (T486, review B5).**
+1. *Multiplicity on the head-to-head matrix* (`site/matrices.py`): about 45 pairwise tests at 95 percent for 10 forecasters; use Holm or a max-t band from the shared bootstrap draws and say so on the page. If SPEC 10 defines the matrix, this needs the owner's tick.
+2. *CORP reliability diagrams* (isotonic) next to the binned ECE, which depends on bin choice.
+3. *Shrunk ensemble weights* toward equal weights with blocked time-series cross-validation; a new `ensemble` version, backtest first (I4, I8).

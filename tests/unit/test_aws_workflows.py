@@ -91,3 +91,13 @@ def test_mirror_is_keyless_follows_the_site_workflows_and_skips_without_variable
 def test_apply_passes_only_eu_model_inputs_to_the_ask_api():
     text, _ = _load("aws-apply.yml")
     assert "TF_VAR_ask_model_id" in text and "eu.*" in text
+
+
+def test_default_vpc_is_only_read_when_the_container_api_is_on():
+    """The deploy role has no EC2 rights, so the default apply must not read the VPC."""
+    tf = (WF.parents[1] / "infra" / "aws" / "main.tf").read_text(encoding="utf-8")
+    for kind in ("aws_vpc", "aws_subnets"):
+        block = tf.split(f'data "{kind}" "default" {{', 1)[1].split("\n}\n", 1)[0]
+        assert "count" in block and "var.enable_container_api" in block, kind
+    assert "data.aws_vpc.default.id" not in tf
+    assert "data.aws_subnets.default.ids" not in tf

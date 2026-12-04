@@ -1792,3 +1792,8 @@ Made by: agent (D1 and D2 by the owner)
 - Decision: the Ask API does not need Ergo (it only rewords published facts). It is built to run only on an `eu.*` profile: Terraform refuses another id (`ask_model_id` validation, a precondition, IAM limited to `eu-*`), the handler refuses a non-EU `MODEL_ID` and any request without `consent: true`, and the cost meter needs explicit model prices. Ergo stays a lab arm that sees only public as-of data. The model id and prices are left empty until the owner picks an EU model after checking the Bedrock console (not guessed, I5).
 - Still open before go-live: owner's privacy notice and imprint (H69), `ask.html` opt-in checkbox and the updated privacy and SPEC wording (T469), H68. Not legal advice.
 - Alternatives: accept `global.` with a notice (not recommended); wait for an EU Ergo profile.
+
+## 2026-12-04 · T460 · The default apply must not read the VPC
+- Context: the first `aws-apply` run planned 12 resources, then failed with `ec2:DescribeVpcs` not allowed for the deploy role. The default VPC data sources were read on every run but only used by the container API (ALB, ECS), which is off.
+- Decision: the data sources are guarded by `enable_container_api` (`count`), and the deploy role gets no EC2 rights. If the container API is ever turned on, its rights are added then, with the owner's approval.
+- Alternatives: `ec2:Describe*` on the deploy role (needs a manual bootstrap re-apply and widens the role for something that is off).

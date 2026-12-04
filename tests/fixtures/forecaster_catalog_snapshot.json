@@ -486,6 +486,9 @@
   ],
   "bandit": [
    "bandit_hedge"
+  ],
+  "panel": [
+   "human_panel"
   ]
  }
 }

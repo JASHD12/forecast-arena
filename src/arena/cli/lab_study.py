@@ -422,6 +422,80 @@ def lab_estimates(obj: Ctx, out: Path) -> None:
         click.echo(f"{dom}: n={s['n']} brier={s['brier']} ece={s['ece']} H-EST1={s['h_est1']}")
 
 
+@lab.command("horizon")
+@click.option(
+    "--out", type=click.Path(path_type=Path), default=Path("evals/results/lab-horizon-r1.json")
+)
+@click.option("--card", type=click.Path(path_type=Path), default=Path("docs/lab/horizon-r1.md"))
+@click.pass_obj
+def lab_horizon(obj: Ctx, out: Path, card: Path) -> None:
+    """Backtest of estimates two to seven steps ahead for crypto and currencies (T435)."""
+    import gzip
+    import hashlib
+    import json
+
+    from arena.domains.crypto import COINS
+    from arena.lab import horizon as hz
+    from arena.lab.results import LabResult, card_markdown
+    from arena.sources.coingecko import parse_daily
+    from arena.sources.ecb import parse_csv
+
+    root = Path("tests/fixtures")
+    files = {f"coingecko/{c}_365d.json.gz": root / "coingecko" / f"{c}_365d.json.gz" for c in COINS}
+    ecb = root / "ecb" / "exr_usd_jpy_2019-01-01.csv.gz"
+    prices = {
+        c: parse_daily(
+            json.loads(gzip.decompress((root / "coingecko" / f"{c}_365d.json.gz").read_bytes()))
+        )
+        for c in COINS
+    }
+    rates = parse_csv(gzip.decompress(ecb.read_bytes()).decode())
+    summary = hz.summarise(hz.crypto_cases(prices) + hz.markets_cases(rates))
+    metrics: dict[str, dict[str, float | int | str | None]] = {}
+    notes = []
+    for topic, leads in summary.items():
+        for lead, v in leads.items():
+            metrics[f"{topic} lead {lead}"] = {
+                "n": v["n"], "origins": v["origins"], "brier": v["brier"],
+                "brier_half": v["brier_half"], "ece": v["ece"], "h_hor1": v["h_hor1"],
+            }  # fmt: skip
+            notes.append(
+                f"{topic}, lead {lead}: H-HOR1 {v['h_hor1']} (ECE {v['ece']}, {v['n']} cases)."
+            )
+    met = [f"{t} {k}" for t, m in hz.gate(summary).items() for k, x in m.items() if x == "met"]
+    notes.append(
+        "BACKTEST on pinned price histories, never the live record (I4). Decision rule "
+        "(prereg): the site answers a lead only where H-HOR1 is met here and the topic's "
+        "next-day estimate check (H-EST1, live record) is not 'not met'. Met here: "
+        + (", ".join(met) or "none")
+        + "."
+    )
+    hashes = {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in files.items()}
+    hashes["ecb/exr_usd_jpy_2019-01-01.csv.gz"] = hashlib.sha256(ecb.read_bytes()).hexdigest()
+    result = LabResult(
+        experiment="horizon-r1",
+        title="Estimates two to seven steps ahead (crypto and currencies, backtest)",
+        created_at=obj.clock.now().strftime("%Y-%m-%dT%H:%M:%SZ"),
+        why="Scaling a one-step volatility forecast to longer horizons is the standard way to turn "
+        "a risk model into multi-day probabilities; checking its calibration is the standard test.",
+        prereg_sha256=hashlib.sha256(Path("lab/prereg/horizon-r1.md").read_bytes()).hexdigest(),
+        dataset_sha256=hashes,
+        metrics=metrics,
+        notes=notes,
+        limits=[
+            "A backtest of one year of crypto prices and the ECB USD and JPY fixings since 2019.",
+            "Returns at long leads overlap, so cases are correlated (hence the origin-day rule).",
+            "Weather and power are not measured: no multi-day forecast archive, no lead-two model.",
+            "A Student-t with fixed degrees of freedom and zero drift is a simplification.",
+        ],
+        card="docs/lab/horizon-r1.md",
+    )
+    out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    card.write_text(card_markdown(result), encoding="utf-8")
+    for note in notes:
+        click.echo(note)
+
+
 @lab.command("router")
 @click.option(
     "--out", type=click.Path(path_type=Path), default=Path("evals/results/lab-router-r1.json")

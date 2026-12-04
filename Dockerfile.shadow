@@ -1,0 +1,17 @@
+# Shadow morning job (T470): AWS Lambda container image that replays the `ml` forecaster of a sealed
+# batch from a copy of the ledger baked in at build time. No network at run time; the only write is
+# the result object in the shadow bucket (see src/arena/ops/shadow_run.py). The ledger copy is placed
+# in `shadow-ledger/` by the build workflow (a checkout of the `ledger` branch without .git).
+FROM public.ecr.aws/lambda/python:3.12
+
+ENV PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 OMP_NUM_THREADS=1
+
+COPY requirements/lock.txt ./requirements/lock.txt
+RUN pip install -r requirements/lock.txt
+COPY pyproject.toml README.md LICENSE ./
+COPY src ./src
+RUN pip install --no-deps .
+COPY shadow-ledger/ ${LAMBDA_TASK_ROOT}/ledger/
+
+ENV SHADOW_LEDGER_DIR=${LAMBDA_TASK_ROOT}/ledger
+CMD ["arena.ops.shadow_run.handler"]

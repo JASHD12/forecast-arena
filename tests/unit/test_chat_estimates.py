@@ -177,3 +177,64 @@ def test_the_lead_follows_the_selector_verdict() -> None:
         "console.log(JSON.stringify([a.lead,b.lead,d.lead]))"
     )
     assert _node(script) == ["ml", "agent", "ml"]
+
+
+def _horizon_reply(text: str, gate: dict, horizon: dict) -> dict:
+    """The browser reply with the crypto estimate check and the horizon gate set as given."""
+    pack = _pack()
+    pack["estimate_gate"] = {"crypto": gate}
+    pack["horizon_gate"] = horizon
+    pack["estimates"][2]["dist"] = {**STUDENT, "horizon_days": 1}
+    code = (
+        f"const c=require({json.dumps(str(CHAT))});const pack={json.dumps(pack)};"
+        f"console.log(JSON.stringify(c.estimateReply({json.dumps(text)}, pack)))"
+    )
+    out = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+GATE = {"crypto": {"2": "met", "3": "met", "4": "met", "5": "not met"}}
+
+
+def test_steps_after_counts_calendar_days_or_weekdays() -> None:
+    def steps(a: str, b: str, wd: bool):
+        return _node(f"console.log(JSON.stringify(c.stepsAfter({a!r},{b!r},{str(wd).lower()})))")
+
+    assert steps("2026-12-04", "2026-12-08", False) == 4
+    assert steps("2026-12-04", "2026-12-08", True) == 2  # Monday and Tuesday
+    assert steps("2026-12-04", "2026-12-06", True) is None  # a Sunday has no fixing
+    assert steps("2026-12-04", "2026-12-04", False) is None
+    assert steps("2026-12-04", "2026-12-01", False) is None
+
+
+def test_a_later_day_is_scaled_by_the_square_root_of_the_lead_when_its_gate_is_met() -> None:
+    r = _horizon_reply("Will Bitcoin be above $95,000 on 2026-12-08?", "met", GATE)
+    assert r["kind"] == "estimate"
+    lead = 1 + 3  # published day 2026-12-05 is one step; three more days to the 8th
+    want = prob_above({**STUDENT, "scale": STUDENT["scale"] * math.sqrt(lead)}, 95000.0)
+    got = float(next(row[1] for row in r["rows"] if row[0] == "Estimate of YES").rstrip("%")) / 100
+    assert got == pytest.approx(want, abs=0.006)  # the page rounds to a whole percent
+    assert "4 steps ahead" in dict(r["rows"])["Day"] and "horizon-r1" in " ".join(r["sources"])
+    assert "not a locked forecast" in r["text"].lower() or "Estimate" in r["text"]
+
+
+@pytest.mark.parametrize(
+    ("text", "gate", "horizon"),
+    [
+        ("Will Bitcoin be above 95000 on 2026-12-09?", "met", GATE),  # lead 5: not met
+        ("Will Bitcoin be above 95000 on 2026-12-12?", "met", GATE),  # lead 8: no entry
+        ("Will Bitcoin be above 95000 on 2026-12-08?", "met", {}),  # no horizon table at all
+        ("Will Bitcoin be above 95000 on 2026-12-08?", "not met", GATE),  # next-day check failed
+        ("Will Bitcoin be above 95000 on 2026-12-03?", "met", GATE),  # a past day
+    ],
+)
+def test_a_later_day_is_declined_unless_its_lead_and_the_topic_are_met(
+    text: str, gate: str, horizon: dict
+) -> None:
+    r = _horizon_reply(text, gate, horizon)
+    assert r["kind"] == "decline" and r["tier"] == -1
+
+
+def test_other_topics_never_get_a_lead() -> None:
+    r = _horizon_reply("Berlin warmer than 6 degrees on 2026-12-08", "met", GATE)
+    assert r["kind"] == "decline" and "2026-12-05" in r["text"]

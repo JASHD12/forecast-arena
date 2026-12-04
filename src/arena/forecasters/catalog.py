@@ -449,6 +449,7 @@ CATALOG: tuple[Entry, ...] = (
         name="Human panel",
         kind="human",
         slot=7,
+        flag="panel",
     ),
 )
 

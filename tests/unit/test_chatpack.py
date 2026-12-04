@@ -79,6 +79,13 @@ def test_v2_fields_estimates_selector_and_entities(tmp_path: Path) -> None:
     assert "not a locked forecast" in pack["estimate_label"]
     # the gate and the verdicts come from the committed result files
     assert set(pack["estimate_gate"].values()) <= {"met", "not met", "not yet measured"}
+    hg = pack["horizon_gate"]  # T435: per topic and lead, from lab-horizon-r1.json
+    assert set(hg) <= {"crypto", "markets"} and hg
+    assert all(
+        set(m) <= {str(k) for k in range(2, 8)}
+        and set(m.values()) <= {"met", "not met", "not yet measured"}
+        for m in hg.values()
+    )
     v = pack["selector"]["verdicts"]
     assert (pack["selector"]["lead"] == "selector") == (
         v["H-SEL1"] == "met" and v["H-SEL4"] == "met"

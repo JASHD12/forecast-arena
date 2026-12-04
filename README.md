@@ -102,6 +102,7 @@ Each technique is tried against the project's baselines on questions it never sa
 | Distillation from Claude into Qwen2.5-1.5B (soft-label QLoRA) | evaluated (not a live score) | [docs/lab/distill-r1.md](docs/lab/distill-r1.md) |
 | Do models forecast better when they can see a chart of the data? (replay) | evaluated (not a live score) | [docs/lab/vision-charts-r1.md](docs/lab/vision-charts-r1.md) |
 | Does an agent that remembers its own track record forecast better? (walk-forward replay) | evaluated (not a live score) | [docs/lab/agent-memory-r1.md](docs/lab/agent-memory-r1.md) |
+| Estimates two to seven steps ahead (crypto and currencies, backtest) | evaluated (not a live score) | [docs/lab/horizon-r1.md](docs/lab/horizon-r1.md) |
 | Forecasting skills for the tool-using agent | evaluated (not a live score) | [None](None) |
 | Guardrails and red-team suite for untrusted tool and news text | evaluated (not a live score) | [docs/lab/guardrails.md](docs/lab/guardrails.md) |
 | LLM judge against the agent's own ratings (not human calibration) | evaluated (not a live score) | [docs/lab/judge-agent.md](docs/lab/judge-agent.md) |

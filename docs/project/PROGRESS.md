@@ -5,6 +5,8 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
+**LangSmith export (2026-12-04, branch `claude/langsmith-export`).** T476 built offline: `arena.llm.langsmith_export` (hand-written OTLP protobuf, metadata whitelist, EU API URL, https only), `arena lab langsmith-export`, `langsmith-export.yml` (manual, dry run by default). Blocked by H72 (the owner's LangSmith account, secret and approval); not run. LangGraph surfaced in the recruiter rows, README and explainer 05; no LangChain chains added (DECISIONS).
+
 **Remaining AWS code (2026-12-04, branch `claude/aws-remaining`, on top of PR #90).** T472 (`aws-mirror.yml`), T469 (opt-in cloud box, hidden until `ARENA_ASK_API_URL` is set), T466a (Bedrock batch input/output) and the page and README updates done; T475 cost and compliance notes are in PR #90. Still open: T470, T466b, T435, T444c, T462 and T465 (wait for the #90 merge and the apply), and the owner items. Merge #90 first.
 
 **AWS plan, PR 1 (2026-12-03, branch `claude/aws-bedrock`, offline, branched from `main`).** T460, T461, T463, T464, T467, T468, T471, T473, T474 done: Bedrock Converse adapter and provider, keyless OIDC Terraform with a deny-all budget action, manual workflows, the opt-in Ask API Lambda with its meter, shadow-parity comparison, pre-registration `ergo-r1`, docs. Not built: T466 (Bedrock batch), T470 (shadow runner), T469 and T472. Waiting on the owner: H65 to H68. Terraform was not run locally (a downloaded binary was blocked); CI validates it.

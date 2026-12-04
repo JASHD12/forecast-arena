@@ -203,6 +203,7 @@ from arena.cli import (  # noqa: E402,F401
     jobs,
     lab_cmds,
     lab_ft,
+    lab_langsmith,
     lab_paid_cmds,
     lab_prompt,
     lab_study,

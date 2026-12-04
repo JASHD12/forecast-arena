@@ -20,6 +20,14 @@ Code: `src/arena/forecasters/llm.py`, `src/arena/agent/` (`forecaster.py`, `tool
      `similar_past_questions`, a small RAG over past resolved questions.
    - `agent_graph`: the same agent as a LangGraph graph (plan, retrieve evidence, research with
      tools, critique); a supplemental forecaster with one question per topic per day.
+     The graph is `plan -> retrieve -> research <-> tools -> critique -> answer`
+     (`src/arena/agent/graph.py`): LangGraph only orchestrates the steps, every model call still
+     goes through the project's own client, so the daily budget caps and the fake LLM of the tests
+     apply unchanged. The research question is whether the extra structure changes forecast
+     quality with the same model and tools; the answer is read from the live leaderboard, not
+     stated here. Its model calls are traced like all others (OpenTelemetry GenAI spans); an
+     off-by-default export can send those spans, metadata only, to LangSmith (EU region), see
+     HUMAN_TODO H72 and `docs/project/DECISIONS.md` (T476).
    - `llm_local`: the `llm_context` prompt answered by an open-weights model
      (Qwen2.5-1.5B, llama.cpp) on the CI runner's CPU. It is the cost floor, not a contender.
    - Experimental variants, each a separate id, built off, and since 2026-11-28 run live by the owner's

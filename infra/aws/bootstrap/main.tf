@@ -20,6 +20,10 @@ locals {
     "arn:aws:bedrock:*:${local.account}:inference-profile/us.amazon.ergo-1.0",
   ]
   ergo_model_arns = ["arn:aws:bedrock:*::foundation-model/amazon.ergo-1.0"]
+  # T465b: Claude Haiku 5.5 through the EU geo profile (callable from eu-north-1, routes inside the EU;
+  # in-Region invocation is not supported there; Bedrock model card read 2026-12-04, docs/SOURCES.md).
+  haiku_profile_arns = ["arn:aws:bedrock:*:${local.account}:inference-profile/eu.anthropic.claude-haiku-5-5"]
+  haiku_model_arns   = ["arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5"]
 }
 
 # ---- Terraform state ---------------------------------------------------------------------------
@@ -339,12 +343,12 @@ resource "aws_iam_role_policy" "batch" {
 
 data "aws_iam_policy_document" "bedrock" {
   statement {
-    sid = "InvokeErgoOnly"
+    sid = "InvokeListedModelsOnly"
     actions = [
       "bedrock:InvokeModel",
       "bedrock:InvokeModelWithResponseStream",
     ]
-    resources = concat(local.ergo_profile_arns, local.ergo_model_arns)
+    resources = concat(local.ergo_profile_arns, local.ergo_model_arns, local.haiku_profile_arns, local.haiku_model_arns)
   }
 
   statement {

@@ -1905,3 +1905,9 @@ Made by: agent (D1 and D2 by the owner)
   file; (5) serving-r2 and the LiteRT-LM arm are listed under "planned" with "runs pending".
 - **Alternatives:** rename the file to `lab-*.json` (rejected: schema mismatch); hand-typed counts
   (rejected: I5).
+
+## 2026-12-04 · Claude Haiku 5.5 on Bedrock instead of Amazon Ergo (owner request)
+
+- **Context:** the approved Ergo smoke (run 47415967426) and the Bedrock playground both answered "amazon.ergo-1.0 is not available for this account" (H76). The owner asked for a cheap Haiku-class Bedrock model instead.
+- **Decision:** register `lab/prereg/haiku-bedrock-r1.md` (same model through a second route; Haiku 5.5, EU profile `eu.anthropic.claude-haiku-5-5`, called from eu-north-1, routes inside the EU, which also meets H69); allow exactly that profile and model in the keyless Bedrock role (`infra/aws/bootstrap`, the owner applies it, H77); price row marked as an assumption. `ergo-r1` stays registered and unrun; the workflow `ergo-eval.yml` keeps its name and takes the model through its `model_id` input.
+- **Alternatives:** the `global.` profile (may route outside the EU, rejected for H69); a different small model (Haiku 5.5 is the one the live forecaster already uses, so the comparison is clean); editing `ergo-r1` (rejected, a registration is never rewritten).

@@ -291,3 +291,11 @@ Used for the one-line "why companies use it" on the Lab page. Confidence: V = pr
 - TensorRT-LLM (Apache-2.0; some bundled cubins under the NVIDIA Software License), https://nvidia.github.io/TensorRT-LLM/commands/trtllm-serve/trtllm-serve.html : `trtllm-serve <model> --host --port`; `/health`; OpenAI-compatible under `/v1`. Supported hardware (https://nvidia.github.io/TensorRT-LLM/supported-hardware.html): Blackwell, Hopper, Ada (L20, L40/L40S), Ampere (A100). **T4 and L4 are not listed; CPU is not mentioned.**
 - vLLM (Apache-2.0), https://docs.vllm.ai/en/latest/cli/serve.html : `--dtype`, `--port` (8000), `--max-model-len`, `--revision`; latest release v0.34.0 on the GitHub releases page. Health path not stated in the pages read; the measured r1 run used `/health`.
 - Not confirmed from the pages read: SGLang and vLLM health paths, SGLang's OpenAI base path, TensorRT-LLM OS support and version. LiteRT-LM facts are in the section above.
+
+## Claude Haiku 5.5 on Amazon Bedrock (T465b)
+
+Read 2026-12-04 (AWS Bedrock model card "Claude Haiku 5.5", launch date October 7, 2026, knowledge cutoff June 2026; the pages `models-supported.html` and `model-ids.html` are now redirect stubs to "models at a glance"):
+- Base model ID `anthropic.claude-haiku-5-5`; geo inference profile IDs `us.`, `ca.`, `eu.`, `au.`, `jp.` plus `global.anthropic.claude-haiku-5-5`.
+- `eu.anthropic.claude-haiku-5-5` can be called from `eu-north-1` (Stockholm is a listed source Region) and routes to eu-central-1, eu-north-1, eu-south-1, eu-south-2, eu-west-1 and eu-west-3. In-Region invocation (no profile) is **not supported** in eu-north-1.
+- Converse API, client-side tool use and explicit prompt caching (min 512 tokens per checkpoint, 5 minutes or 1 hour) are supported. The page does not say anything about enabling model access or a use-case form; whether this account may use it is not known until a call is made.
+- Not read: the Bedrock price for this model (the code uses the Anthropic list price as an assumption, flagged in `arena.site.llm_obs.PRICES`).

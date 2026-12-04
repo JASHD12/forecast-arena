@@ -9,7 +9,8 @@ from pathlib import Path
 
 import yaml
 
-WF = Path(__file__).resolve().parents[2] / ".github" / "workflows"
+REPO = Path(__file__).resolve().parents[2]
+WF = REPO / ".github" / "workflows"
 
 
 def _load(name):
@@ -153,3 +154,22 @@ def test_shadow_image_is_manual_keyless_and_bakes_a_gitless_ledger_copy():
     assert "terraform" not in text and "git push" not in text  # only builds an image
     dockerfile = (WF.parents[1] / "Dockerfile.shadow").read_text(encoding="utf-8")
     assert "arena.ops.shadow_run.handler" in dockerfile and "shadow-ledger/" in dockerfile
+
+
+def test_bedrock_role_lists_exactly_the_registered_models() -> None:
+    """T465b: the keyless Bedrock role may invoke Ergo and Claude Haiku 5.5 (EU profile) only."""
+    tf = (REPO / "infra" / "aws" / "bootstrap" / "main.tf").read_text(encoding="utf-8")
+    assert "inference-profile/eu.anthropic.claude-haiku-5-5" in tf
+    assert "foundation-model/anthropic.claude-haiku-5-5" in tf
+    assert "InvokeListedModelsOnly" in tf
+    block = tf[tf.index('sid = "InvokeListedModelsOnly"') :]
+    block = block[: block.index("statement")] if "statement" in block else block
+    assert '"*"' not in block.split("resources")[1].split("\n")[0]
+
+
+def test_haiku_bedrock_price_row_and_registration_exist() -> None:
+    from arena.site.llm_obs import price_for
+
+    assert price_for("bedrock", "eu.anthropic.claude-haiku-5-5") == (0.10, 0.50)
+    prereg = (REPO / "lab" / "prereg" / "haiku-bedrock-r1.md").read_text(encoding="utf-8")
+    assert "before any call" in prereg and "H-HB1" in prereg and "after 2026-06-30" in prereg

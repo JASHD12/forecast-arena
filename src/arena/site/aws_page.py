@@ -156,7 +156,8 @@ def state_machine_svg(asl: dict[str, Any]) -> str:
     width = (max(cols) + 1) * (w + gx)
     height = max(len(v) for v in cols.values()) * (h + gy) + 8
     out = [
-        f'<svg class="flow" viewBox="0 0 {width} {height}" role="img" '
+        f'<svg class="flow" viewBox="0 0 {width} {height}" width="{width}" height="{height}" '
+        f'style="max-width:none" role="img" '
         f'aria-label="State machine: {" to ".join(html.escape(n) for n in order)}">'
     ]
     for a, b, label in edges:

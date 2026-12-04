@@ -144,8 +144,10 @@ PROOFS: tuple[tuple[str, str, str, tuple[str, ...]], ...] = (
         "Cloud as code (Terraform, AWS, S3)",
         "Keyless GitHub OIDC to three scoped AWS roles and a US$10 budget action that denies spend "
         "(bootstrap applied in Stockholm); Terraform for an S3 + CloudFront mirror, an opt-in "
-        "serverless Ask API on an EU-only Bedrock profile with consent, and Amazon Ergo as a "
-        "pre-registered lab arm; planned on every pull request; main stack applied "
+        "serverless Ask API on an EU-only Bedrock profile with consent, Amazon Ergo as a "
+        "pre-registered lab arm, and public-data-only parts: a monthly retrain on Fargate Spot, "
+        "our own model served from Lambda, a Parquet data lake on Athena, a Step Functions "
+        "state machine and a cost report; planned on every pull request; main stack applied "
         "(S3 bucket, CloudFront, ECR) on 2026-12-04",
         "",
         ("infra/aws/main.tf", "infra/aws/bootstrap/main.tf", ".github/workflows/aws-plan.yml"),
@@ -308,7 +310,8 @@ ROLE_PATHS: tuple[tuple[str, str, tuple[tuple[str, str, bool], ...]], ...] = (
     ),
     (
         "Cloud and platform",
-        "AWS as code with no stored keys, a hard spending cap and gates that fail loudly.",
+        "AWS as code with no stored keys, a hard spending cap, our own models trained and served "
+        "on AWS, a data lake and a state machine, and gates that fail loudly.",
         (
             (
                 "AWS bootstrap: OIDC roles and budget action (code)",
@@ -316,6 +319,10 @@ ROLE_PATHS: tuple[tuple[str, str, tuple[tuple[str, str, bool], ...]], ...] = (
                 True,
             ),
             ("AWS main stack (code)", "infra/aws/main.tf", True),
+            ("Monthly retrain on Fargate Spot (code)", "src/arena/lab/aws_retrain.py", True),
+            ("Serverless llama.cpp on Lambda (code)", "src/arena/llm/lambda_llm.py", True),
+            ("Shadow day state machine (definition)", "infra/aws/state_machine.asl.json", True),
+            ("What was built on AWS", "aws.html", False),
             ("Plan on every pull request (workflow)", ".github/workflows/aws-plan.yml", True),
             ("Install-free schedule gate (code)", "scripts/gate_due.py", True),
             ("Pipeline status", "status.html", False),

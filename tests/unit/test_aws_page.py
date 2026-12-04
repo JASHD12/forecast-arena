@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from arena.site.aws_page import load_page
+from arena.site.aws_page import load_page, state_machine_svg
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -41,3 +41,20 @@ def test_cost_section_reads_the_newest_result_file(tmp_path: Path) -> None:
     assert load_page(tmp_path)["cost"]["total_usd"] == 0.5
     (res / "aws-cost-2027-01.json").write_text(json.dumps({"kind": "other"}))
     assert load_page(tmp_path)["cost"] is None
+
+
+def test_cards_cover_every_aws_item_and_the_diagram_is_drawn_from_the_asl() -> None:
+    page = load_page()
+    titles = [c["title"] for c in page["cards"]]
+    assert len(titles) == len(set(titles)) == 6
+    off = [c for c in page["cards"] if c["switch"]]
+    assert off and all(c["default"] == "false" and c["state"] != "" for c in off)
+    assert all(f for c in page["cards"] for f in c["files"])  # every linked file exists
+    svg = page["diagram"]
+    assert svg.startswith("<svg") and "Replay" in svg and "ReplayFailed" in svg
+
+
+def test_state_machine_svg_escapes_names() -> None:
+    asl = {"StartAt": "A<b>", "States": {"A<b>": {"Type": "Succeed"}}}
+    svg = state_machine_svg(asl)
+    assert "A&lt;b&gt;" in svg and "<b>" not in svg

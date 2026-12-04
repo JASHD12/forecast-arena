@@ -4,6 +4,14 @@
 {{ page_head("How it is built", "Cloud (AWS)", "The optional cloud path, defined as code: " ~ aws.n_main ~ " Terraform resources in " ~ aws.n_files ~ " files plus " ~ aws.n_boot ~ " in a bootstrap stack.") }}
 <p class="note"><strong>The system of record stays on GitHub.</strong> The ledger, the daily jobs and this site run on GitHub Actions and GitHub Pages. The AWS path is an optional addition, every part of it switched off by default. This page lists what the code defines; it does not claim that anything is deployed.</p>
 
+<section class="card" aria-labelledby="a-feat"><h2 id="a-feat">What was built on AWS</h2>
+<p>Each part works only on this project's own public data and takes no input from visitors. Its state is read from the repository by code.</p>
+<ul>{% for c in aws.cards %}<li><strong>{{ c.title }}</strong> ({{ c.state }}{% if c.switch %}; switch <code>{{ c.switch }}</code>{% endif %}): {{ c.what }}
+{% for f in c.files %}<a href="{{ repo_url }}/blob/main/{{ f }}"><code>{{ f.rsplit("/", 1)[-1] }}</code></a> {% endfor %}{% if c.result %}<a href="{{ repo_url }}/blob/main/{{ c.result }}">result</a>{% endif %}</li>{% endfor %}</ul></section>
+{% if aws.diagram %}<section class="card" aria-labelledby="a-sm"><h2 id="a-sm">The shadow day as a state machine</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="State machine diagram">{{ aws.diagram|safe }}</div>
+<p>Dashed lines are the catch and default paths. Drawn by code from <a href="{{ repo_url }}/blob/main/infra/aws/state_machine.asl.json"><code>state_machine.asl.json</code></a>.</p></section>{% endif %}
+
 <section class="card" aria-labelledby="a-inv"><h2 id="a-inv">What the Terraform defines</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Resources by service"><table class="proof">
 <caption>Resources of the main stack by service (counted from the .tf files by code)</caption>

@@ -18,3 +18,4 @@ questions with honest answers.
 | `13-multimodal.md` | 26 | T416 |
 | `16-ask-any-question.md` | Part 6 | T434 |
 | `19-inference-engines.md` | Part 8 | T477 |
+| `20-aws-platform.md` | Part 9 | T489 to T495 |

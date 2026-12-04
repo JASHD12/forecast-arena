@@ -12,6 +12,7 @@
   "distill-labels",
   "distill-merge",
   "docs-eval",
+  "engine-sim",
   "ergo-batch",
   "estimates",
   "explain",

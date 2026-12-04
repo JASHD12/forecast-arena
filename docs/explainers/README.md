@@ -17,3 +17,4 @@ questions with honest answers.
 | `12-sentiment.md` | 23 | T376 |
 | `13-multimodal.md` | 26 | T416 |
 | `16-ask-any-question.md` | Part 6 | T434 |
+| `19-inference-engines.md` | Part 8 | T477 |

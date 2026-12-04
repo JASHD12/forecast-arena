@@ -341,6 +341,49 @@ def lab_memory_eval(
         click.echo(f"{v['rule']}: {state} - {v['text']}")
 
 
+@lab.command("engine-sim")
+@click.option(
+    "--golden",
+    type=click.Path(exists=True, path_type=Path),
+    default=Path("evals/golden/power-2026-11a.jsonl"),
+)
+@click.option("--limit", type=int, default=24, show_default=True)
+@click.option("--block-size", type=int, default=16, show_default=True)
+@click.option("--decode-tokens", type=int, default=100, show_default=True)
+@click.option("--out", type=click.Path(path_type=Path), default=None)
+def lab_engine_sim(
+    golden: Path, limit: int, block_size: int, decode_tokens: int, out: Path | None
+) -> None:
+    """Simulate paged KV and prefix caching on the real `llm_context` prompts (T477)."""
+    import json
+
+    from arena.evals.golden import load
+    from arena.evals.run import sample
+    from arena.forecasters.llm import LLMContext
+    from arena.lab import engine_sim as es
+    from arena.llm import prompts
+
+    items, _ = load(golden)
+    f = LLMContext(None)
+    system = prompts.load("system", f.prompt_version)
+    texts = [
+        system + "\n" + f.user_prompt(i.question, i.context, i.asof) for i in sample(items, limit)
+    ]
+    reqs = es.prompt_requests(texts, decode_tokens)
+    results = es.compare(reqs, block_size=block_size)
+    r = es.card(
+        results, source=golden.name, chars_per_token=es.CHARS_PER_TOKEN, block_size=block_size
+    )
+    click.echo("simulation, not a measurement")
+    for p in r["policies"]:  # type: ignore[attr-defined]
+        click.echo(
+            f"{p['policy']:<11} computed {p['prefill_computed']:>7}  saved {p['prefill_saved']:>7} "
+            f"(hit {p['hit_rate']:.1%})  steps {p['steps']}  peak blocks {p['peak_blocks']}"
+        )
+    if out is not None:
+        out.write_text(json.dumps(r, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
 @lab.command("vllm-bench")
 @click.option(
     "--golden",

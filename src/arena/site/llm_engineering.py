@@ -16,6 +16,7 @@ from typing import Any
 from markupsafe import Markup, escape
 
 from arena.lab.results import budget_spent
+from arena.site.recruiters import engine_sim_numbers
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_RESULTS = ROOT / "evals" / "results"
@@ -38,6 +39,7 @@ NEXT = (
     "Calibrate the judge against the owner's 30 human labels and report the agreement honestly.",
     "Fix the committee's skeptic output budget and run it again only as a new, separately pre-registered version (committee-r2).",
     "Try a larger teacher-label set or a larger student only as a new pre-registered experiment.",
+    "Run the pre-registered serving comparison (vLLM, SGLang, llama.cpp, TensorRT-LLM) and the LiteRT-LM Qwen4-35B-A3B arm on a GPU; until then no engine number beyond the vLLM benchmark is claimed.",
 )
 GROUP = {
     "ml": "s-1",
@@ -448,5 +450,5 @@ def load_page(results_dir: Path | None = None, budget: Path | None = None) -> di
     return {
         "committee": _committee(res),
         "rows": rows, "chart": chart_svg(arms), "arms": arms, "n": n, "classes": GROUP_NAMES,
-        "total_cost": total, "next": NEXT,
+        "total_cost": total, "next": NEXT, "inference": engine_sim_numbers(res),
     }  # fmt: skip

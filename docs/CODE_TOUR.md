@@ -59,6 +59,24 @@ comparisons only on questions both forecasters answered, day-block bootstrap int
 power calculation of how many days a difference needs. A board says "too early to tell"
 until the data can decide.
 
+## 6. How an inference engine spends tokens: `src/arena/lab/engine_sim.py`
+
+A small simulator of what vLLM and SGLang do: a paged KV-cache block allocator, a per-step token
+budget with chunked prefill, and two prefix-cache designs (a hash chain per block and a radix
+tree). It replays the project's own prompts and is labelled "simulation, not a measurement".
+`src/arena/llm/serving_backends.py` is the other half: one interface over vLLM, SGLang,
+llama.cpp, TensorRT-LLM and LiteRT-LM, with hardware checks that record "not runnable" instead of
+a number. The engine comparison is pre-registered (`lab/prereg/serving-r2.md`); its runs are
+pending.
+
+## 7. Cloud without stored keys: `infra/aws/` and `src/arena/ops/shadow_run.py`
+
+Terraform for a keyless GitHub OIDC bootstrap (three scoped roles, a budget action that denies
+spend), an S3 + CloudFront mirror, an opt-in Lambda Ask API on Amazon Bedrock and a shadow runner
+that replays `ml` from a baked ledger copy to prove parity. `aws-plan.yml` plans on every pull
+request; applying is a manual, owner-approved step. `scripts/gate_due.py` is the install-free gate
+that lets scheduled workflows skip in seconds when there is no work.
+
 ## Then, if you have more time
 
 - `src/arena/ops/jobs.py`: the scheduled jobs (evening, morning, players, resolve), each

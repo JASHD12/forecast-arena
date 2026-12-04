@@ -1890,3 +1890,18 @@ Made by: agent (D1 and D2 by the owner)
 1. *Multiplicity on the head-to-head matrix* (`site/matrices.py`): about 45 pairwise tests at 95 percent for 10 forecasters; use Holm or a max-t band from the shared bootstrap draws and say so on the page. If SPEC 10 defines the matrix, this needs the owner's tick.
 2. *CORP reliability diagrams* (isotonic) next to the binned ECE, which depends on bin choice.
 3. *Shrunk ensemble weights* toward equal weights with blocked time-series cross-validation; a new `ensemble` version, backtest first (I4, I8).
+
+
+## 2026-12-04 · README and site refresh for a hiring-manager reader (handoff readme-site-refresh)
+
+- **Context:** cloud (AWS), inference engineering and multi-step estimates were missing from the
+  README and site; the lab table printed `[None](None)` for results without a `card` path.
+- **Decision:** (1) `load_lab_results` fills a missing `card` with `docs/lab/<experiment>.md` when
+  that file exists, the README prints "-" when there is none; (2) new generated README parts
+  (`glance`, the engine-sim and horizon highlights) read counts and numbers from files (I5);
+  (3) two role cards ("Cloud and platform", "LLM inference") whose only number is the engine
+  simulation, labelled as such; (4) `engine-sim-r1.json` stays out of the lab loader because it is
+  not a `LabResult`; it is shown on the stack, LLM-engineering and recruiter pages from the same
+  file; (5) serving-r2 and the LiteRT-LM arm are listed under "planned" with "runs pending".
+- **Alternatives:** rename the file to `lab-*.json` (rejected: schema mismatch); hand-typed counts
+  (rejected: I5).

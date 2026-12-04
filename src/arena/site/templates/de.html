@@ -12,7 +12,7 @@
 <p>{{ audit.headline_de }} Die Kosten sind angenommen (Fehlalarm {{ "%g"|format(audit.false_cost) }}, verpasstes Ereignis {{ "%g"|format(audit.miss_cost) }}), die Fälle sind ein historischer Nachlauf und keine Live-Ergebnisse. <a href="audit.html">Der Fall auf Englisch, mit Daten und Code</a>.</p>
 </section>
 {% endif %}
-<section class="roles" aria-label="Drei Rollen">
+<section class="roles" aria-label="Fünf Rollen">
 <h2>Wo man je nach Rolle hinschauen kann</h2>
 {% for c in role_cards %}<article class="card role-card">
 {% if c.role == "AI engineering" %}<h3>KI- und LLM-Entwicklung</h3>
@@ -21,6 +21,11 @@
 {% elif c.role == "ML and MLOps" %}<h3>ML und MLOps</h3>
 <ul class="plain"><li><strong>Was:</strong> Wöchentliches Nachtrainieren, Beförderung nach Regel, gehashte Modell-Artefakte, CI-geprüfte Releases.</li>
 {% if c.values %}<li><strong>Eine Zahl:</strong> Brier {{ c.values.ml }} gegenüber {{ c.values.persistence }} für „morgen wie heute“ über {{ c.values.days }} Backtest-Tage ({{ c.values.diff }} {{ c.values.interval }}).</li>{% endif %}
+{% elif c.role == "Cloud and platform" %}<h3>Cloud und Plattform</h3>
+<ul class="plain"><li><strong>Was:</strong> AWS als Code ohne gespeicherte Schlüssel, eine harte Kostenbremse und Prüfungen, die laut scheitern.</li>
+{% elif c.role == "LLM inference" %}<h3>LLM-Inferenz</h3>
+<ul class="plain"><li><strong>Was:</strong> Was eine Inferenz-Engine mit Token macht: ein als Simulation gekennzeichneter Simulator und ein vorab registrierter Server-Vergleich.</li>
+{% if c.values %}<li><strong>Eine Zahl:</strong> In der Simulation (keine Messung) spart Präfix-Caching {{ c.values.hash_pct }} bis {{ c.values.radix_pct }} der Prompt-Token von {{ c.values.requests }} echten Prompts; die Läufe des Server-Vergleichs stehen noch aus.</li>{% endif %}
 {% else %}<h3>Data Science</h3>
 <ul class="plain"><li><strong>Was:</strong> Proper Scores, Day-Block-Intervalle und ein ehrlicher Vergleich mit der Basisrate.</li>
 {% if c.values %}<li><strong>Eine Zahl:</strong> {{ c.values.questions }} Fragen und {{ c.values.forecasts }} Prognosen, jeweils vor der Antwort gesperrt, bewertet mit Day-Block-Bootstrap-Intervallen.</li>{% endif %}

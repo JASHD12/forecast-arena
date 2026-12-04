@@ -163,7 +163,7 @@ make forecast-audit-demo
 <summary><strong>Tech stack</strong></summary>
 
 <!-- stack:start -->
-**Stack:** Python, typing, testing · SQL, DuckDB, Parquet, Polars · dbt · scikit-learn, calibration · LightGBM, Optuna, SHAP · PyTorch · Time-series models · MLOps: MLflow, Evidently, champion/challenger · Statistics · LLM APIs, prompts, structured output · and 23 more in the table below
+**Stack:** Python, typing, testing · SQL, DuckDB, Parquet, Polars · dbt · scikit-learn, calibration · LightGBM, Optuna, SHAP · PyTorch · Time-series models · MLOps: MLflow, Evidently, champion/challenger · Statistics · LLM APIs, prompts, structured output · and 24 more in the table below
 <!-- stack:end -->
 
 Airflow, kind and dbt are validated in CI; production runs on GitHub Actions.
@@ -233,6 +233,7 @@ All numbers below are **backtests**: past days replayed through the production c
 | ONNX export and serving | LightGBM quantile models exported to ONNX, parity-tested, served with ONNX Runtime behind a REST endpoint in the container | `src/arena/forecasters/onnx_power.py`<br>`src/arena/api/app.py` |
 | Vector database (Qdrant) | Past-question search on Qdrant with the forecast-time rule as a filter inside the store, checked against brute force; tested against a real server in CI | `src/arena/agent/vectorstore.py`<br>`tests/unit/test_vectorstore.py` |
 | Cloud as code (Terraform, AWS, S3) | Keyless GitHub OIDC to three scoped AWS roles and a US$10 budget action that denies spend (bootstrap applied in Stockholm); Terraform for an S3 + CloudFront mirror, an opt-in serverless Ask API on an EU-only Bedrock profile with consent, and Amazon Ergo as a pre-registered lab arm; planned on every pull request; main stack applied (S3 bucket, CloudFront, ECR) on 2026-12-04 | `infra/aws/main.tf`<br>`infra/aws/bootstrap/main.tf`<br>`.github/workflows/aws-plan.yml` |
+| LLM inference engineering (vLLM, KV cache, batching) | A labelled simulator of paged KV memory, chunked prefill and prefix caching, one serving harness over five engines, and a pre-registered engine comparison whose runs are pending | `src/arena/lab/engine_sim.py`<br>`src/arena/llm/serving_backends.py` |
 | Observability (Prometheus, Jaeger, OpenTelemetry) | /metrics with bounded-cardinality labels scraped by Prometheus, OTLP traces stored in Jaeger, both real servers in a CI job | `src/arena/api/metrics.py`<br>`scripts/smoke_observability.sh` |
 | TypeScript | The site's scripts are strict TypeScript compiled to single files, including the orchestrator of the Ask the Arena chat; CI fails if the committed output is stale | `site_ts/app.ts`<br>`site_ts/chat.ts`<br>`tools/site-ts/tsconfig.json` |
 | Retrieval-grounded chat with refusals | A free in-browser chat over the published record: guard, exact lookup, BM25 document search with citations, decline with the nearest question; evaluated offline for refusals and invented numbers | `src/arena/site/chatpack.py`<br>`site_ts/chat.ts`<br>`tests/unit/test_chat_orchestrator.py` |

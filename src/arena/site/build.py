@@ -90,6 +90,7 @@ from arena.site.recruiters import (
     PROOFS,
     ROLE_PATHS,
     case_results,
+    engine_sim_numbers,
     hero_result,
     load_facts,
     role_cards,
@@ -352,6 +353,7 @@ def build_site(
                 "proofs": PROOFS,
                 "live": live_versions(rec),
                 "weekly": weekly_summaries(ledger)[:1],
+                "sim": engine_sim_numbers(evals_dir),
             },
         ),
         "privacy.html": (
@@ -460,6 +462,7 @@ def build_site(
                     hero_result(headline_backtest(models_dir)),
                     json_validity_change(eval_runs(evals_dir)),
                     {"questions": len(rec.questions), "forecasts": len(rec.forecasts)},
+                    engine_sim_numbers(evals_dir),
                 ),
                 "k": {
                     "questions": len(rec.questions),
@@ -479,6 +482,7 @@ def build_site(
                     hero_result(headline_backtest(models_dir)),
                     json_validity_change(eval_runs(evals_dir)),
                     {"questions": len(rec.questions), "forecasts": len(rec.forecasts)},
+                    engine_sim_numbers(evals_dir),
                 ),
                 "hero": hero_result(headline_backtest(models_dir)),
                 "backtest": headline_backtest(models_dir),

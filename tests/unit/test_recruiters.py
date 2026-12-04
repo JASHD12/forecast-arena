@@ -79,7 +79,7 @@ def test_role_cards_link_to_real_pages_and_code(tmp_path) -> None:
         .replace('<span class="nw">', "")
         .replace("</span>", "")
     )
-    assert len(ROLE_PATHS) == 3
+    assert len(ROLE_PATHS) == 5
     for role, _, links in ROLE_PATHS:
         assert role in page and len(links) >= 2
         for _, target, is_repo in links:

@@ -19,22 +19,33 @@ HERO = {
 JSON = {"before": "17%", "after": "100%"}
 
 
-def test_three_cards_with_what_a_number_and_a_code_link() -> None:
-    cards = role_cards(ROLE_PATHS, HERO, JSON, {"questions": 10, "forecasts": 50})
-    assert [c["role"] for c in cards] == ["AI engineering", "ML and MLOps", "Data science"]
+SIM = {"requests": 24, "hash_pct": "19.0%", "radix_pct": "20.0%"}
+
+
+def test_five_cards_with_what_a_number_and_a_code_link() -> None:
+    cards = role_cards(ROLE_PATHS, HERO, JSON, {"questions": 10, "forecasts": 50}, SIM)
+    assert [c["role"] for c in cards] == [
+        "AI engineering",
+        "ML and MLOps",
+        "Data science",
+        "Cloud and platform",
+        "LLM inference",
+    ]
+    assert cards[3]["number"] is None  # no figure is invented for the cloud card
+    assert "simulation" in cards[4]["number"] and "pending" in cards[4]["number"]
     assert (
         "17%" in cards[0]["number"]
         and "0.1930" in cards[1]["number"]
         and "50 forecasts" in cards[2]["number"]
     )
     for c in cards:
-        assert c["what"] and c["code"][1].startswith("src/arena/")
+        assert c["what"] and c["code"][1].startswith(("src/arena/", "infra/"))
         assert c["code"][1] not in [x[1] for x in c["more"]]
 
 
 def test_no_data_means_no_number_never_a_guess() -> None:
     cards = role_cards(ROLE_PATHS, None, None, {})
-    assert [c["number"] for c in cards] == [None, None, None]
+    assert [c["number"] for c in cards] == [None] * 5
 
 
 def _lab(exp: str, paired: list, metrics: dict | None = None) -> NS:

@@ -64,9 +64,26 @@ variable "bedrock_region" {
 }
 
 variable "ask_model_id" {
-  description = "Bedrock model or inference profile id the Ask API calls."
+  description = "EU geographic inference profile the Ask API calls (eu.*). `global.` and `us.` profiles may process prompts outside the EU, so they are refused (DECISIONS 2026-12-04). Verify the id, its Regions and price in the Bedrock console before setting it."
   type        = string
-  default     = "global.amazon.ergo-1.0"
+  default     = ""
+
+  validation {
+    condition     = var.ask_model_id == "" || startswith(var.ask_model_id, "eu.")
+    error_message = "ask_model_id must be an EU inference profile (eu.*) or empty."
+  }
+}
+
+variable "ask_price_in_usd_per_m" {
+  description = "Input price of the Ask API model in US$ per 1M tokens (from the Bedrock pricing page); the cost meter needs it."
+  type        = number
+  default     = 0
+}
+
+variable "ask_price_out_usd_per_m" {
+  description = "Output price of the Ask API model in US$ per 1M tokens."
+  type        = number
+  default     = 0
 }
 
 variable "ask_daily_call_limit" {

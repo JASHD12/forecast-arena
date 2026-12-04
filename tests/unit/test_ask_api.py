@@ -73,7 +73,9 @@ def _call(question, llm=None, meter=None):
         "meter": meter or FakeMeter(),
         "llm": llm or FakeLLM(["The Brier score is a mean squared error."]),
     }
-    return handler.handle({"body": json.dumps({"question": question})}, deps, NOW), deps
+    return handler.handle(
+        {"body": json.dumps({"question": question, "consent": True})}, deps, NOW
+    ), deps
 
 
 @pytest.mark.parametrize(
@@ -96,7 +98,12 @@ def test_guard_refusals_never_reach_the_model(q):
 def test_a_grounded_answer_is_returned_with_label_and_sources():
     r, deps = _call("How is the Brier score computed?")
     body = json.loads(r["body"])
-    assert r["statusCode"] == 200 and body["tier"] == "3" and "Amazon Ergo" in body["label"]
+    assert (
+        r["statusCode"] == 200
+        and body["tier"] == "3"
+        and "AI answer" in body["label"]
+        and "EU" in body["label"]
+    )
     assert body["sources"] and deps["meter"].settled
 
 
@@ -124,12 +131,11 @@ def test_model_failure_falls_back_and_settles_to_zero():
 
 def test_bad_requests_and_no_matching_fact():
     deps = {"s3": FakeS3(), "meter": FakeMeter(), "llm": FakeLLM([])}
+    ok = {"consent": True}
     assert handler.handle({"body": "not json"}, deps, NOW)["statusCode"] == 400
-    assert (
-        handler.handle({"body": json.dumps({"question": "x" * 301})}, deps, NOW)["statusCode"]
-        == 400
-    )
-    r = handler.handle({"body": json.dumps({"question": "zzz qqq"})}, deps, NOW)
+    too_long = json.dumps({"question": "x" * 301, **ok})
+    assert handler.handle({"body": too_long}, deps, NOW)["statusCode"] == 400
+    r = handler.handle({"body": json.dumps({"question": "zzz qqq", **ok})}, deps, NOW)
     assert json.loads(r["body"])["tier"] == "none" and not deps["llm"].calls
 
 
@@ -161,3 +167,24 @@ def test_meter_limits_with_dynamodb():
         m2.reserve(
             datetime(2026, 12, 5, 10, tzinfo=UTC), 300
         )  # new day, same month: counter resets, money does not
+
+
+def test_nothing_is_processed_without_explicit_consent():
+    llm = FakeLLM([])
+    deps = {"s3": FakeS3(), "meter": FakeMeter(), "llm": llm}
+    for body in (
+        {"question": "How is the Brier score computed?"},
+        {"question": "x", "consent": "yes"},
+    ):
+        r = handler.handle({"body": json.dumps(body)}, deps, NOW)
+        assert r["statusCode"] == 400 and "consent" in json.loads(r["body"])["error"]
+    assert not llm.calls and not deps["meter"].reserved
+
+
+@pytest.mark.parametrize(
+    "model", ["global.amazon.ergo-1.0", "us.amazon.ergo-1.0", "amazon.ergo-1.0", ""]
+)
+def test_only_an_eu_inference_profile_is_accepted(model):
+    with pytest.raises(handler.ConfigError):
+        handler.require_eu_model(model)
+    assert handler.require_eu_model("eu.amazon.nova-lite-v1:0").startswith("eu.")

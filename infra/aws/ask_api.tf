@@ -77,7 +77,10 @@ data "aws_iam_policy_document" "ask" {
   statement {
     sid       = "Model"
     actions   = ["bedrock:InvokeModel", "bedrock:Converse"]
-    resources = ["arn:aws:bedrock:*:${data.aws_caller_identity.current.account_id}:inference-profile/${var.ask_model_id}", "arn:aws:bedrock:*::foundation-model/amazon.ergo-1.0"]
+    resources = [
+      "arn:aws:bedrock:eu-*:${data.aws_caller_identity.current.account_id}:inference-profile/${var.ask_model_id}",
+      "arn:aws:bedrock:eu-*::foundation-model/${trimprefix(var.ask_model_id, "eu.")}",
+    ]
   }
 
   statement {
@@ -130,17 +133,26 @@ resource "aws_lambda_function" "ask" {
   memory_size                    = 256
   reserved_concurrent_executions = 2
 
+  lifecycle {
+    precondition {
+      condition     = startswith(var.ask_model_id, "eu.") && var.ask_price_in_usd_per_m > 0 && var.ask_price_out_usd_per_m > 0
+      error_message = "Set an eu.* ask_model_id and both model prices before enabling the Ask API."
+    }
+  }
+
   environment {
     variables = {
-      MODEL_ID          = var.ask_model_id
-      BEDROCK_REGION    = var.bedrock_region
-      GUARDRAIL_ID      = aws_bedrock_guardrail.ask[0].guardrail_id
-      GUARDRAIL_VERSION = "DRAFT"
-      METER_TABLE       = aws_dynamodb_table.ask_meter[0].name
-      PACK_BUCKET       = aws_s3_bucket.site.bucket
-      DAILY_CALL_LIMIT  = tostring(var.ask_daily_call_limit)
-      MONTHLY_USD_LIMIT = tostring(var.ask_monthly_usd_limit)
-      MAX_TOKENS        = "300"
+      MODEL_ID                  = var.ask_model_id
+      MODEL_PRICE_IN_USD_PER_M  = tostring(var.ask_price_in_usd_per_m)
+      MODEL_PRICE_OUT_USD_PER_M = tostring(var.ask_price_out_usd_per_m)
+      BEDROCK_REGION            = var.bedrock_region
+      GUARDRAIL_ID              = aws_bedrock_guardrail.ask[0].guardrail_id
+      GUARDRAIL_VERSION         = "DRAFT"
+      METER_TABLE               = aws_dynamodb_table.ask_meter[0].name
+      PACK_BUCKET               = aws_s3_bucket.site.bucket
+      DAILY_CALL_LIMIT          = tostring(var.ask_daily_call_limit)
+      MONTHLY_USD_LIMIT         = tostring(var.ask_monthly_usd_limit)
+      MAX_TOKENS                = "300"
     }
   }
 

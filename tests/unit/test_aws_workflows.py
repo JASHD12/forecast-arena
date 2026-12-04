@@ -58,3 +58,13 @@ def test_bootstrap_roles_are_scoped_to_this_repository_and_never_a_wildcard_subj
     assert "var.github_repository" not in tf
     assert "repo:*" not in tf and ':sub", values = ["*"' not in tf
     assert "aws_budgets_budget_action" in tf and "deny_all" in tf
+
+
+def test_ask_api_is_eu_only_and_cannot_be_enabled_without_an_eu_profile_and_prices():
+    root = WF.parents[1] / "infra" / "aws"
+    variables = (root / "variables.tf").read_text(encoding="utf-8")
+    ask = (root / "ask_api.tf").read_text(encoding="utf-8")
+    assert 'startswith(var.ask_model_id, "eu.")' in variables
+    assert "global." not in ask and "us." not in ask.replace("aws_", "").replace("status", "")
+    assert "inference-profile/${var.ask_model_id}" in ask and "arn:aws:bedrock:eu-*" in ask
+    assert "precondition" in ask and "MODEL_PRICE_IN_USD_PER_M" in ask

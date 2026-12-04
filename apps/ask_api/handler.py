@@ -18,10 +18,7 @@ from typing import Any
 from guard import refusal
 from meter import LimitReached, Meter, cost_micro
 
-IN_PRICE, OUT_PRICE = (
-    1.00,
-    3.00,
-)  # Amazon Ergo on Bedrock, US$ per 1M tokens (model card, 2026-12-03)
+DEFAULT_PRICES = (1.00, 3.00)  # US$ per 1M tokens; the Lambda gets the real ones from its env
 MAX_QUESTION_CHARS = 300
 SYSTEM = (
     "You answer questions about a public research project that publishes daily yes/no forecasts. "
@@ -34,6 +31,30 @@ TOKEN = re.compile(r"[a-z0-9]+")
 NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
 
 _pack: dict[str, Any] | None = None
+
+
+class ConfigError(RuntimeError):
+    """The deployment would break an EU data rule or leave the cost meter blind."""
+
+
+def require_eu_model(model_id: str) -> str:
+    """Only a geographic EU inference profile is allowed: `global.` and `us.` may leave the EU."""
+    if not model_id.startswith("eu."):
+        raise ConfigError(
+            "MODEL_ID must be an EU inference profile (eu.*), see DECISIONS 2026-12-04"
+        )
+    return model_id
+
+
+def prices() -> tuple[float, float]:
+    """(input, output) US$ per 1M tokens of the configured model."""
+    try:
+        return (
+            float(os.environ["MODEL_PRICE_IN_USD_PER_M"]),
+            float(os.environ["MODEL_PRICE_OUT_USD_PER_M"]),
+        )
+    except KeyError:
+        return DEFAULT_PRICES
 
 
 def _json(status: int, body: dict[str, Any]) -> dict[str, Any]:
@@ -98,6 +119,11 @@ def build_deps() -> dict[str, Any]:
         BedrockConverseLLM,  # shipped in the zip (build_ask_api.sh)
     )
 
+    if (
+        "MODEL_PRICE_IN_USD_PER_M" not in os.environ
+        or "MODEL_PRICE_OUT_USD_PER_M" not in os.environ
+    ):
+        raise ConfigError("set MODEL_PRICE_IN_USD_PER_M and MODEL_PRICE_OUT_USD_PER_M")
     ddb = boto3.resource("dynamodb")
     return {
         "s3": boto3.client("s3"),
@@ -107,7 +133,7 @@ def build_deps() -> dict[str, Any]:
             float(os.environ["MONTHLY_USD_LIMIT"]),
         ),
         "llm": BedrockConverseLLM(
-            os.environ["MODEL_ID"],
+            require_eu_model(os.environ["MODEL_ID"]),
             region=os.environ.get("BEDROCK_REGION") or os.environ.get("AWS_REGION", "eu-north-1"),
             guardrail=(os.environ["GUARDRAIL_ID"], os.environ["GUARDRAIL_VERSION"]),
         ),
@@ -121,9 +147,13 @@ def handle(
     global _pack
     now = now or datetime.now(UTC)
     try:
-        question = str(json.loads(event.get("body") or "{}").get("question", "")).strip()
+        body = json.loads(event.get("body") or "{}")
+        question = str(body.get("question", "")).strip()
+        consent = body.get("consent") is True
     except (ValueError, AttributeError):
-        return _json(400, {"error": 'send JSON: {"question": "..."}'})
+        return _json(400, {"error": 'send JSON: {"question": "...", "consent": true}'})
+    if not consent:  # GDPR: nothing is processed without the visitor's explicit opt-in
+        return _json(400, {"error": "consent is required: send consent=true after the opt-in"})
     if not question or len(question) > MAX_QUESTION_CHARS:
         return _json(400, {"error": f"the question must be 1 to {MAX_QUESTION_CHARS} characters"})
     refused = refusal(question)
@@ -138,7 +168,8 @@ def handle(
         return _json(200, {"answer": "No published fact matches that question.", "tier": "none"})
     facts_text = "\n".join(f"- [{f['source']}] {f['text']}" for f in facts)
     max_tokens = int(os.environ.get("MAX_TOKENS", "300"))
-    est = cost_micro(len(facts_text + question) // 3 + 120, max_tokens, IN_PRICE, OUT_PRICE)
+    in_price, out_price = prices()
+    est = cost_micro(len(facts_text + question) // 3 + 120, max_tokens, in_price, out_price)
     meter: Meter = deps["meter"]
     try:
         meter.reserve(now, est)
@@ -160,7 +191,7 @@ def handle(
             200,
             {"answer": facts[0]["text"], "tier": "facts", "sources": [f["source"] for f in facts]},
         )
-    actual = cost_micro(r.usage.input_tokens, r.usage.output_tokens, IN_PRICE, OUT_PRICE)
+    actual = cost_micro(r.usage.input_tokens, r.usage.output_tokens, in_price, out_price)
     month = meter.settle(now, est, actual)
     _metric("AskCalls", 1)
     _metric("AskSpendUsdMonth", month / 1_000_000)
@@ -172,8 +203,8 @@ def handle(
             "tier": "3" if ok else "facts",
             "sources": [f["source"] for f in facts],
             "label": (
-                "Reworded by Amazon Ergo on Amazon Bedrock from the published record. "
-                "Not a forecast, not advice."
+                "AI answer: reworded by a language model on Amazon Bedrock (EU Regions) from "
+                "the published record. Not a forecast, not advice."
             ),
         },
     )

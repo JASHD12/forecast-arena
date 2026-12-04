@@ -14,14 +14,19 @@
 
 data "aws_caller_identity" "current" {}
 
+# Only read when the container API is on: the deploy role has no EC2 rights, and the default stack
+# (S3, CloudFront, Lambda) needs none.
 data "aws_vpc" "default" {
+  count   = var.enable_container_api ? 1 : 0
   default = true
 }
 
 data "aws_subnets" "default" {
+  count = var.enable_container_api ? 1 : 0
+
   filter {
     name   = "vpc-id"
-    values = [data.aws_vpc.default.id]
+    values = [data.aws_vpc.default[0].id]
   }
 }
 
@@ -247,7 +252,7 @@ resource "aws_security_group" "alb" {
 
   name_prefix = "${var.name_prefix}-alb-"
   description = "Public HTTP to the load balancer"
-  vpc_id      = data.aws_vpc.default.id
+  vpc_id      = data.aws_vpc.default[0].id
 
   ingress {
     from_port   = 80
@@ -269,7 +274,7 @@ resource "aws_security_group" "service" {
 
   name_prefix = "${var.name_prefix}-service-"
   description = "API tasks: port 8000 from the load balancer only"
-  vpc_id      = data.aws_vpc.default.id
+  vpc_id      = data.aws_vpc.default[0].id
 
   ingress {
     from_port       = 8000
@@ -292,7 +297,7 @@ resource "aws_lb" "api" {
   name               = "${var.name_prefix}-api"
   load_balancer_type = "application"
   security_groups    = [aws_security_group.alb[0].id]
-  subnets            = data.aws_subnets.default.ids
+  subnets            = data.aws_subnets.default[0].ids
 }
 
 resource "aws_lb_target_group" "api" {
@@ -302,7 +307,7 @@ resource "aws_lb_target_group" "api" {
   port        = 8000
   protocol    = "HTTP"
   target_type = "ip"
-  vpc_id      = data.aws_vpc.default.id
+  vpc_id      = data.aws_vpc.default[0].id
 
   health_check {
     path    = "/health"
@@ -333,7 +338,7 @@ resource "aws_ecs_service" "api" {
   launch_type     = "FARGATE"
 
   network_configuration {
-    subnets          = data.aws_subnets.default.ids
+    subnets          = data.aws_subnets.default[0].ids
     security_groups  = [aws_security_group.service[0].id]
     assign_public_ip = true
   }

@@ -122,3 +122,15 @@ variable "watchdog_hash" {
   type        = string
   default     = ""
 }
+
+variable "enable_retrain" {
+  description = "Create the monthly retrain task on Fargate Spot (needs retrain_image)."
+  type        = bool
+  default     = false
+}
+
+variable "retrain_image" {
+  description = "Retrain image URI (printed by the retrain-image workflow)."
+  type        = string
+  default     = ""
+}

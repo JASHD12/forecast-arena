@@ -16,6 +16,14 @@ on:
         description: "Create the hourly site-freshness watchdog Lambda and its alarm (needs the S3 mirror filled)"
         type: boolean
         default: false
+      enable_retrain:
+        description: "Create the monthly retrain task on Fargate Spot (needs retrain_image)"
+        type: boolean
+        default: false
+      retrain_image:
+        description: "Retrain image URI (printed by retrain-image; only with enable_retrain)"
+        type: string
+        default: ""
       enable_shadow:
         description: "Create the shadow morning job (needs the shadow image to be pushed first)"
         type: boolean
@@ -55,6 +63,8 @@ jobs:
       TF_VAR_enable_ask_api: ${{ inputs.enable_ask_api }}
       TF_VAR_enable_shadow: ${{ inputs.enable_shadow }}
       TF_VAR_enable_watchdog: ${{ inputs.enable_watchdog }}
+      TF_VAR_enable_retrain: ${{ inputs.enable_retrain }}
+      TF_VAR_retrain_image: ${{ inputs.retrain_image }}
       TF_VAR_shadow_image: ${{ inputs.shadow_image }}
       TF_VAR_ask_model_id: ${{ inputs.ask_model_id }}
       TF_VAR_ask_price_in_usd_per_m: ${{ inputs.ask_price_in_usd_per_m }}

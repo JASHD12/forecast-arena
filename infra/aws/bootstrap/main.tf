@@ -247,7 +247,36 @@ data "aws_iam_policy_document" "deploy" {
       "arn:aws:s3:::${var.name_prefix}-site-${local.account}/*",
       "arn:aws:s3:::${var.name_prefix}-shadow-${local.account}",
       "arn:aws:s3:::${var.name_prefix}-shadow-${local.account}/*",
+      "arn:aws:s3:::${var.name_prefix}-models-${local.account}",
+      "arn:aws:s3:::${var.name_prefix}-models-${local.account}/*",
     ]
+  }
+
+  # The monthly retrain task (T491): its own cluster, task definitions and a security group in the default VPC.
+  statement {
+    sid     = "RetrainEcs"
+    actions = ["ecs:*"]
+    resources = [
+      "arn:aws:ecs:*:${local.account}:cluster/${var.name_prefix}-retrain",
+      "arn:aws:ecs:*:${local.account}:task-definition/${var.name_prefix}-retrain:*",
+      "arn:aws:ecs:*:${local.account}:task/${var.name_prefix}-retrain/*",
+    ]
+  }
+
+  statement {
+    sid       = "RetrainEcsFamilies"
+    actions   = ["ecs:RegisterTaskDefinition", "ecs:DeregisterTaskDefinition", "ecs:DescribeTaskDefinition", "ecs:ListTaskDefinitions", "ecs:TagResource"]
+    resources = ["*"]
+  }
+
+  statement {
+    sid = "RetrainNetwork"
+    actions = [
+      "ec2:DescribeVpcs", "ec2:DescribeSubnets", "ec2:DescribeSecurityGroups", "ec2:DescribeSecurityGroupRules",
+      "ec2:DescribeNetworkInterfaces", "ec2:CreateSecurityGroup", "ec2:DeleteSecurityGroup",
+      "ec2:AuthorizeSecurityGroupEgress", "ec2:RevokeSecurityGroupEgress", "ec2:CreateTags",
+    ]
+    resources = ["*"]
   }
 
   statement {

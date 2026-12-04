@@ -1,0 +1,44 @@
+name: retrain-image
+
+# T491: build the retrain image (Dockerfile.retrain, linux/arm64) and push it to the ECR repository
+# `forecast-arena-retrain`. Started by hand only, environment `aws`, keyless (OIDC deploy role). It
+# does not create the task: `aws-apply` does that with `enable_retrain` and the image URI printed here.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write   # OIDC token for the deploy role
+  contents: read
+
+concurrency:
+  group: retrain-image
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ vars.AWS_ROLE_DEPLOY != '' }}
+    runs-on: ubuntu-24.04-arm
+    environment: aws
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_DEPLOY }}
+          aws-region: ${{ vars.AWS_REGION || 'eu-north-1' }}
+      - name: Build and push the image
+        id: push
+        run: |
+          set -euo pipefail
+          ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+          REGION="${AWS_REGION:-eu-north-1}"
+          REPO="$ACCOUNT.dkr.ecr.$REGION.amazonaws.com/forecast-arena-retrain"
+          TAG="${GITHUB_SHA::12}"
+          aws ecr get-login-password --region "$REGION" | docker login --username AWS --password-stdin "$ACCOUNT.dkr.ecr.$REGION.amazonaws.com"
+          docker build --provenance=false -f Dockerfile.retrain -t "$REPO:$TAG" .
+          docker push "$REPO:$TAG"
+          echo "image=$REPO:$TAG" >> "$GITHUB_OUTPUT"
+          echo "Retrain image: $REPO:$TAG (pass it to aws-apply as retrain_image with enable_retrain)" >> "$GITHUB_STEP_SUMMARY"

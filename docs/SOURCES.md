@@ -301,3 +301,8 @@ Read 2026-12-04 (AWS Bedrock model card "Claude Haiku 5.5", launch date October 
 - Not read: the Bedrock price for this model (the code uses the Anthropic list price as an assumption, flagged in `arena.site.llm_obs.PRICES`).
 - 2026-12-04 llama.cpp install: the install guide (`docs/install.md`) lists conda-forge, Homebrew, Nix and Winget; it does not name the Linux release archives, and the release page's asset list could not be read, so `serve-bench.yml` uses `brew install llama.cpp` and the job log records `llama-server --version`. Latest release seen: v1.1.1 (4 Dec).
 
+## AWS retrain on Fargate Spot (T491), read 2026-12-04
+- Fargate pricing page (aws.amazon.com/fargate/pricing): "Fargate Spot for Amazon ECS is currently only available for Linux Operating System and x86 /ARM CPU Architecture", up to 70 percent below regular Fargate. The per-region price tables did not render for the fetcher, so **no Spot or Stockholm price is recorded here**. The cost per run is computed on the day of the run from the pricing page or the Price List API and written into the result (prereg H-AR2), never typed from memory.
+- EventBridge Scheduler API reference: `EcsParameters` accepts a `CapacityProviderStrategy` (0 to 6 items). The reference does not say in words that `FARGATE_SPOT` is allowed; the user-guide page did not load. ASSUMPTION, checked by the first `aws-plan`/apply and by the first run.
+- GitHub arm64 runner `ubuntu-24.04-arm` (used by `retrain-image.yml`): the runners page read does not mention arm64 or its billing for public repositories. ASSUMPTION; if the label is unavailable the owner changes `runs-on` or builds with QEMU.
+

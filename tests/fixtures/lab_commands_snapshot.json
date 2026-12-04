@@ -4,6 +4,7 @@
   "analyst-eval",
   "anomaly",
   "ask",
+  "aws-retrain",
   "bandit",
   "calibration",
   "card",

@@ -1933,3 +1933,9 @@ Made by: agent (D1 and D2 by the owner)
 - Decision: an hourly Lambda reads the published `latest.json` from the site bucket and reports its age as a CloudWatch metric with an alarm at 30 hours. Off by default, read-only on one object, arm64, boto3 from the runtime (no new dependency, no new service beyond Lambda, Scheduler and CloudWatch already used).
 - Alternatives: SNS email alert (needs a new right in the bootstrap stack and a subscription the owner confirms); a Function-URL status endpoint (public surface, more to protect).
 
+## 2026-12-04 - Retrain on Fargate Spot, evaluation only (T491)
+- Context: the owner wants "training our own model on AWS" at minimum cost, with no live effect.
+- Decision: a monthly arm64 Fargate Spot task runs `arena lab aws-retrain`; the registry entry goes to its own bucket and nothing is promoted (I8). Reproducibility is checked as equal scores and version for a fixed seed (the plan said byte-identical; a pickled model need not be, so the test compares scores). No new Python dependency (lightgbm, optuna, boto3 are already pinned).
+- IAM roles of the stack are named `<prefix>-app-*` and log groups `/aws/<service>/<prefix>-*` because the bootstrap deploy role is scoped to those names; the watchdog roles were renamed to match.
+- Alternatives: SageMaker (GPU quota and endpoint cost, see the handover plan); the weekly job on GitHub Actions stays the system of record.
+

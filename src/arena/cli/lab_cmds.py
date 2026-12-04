@@ -384,6 +384,43 @@ def lab_engine_sim(
         out.write_text(json.dumps(r, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
+@lab.command("aws-retrain")
+@click.option(
+    "--out",
+    required=True,
+    help="Folder, or s3://bucket for the registry entry (models/ml_power/<end>/).",
+)
+@click.option("--holdout-days", type=int, default=28, show_default=True)
+@click.option("--trials", type=int, default=10, show_default=True)
+@click.option("--seed", type=int, default=0, show_default=True)
+@click.pass_obj
+def lab_aws_retrain(obj: Ctx, out: str, holdout_days: int, trials: int, seed: int) -> None:
+    """Retrain the LightGBM power model, score it on a held-out window, write it (T491).
+
+    Evaluation only: nothing is promoted and the ledger is not touched.
+    """
+    from arena.lab import aws_retrain as ar
+    from arena.ops.wiring import power_domain_from_client
+    from arena.sources.http import HttpClient
+    from arena.sources.smard import SmardClient
+
+    now = obj.clock.now()
+    client = SmardClient(HttpClient(obj.settings.user_agent()), cache_dir=obj.settings.cache_dir)
+    domain = power_domain_from_client(client, now)
+    days = domain.all_days()
+    train_end = max(d for d in days if d < now.date())
+    model, metrics = ar.retrain(
+        domain, train_end, holdout_days=holdout_days, n_trials=trials, seed=seed
+    )
+    store: ar.ObjectStore = (
+        ar.S3Store(out.removeprefix("s3://").rstrip("/"))
+        if out.startswith("s3://")
+        else ar.LocalStore(Path(out))
+    )
+    folder = ar.write_entry(store, model, metrics)
+    click.echo(json.dumps({**metrics, "folder": folder}, indent=2, sort_keys=True))
+
+
 @lab.command("serve-bench")
 @click.option(
     "--backend",

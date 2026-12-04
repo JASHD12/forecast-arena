@@ -23,7 +23,7 @@ data "aws_iam_policy_document" "lambda_assume_watchdog" {
 
 resource "aws_iam_role" "watchdog" {
   count              = local.watchdog
-  name               = "${var.name_prefix}-watchdog"
+  name               = "${var.name_prefix}-app-watchdog"
   assume_role_policy = data.aws_iam_policy_document.lambda_assume_watchdog.json
 }
 
@@ -78,7 +78,7 @@ resource "aws_lambda_function" "watchdog" {
 
 resource "aws_iam_role" "watchdog_scheduler" {
   count              = local.watchdog
-  name               = "${var.name_prefix}-watchdog-scheduler"
+  name               = "${var.name_prefix}-app-watchdog-scheduler"
   assume_role_policy = data.aws_iam_policy_document.scheduler_assume_watchdog.json
 }
 

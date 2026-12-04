@@ -32,7 +32,7 @@
 <!-- contact:end -->
 
 <!-- glance:start -->
-**At a glance:** 500+ passing tests, 87% coverage · 28 workflows · 37 lab evaluations · 20 explainers · official record since 2026-11-23 (9 days, too early to tell)
+**At a glance:** 500+ passing tests, 87% coverage · 30 workflows · 37 lab evaluations · 20 explainers · official record since 2026-11-23 (9 days, too early to tell)
 <!-- glance:end -->
 
 <details>

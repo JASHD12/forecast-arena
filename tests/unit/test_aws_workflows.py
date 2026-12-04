@@ -103,12 +103,12 @@ def test_default_vpc_is_only_read_when_the_container_api_is_on():
     assert "data.aws_subnets.default.ids" not in tf
 
 
-def test_deploy_role_can_modify_only_the_monthly_budget_never_the_hard_cap():
-    tf = (WF.parents[1] / "infra" / "aws" / "bootstrap" / "main.tf").read_text(encoding="utf-8")
-    block = tf.split('sid       = "MonthlyBudget"', 1)[1].split("\n  }", 1)[0]
-    assert "budgets:ModifyBudget" in block
-    assert "budget/${var.name_prefix}-monthly" in block
-    assert "hard-cap" not in block and '"*"' not in block
-    # ModifyBudget is granted nowhere else in the deploy policy.
-    deploy = tf.split('data "aws_iam_policy_document" "deploy"', 1)[1].split("\n}\n", 1)[0]
-    assert deploy.count("budgets:ModifyBudget") == 1
+def test_main_stack_has_no_budget_and_the_deploy_role_cannot_write_budgets():
+    """The cost cap is the bootstrap's hard-cap budget; the deploy role never modifies budgets."""
+    root = WF.parents[1] / "infra" / "aws"
+    main_tf = (root / "main.tf").read_text(encoding="utf-8")
+    assert 'resource "aws_budgets_budget"' not in main_tf
+    boot = (root / "bootstrap" / "main.tf").read_text(encoding="utf-8")
+    deploy = boot.split('data "aws_iam_policy_document" "deploy"', 1)[1].split("\n}\n", 1)[0]
+    assert "budgets:ModifyBudget" not in deploy and "budgets:*" not in deploy
+    assert 'resource "aws_budgets_budget" "hard_cap"' in boot

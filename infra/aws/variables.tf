@@ -28,17 +28,6 @@ variable "api_desired_count" {
   default     = 1
 }
 
-variable "budget_limit_usd" {
-  description = "Monthly cost budget in US dollars; an email is sent at 80 percent of it."
-  type        = number
-  default     = 10
-}
-
-variable "budget_email" {
-  description = "Address that receives the budget alarm."
-  type        = string
-}
-
 variable "enable_ask_api" {
   description = "Create the opt-in Ask API (Lambda + HTTP API + counter table + Bedrock Guardrail). Needs the owner's SPEC decision H68; off by default."
   type        = bool

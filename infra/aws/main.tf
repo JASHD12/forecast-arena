@@ -7,7 +7,7 @@
 # REST API:     ECR image -> ECS Fargate service -> application load balancer, designed but OFF by default
 #               (`enable_container_api = false`): the load balancer alone costs about US$16 a month, over
 #               the US$10 cap. The Lambda API in `ask_api.tf` replaces it.
-# Operations:   CloudWatch log group, least-privilege task roles, a monthly cost budget alarm
+# Operations:   CloudWatch log group, least-privilege task roles, the cost cap lives in the bootstrap
 #
 # Deliberately left out (a demo is not production): a custom domain and ACM certificate (so the load
 # balancer listens on HTTP only), a VPC of its own (the default VPC is used), autoscaling, WAF.
@@ -353,19 +353,6 @@ resource "aws_ecs_service" "api" {
 }
 
 # ---- cost guard --------------------------------------------------------------------------------
-
-resource "aws_budgets_budget" "monthly" {
-  name         = "${var.name_prefix}-monthly"
-  budget_type  = "COST"
-  limit_amount = tostring(var.budget_limit_usd)
-  limit_unit   = "USD"
-  time_unit    = "MONTHLY"
-
-  notification {
-    comparison_operator        = "GREATER_THAN"
-    threshold                  = 80
-    threshold_type             = "PERCENTAGE"
-    notification_type          = "ACTUAL"
-    subscriber_email_addresses = [var.budget_email]
-  }
-}
+# The cost cap is the hard-cap budget of the bootstrap (infra/aws/bootstrap): mail at 50, 80 and 100
+# percent and a deny-all action at 100 percent. The deploy role has no budget write rights, so this
+# stack creates no budget of its own.

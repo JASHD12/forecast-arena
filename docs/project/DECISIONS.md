@@ -1806,3 +1806,8 @@ Made by: agent (D1 and D2 by the owner)
 ## 2026-12-04 · T429 · Committee check after the skeptic fix (scheduled check, no change made)
 - Finding: the 2026-12-04 ledger batch shows `agent_committee` on `skeptic-r4` but `out-1024`, not the expected `out-2048`; 11 forecasts, 4 skips `skeptic failed: ValueError: no JSON object in the reply`, 32 skips `not in today's LLM sample`. Before the fix the failures were 2 to 8 a day, so they persist at the low end. Site rebuilt (Built 2026-12-04 09:21 UTC); morning, evening, resolve green.
 - Decision: no change (I8). Whether to raise the output cap to 2048 is for the owner, as a new forecaster version with a backtest.
+
+## 2026-12-04 · T460 · No second budget in the main stack (H71 dropped, owner's choice)
+- Context: the deploy role could not create the 80 percent alert budget (`budgets:ModifyBudget`), and fixing it needed the owner to re-apply the bootstrap (H71). The bootstrap already has the hard-cap budget that mails at 50, 80 and 100 percent and attaches the deny-all policy at 100 percent.
+- Decision: the duplicate budget and its two variables are removed from the main stack, and the deploy role gets no budget write rights (the `MonthlyBudget` statement of the earlier decision is withdrawn; it was never applied). Nothing about the cost cap is weakened.
+- Alternatives: grant `ModifyBudget` on the monthly budget and re-apply the bootstrap (H71).

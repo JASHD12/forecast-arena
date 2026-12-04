@@ -76,15 +76,15 @@ variable "ask_price_out_usd_per_m" {
 }
 
 variable "ask_daily_call_limit" {
-  description = "Hard limit of model calls per UTC day (the counter table refuses above it)."
+  description = "Hard limit of model calls per UTC day (the counter table refuses above it). 20 since 2026-12-04: the owner wants the Ask API cost minimal."
   type        = number
-  default     = 30
+  default     = 20
 }
 
 variable "ask_monthly_usd_limit" {
-  description = "Hard limit of the Ask API's own spend meter per month, in US dollars."
+  description = "Hard limit of the Ask API's own spend meter per month, in US dollars. 1 since 2026-12-04 (owner: keep the cost minimal)."
   type        = number
-  default     = 3
+  default     = 1
 }
 
 variable "ask_allowed_origins" {
@@ -103,4 +103,64 @@ variable "shadow_image" {
   description = "Image URI of the shadow job in the shadow ECR repository (built by the apply workflow)."
   type        = string
   default     = ""
+}
+
+variable "enable_watchdog" {
+  description = "Create the hourly site-freshness watchdog Lambda and its alarm (needs the S3 mirror to be filled)."
+  type        = bool
+  default     = false
+}
+
+variable "watchdog_package" {
+  description = "Path of the watchdog Lambda zip (built by scripts/build_watchdog.sh)."
+  type        = string
+  default     = "../../build/watchdog.zip"
+}
+
+variable "watchdog_hash" {
+  description = "Base64 SHA-256 of the watchdog zip (a variable so `terraform validate` needs no file)."
+  type        = string
+  default     = ""
+}
+
+variable "enable_retrain" {
+  description = "Create the monthly retrain task on Fargate Spot (needs retrain_image)."
+  type        = bool
+  default     = false
+}
+
+variable "retrain_image" {
+  description = "Retrain image URI (printed by the retrain-image workflow)."
+  type        = string
+  default     = ""
+}
+
+variable "enable_lake" {
+  description = "Create the Parquet data lake bucket, the Glue catalog and the Athena workgroup (bytes-scanned limit 10 MiB per query)."
+  type        = bool
+  default     = false
+}
+
+variable "enable_pipeline" {
+  description = "Start the shadow day through a Step Functions state machine (retries, failure state, alarm). Needs enable_shadow."
+  type        = bool
+  default     = false
+}
+
+variable "enable_llm_lambda" {
+  description = "Create the serverless llama.cpp Lambda (arm64 container, invoked only by llm-lambda-bench.yml; needs llm_lambda_image)."
+  type        = bool
+  default     = false
+}
+
+variable "llm_lambda_image" {
+  description = "Image URI of the serverless llama.cpp function (printed by the llm-lambda-bench workflow)."
+  type        = string
+  default     = ""
+}
+
+variable "llm_lambda_memory_mb" {
+  description = "Memory of the serverless llama.cpp function in MB (Lambda allows 128 to 10,240; about 1.8 GB per vCPU)."
+  type        = number
+  default     = 4096
 }

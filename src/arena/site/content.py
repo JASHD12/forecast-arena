@@ -39,6 +39,7 @@ NAV_MORE: tuple[tuple[str, str], ...] = (
     ("evals.html", "LLM evals"),
     ("lab.html", "Experiments lab"),
     ("llm-engineering.html", "LLM engineering"),
+    ("aws.html", "Cloud (AWS)"),
     ("ask.html", "Ask the Arena"),
     ("audit.html", "Forecast audit"),
     ("llm.html", "LLM observability"),

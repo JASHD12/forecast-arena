@@ -77,6 +77,17 @@ that replays `ml` from a baked ledger copy to prove parity. `aws-plan.yml` plans
 request; applying is a manual, owner-approved step. `scripts/gate_due.py` is the install-free gate
 that lets scheduled workflows skip in seconds when there is no work.
 
+### 7b. Our own models and data on AWS (public data only)
+
+- `src/arena/lab/aws_retrain.py` + `infra/aws/retrain.tf`: a monthly retrain on Fargate Spot that writes a
+  registry entry and promotes nothing.
+- `apps/llm_lambda/handler.py` + `Dockerfile.llm_lambda`: the pinned open model in an arm64 Lambda
+  container; `src/arena/lab/lambda_bench.py` turns billed GB-seconds into a cost (`lab/prereg/serverless-llm-r1.md`).
+- `src/arena/analytics/lake.py` + `analytics/athena/*.sql`: Parquet on S3; a test proves Athena SQL equals DuckDB.
+- `infra/aws/state_machine.asl.json` + `infra/aws/pipeline.tf`: the shadow day with retries and a catch.
+- `src/arena/site/aws_page.py`: the page `aws.html` is generated from the Terraform and result files.
+  Explainer: `docs/explainers/20-aws-platform.md`.
+
 ## Then, if you have more time
 
 - `src/arena/ops/jobs.py`: the scheduled jobs (evening, morning, players, resolve), each

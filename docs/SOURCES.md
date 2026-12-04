@@ -291,3 +291,27 @@ Used for the one-line "why companies use it" on the Lab page. Confidence: V = pr
 - TensorRT-LLM (Apache-2.0; some bundled cubins under the NVIDIA Software License), https://nvidia.github.io/TensorRT-LLM/commands/trtllm-serve/trtllm-serve.html : `trtllm-serve <model> --host --port`; `/health`; OpenAI-compatible under `/v1`. Supported hardware (https://nvidia.github.io/TensorRT-LLM/supported-hardware.html): Blackwell, Hopper, Ada (L20, L40/L40S), Ampere (A100). **T4 and L4 are not listed; CPU is not mentioned.**
 - vLLM (Apache-2.0), https://docs.vllm.ai/en/latest/cli/serve.html : `--dtype`, `--port` (8000), `--max-model-len`, `--revision`; latest release v0.34.0 on the GitHub releases page. Health path not stated in the pages read; the measured r1 run used `/health`.
 - Not confirmed from the pages read: SGLang and vLLM health paths, SGLang's OpenAI base path, TensorRT-LLM OS support and version. LiteRT-LM facts are in the section above.
+
+## Claude Haiku 5.5 on Amazon Bedrock (T465b)
+
+Read 2026-12-04 (AWS Bedrock model card "Claude Haiku 5.5", launch date October 7, 2026, knowledge cutoff June 2026; the pages `models-supported.html` and `model-ids.html` are now redirect stubs to "models at a glance"):
+- Base model ID `anthropic.claude-haiku-5-5`; geo inference profile IDs `us.`, `ca.`, `eu.`, `au.`, `jp.` plus `global.anthropic.claude-haiku-5-5`.
+- `eu.anthropic.claude-haiku-5-5` can be called from `eu-north-1` (Stockholm is a listed source Region) and routes to eu-central-1, eu-north-1, eu-south-1, eu-south-2, eu-west-1 and eu-west-3. In-Region invocation (no profile) is **not supported** in eu-north-1.
+- Converse API, client-side tool use and explicit prompt caching (min 512 tokens per checkpoint, 5 minutes or 1 hour) are supported. The page does not say anything about enabling model access or a use-case form; whether this account may use it is not known until a call is made.
+- Not read: the Bedrock price for this model (the code uses the Anthropic list price as an assumption, flagged in `arena.site.llm_obs.PRICES`).
+- 2026-12-04 llama.cpp install: the install guide (`docs/install.md`) lists conda-forge, Homebrew, Nix and Winget; it does not name the Linux release archives, and the release page's asset list could not be read, so `serve-bench.yml` uses `brew install llama.cpp` and the job log records `llama-server --version`. Latest release seen: v1.1.1 (4 Dec).
+
+## AWS retrain on Fargate Spot (T491), read 2026-12-04
+- Fargate pricing page (aws.amazon.com/fargate/pricing): "Fargate Spot for Amazon ECS is currently only available for Linux Operating System and x86 /ARM CPU Architecture", up to 70 percent below regular Fargate. The per-region price tables did not render for the fetcher, so **no Spot or Stockholm price is recorded here**. The cost per run is computed on the day of the run from the pricing page or the Price List API and written into the result (prereg H-AR2), never typed from memory.
+- EventBridge Scheduler API reference: `EcsParameters` accepts a `CapacityProviderStrategy` (0 to 6 items). The reference does not say in words that `FARGATE_SPOT` is allowed; the user-guide page did not load. ASSUMPTION, checked by the first `aws-plan`/apply and by the first run.
+- GitHub arm64 runner `ubuntu-24.04-arm` (used by `retrain-image.yml`): the runners page read does not mention arm64 or its billing for public repositories. ASSUMPTION; if the label is unavailable the owner changes `runs-on` or builds with QEMU.
+
+
+## AWS data lake (T492), read 2026-12-04
+- The Athena SQL files use only constructs that DuckDB and Athena (Trino) both accept (`GROUP BY` on named columns, `JOIN ... USING`, `power`, `least`, `greatest`, `round`); a unit test runs them in DuckDB against the site's own queries. Athena itself is not run here.
+- ASSUMPTION, not read from the docs: the Athena workgroup setting `bytes_scanned_cutoff_per_query = 10485760` (10 MiB) is at or above the service minimum. If the first apply rejects it, raise it to the minimum the error names. Athena and Glue prices were not read; the data is a few kilobytes, so the cost is expected to be pennies and is recorded after the first query.
+
+## AWS Lambda limits and price (read 2026-12-04, T495)
+- docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html: memory 128 to 10,240 MB; timeout 1,800 s; container image up to 10 GB uncompressed; ephemeral /tmp 512 to 10,240 MB; "At 1,769 MB, a function has the equivalent of one vCPU"; default concurrency 1,000 per Region.
+- aws.amazon.com/lambda/pricing: x86 "$0.0000166667 per GB-s" and "$0.20 per 1 million requests" (examples, us-east-1); free tier 1 million requests and 400,000 GB-seconds a month. The Arm Event-function rate did not render in the page text, so `lambda_bench.PRICE_GB_S_X86` is an upper bound.
+- ASSUMPTION, checked on the first deploy: arm64 for container images was not stated on the limits page (it appears only for other Lambda products); the `public.ecr.aws/lambda/python:3.12-arm64` tag and `architectures = ["arm64"]` are used from general knowledge and the apply or build will fail loudly if wrong.

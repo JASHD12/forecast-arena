@@ -1,0 +1,3 @@
+
+## 2026-12-04 · Serverless llama.cpp on Lambda is an evaluation arm (T495)
+Context: the owner asked for our own model served on AWS without an EU data-protection review. Decision: the pinned open model runs in an arm64 Lambda container, reached only by a manual workflow with the public golden questions (no Function URL, no API Gateway, no visitor input). Memory 4,096 MB, reserved concurrency 1 so cost is bounded by construction. Cost is computed from billed GB-seconds at the x86 price, an upper bound. Alternatives: SageMaker endpoint (hourly cost, GPU quota), Fargate service (always-on, load balancer): rejected. Switch `enable_llm_lambda` is false by default.

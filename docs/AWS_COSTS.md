@@ -17,7 +17,7 @@ Explorer and the Free Tier page before each paid step (AGENTS S1: the hard cap i
 | CloudWatch logs (7 days), dashboard, alarms | Ask API only | about US$0 (verify the free dashboard and alarm counts on the pricing page) |
 | Bedrock Guardrails (content and PII filters) | Ask API only | under US$0.50 at 30 calls a day (US$0.10 to 0.15 per 1,000 text units) |
 | Ask API model calls | Ask API only | capped at US$3 by the meter; at 30 short calls a day about US$0.10 on a small model |
-| Cost Explorer API (spend panel, T473) | optional | US$0.30 (one call a day at US$0.01) |
+| Cost Explorer API (spend panel, T473; `aws-cost.yml`, T493) | optional | US$0.30 (one call a day at US$0.01) |
 | Budgets with the deny-all action | always | US$0 (the first two budgets with actions are free; verify) |
 | **Steady state, Ask API off** | | **about US$0.2 to 1** |
 | **Steady state, Ask API on** | | **about US$1 to 4** |

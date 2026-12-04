@@ -18,6 +18,7 @@ def test_empty_ledger_builds_every_page(tmp_path) -> None:
         "api.html",
         "ask.html",
         "audit.html",
+        "aws.html",
         "backtests.html",
         "calibration.html",
         "case-study.html",

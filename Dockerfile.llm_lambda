@@ -1,0 +1,17 @@
+# Serverless llama.cpp (T495, lab/prereg/serverless-llm-r1.md): the pinned open model in an arm64
+# Lambda container image. Built by .github/workflows/llm-lambda-bench.yml on an arm64 runner.
+# The GGUF file is baked in at build time (pinned revision, arena.llm.local); no secret, no
+# visitor input, no public URL. llama-cpp-python compiles from source, as in requirements/local.txt.
+FROM public.ecr.aws/lambda/python:3.12-arm64
+
+ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 HF_HUB_DISABLE_XET=1
+RUN dnf install -y gcc gcc-c++ make cmake && dnf clean all
+COPY requirements/lock.txt requirements/local.txt ./requirements/
+RUN pip install -r requirements/lock.txt -r requirements/local.txt
+COPY pyproject.toml README.md LICENSE ./
+COPY src ./src
+RUN pip install --no-deps .
+RUN python -c "from pathlib import Path; from arena.llm.local import model_path; model_path(Path('/opt/gguf'))"
+COPY apps/llm_lambda/handler.py ${LAMBDA_TASK_ROOT}/handler.py
+ENV MODEL_DIR=/opt/gguf
+CMD ["handler.lambda_handler"]

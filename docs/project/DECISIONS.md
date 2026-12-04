@@ -1905,3 +1905,37 @@ Made by: agent (D1 and D2 by the owner)
   file; (5) serving-r2 and the LiteRT-LM arm are listed under "planned" with "runs pending".
 - **Alternatives:** rename the file to `lab-*.json` (rejected: schema mismatch); hand-typed counts
   (rejected: I5).
+
+## 2026-12-04 · Claude Haiku 5.5 on Bedrock instead of Amazon Ergo (owner request)
+
+- **Context:** the approved Ergo smoke (run 47415967426) and the Bedrock playground both answered "amazon.ergo-1.0 is not available for this account" (H76). The owner asked for a cheap Haiku-class Bedrock model instead.
+- **Decision:** register `lab/prereg/haiku-bedrock-r1.md` (same model through a second route; Haiku 5.5, EU profile `eu.anthropic.claude-haiku-5-5`, called from eu-north-1, routes inside the EU, which also meets H69); allow exactly that profile and model in the keyless Bedrock role (`infra/aws/bootstrap`, the owner applies it, H77); price row marked as an assumption. `ergo-r1` stays registered and unrun; the workflow `ergo-eval.yml` keeps its name and takes the model through its `model_id` input.
+- **Alternatives:** the `global.` profile (may route outside the EU, rejected for H69); a different small model (Haiku 5.5 is the one the live forecaster already uses, so the comparison is clean); editing `ergo-r1` (rejected, a registration is never rewritten).
+
+## 2026-12-04 · Ask API: keep Claude Haiku 5.5, tighter limits (owner)
+
+- **Context:** the owner asked that the Ask API cost be minimal and whether a cheaper model than Haiku could be used. Amazon Nova Micro, Nova Lite and Nova 2 Lite have `eu.` profiles callable from eu-north-1 (model cards read 2026-12-04) but no price could be read, the owner could not find one in the console, and Ergo (also an Amazon model) was refused for the account.
+- **Decision:** keep `eu.anthropic.claude-haiku-5-5`. Limits: 20 model calls per UTC day (was 30) and a US$1 monthly meter (was US$3); 300 output tokens and the existing throttling stay. Meter prices when enabling: US$0.12 input and US$0.60 output per 1M tokens, which is the Anthropic list price (0.10 and 0.50) plus 20 percent as a safety margin for a possible geo-profile surcharge; a meter that over-counts stops earlier, never later. The real Bedrock price was not read (SOURCES), the AWS bill is the check. The Bedrock Guardrail price is still unread and may exceed the model cost at this volume; read it before enabling.
+- **Alternatives:** Nova Micro (price and account access unknown, saving about cents a month); no Ask API at all (H68 yes, the owner accepts the opt-in).
+
+## 2026-12-04 - Bedrock data retention stays at Inherit
+- Context: the Bedrock console shows Data retention = Inherit (model default); invocation logging is Disabled. The default may keep data briefly for abuse detection; zero retention (`none`) is API/CLI only and blocks models that require retention.
+- Decision (owner): keep Inherit; the privacy notice says AWS may retain data briefly for abuse detection (draft in `docs/project/handoff/privacy-aws-draft.md`).
+- Alternatives: set `none` by CLI after a Haiku 5.5 smoke run. Revisit if the owner or a lawyer wants it.
+
+## 2026-12-04 - Ask API stays off
+- Context: enabling the cloud Ask API needs a privacy notice, consent wording, DPA confirmation and an Art. 50 review; the in-browser model already answers with no data leaving the browser.
+- Decision (owner): do not enable the Ask API. `enable_ask_api = false`, `ARENA_ASK_API_URL` unset. Code and Terraform stay in place, tested and dormant.
+- Alternatives: private launch with the URL unset, or full launch with the notice live. Revisit when the owner wants the better answers.
+
+## 2026-12-04 - Site-freshness watchdog Lambda (T490)
+- Context: owner asked for more AWS components with value. The daily pipeline is watched only from inside GitHub Actions.
+- Decision: an hourly Lambda reads the published `latest.json` from the site bucket and reports its age as a CloudWatch metric with an alarm at 30 hours. Off by default, read-only on one object, arm64, boto3 from the runtime (no new dependency, no new service beyond Lambda, Scheduler and CloudWatch already used).
+- Alternatives: SNS email alert (needs a new right in the bootstrap stack and a subscription the owner confirms); a Function-URL status endpoint (public surface, more to protect).
+
+## 2026-12-04 - Retrain on Fargate Spot, evaluation only (T491)
+- Context: the owner wants "training our own model on AWS" at minimum cost, with no live effect.
+- Decision: a monthly arm64 Fargate Spot task runs `arena lab aws-retrain`; the registry entry goes to its own bucket and nothing is promoted (I8). Reproducibility is checked as equal scores and version for a fixed seed (the plan said byte-identical; a pickled model need not be, so the test compares scores). No new Python dependency (lightgbm, optuna, boto3 are already pinned).
+- IAM roles of the stack are named `<prefix>-app-*` and log groups `/aws/<service>/<prefix>-*` because the bootstrap deploy role is scoped to those names; the watchdog roles were renamed to match.
+- Alternatives: SageMaker (GPU quota and endpoint cost, see the handover plan); the weekly job on GitHub Actions stays the system of record.
+

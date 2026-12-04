@@ -12,6 +12,34 @@ on:
         description: "Create the opt-in Ask API (needs the owner's SPEC decision H68)"
         type: boolean
         default: false
+      enable_watchdog:
+        description: "Create the hourly site-freshness watchdog Lambda and its alarm (needs the S3 mirror filled)"
+        type: boolean
+        default: false
+      enable_retrain:
+        description: "Create the monthly retrain task on Fargate Spot (needs retrain_image)"
+        type: boolean
+        default: false
+      retrain_image:
+        description: "Retrain image URI (printed by retrain-image; only with enable_retrain)"
+        type: string
+        default: ""
+      enable_llm_lambda:
+        description: "Create the serverless llama.cpp Lambda (needs llm_lambda_image from llm-lambda-bench)"
+        type: boolean
+        default: false
+      llm_lambda_image:
+        description: "Serverless llama.cpp image URI (only with enable_llm_lambda)"
+        type: string
+        default: ""
+      enable_lake:
+        description: "Create the Parquet data lake, Glue catalog and Athena workgroup"
+        type: boolean
+        default: false
+      enable_pipeline:
+        description: "Start the shadow day through a Step Functions state machine (needs enable_shadow)"
+        type: boolean
+        default: false
       enable_shadow:
         description: "Create the shadow morning job (needs the shadow image to be pushed first)"
         type: boolean
@@ -50,6 +78,13 @@ jobs:
     env:
       TF_VAR_enable_ask_api: ${{ inputs.enable_ask_api }}
       TF_VAR_enable_shadow: ${{ inputs.enable_shadow }}
+      TF_VAR_enable_watchdog: ${{ inputs.enable_watchdog }}
+      TF_VAR_enable_retrain: ${{ inputs.enable_retrain }}
+      TF_VAR_enable_llm_lambda: ${{ inputs.enable_llm_lambda }}
+      TF_VAR_llm_lambda_image: ${{ inputs.llm_lambda_image }}
+      TF_VAR_enable_lake: ${{ inputs.enable_lake }}
+      TF_VAR_enable_pipeline: ${{ inputs.enable_pipeline }}
+      TF_VAR_retrain_image: ${{ inputs.retrain_image }}
       TF_VAR_shadow_image: ${{ inputs.shadow_image }}
       TF_VAR_ask_model_id: ${{ inputs.ask_model_id }}
       TF_VAR_ask_price_in_usd_per_m: ${{ inputs.ask_price_in_usd_per_m }}
@@ -62,6 +97,10 @@ jobs:
         run: bash scripts/build_ask_api.sh build/ask_api.zip
       - name: Hash of the package (a variable, so validate needs no file)
         run: echo "TF_VAR_ask_api_hash=$(openssl dgst -sha256 -binary build/ask_api.zip | base64)" >> "$GITHUB_ENV"
+      - name: Build the watchdog package and its hash
+        run: |
+          bash scripts/build_watchdog.sh build/watchdog.zip
+          echo "TF_VAR_watchdog_hash=$(openssl dgst -sha256 -binary build/watchdog.zip | base64)" >> "$GITHUB_ENV"
       - uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.AWS_ROLE_DEPLOY }}

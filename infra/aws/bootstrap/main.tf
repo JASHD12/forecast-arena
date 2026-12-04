@@ -20,6 +20,10 @@ locals {
     "arn:aws:bedrock:*:${local.account}:inference-profile/us.amazon.ergo-1.0",
   ]
   ergo_model_arns = ["arn:aws:bedrock:*::foundation-model/amazon.ergo-1.0"]
+  # T465b: Claude Haiku 5.5 through the EU geo profile (callable from eu-north-1, routes inside the EU;
+  # in-Region invocation is not supported there; Bedrock model card read 2026-12-04, docs/SOURCES.md).
+  haiku_profile_arns = ["arn:aws:bedrock:*:${local.account}:inference-profile/eu.anthropic.claude-haiku-5-5"]
+  haiku_model_arns   = ["arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5"]
 }
 
 # ---- Terraform state ---------------------------------------------------------------------------
@@ -243,7 +247,62 @@ data "aws_iam_policy_document" "deploy" {
       "arn:aws:s3:::${var.name_prefix}-site-${local.account}/*",
       "arn:aws:s3:::${var.name_prefix}-shadow-${local.account}",
       "arn:aws:s3:::${var.name_prefix}-shadow-${local.account}/*",
+      "arn:aws:s3:::${var.name_prefix}-models-${local.account}",
+      "arn:aws:s3:::${var.name_prefix}-models-${local.account}/*",
+      "arn:aws:s3:::${var.name_prefix}-lake-${local.account}",
+      "arn:aws:s3:::${var.name_prefix}-lake-${local.account}/*",
     ]
+  }
+
+  # The monthly retrain task (T491): its own cluster, task definitions and a security group in the default VPC.
+  statement {
+    sid     = "RetrainEcs"
+    actions = ["ecs:*"]
+    resources = [
+      "arn:aws:ecs:*:${local.account}:cluster/${var.name_prefix}-retrain",
+      "arn:aws:ecs:*:${local.account}:task-definition/${var.name_prefix}-retrain:*",
+      "arn:aws:ecs:*:${local.account}:task/${var.name_prefix}-retrain/*",
+    ]
+  }
+
+  statement {
+    sid       = "RetrainEcsFamilies"
+    actions   = ["ecs:RegisterTaskDefinition", "ecs:DeregisterTaskDefinition", "ecs:DescribeTaskDefinition", "ecs:ListTaskDefinitions", "ecs:TagResource"]
+    resources = ["*"]
+  }
+
+  statement {
+    sid = "RetrainNetwork"
+    actions = [
+      "ec2:DescribeVpcs", "ec2:DescribeSubnets", "ec2:DescribeSecurityGroups", "ec2:DescribeSecurityGroupRules",
+      "ec2:DescribeNetworkInterfaces", "ec2:CreateSecurityGroup", "ec2:DeleteSecurityGroup",
+      "ec2:AuthorizeSecurityGroupEgress", "ec2:RevokeSecurityGroupEgress", "ec2:CreateTags",
+    ]
+    resources = ["*"]
+  }
+
+  # The data lake (T492): the Glue catalog and the Athena workgroup, by name prefix.
+  statement {
+    sid     = "LakeGlue"
+    actions = ["glue:*"]
+    resources = [
+      "arn:aws:glue:*:${local.account}:catalog",
+      "arn:aws:glue:*:${local.account}:database/${replace(var.name_prefix, "-", "_")}_*",
+      "arn:aws:glue:*:${local.account}:table/${replace(var.name_prefix, "-", "_")}_*/*",
+    ]
+  }
+
+  statement {
+    sid       = "LakeAthena"
+    actions   = ["athena:*"]
+    resources = ["arn:aws:athena:*:${local.account}:workgroup/${var.name_prefix}-*"]
+  }
+
+  # The shadow day state machine (T494).
+  statement {
+    sid       = "PipelineStates"
+    actions   = ["states:*"]
+    resources = ["arn:aws:states:*:${local.account}:stateMachine:${var.name_prefix}-*"]
   }
 
   statement {
@@ -339,12 +398,12 @@ resource "aws_iam_role_policy" "batch" {
 
 data "aws_iam_policy_document" "bedrock" {
   statement {
-    sid = "InvokeErgoOnly"
+    sid = "InvokeListedModelsOnly"
     actions = [
       "bedrock:InvokeModel",
       "bedrock:InvokeModelWithResponseStream",
     ]
-    resources = concat(local.ergo_profile_arns, local.ergo_model_arns)
+    resources = concat(local.ergo_profile_arns, local.ergo_model_arns, local.haiku_profile_arns, local.haiku_model_arns)
   }
 
   statement {

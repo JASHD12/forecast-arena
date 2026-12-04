@@ -414,6 +414,14 @@ def lab_vllm_bench(golden: Path, limit: int, out: Path | None) -> None:
 @click.option("--val-start", default="2026-07-01", show_default=True)
 @click.option("--test-start", default="2026-10-01", show_default=True)
 @click.option("--topics", default="power,crypto,markets", show_default=True)
+@click.option(
+    "--augment-k",
+    type=int,
+    default=0,
+    show_default=True,
+    help="T444c: extra thresholds per crypto/currency big-move question (0 = off).",
+)
+@click.option("--augment-seed", type=int, default=0, show_default=True)
 @click.pass_obj
 def lab_own_dataset(
     obj: Ctx,
@@ -425,6 +433,8 @@ def lab_own_dataset(
     val_start: str,
     test_start: str,
     topics: str,
+    augment_k: int,
+    augment_seed: int,
 ) -> None:
     """Build the `llm_own` training files (corpus, sft, val, rl, test); no model call."""
     from datetime import UTC, datetime
@@ -440,6 +450,7 @@ def lab_own_dataset(
     )
     frozen, frozen_p, frozen_days = _own_frozen()
     p_ml.update(frozen_p)
+    hook = _own_augment_hook(history, augment_k, augment_seed) if augment_k > 0 else None
     exp = ex.build_export(
         history,
         frozen,
@@ -448,9 +459,29 @@ def lab_own_dataset(
         test_start=d(test_start),
         docs=[Path("docs/SPEC.md"), Path("docs/EU_AI_ACT.md")],
         excluded_days=frozen_days,
+        augment=hook,
     )
     manifest = ex.write_all(exp, out)
     click.echo(json.dumps(manifest, indent=1, sort_keys=True))
+
+
+def _own_augment_hook(history: list, k: int, seed: int):
+    """T444c: the `ml` distribution of every crypto and currency big-move item, as the hook."""
+    from typing import Any
+
+    from arena.forecasters.ml_crypto import CryptoModel
+    from arena.forecasters.ml_markets import MarketsModel
+    from arena.lab import own_augment as aug
+
+    models: dict[str, Any] = {"crypto": CryptoModel(), "markets": MarketsModel()}
+    dists = {}
+    for it in history:
+        q = it.question
+        if q.domain in models and aug.TEMPLATES.get(q.domain) == q.template:
+            dist = models[q.domain].dist(q, it.context)
+            if dist is not None:
+                dists[q.question_id] = dist
+    return aug.make_hook(dists, seed=seed, k=k)
 
 
 def _own_frozen() -> tuple[list, dict[str, float], frozenset[date]]:

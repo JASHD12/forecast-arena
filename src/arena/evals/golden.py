@@ -31,6 +31,7 @@ class GoldenItem:
     context: dict[str, Any]
     outcome: int
     base_rate: float | None
+    resolution: Resolution | None = None  # in memory only (not dumped): threshold augmentation
 
 
 def build(domain: Domain, first: date, last: date, resolve_at: datetime) -> list[GoldenItem]:
@@ -47,7 +48,7 @@ def build(domain: Domain, first: date, last: date, resolve_at: datetime) -> list
             ctx = domain.context(q, asof)
             b = base.forecast(q, ctx, asof)
             p = b.probability if isinstance(b, Forecast) else None
-            out.append(GoldenItem(asof, q, ctx, r.outcome, p))
+            out.append(GoldenItem(asof, q, ctx, r.outcome, p, r))
         d += timedelta(days=1)
     return out
 

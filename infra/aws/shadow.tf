@@ -135,11 +135,18 @@ resource "aws_iam_role_policy" "scheduler" {
 
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [{
-      Effect   = "Allow"
-      Action   = "lambda:InvokeFunction"
-      Resource = aws_lambda_function.shadow[0].arn
-    }]
+    Statement = concat(
+      [{
+        Effect   = "Allow"
+        Action   = "lambda:InvokeFunction"
+        Resource = aws_lambda_function.shadow[0].arn
+      }],
+      local.pipeline == 1 ? [{
+        Effect   = "Allow"
+        Action   = "states:StartExecution"
+        Resource = aws_sfn_state_machine.pipeline[0].arn
+      }] : []
+    )
   })
 }
 
@@ -153,7 +160,7 @@ resource "aws_scheduler_schedule" "shadow" {
   }
 
   target {
-    arn      = aws_lambda_function.shadow[0].arn
+    arn      = local.pipeline == 1 ? aws_sfn_state_machine.pipeline[0].arn : aws_lambda_function.shadow[0].arn
     role_arn = aws_iam_role.scheduler[0].arn
     input    = jsonencode({ job = "morning-shadow" })
   }

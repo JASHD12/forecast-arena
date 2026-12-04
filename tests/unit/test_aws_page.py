@@ -26,3 +26,18 @@ def test_switches_default_off_and_workflows_exist() -> None:
 
 def test_missing_infra_gives_none(tmp_path: Path) -> None:
     assert load_page(tmp_path) is None
+
+
+def test_cost_section_reads_the_newest_result_file(tmp_path: Path) -> None:
+    import json
+    import shutil
+
+    shutil.copytree(ROOT / "infra", tmp_path / "infra")
+    (tmp_path / ".github" / "workflows").mkdir(parents=True)
+    res = tmp_path / "evals" / "results"
+    res.mkdir(parents=True)
+    assert load_page(tmp_path)["cost"] is None
+    (res / "aws-cost-2026-12.json").write_text(json.dumps({"kind": "aws-cost", "total_usd": 0.5}))
+    assert load_page(tmp_path)["cost"]["total_usd"] == 0.5
+    (res / "aws-cost-2027-01.json").write_text(json.dumps({"kind": "other"}))
+    assert load_page(tmp_path)["cost"] is None

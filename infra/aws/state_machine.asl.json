@@ -1,0 +1,56 @@
+{
+  "Comment": "Shadow morning day: replay the ml forecaster, then check that rows with probabilities came out (T494)",
+  "StartAt": "Replay",
+  "States": {
+    "Replay": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${shadow_lambda_arn}",
+        "Payload.$": "$"
+      },
+      "ResultSelector": {
+        "result.$": "$.Payload"
+      },
+      "Retry": [
+        {
+          "ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException", "States.TaskFailed"],
+          "IntervalSeconds": 30,
+          "MaxAttempts": 2,
+          "BackoffRate": 2.0
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Next": "ReplayFailed"
+        }
+      ],
+      "Next": "CheckRows"
+    },
+    "CheckRows": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.result.with_probability",
+          "NumericGreaterThan": 0,
+          "Next": "Done"
+        }
+      ],
+      "Default": "NoProbabilities"
+    },
+    "Done": {
+      "Type": "Succeed"
+    },
+    "NoProbabilities": {
+      "Type": "Fail",
+      "Error": "NoProbabilities",
+      "Cause": "The replay wrote no row with a probability."
+    },
+    "ReplayFailed": {
+      "Type": "Fail",
+      "Error": "ReplayFailed",
+      "Cause": "The shadow Lambda failed after its retries."
+    }
+  }
+}

@@ -140,3 +140,9 @@ variable "enable_lake" {
   type        = bool
   default     = false
 }
+
+variable "enable_pipeline" {
+  description = "Start the shadow day through a Step Functions state machine (retries, failure state, alarm). Needs enable_shadow."
+  type        = bool
+  default     = false
+}

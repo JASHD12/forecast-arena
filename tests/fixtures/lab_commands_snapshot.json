@@ -4,6 +4,7 @@
   "analyst-eval",
   "anomaly",
   "ask",
+  "aws-cost",
   "aws-retrain",
   "bandit",
   "calibration",

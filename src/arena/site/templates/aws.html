@@ -20,4 +20,7 @@
 <section class="card" aria-labelledby="a-wf"><h2 id="a-wf">How it is deployed</h2>
 <ul>{% for name, why in aws.workflows %}<li><code>{{ name }}</code>: {{ why }}</li>{% endfor %}</ul>
 <p>No access keys are stored in the repository: the workflows assume roles through GitHub OIDC.</p></section>
+{% if aws.cost %}<section class="card" aria-labelledby="a-cost"><h2 id="a-cost">What it cost</h2>
+<p>Month to date on {{ aws.cost.as_of }}: US${{ "%.2f"|format(aws.cost.total_usd) }} of the US${{ "%.0f"|format(aws.cost.cap_usd) }} monthly cap. Read from Cost Explorer by a manual workflow; unblended cost, not a bill.</p>
+<ul>{% for s in aws.cost.services %}<li>{{ s.service }}: US${{ "%.4f"|format(s.usd) }}</li>{% endfor %}</ul></section>{% endif %}
 {% endblock %}

@@ -421,6 +421,25 @@ def lab_aws_retrain(obj: Ctx, out: str, holdout_days: int, trials: int, seed: in
     click.echo(json.dumps({**metrics, "folder": folder}, indent=2, sort_keys=True))
 
 
+@lab.command("aws-cost")
+@click.option("--cap-usd", type=float, default=10.0, show_default=True)
+@click.option("--out", type=click.Path(path_type=Path), default=None, help="Write the JSON here.")
+@click.pass_obj
+def lab_aws_cost(obj: Ctx, cap_usd: float, out: Path | None) -> None:
+    """Month-to-date AWS cost per service from Cost Explorer (one billed request; T493)."""
+    import boto3
+
+    from arena.lab import aws_cost as ac
+
+    today = obj.clock.now().date()
+    client = boto3.client("ce", region_name="us-east-1")  # the Cost Explorer endpoint
+    result = ac.summarise(ac.fetch(client, today), today, cap_usd)
+    text = json.dumps(result, indent=2, sort_keys=True) + "\n"
+    if out is not None:
+        out.write_text(text, encoding="utf-8")
+    click.echo(text)
+
+
 @lab.command("serve-bench")
 @click.option(
     "--backend",

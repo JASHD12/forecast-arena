@@ -7,6 +7,7 @@ switches default to; the deployed state is the owner's `aws-apply` run.
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from typing import Any
@@ -41,6 +42,7 @@ SWITCHES = {
     "enable_watchdog": "Hourly Lambda that reports the age of the published site (alarm: 30 h).",
     "enable_retrain": "Monthly retrain of the power model on Fargate Spot (registry entry only).",
     "enable_lake": "Parquet data lake, Glue catalog and Athena (10 MiB scan limit).",
+    "enable_pipeline": "Shadow day as a Step Functions state machine (retries, failure alarm).",
     "enable_shadow": "Shadow runner that replays the classical model from a baked ledger copy.",
     "enable_container_api": "Container API on ECS behind a load balancer.",
 }
@@ -81,6 +83,15 @@ def _defaults(folder: Path) -> dict[str, str]:
     return out
 
 
+def _latest_cost(root: Path) -> dict[str, Any] | None:
+    """The newest `evals/results/aws-cost-*.json`, or None."""
+    files = sorted((root / "evals" / "results").glob("aws-cost-*.json"))
+    if not files:
+        return None
+    data = json.loads(files[-1].read_text(encoding="utf-8"))
+    return data if data.get("kind") == "aws-cost" else None
+
+
 def load_page(root: Path = ROOT) -> dict[str, Any] | None:
     """The page data, or None when the repository has no `infra/aws` folder."""
     infra = root / "infra" / "aws"
@@ -103,4 +114,5 @@ def load_page(root: Path = ROOT) -> dict[str, Any] | None:
         "limits": [(v, defaults[k]) for k, v in LIMITS.items() if k in defaults],
         "workflows": [(k, v) for k, v in WORKFLOWS.items() if (wf_dir / k).is_file()],
         "model": defaults.get("ask_model_id", ""),
+        "cost": _latest_cost(root),
     }

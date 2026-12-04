@@ -298,6 +298,13 @@ data "aws_iam_policy_document" "deploy" {
     resources = ["arn:aws:athena:*:${local.account}:workgroup/${var.name_prefix}-*"]
   }
 
+  # The shadow day state machine (T494).
+  statement {
+    sid       = "PipelineStates"
+    actions   = ["states:*"]
+    resources = ["arn:aws:states:*:${local.account}:stateMachine:${var.name_prefix}-*"]
+  }
+
   statement {
     sid       = "Edge"
     actions   = ["cloudfront:*"]

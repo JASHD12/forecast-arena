@@ -754,6 +754,25 @@ Paired Brier differences (95% day-block interval):
 - agent_memory (currencies) minus base_rate (currencies) (currencies, n=60): +0.0097 [-0.0194, +0.0366]
 - agent_skills (currencies) minus agent (currencies) (currencies, n=60): -0.0027 [-0.0332, +0.0257]
 
+### Estimates two to seven steps ahead (crypto and currencies, backtest)
+
+Source: `evals/results/lab-horizon-r1.json`; card `docs/lab/horizon-r1.md`
+
+| Arm | Questions | Brier | ECE |
+|---|---|---|---|
+| crypto lead 2 | 7600 | 0.1718 | 0.0233 |
+| crypto lead 3 | 7575 | 0.1699 | 0.0294 |
+| crypto lead 4 | 7550 | 0.1668 | 0.0338 |
+| crypto lead 5 | 7525 | 0.1678 | 0.0411 |
+| crypto lead 6 | 7500 | 0.1704 | 0.0452 |
+| crypto lead 7 | 7475 | 0.1703 | 0.0486 |
+| markets lead 2 | 19160 | 0.178 | 0.0161 |
+| markets lead 3 | 19150 | 0.1781 | 0.0166 |
+| markets lead 4 | 19180 | 0.1802 | 0.0204 |
+| markets lead 5 | 19180 | 0.1797 | 0.0218 |
+| markets lead 6 | 19120 | 0.1801 | 0.0222 |
+| markets lead 7 | 19120 | 0.179 | 0.0214 |
+
 ### Forecasting skills for the tool-using agent
 
 Source: `evals/results/lab-agent-skills.json`; card `None`

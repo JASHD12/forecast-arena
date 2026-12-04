@@ -102,6 +102,8 @@ class Settings(BaseModel):
     agent_vision: bool = False
     #: T443: run `llm_own`, our own trained open-weight model (needs the pin in lab/artefacts).
     llm_own: bool = False
+    #: T092: register `human_panel` (SPEC 8.7); reads the published CSV in `panel_csv_url`.
+    panel: bool = False
     #: T420: run `agent_memory`, `agent_skills` plus a recall of its own track record.
     agent_memory: bool = False
     #: T293: run `bandit_hedge`, online learning of which forecaster to trust (peers only).

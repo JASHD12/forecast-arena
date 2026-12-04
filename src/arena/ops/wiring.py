@@ -599,6 +599,24 @@ def _graph_family(b: _Build) -> list[Forecaster]:
     return out
 
 
+def _panel_forecaster(settings: Settings) -> Forecaster:
+    """`human_panel` over the published CSV; a missing or unreadable sheet is a recorded skip.
+
+    No allowlist is configured (SPEC 8.7 makes it optional), so any well-formed token counts; the
+    pseudonyms and the 3-member rule are in `forecasters/panel.py`. Never a guessed forecast (I6).
+    """
+    from arena.forecasters.panel import HumanPanel, parse_panel_csv
+
+    url = settings.panel_csv_url
+    if not url:
+        return HumanPanel(None)
+    try:
+        body = HttpClient(settings.user_agent()).get(url).body
+        return HumanPanel(parse_panel_csv(body.decode("utf-8-sig")))
+    except Exception as exc:
+        return HumanPanel(None, f"panel CSV not readable: {type(exc).__name__}")
+
+
 def _peer_readers(b: _Build) -> list[Forecaster]:
     """Forecasters that read the others' forecasts of the same question: listed last."""
     from arena.forecasters import router as router_mod
@@ -622,6 +640,8 @@ def _peer_readers(b: _Build) -> list[Forecaster]:
         )
     if b.settings.llm_own:  # T443: experimental; reads the peers' forecasts, listed after them
         out.append(_own_forecaster(b.settings, b.n, b.ledger))
+    if b.settings.panel:  # T092: answers submitted before the morning run; off until H06
+        out.append(_panel_forecaster(b.settings))
     ens = live_ensemble(b.ledger, b.clk.now())
     if ens is not None:  # listed last: it combines the forecasts the others just wrote
         out.append(ens)

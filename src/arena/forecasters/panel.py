@@ -112,8 +112,9 @@ class HumanPanel:
 
     forecaster_id = "human_panel"
 
-    def __init__(self, intake: Intake | None) -> None:
+    def __init__(self, intake: Intake | None, unavailable: str = "no panel CSV configured") -> None:
         self.intake = intake
+        self.unavailable = unavailable
 
     def version(self) -> str:
         """Aggregation rule version."""
@@ -127,7 +128,7 @@ class HumanPanel:
                 forecaster_id=self.forecaster_id,
                 forecaster_version=VERSION,
                 reason_code="model_missing",
-                detail="no panel CSV configured",
+                detail=self.unavailable,
                 created_at=asof,
             )
         rows = latest_by_member((r for r in self.intake.rows if r.submitted_at <= asof), q)

@@ -1843,3 +1843,8 @@ Made by: agent (D1 and D2 by the owner)
 - Context: the proposal said the `ml` models expose no quantiles; since T431 they publish `dist`, which is enough.
 - Decision: augment only the two-sided big-move templates of crypto and currencies, whose threshold appears in the text in a fixed format; power and weather are skipped and counted. Thresholds come from the model's distribution with a seed (never the outcome); the source's base rate is not carried to a synthetic row. Off by default, so existing training files stay byte-identical.
 - Alternatives: all topics (needs per-template text rewriting, error-prone); a quantile accessor on the frozen models (unneeded, I8).
+
+## 2026-12-04 · T092a · Human panel wired behind a flag, no allowlist
+- Context: `forecasters/panel.py` (intake, pseudonyms, median of at least 3) existed, but nothing registered it.
+- Decision: `panel` flag (off) plus `ARENA_PANEL_CSV_URL`; `ops/wiring._panel_forecaster` reads the published CSV when the morning job builds its forecasters, so only answers submitted before that run count (the evening job publishes the questions, so the window is evening to morning). A missing, unreadable or malformed sheet gives a `model_missing` skip with the reason, never a guess (I6). No token allowlist is configured: SPEC 8.7 says "if configured", and inventing a setting is the owner's call (add `ARENA_PANEL_ALLOWLIST` later if wanted). The public players keep their own pre-lock job (T161).
+- Alternatives: a separate panel job like `players` (more code, same data); registering with the flag on by default (no panel exists yet).

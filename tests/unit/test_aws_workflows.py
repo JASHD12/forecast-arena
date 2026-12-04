@@ -101,3 +101,14 @@ def test_default_vpc_is_only_read_when_the_container_api_is_on():
         assert "count" in block and "var.enable_container_api" in block, kind
     assert "data.aws_vpc.default.id" not in tf
     assert "data.aws_subnets.default.ids" not in tf
+
+
+def test_deploy_role_can_modify_only_the_monthly_budget_never_the_hard_cap():
+    tf = (WF.parents[1] / "infra" / "aws" / "bootstrap" / "main.tf").read_text(encoding="utf-8")
+    block = tf.split('sid       = "MonthlyBudget"', 1)[1].split("\n  }", 1)[0]
+    assert "budgets:ModifyBudget" in block
+    assert "budget/${var.name_prefix}-monthly" in block
+    assert "hard-cap" not in block and '"*"' not in block
+    # ModifyBudget is granted nowhere else in the deploy policy.
+    deploy = tf.split('data "aws_iam_policy_document" "deploy"', 1)[1].split("\n}\n", 1)[0]
+    assert deploy.count("budgets:ModifyBudget") == 1

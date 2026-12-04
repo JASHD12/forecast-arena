@@ -1797,3 +1797,12 @@ Made by: agent (D1 and D2 by the owner)
 - Context: the first `aws-apply` run planned 12 resources, then failed with `ec2:DescribeVpcs` not allowed for the deploy role. The default VPC data sources were read on every run but only used by the container API (ALB, ECS), which is off.
 - Decision: the data sources are guarded by `enable_container_api` (`count`), and the deploy role gets no EC2 rights. If the container API is ever turned on, its rights are added then, with the owner's approval.
 - Alternatives: `ec2:Describe*` on the deploy role (needs a manual bootstrap re-apply and widens the role for something that is off).
+
+## 2026-12-04 · T460 · The deploy role may modify the monthly budget only
+- Context: the second `aws-apply` created the S3 bucket, ECR repositories and CloudFront origin access, then failed on `budgets:ModifyBudget` for the 80 percent alert budget `forecast-arena-monthly`.
+- Decision: a statement `MonthlyBudget` on that one budget ARN. The kill-switch budget `forecast-arena-hard-cap` and its deny-all action stay out of the deploy role's reach. Applying it needs the owner (H71), because it changes a role.
+- Alternatives: `budgets:*` on `*` (too wide); dropping the 80 percent alert (the bootstrap hard-cap budget already mails at 50, 80 and 100 percent, so this is the fallback if the owner prefers no change).
+
+## 2026-12-04 · T429 · Committee check after the skeptic fix (scheduled check, no change made)
+- Finding: the 2026-12-04 ledger batch shows `agent_committee` on `skeptic-r4` but `out-1024`, not the expected `out-2048`; 11 forecasts, 4 skips `skeptic failed: ValueError: no JSON object in the reply`, 32 skips `not in today's LLM sample`. Before the fix the failures were 2 to 8 a day, so they persist at the low end. Site rebuilt (Built 2026-12-04 09:21 UTC); morning, evening, resolve green.
+- Decision: no change (I8). Whether to raise the output cap to 2048 is for the owner, as a new forecaster version with a backtest.

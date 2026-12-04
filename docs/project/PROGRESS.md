@@ -69,6 +69,7 @@ move older "Done log" lines to `docs/progress-archive.md`.
   output, not acted on (S11).
 
 ## Done log
+- 2026-12-04: second `aws-apply` (run 47312313477) created the bucket, ECR and OAC, then failed on `budgets:ModifyBudget`; the deploy role gets that right on `forecast-arena-monthly` only (branch `claude/aws-budget-perm`); needs H71 (bootstrap re-apply by the owner), then a third apply. Scheduled committee check: skeptic-r4 live but `out-1024`, 4 skeptic skips (DECISIONS).
 - 2026-12-04: first `aws-apply` (run 47253261361) planned 12 resources, then failed on `ec2:DescribeVpcs`; the default VPC is now read only when `enable_container_api` is on (branch `claude/aws-apply-vpc-fix`, PR open); re-run `aws-apply` after the merge.
 - 2026-11-28: T279 dry run (run 46087721346) clean but could not measure tokens (dry runs make no Claude calls); `agent_skills` goes live as an experiment by owner decision with a 500,000-token daily cap (one PR); check its first live morning run the next day.
 - 2026-11-24: the morning batch was missed (GitHub started the first scheduled run at 09:52 UTC, after the lock); nothing written late. agent_hybrid dry run could not measure (past the lock), flag stays off. Home and leaderboard now show rehearsal standings with a note until the first official questions resolve.

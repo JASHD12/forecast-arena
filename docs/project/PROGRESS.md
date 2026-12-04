@@ -6,6 +6,7 @@ move older "Done log" lines to `docs/progress-archive.md`.
 ## Now
 
 **Handover (2026-12-04).** Start with `docs/project/handoff/HANDOVER-2026-12-04.md`: state, the approved but unbuilt T092, T435 and T470, the paid Ergo run order, the review backlog T480-T486 and the inference-engine brief T477-T479b.
+**LiteRT-LM hand-off (2026-12-04).** Qwen4-35B-A3B on LiteRT-LM as a lab arm on Google Colab: brief `docs/project/handoff/litertlm-qwen4.md`, T487 (after T478, T479), owner item H75. Not built. First do T488: `aws-plan.yml` is invalid (bare `env:`) and fails on every push (section 7 of that brief).
 
 **LangSmith export (2026-12-04, branch `claude/langsmith-export`).** T476 built offline: `arena.llm.langsmith_export` (hand-written OTLP protobuf, metadata whitelist, EU API URL, https only), `arena lab langsmith-export`, `langsmith-export.yml` (manual, dry run by default). Blocked by H72 (the owner's LangSmith account, secret and approval); not run. LangGraph surfaced in the recruiter rows, README and explainer 05; no LangChain chains added (DECISIONS).
 

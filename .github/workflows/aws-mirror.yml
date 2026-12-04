@@ -1,0 +1,72 @@
+name: aws-mirror
+
+# T472: after a successful site build (morning, evening, resolve), copy the same static site to the
+# S3 bucket behind CloudFront. GitHub Pages stays the primary site; this is a mirror. Keyless (OIDC,
+# the deploy role, environment `aws`). Does nothing until the owner has set the repository variables
+# AWS_ROLE_DEPLOY, AWS_SITE_BUCKET and AWS_CLOUDFRONT_ID (HUMAN_TODO H66) after the apply.
+# The Pages artifact is fetched with the built-in token, so no extra action is needed.
+
+on:
+  workflow_run:
+    workflows: [morning, evening, resolve]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run whose github-pages artifact to mirror (default: the latest successful morning run)"
+        type: string
+        default: ""
+
+permissions:
+  id-token: write   # OIDC token for the deploy role
+  contents: read
+  actions: read     # download the Pages artifact of the triggering run
+
+concurrency:
+  group: aws-mirror
+  cancel-in-progress: true
+
+jobs:
+  mirror:
+    if: ${{ vars.AWS_ROLE_DEPLOY != '' && vars.AWS_SITE_BUCKET != '' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') }}
+    runs-on: ubuntu-latest
+    environment: aws
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ inputs.run_id || github.event.workflow_run.id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install the package and boto3
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . -r requirements/cloud.txt
+      - name: Download the Pages artifact of the run
+        run: |
+          set -euo pipefail
+          if [ -z "$RUN_ID" ]; then
+            RUN_ID=$(gh api "repos/${{ github.repository }}/actions/workflows/morning.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].id')
+          fi
+          echo "mirroring the site of run $RUN_ID"
+          URL=$(gh api "repos/${{ github.repository }}/actions/runs/$RUN_ID/artifacts" --jq '[.artifacts[]|select(.name=="github-pages")][0].archive_download_url')
+          test -n "$URL" && test "$URL" != null
+          gh api "$URL" > pages.zip
+          unzip -q pages.zip -d pages
+          mkdir site
+          tar -xf pages/artifact.tar -C site
+          test -f site/index.html
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_DEPLOY }}
+          aws-region: ${{ vars.AWS_REGION || 'eu-north-1' }}
+      - name: Upload to S3 and invalidate CloudFront
+        run: |
+          arena site publish-s3 --bucket "${{ vars.AWS_SITE_BUCKET }}" --dir site --prune
+          if [ -n "${{ vars.AWS_CLOUDFRONT_ID }}" ]; then
+            aws cloudfront create-invalidation --distribution-id "${{ vars.AWS_CLOUDFRONT_ID }}" --paths "/*" > /dev/null
+          fi

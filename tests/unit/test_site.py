@@ -190,3 +190,45 @@ def test_question_page_shows_extreme_answers_as_bounds_not_as_certainty(tmp_path
     page = (res.out_dir / "questions" / f"{q.question_id}.html").read_text()
     assert "&gt;99%" in page and "&lt;1%" in page and "61%" in page
     assert ">100%<" not in page
+
+
+def test_ask_page_has_the_cloud_opt_in_only_when_an_https_endpoint_is_configured(tmp_path) -> None:
+    def ask(url, name):
+        res = build_site(
+            Ledger(tmp_path / name / "l"),
+            tmp_path / name / "s",
+            CLOCK,
+            tmp_path / "none",
+            ask_api_url=url,
+        )
+        return (res.out_dir / "ask.html").read_text(), res.out_dir
+
+    off, _ = ask(None, "off")
+    assert "ask-cloud" not in off and "chat-cloud.js" not in off and "unless you tick" not in off
+    insecure, _ = ask("http://example.com/ask", "http")
+    assert "ask-cloud" not in insecure and "http://example.com" not in insecure
+    on, out = ask("https://abc.execute-api.eu-north-1.amazonaws.com/ask", "on")
+    assert 'id="ask-cloud-consent"' in on and "chat-cloud.js" in on and "unless you tick" in on
+    assert "connect-src 'self' https://abc.execute-api.eu-north-1.amazonaws.com " in on
+    js = (out / "static" / "chat-cloud.js").read_text()
+    assert "consent: true" in js and "credentials: 'omit'" in js and "innerHTML" not in js
+
+
+def test_privacy_page_describes_the_cloud_answer_only_when_it_exists(tmp_path) -> None:
+    def priv(url, name):
+        res = build_site(
+            Ledger(tmp_path / name / "l"),
+            tmp_path / name / "s",
+            CLOCK,
+            tmp_path / "none",
+            ask_api_url=url,
+        )
+        return (res.out_dir / "privacy.html").read_text()
+
+    assert "Optional cloud answer" not in priv(None, "a") and "never sent anywhere" in priv(
+        None, "b"
+    )
+    on = priv("https://x.example.eu/ask", "c")
+    assert (
+        "Optional cloud answer" in on and "Art. 6(1)(a)" in on and "never sent anywhere" not in on
+    )

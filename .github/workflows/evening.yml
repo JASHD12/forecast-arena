@@ -130,6 +130,9 @@ jobs:
         if: steps.mode.outputs.dry_run == 'false'
         run: .venv/bin/arena ledger verify --git
       - name: Build the site from the ledger
+        env:
+          # T469: empty until the owner enables the opt-in Ask API (H68, H69); then the box shows.
+          ARENA_ASK_API_URL: ${{ vars.ARENA_ASK_API_URL }}
         run: .venv/bin/arena site build --out site
       - name: Upload the site for Pages
         if: steps.mode.outputs.dry_run == 'false'

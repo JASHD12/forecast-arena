@@ -20,6 +20,18 @@ on:
         description: "Shadow image URI (only with enable_shadow)"
         type: string
         default: ""
+      ask_model_id:
+        description: "EU inference profile for the Ask API (eu.*; only with enable_ask_api)"
+        type: string
+        default: ""
+      ask_price_in_usd_per_m:
+        description: "Its input price, US$ per 1M tokens (Bedrock pricing page)"
+        type: string
+        default: "0"
+      ask_price_out_usd_per_m:
+        description: "Its output price, US$ per 1M tokens"
+        type: string
+        default: "0"
 
 permissions:
   id-token: write   # OIDC token for the deploy role
@@ -40,6 +52,9 @@ jobs:
       TF_VAR_enable_ask_api: ${{ inputs.enable_ask_api }}
       TF_VAR_enable_shadow: ${{ inputs.enable_shadow }}
       TF_VAR_shadow_image: ${{ inputs.shadow_image }}
+      TF_VAR_ask_model_id: ${{ inputs.ask_model_id }}
+      TF_VAR_ask_price_in_usd_per_m: ${{ inputs.ask_price_in_usd_per_m }}
+      TF_VAR_ask_price_out_usd_per_m: ${{ inputs.ask_price_out_usd_per_m }}
     steps:
       - uses: actions/checkout@v7
         with:

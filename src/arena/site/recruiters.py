@@ -140,10 +140,12 @@ PROOFS: tuple[tuple[str, str, str, tuple[str, ...]], ...] = (
     ),
     (
         "Cloud as code (Terraform, AWS, S3)",
-        "Terraform for S3 + CloudFront, ECR, ECS Fargate behind a load balancer and a cost "
-        "alarm, validated in CI (not deployed: no account); S3 upload tested with boto3",
+        "Keyless GitHub OIDC to three scoped AWS roles and a US$10 budget action that denies spend "
+        "(bootstrap applied in Stockholm); Terraform for an S3 + CloudFront mirror, an opt-in "
+        "serverless Ask API on an EU-only Bedrock profile with consent, and Amazon Ergo as a "
+        "pre-registered lab arm; planned on every pull request; main stack not applied yet",
         "",
-        ("infra/aws/main.tf", "src/arena/cloud/s3.py"),
+        ("infra/aws/main.tf", "infra/aws/bootstrap/main.tf", ".github/workflows/aws-plan.yml"),
     ),
     (
         "Observability (Prometheus, Jaeger, OpenTelemetry)",

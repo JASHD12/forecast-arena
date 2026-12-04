@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% from "macros.html" import page_head %}
-{% block csp %}<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co https://raw.githubusercontent.com; worker-src 'self' blob:; object-src 'none'; form-action 'self'">{% endblock %}
+{% block csp %}<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'{% if ask_api_origin %} {{ ask_api_origin }}{% endif %} https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co https://raw.githubusercontent.com; worker-src 'self' blob:; object-src 'none'; form-action 'self'">{% endblock %}
 {% block content %}
-{{ page_head("Ask the Arena", "Ask about the forecasts, the results and the methods", "Answers come only from this site's published forecasts and documents, computed in your browser. Nothing you type is sent or stored.") }}
+{% set sub = "Answers come only from this site's published forecasts and documents, computed in your browser. Nothing you type is sent or stored" ~ (" unless you tick the opt-in box below" if ask_api_url else "") ~ "." %}
+{{ page_head("Ask the Arena", "Ask about the forecasts, the results and the methods", sub) }}
 <p class="note"><strong>Research project, not advice.</strong> This is not a forecasting service: it makes no new predictions, answers nothing about stocks, funds or what to buy or sell, and says so when a question is outside the published record.</p>
 
 <section class="card ask" aria-labelledby="ask-h">
@@ -19,6 +20,14 @@
 <p><button id="ask-llm-load" class="btn btn-accent" type="button">Load the in-browser model</button></p>
 <p id="ask-llm-status" role="status" class="ask-meta"></p>
 </div>
+{% if ask_api_url %}
+<div id="ask-cloud" class="callout" data-endpoint="{{ ask_api_url }}">
+<p><strong>Optional: an AI answer from Amazon Bedrock in the EU.</strong> If you tick the box and click the button, your question text is sent to an AWS service in EU Regions, which words an answer of at most three sentences from this site's published facts. It is an AI answer, not a forecast and not advice. The question is not stored or logged; only counts and cost are. The service stops by itself at a daily limit. See the <a href="privacy.html">privacy page</a>.</p>
+<p><label><input type="checkbox" id="ask-cloud-consent"> I agree that my question is sent to Amazon Bedrock (EU) for this answer.</label></p>
+<p><button id="ask-cloud-send" class="btn btn-accent" type="button" disabled>Ask the EU cloud model</button></p>
+<p id="ask-cloud-status" role="status" class="ask-meta"></p>
+</div>
+{% endif %}
 </section>
 
 <section class="card" aria-labelledby="ask-how"><h2 id="ask-how">How it answers</h2>
@@ -32,4 +41,5 @@
 </section>
 <script src="{{ root }}static/chat.js" defer></script>
 <script src="{{ root }}static/chat-llm.js" defer></script>
+{% if ask_api_url %}<script src="{{ root }}static/chat-cloud.js" defer></script>{% endif %}
 {% endblock %}

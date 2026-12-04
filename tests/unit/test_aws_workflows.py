@@ -74,3 +74,20 @@ def test_site_mirror_keeps_no_logs_and_old_versions_expire():
     tf = (WF.parents[1] / "infra" / "aws" / "main.tf").read_text(encoding="utf-8")
     assert "logging_config" not in tf.replace("`logging_config`", "")
     assert "noncurrent_version_expiration" in tf and 'price_class         = "PriceClass_100"' in tf
+
+
+def test_mirror_is_keyless_follows_the_site_workflows_and_skips_without_variables():
+    text, doc = _load("aws-mirror.yml")
+    assert "secrets.AWS" not in text and "AWS_ACCESS_KEY_ID" not in text
+    assert doc["permissions"] == {"id-token": "write", "contents": "read", "actions": "read"}
+    assert doc["_on"]["workflow_run"]["workflows"] == ["morning", "evening", "resolve"]
+    job = doc["jobs"]["mirror"]
+    assert job["environment"] == "aws"
+    assert "vars.AWS_ROLE_DEPLOY" in job["if"] and "vars.AWS_SITE_BUCKET" in job["if"]
+    assert "conclusion == 'success'" in job["if"]
+    assert "publish-s3" in text and "create-invalidation" in text
+
+
+def test_apply_passes_only_eu_model_inputs_to_the_ask_api():
+    text, _ = _load("aws-apply.yml")
+    assert "TF_VAR_ask_model_id" in text and "eu.*" in text

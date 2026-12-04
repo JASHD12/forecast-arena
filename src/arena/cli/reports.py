@@ -68,6 +68,7 @@ def site_build(obj: Ctx, out_dir: Path, check_links: bool) -> None:
         out_dir,
         obj.clock,
         site_url=obj.settings.site_url,
+        ask_api_url=obj.settings.ask_api_url,
         llm_token_cap=obj.settings.llm_max_tokens_per_day,
         evals_dir=Path("evals/results"),
         golden_path=Path("evals/golden/power-2026-10.jsonl"),

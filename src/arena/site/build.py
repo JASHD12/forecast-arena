@@ -171,6 +171,16 @@ def _env() -> Environment:
     return env
 
 
+def _https_origin(url: str | None) -> str | None:
+    """`https://host` of an endpoint URL, or None when it is empty or not HTTPS (fail closed)."""
+    from urllib.parse import urlparse
+
+    if not url:
+        return None
+    u = urlparse(url)
+    return f"https://{u.netloc}" if u.scheme == "https" and u.netloc else None
+
+
 def build_site(
     ledger: Ledger,
     out_dir: Path,
@@ -185,6 +195,7 @@ def build_site(
     marts_dir: Path | None = None,
     official_not_before: date | None = None,
     audit_dir: Path | None = None,
+    ask_api_url: str | None = None,
 ) -> SiteResult:
     """Render every page into `out_dir` (built aside, then moved into place)."""
     rec = load(ledger)
@@ -343,7 +354,13 @@ def build_site(
                 "weekly": weekly_summaries(ledger)[:1],
             },
         ),
-        "privacy.html": ("Privacy", {"owner_privacy": read_content("privacy.md")}),
+        "privacy.html": (
+            "Privacy",
+            {
+                "owner_privacy": read_content("privacy.md"),
+                "ask_api_on": _https_origin(ask_api_url) is not None,
+            },
+        ),
         "imprint.html": (
             "Imprint",
             {"imprint": read_content("imprint.md") or read_content("legal.md")},
@@ -537,7 +554,11 @@ def build_site(
         )
         ml_ctx = {**pages["recruiters.html"][1], "audience": "engineer"}
         pages["recruiters-ml.html"] = ("For recruiters: ML engineering", ml_ctx)
-    pages["ask.html"] = ("Ask the Arena", {})
+    ask_origin = _https_origin(ask_api_url)
+    pages["ask.html"] = (
+        "Ask the Arena",
+        {"ask_api_url": ask_api_url if ask_origin else None, "ask_api_origin": ask_origin},
+    )
     if llm_page is not None:
         pages["llm-engineering.html"] = ("LLM engineering", {"llm": llm_page})
     for name, (title, ctx) in pages.items():

@@ -47,6 +47,27 @@ def site_publish_s3(
     )
 
 
+@site.command("publish-lake")
+@click.option(
+    "--out", required=True, help="Folder, or s3://bucket for lake/<table>/<table>.parquet."
+)
+@click.pass_obj
+def site_publish_lake(obj: Ctx, out: str) -> None:
+    """Write the ledger tables as Parquet for the Athena data lake (T492)."""
+    from arena.analytics.lake import export_lake
+    from arena.analytics.sql import connect
+    from arena.lab.aws_retrain import LocalStore, ObjectStore, S3Store
+    from arena.scoring.core import load
+
+    store: ObjectStore = (
+        S3Store(out.removeprefix("s3://").rstrip("/"))
+        if out.startswith("s3://")
+        else LocalStore(Path(out))
+    )
+    keys = export_lake(connect(load(obj.ledger)), store)
+    click.echo("\n".join(keys))
+
+
 @site.command("build")
 @click.option(
     "--out",

@@ -306,3 +306,7 @@ Read 2026-12-04 (AWS Bedrock model card "Claude Haiku 5.5", launch date October 
 - EventBridge Scheduler API reference: `EcsParameters` accepts a `CapacityProviderStrategy` (0 to 6 items). The reference does not say in words that `FARGATE_SPOT` is allowed; the user-guide page did not load. ASSUMPTION, checked by the first `aws-plan`/apply and by the first run.
 - GitHub arm64 runner `ubuntu-24.04-arm` (used by `retrain-image.yml`): the runners page read does not mention arm64 or its billing for public repositories. ASSUMPTION; if the label is unavailable the owner changes `runs-on` or builds with QEMU.
 
+
+## AWS data lake (T492), read 2026-12-04
+- The Athena SQL files use only constructs that DuckDB and Athena (Trino) both accept (`GROUP BY` on named columns, `JOIN ... USING`, `power`, `least`, `greatest`, `round`); a unit test runs them in DuckDB against the site's own queries. Athena itself is not run here.
+- ASSUMPTION, not read from the docs: the Athena workgroup setting `bytes_scanned_cutoff_per_query = 10485760` (10 MiB) is at or above the service minimum. If the first apply rejects it, raise it to the minimum the error names. Athena and Glue prices were not read; the data is a few kilobytes, so the cost is expected to be pennies and is recorded after the first query.

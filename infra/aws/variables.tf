@@ -134,3 +134,9 @@ variable "retrain_image" {
   type        = string
   default     = ""
 }
+
+variable "enable_lake" {
+  description = "Create the Parquet data lake bucket, the Glue catalog and the Athena workgroup (bytes-scanned limit 10 MiB per query)."
+  type        = bool
+  default     = false
+}

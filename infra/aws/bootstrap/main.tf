@@ -249,6 +249,8 @@ data "aws_iam_policy_document" "deploy" {
       "arn:aws:s3:::${var.name_prefix}-shadow-${local.account}/*",
       "arn:aws:s3:::${var.name_prefix}-models-${local.account}",
       "arn:aws:s3:::${var.name_prefix}-models-${local.account}/*",
+      "arn:aws:s3:::${var.name_prefix}-lake-${local.account}",
+      "arn:aws:s3:::${var.name_prefix}-lake-${local.account}/*",
     ]
   }
 
@@ -277,6 +279,23 @@ data "aws_iam_policy_document" "deploy" {
       "ec2:AuthorizeSecurityGroupEgress", "ec2:RevokeSecurityGroupEgress", "ec2:CreateTags",
     ]
     resources = ["*"]
+  }
+
+  # The data lake (T492): the Glue catalog and the Athena workgroup, by name prefix.
+  statement {
+    sid     = "LakeGlue"
+    actions = ["glue:*"]
+    resources = [
+      "arn:aws:glue:*:${local.account}:catalog",
+      "arn:aws:glue:*:${local.account}:database/${replace(var.name_prefix, "-", "_")}_*",
+      "arn:aws:glue:*:${local.account}:table/${replace(var.name_prefix, "-", "_")}_*/*",
+    ]
+  }
+
+  statement {
+    sid       = "LakeAthena"
+    actions   = ["athena:*"]
+    resources = ["arn:aws:athena:*:${local.account}:workgroup/${var.name_prefix}-*"]
   }
 
   statement {

@@ -24,6 +24,10 @@ on:
         description: "Retrain image URI (printed by retrain-image; only with enable_retrain)"
         type: string
         default: ""
+      enable_lake:
+        description: "Create the Parquet data lake, Glue catalog and Athena workgroup"
+        type: boolean
+        default: false
       enable_shadow:
         description: "Create the shadow morning job (needs the shadow image to be pushed first)"
         type: boolean
@@ -64,6 +68,7 @@ jobs:
       TF_VAR_enable_shadow: ${{ inputs.enable_shadow }}
       TF_VAR_enable_watchdog: ${{ inputs.enable_watchdog }}
       TF_VAR_enable_retrain: ${{ inputs.enable_retrain }}
+      TF_VAR_enable_lake: ${{ inputs.enable_lake }}
       TF_VAR_retrain_image: ${{ inputs.retrain_image }}
       TF_VAR_shadow_image: ${{ inputs.shadow_image }}
       TF_VAR_ask_model_id: ${{ inputs.ask_model_id }}

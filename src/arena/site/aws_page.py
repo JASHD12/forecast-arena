@@ -40,6 +40,7 @@ SWITCHES = {
     "enable_ask_api": "Opt-in answer API (Lambda, HTTP API, counter table, guardrail).",
     "enable_watchdog": "Hourly Lambda that reports the age of the published site (alarm: 30 h).",
     "enable_retrain": "Monthly retrain of the power model on Fargate Spot (registry entry only).",
+    "enable_lake": "Parquet data lake, Glue catalog and Athena (10 MiB scan limit).",
     "enable_shadow": "Shadow runner that replays the classical model from a baked ledger copy.",
     "enable_container_api": "Container API on ECS behind a load balancer.",
 }

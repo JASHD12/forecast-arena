@@ -52,6 +52,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
       - name: Install pinned dependencies and the tracking extras
         run: |
           make setup

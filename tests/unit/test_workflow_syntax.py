@@ -82,3 +82,10 @@ def test_t480_data_cache_is_keyed_per_day_not_per_run() -> None:
         text = (WF / f"{job}.yml").read_text()
         assert "data-cache-${{ github.run_id }}" not in text, job
         assert "key: data-cache-${{ steps.day.outputs.d }}" in text, job
+
+
+def test_t481_pip_is_cached_where_dependencies_are_installed() -> None:
+    for name in ("weekly.yml", "resolve.yml", "aws-mirror.yml", "ci.yml"):
+        assert "cache: pip" in (WF / name).read_text(), name
+    audit = (WF / "ci.yml").read_text().split("  forecast-audit:")[1].split("  ml-inference:")[0]
+    assert "cache: pip" not in audit  # the newcomer contract runs on a bare Python

@@ -22,6 +22,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
       - name: Install pinned dependencies
         run: |
           make setup
@@ -74,6 +76,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
       - name: Install the morning inference runtimes
         run: |
           make setup
@@ -91,6 +95,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
@@ -153,6 +159,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
       - name: Install pinned dependencies and the e2e export
         run: |
           make setup
@@ -176,6 +184,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
       - name: Install Airflow (official constraints) and check the DAGs
         env:
           AIRFLOW_HOME: ${{ runner.temp }}/airflow
@@ -327,6 +337,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
       - name: pip-audit of the lock, tracking, ML, time-series, RAG, LangGraph and MCP requirement files
         run: |
           python -m pip install pip-audit==2.10.1

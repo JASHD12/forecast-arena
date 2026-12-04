@@ -95,7 +95,9 @@ PROOFS: tuple[tuple[str, str, str, tuple[str, ...]], ...] = (
     ),
     (
         "LangGraph",
-        "The agent as a state machine (plan, retrieve, tools, critique) behind the same caps",
+        "The agent as a LangGraph state machine (plan, retrieve, research with tools, critique, "
+        "answer) on the project's own client, so the same budget caps and the fake LLM apply; "
+        "compared with the hand-written loop on the same model and tools",
         "",
         ("src/arena/agent/graph.py",),
     ),
@@ -143,7 +145,8 @@ PROOFS: tuple[tuple[str, str, str, tuple[str, ...]], ...] = (
         "Keyless GitHub OIDC to three scoped AWS roles and a US$10 budget action that denies spend "
         "(bootstrap applied in Stockholm); Terraform for an S3 + CloudFront mirror, an opt-in "
         "serverless Ask API on an EU-only Bedrock profile with consent, and Amazon Ergo as a "
-        "pre-registered lab arm; planned on every pull request; main stack not applied yet",
+        "pre-registered lab arm; planned on every pull request; main stack applied "
+        "(S3 bucket, CloudFront, ECR) on 2026-12-04",
         "",
         ("infra/aws/main.tf", "infra/aws/bootstrap/main.tf", ".github/workflows/aws-plan.yml"),
     ),
@@ -193,9 +196,15 @@ PROOFS: tuple[tuple[str, str, str, tuple[str, ...]], ...] = (
     (
         "LLM evals, tracing, OpenTelemetry",
         "Frozen golden set, prompt A/B, JSON validity and cost; one span per model call, "
-        "exported as OTLP/JSON with the OpenTelemetry GenAI attribute names",
+        "exported as OTLP/JSON with the OpenTelemetry GenAI attribute names, and an opt-in, "
+        "metadata-only export to LangSmith (EU region) that is off until the owner enables it",
         "llm.html",
-        ("src/arena/evals", "src/arena/llm/tracing.py", "src/arena/llm/otlp.py"),
+        (
+            "src/arena/evals",
+            "src/arena/llm/tracing.py",
+            "src/arena/llm/otlp.py",
+            "src/arena/llm/langsmith_export.py",
+        ),
     ),
     (
         "MCP",

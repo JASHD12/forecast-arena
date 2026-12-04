@@ -114,6 +114,19 @@ def test_main_stack_has_no_budget_and_the_deploy_role_cannot_write_budgets():
     assert 'resource "aws_budgets_budget" "hard_cap"' in boot
 
 
+def test_langsmith_export_is_manual_dry_by_default_and_never_prints_the_key():
+    text, doc = _load("langsmith-export.yml")
+    inputs = doc[True]["workflow_dispatch"]["inputs"]
+    assert list(doc[True]) == ["workflow_dispatch"] and inputs["dry_run"]["default"] is True
+    assert doc["permissions"] == {"contents": "read"}
+    step = next(
+        s for s in doc["jobs"]["export"]["steps"] if s.get("name") == "Export the day's spans"
+    )
+    assert step["env"]["LANGSMITH_API_KEY"] == "${{ secrets.ARENA_LANGSMITH_API_KEY }}"
+    assert "echo $LANGSMITH" not in text and "refused: bad day" in step["run"]
+    assert "aws-actions" not in text and "id-token" not in text
+
+
 def test_ergo_eval_batch_smoke_is_opt_in_keyless_and_derives_names_from_the_account():
     text, doc = _load("ergo-eval.yml")
     inputs = doc[True]["workflow_dispatch"]["inputs"]

@@ -7,6 +7,8 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 **Handover (2026-12-04).** Start with `docs/project/handoff/HANDOVER-2026-12-04.md`: state, the approved but unbuilt T092, T435 and T470, the paid Ergo run order, the review backlog T480-T486 and the inference-engine brief T477-T479b.
 
+**LangSmith export (2026-12-04, branch `claude/langsmith-export`).** T476 built offline: `arena.llm.langsmith_export` (hand-written OTLP protobuf, metadata whitelist, EU API URL, https only), `arena lab langsmith-export`, `langsmith-export.yml` (manual, dry run by default). Blocked by H72 (the owner's LangSmith account, secret and approval); not run. LangGraph surfaced in the recruiter rows, README and explainer 05; no LangChain chains added (DECISIONS).
+
 **Remaining AWS work (2026-12-04, branch `claude/aws-remaining-2`).** T466b built offline (`bedrock_batch_run`, `arena lab ergo-batch`, `batch_smoke` in `ergo-eval.yml`); run it after the apply. T470, T444c, T435 are written up as proposals in DECISIONS (need design or owner decisions). Third `aws-apply` (run 47351226631) waits for the owner's approval of the `aws` environment.
 **AWS apply done (2026-12-04, run 47351226631, third attempt):** `site_bucket` forecast-arena-site-555241810988, `distribution_id` E2F96Z8DTQHAYW, `site_url` https://d1xb7bh7baj78z.cloudfront.net, ECR `forecast-arena-api` and `forecast-arena-shadow`. T462 done. Owner: H70 (set `AWS_SITE_BUCKET` and `AWS_CLOUDFRONT_ID`). Next: the `batch_smoke` and 3-question Ergo smoke (T465).
 

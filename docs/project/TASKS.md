@@ -1094,6 +1094,7 @@ Part 3 is mostly subtraction and storytelling; no new technology is added. Every
 - [ ] T435 · Horizon addendum (owner approved 2026-12-04 for crypto and currencies; design in `docs/project/handoff/HANDOVER-2026-12-04.md`): estimates up to 7 days ahead behind a pre-registered gate per topic and lead (`lab/prereg/horizon-r1.md`). Done when: prereg committed before the replay, result and card published, the site answers a lead only where its gate is met
 
 - [x] T475 · AWS cost estimate and EU/German compliance review of the AWS parts (owner request 2026-12-04): `docs/AWS_COSTS.md`, new rows in `docs/COMPLIANCE.md`, S3 version expiry, CloudFront without access logs (tests). Done when: tests pass and the owner has the monthly estimate.
+- [!] T476 · BLOCKED(needs H72) · Opt-in LangSmith export of the LLM call spans: built 2026-12-04 offline (`arena.llm.langsmith_export`, `arena lab langsmith-export`, `langsmith-export.yml`, tests; EU API URL by default, metadata whitelist, hand-written OTLP protobuf checked against the official decoder). Open: the first real send, after the owner's account, secret and approval; then read LangSmith's answer in the job log and, if it refuses, fix the encoding from its message (OTLP/JSON acceptance is not stated in its docs).
 
 ## Part 8 · Inference engines: vLLM, SGLang, TensorRT-LLM (owner request 2026-12-04; brief `docs/project/handoff/inference-engines.md`)
 

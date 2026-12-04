@@ -24,6 +24,7 @@
   "judge-eval",
   "judge-run",
   "judge-sheet",
+  "langsmith-export",
   "lineage",
   "memory-eval",
   "own-dataset",

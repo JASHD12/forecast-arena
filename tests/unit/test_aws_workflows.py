@@ -89,5 +89,5 @@ def test_mirror_is_keyless_follows_the_site_workflows_and_skips_without_variable
 
 
 def test_apply_passes_only_eu_model_inputs_to_the_ask_api():
-    text, doc = _load("aws-apply.yml")
+    text, _ = _load("aws-apply.yml")
     assert "TF_VAR_ask_model_id" in text and "eu.*" in text

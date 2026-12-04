@@ -38,6 +38,9 @@ class Settings(BaseModel):
     site_url: str = DEFAULT_SITE_URL
     #: T143: public URL of the Streamlit dashboard; the site links to it only when set (H19).
     dashboard_url: str | None = None
+    #: T469: HTTPS endpoint of the opt-in Ask API (POST /ask). The site shows the opt-in box only
+    #: when this is set, which the owner does only after H68 and H69 (EU model, privacy notice).
+    ask_api_url: str | None = None
     ledger_dir: Path = Path("_ledger")
     ledger_remote: str | None = Field(None, description="Git remote of the ledger branch")
     cache_dir: Path = Path("data_cache")

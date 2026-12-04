@@ -38,7 +38,6 @@ jobs:
       - name: Plan (no apply)
         working-directory: infra/aws
         env:
-          TF_VAR_budget_email: ${{ vars.AWS_BUDGET_EMAIL }}
         run: |
           set -o pipefail
           terraform init -input=false -backend-config="bucket=${{ vars.AWS_STATE_BUCKET }}"

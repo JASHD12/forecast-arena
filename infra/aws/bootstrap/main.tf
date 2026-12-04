@@ -293,14 +293,6 @@ data "aws_iam_policy_document" "deploy" {
     actions   = ["budgets:ViewBudget", "ce:GetCostAndUsage"]
     resources = ["*"]
   }
-
-  # The 80 percent email alert of the main stack. Only this budget: the deploy role can never touch
-  # the hard-cap budget and its deny-all action.
-  statement {
-    sid       = "MonthlyBudget"
-    actions   = ["budgets:ModifyBudget", "budgets:ViewBudget"]
-    resources = ["arn:aws:budgets::${local.account}:budget/${var.name_prefix}-monthly"]
-  }
 }
 
 resource "aws_iam_role_policy" "deploy" {

@@ -64,6 +64,7 @@ def measure(
     *,
     make_forecaster: Callable[[LLMClient], Any],
     perf: Callable[[], float] = _time.perf_counter,
+    probabilities: dict[str, float] | None = None,
 ) -> dict[str, float | int | None]:
     """Run every item through `llm_context` over `client` with `concurrency` requests in flight."""
     counting = CountingClient(client)
@@ -79,6 +80,10 @@ def measure(
         results = list(pool.map(one, items))
     wall = max(perf() - t0, 1e-9)
     lat = [lat for lat, _ in results]
+    if probabilities is not None:  # question id -> answered probability (repeat agreement, T487)
+        for it, (_, r) in zip(items, results, strict=True):
+            if isinstance(r, Forecast):
+                probabilities[it.question.question_id] = r.probability
     answered = [
         (it, r) for it, (_, r) in zip(items, results, strict=True) if isinstance(r, Forecast)
     ]

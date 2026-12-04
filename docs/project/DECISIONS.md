@@ -1928,3 +1928,8 @@ Made by: agent (D1 and D2 by the owner)
 - Decision (owner): do not enable the Ask API. `enable_ask_api = false`, `ARENA_ASK_API_URL` unset. Code and Terraform stay in place, tested and dormant.
 - Alternatives: private launch with the URL unset, or full launch with the notice live. Revisit when the owner wants the better answers.
 
+## 2026-12-04 - Site-freshness watchdog Lambda (T490)
+- Context: owner asked for more AWS components with value. The daily pipeline is watched only from inside GitHub Actions.
+- Decision: an hourly Lambda reads the published `latest.json` from the site bucket and reports its age as a CloudWatch metric with an alarm at 30 hours. Off by default, read-only on one object, arm64, boto3 from the runtime (no new dependency, no new service beyond Lambda, Scheduler and CloudWatch already used).
+- Alternatives: SNS email alert (needs a new right in the bootstrap stack and a subscription the owner confirms); a Function-URL status endpoint (public surface, more to protect).
+

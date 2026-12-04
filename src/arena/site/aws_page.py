@@ -38,6 +38,7 @@ SERVICES: tuple[tuple[str, str], ...] = (
 #: The switches a reader wants to see, with one typed explanation each (no figures in them).
 SWITCHES = {
     "enable_ask_api": "Opt-in answer API (Lambda, HTTP API, counter table, guardrail).",
+    "enable_watchdog": "Hourly Lambda that reports the age of the published site (alarm: 30 h).",
     "enable_shadow": "Shadow runner that replays the classical model from a baked ledger copy.",
     "enable_container_api": "Container API on ECS behind a load balancer.",
 }

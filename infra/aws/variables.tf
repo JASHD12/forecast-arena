@@ -104,3 +104,21 @@ variable "shadow_image" {
   type        = string
   default     = ""
 }
+
+variable "enable_watchdog" {
+  description = "Create the hourly site-freshness watchdog Lambda and its alarm (needs the S3 mirror to be filled)."
+  type        = bool
+  default     = false
+}
+
+variable "watchdog_package" {
+  description = "Path of the watchdog Lambda zip (built by scripts/build_watchdog.sh)."
+  type        = string
+  default     = "../../build/watchdog.zip"
+}
+
+variable "watchdog_hash" {
+  description = "Base64 SHA-256 of the watchdog zip (a variable so `terraform validate` needs no file)."
+  type        = string
+  default     = ""
+}

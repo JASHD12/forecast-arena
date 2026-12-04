@@ -30,6 +30,13 @@ on:
       effort:
         description: "Reasoning effort (low, medium, high, xhigh, max)"
         default: "low"
+      batch_smoke:
+        description: "Instead of the evaluation: send fixed public smoke questions as one Bedrock batch job (T466b)"
+        type: boolean
+        default: false
+      batch_records:
+        description: "Records in the batch smoke (the service may need a minimum per job; its message is printed)"
+        default: "3"
 
 permissions:
   id-token: write   # OIDC token for the Bedrock role
@@ -65,7 +72,21 @@ jobs:
         with:
           role-to-assume: ${{ vars.AWS_ROLE_BEDROCK }}
           aws-region: ${{ vars.AWS_BEDROCK_REGION || vars.AWS_REGION || 'eu-north-1' }}
+      - name: Batch smoke (only when asked, T466b)
+        if: ${{ inputs.batch_smoke }}
+        env:
+          RECORDS: ${{ inputs.batch_records }}
+        run: |
+          set -o pipefail
+          case "$RECORDS" in ''|*[!0-9]*) echo "refused: batch_records must be a number" >&2; exit 2;; esac
+          account=$(aws sts get-caller-identity --query Account --output text)
+          .venv/bin/arena lab ergo-batch \
+            --bucket "forecast-arena-batch-${account}" \
+            --role-arn "arn:aws:iam::${account}:role/forecast-arena-bedrock-batch" \
+            --model-id "$ARENA_LLM_MODEL" --n "$RECORDS" | tee batch.log
+          { echo "## Amazon Ergo batch smoke (not the live record)"; echo '```'; cat batch.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Run the evaluation
+        if: ${{ !inputs.batch_smoke }}
         env:
           GOLDEN: ${{ inputs.golden }}
           VARIANTS: ${{ inputs.variants }}
@@ -82,11 +103,13 @@ jobs:
             --limit "$LIMIT" --max-tokens "$MAX_TOKENS" $variants | tee eval.log
           { echo "## Amazon Ergo evaluation (not the live record)"; echo '```'; cat eval.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Print the result (the log is how the agent reads it back)
+        if: ${{ !inputs.batch_smoke }}
         run: |
           echo "::group::result json"
           cat evals/results/*.json
           echo "::endgroup::"
       - uses: actions/upload-artifact@v7
+        if: ${{ !inputs.batch_smoke }}
         with:
           name: ergo-eval-result
           path: evals/results/*.json

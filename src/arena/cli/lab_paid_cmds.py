@@ -11,6 +11,7 @@ import csv
 import gzip
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -658,3 +659,57 @@ def lab_sentiment_labels_run(obj: Ctx, model_dir: Path, max_tokens: int, model: 
         "claude_model": client.model,
     }
     click.echo("SL_RESULT=" + json.dumps(out, sort_keys=True))
+
+
+# ---- Amazon Ergo batch job (T466b) --------------------------------------------------------------
+
+
+@lab.command("ergo-batch")
+@click.option("--bucket", required=True, help="Batch bucket (bootstrap output `batch_bucket`).")
+@click.option("--role-arn", required=True, help="Bedrock batch service role ARN.")
+@click.option("--model-id", required=True)
+@click.option("--prefix", default="smoke")
+@click.option("--n", "n_records", type=click.IntRange(1, 2000), default=3, show_default=True)
+@click.option("--max-tokens", type=click.IntRange(1, 1024), default=100, show_default=True)
+@click.option("--timeout-min", type=click.IntRange(1, 600), default=60, show_default=True)
+@click.option("--out", type=click.Path(path_type=Path), default=Path("ergo-batch-smoke.json"))
+@click.option("--job-name", default="")
+def lab_ergo_batch(
+    bucket: str,
+    role_arn: str,
+    model_id: str,
+    prefix: str,
+    n_records: int,
+    max_tokens: int,
+    timeout_min: int,
+    out: Path,
+    job_name: str,
+) -> None:
+    """Send fixed public smoke questions as one Bedrock batch job and read the answers back.
+
+    Lab only, Actions only, keyless (the Bedrock role). Whether the service accepts Converse-type
+    batch jobs for this model, and how many records a job needs at least, is what this finds out.
+    """
+    _refuse_outside_actions()
+    import time
+
+    import boto3
+
+    from arena.llm import bedrock_batch_run as bb
+
+    region = os.environ.get("ARENA_AWS_REGION") or None
+    bedrock = boto3.client("bedrock", region_name=region)
+    s3 = boto3.client("s3", region_name=region)
+    name = job_name or "smoke-" + time.strftime("%Y%m%d%H%M%S", time.gmtime())
+    try:
+        result = bb.run(
+            bedrock, s3, bucket=bucket, prefix=prefix, job_name=name, model_id=model_id,
+            role_arn=role_arn, records=bb.smoke_records(n_records, max_tokens=max_tokens),
+            timeout_s=timeout_min * 60.0,
+        )  # fmt: skip
+    except bb.BatchError as exc:
+        click.echo(f"BATCH_REFUSED={exc}", err=True)
+        sys.exit(1)
+    summary = bb.summarise(result)
+    out.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    click.echo("ERGO_BATCH_RESULT=" + json.dumps(summary, sort_keys=True))

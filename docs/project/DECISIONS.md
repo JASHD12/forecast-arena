@@ -1811,3 +1811,13 @@ Made by: agent (D1 and D2 by the owner)
 - Context: the deploy role could not create the 80 percent alert budget (`budgets:ModifyBudget`), and fixing it needed the owner to re-apply the bootstrap (H71). The bootstrap already has the hard-cap budget that mails at 50, 80 and 100 percent and attaches the deny-all policy at 100 percent.
 - Decision: the duplicate budget and its two variables are removed from the main stack, and the deploy role gets no budget write rights (the `MonthlyBudget` statement of the earlier decision is withdrawn; it was never applied). Nothing about the cost cap is weakened.
 - Alternatives: grant `ModifyBudget` on the monthly budget and re-apply the bootstrap (H71).
+
+## 2026-12-04 · T466b · Batch smoke before any batched replay
+- Context: the owner asked for all remaining work in one PR. The batch flow can be built offline, but whether Ergo accepts Converse-type batch jobs, and the per-job record minimum, are unknown until a real job runs.
+- Decision: `arena lab ergo-batch` and the opt-in `batch_smoke` input send three fixed public questions as one job and print the service's own message if it refuses. The pre-registered replay stays on the real-time path until the smoke shows the batch path works (no result depends on an untested path). Bucket and role names are derived from the account id (bootstrap naming), so no new repository variable is needed.
+- Alternatives: batching the replay straight away (risks a wasted, capped run).
+
+## 2026-12-04 · T470 / T444c / T435 · Proposals, not built (design needed first)
+- **T470 shadow runner.** Recomputing deterministic forecasters from stored morning inputs means a replay path next to the as-of gateway (I3). Proposal: the shadow job re-runs `arena morning --dry-run` against the frozen morning snapshot files of the day (the same code and data, a different clock injected through `Clock`), writes the probabilities to the shadow bucket, and a parity check compares them with the ledger after the fact; it must never write to the ledger. It needs a Lambda container image (so a push to ECR after the stack exists), cannot be tested before T462, and the owner decides whether the shadow job is wanted at all. Left open.
+- **T444c threshold augmentation.** The `ml` models expose only `probability(question, context)`, not their predictive quantiles, so repricing at the model's own quantiles needs a quantile accessor on each model first (a change to models whose live versions are frozen, I8). `threshold_levels` already exists for when that accessor exists. Left open.
+- **T435 horizon addendum.** Already a proposal for the owner (DECISIONS); it needs a pre-registration per topic and lead and changes the question set (SPEC 2.9), so it waits for the owner's tick.

@@ -112,3 +112,16 @@ def test_main_stack_has_no_budget_and_the_deploy_role_cannot_write_budgets():
     deploy = boot.split('data "aws_iam_policy_document" "deploy"', 1)[1].split("\n}\n", 1)[0]
     assert "budgets:ModifyBudget" not in deploy and "budgets:*" not in deploy
     assert 'resource "aws_budgets_budget" "hard_cap"' in boot
+
+
+def test_ergo_eval_batch_smoke_is_opt_in_keyless_and_derives_names_from_the_account():
+    text, doc = _load("ergo-eval.yml")
+    inputs = doc[True]["workflow_dispatch"]["inputs"]
+    assert inputs["batch_smoke"]["default"] is False
+    steps = {s.get("name", ""): s for s in doc["jobs"]["eval"]["steps"]}
+    smoke = next(s for n, s in steps.items() if n.startswith("Batch smoke"))
+    assert smoke["if"] == "${{ inputs.batch_smoke }}"
+    assert "arena lab ergo-batch" in smoke["run"] and "forecast-arena-bedrock-batch" in smoke["run"]
+    assert "refused: batch_records must be a number" in smoke["run"]
+    assert steps["Run the evaluation"]["if"] == "${{ !inputs.batch_smoke }}"
+    assert "ARENA_LLM_API_KEY" not in text

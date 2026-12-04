@@ -5,6 +5,10 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
+**Remaining AWS work (2026-12-04, branch `claude/aws-remaining-2`).** T466b built offline (`bedrock_batch_run`, `arena lab ergo-batch`, `batch_smoke` in `ergo-eval.yml`); run it after the apply. T470, T444c, T435 are written up as proposals in DECISIONS (need design or owner decisions). Third `aws-apply` (run 47351226631) waits for the owner's approval of the `aws` environment.
+**AWS apply done (2026-12-04, run 47351226631, third attempt):** `site_bucket` forecast-arena-site-555241810988, `distribution_id` E2F96Z8DTQHAYW, `site_url` https://d1xb7bh7baj78z.cloudfront.net, ECR `forecast-arena-api` and `forecast-arena-shadow`. T462 done. Owner: H70 (set `AWS_SITE_BUCKET` and `AWS_CLOUDFRONT_ID`). Next: the `batch_smoke` and 3-question Ergo smoke (T465).
+
+
 **Remaining AWS code (2026-12-04, branch `claude/aws-remaining`, on top of PR #90).** T472 (`aws-mirror.yml`), T469 (opt-in cloud box, hidden until `ARENA_ASK_API_URL` is set), T466a (Bedrock batch input/output) and the page and README updates done; T475 cost and compliance notes are in PR #90. Still open: T470, T466b, T435, T444c, T462 and T465 (wait for the #90 merge and the apply), and the owner items. Merge #90 first.
 
 **AWS plan, PR 1 (2026-12-03, branch `claude/aws-bedrock`, offline, branched from `main`).** T460, T461, T463, T464, T467, T468, T471, T473, T474 done: Bedrock Converse adapter and provider, keyless OIDC Terraform with a deny-all budget action, manual workflows, the opt-in Ask API Lambda with its meter, shadow-parity comparison, pre-registration `ergo-r1`, docs. Not built: T466 (Bedrock batch), T470 (shadow runner), T469 and T472. Waiting on the owner: H65 to H68. Terraform was not run locally (a downloaded binary was blocked); CI validates it.

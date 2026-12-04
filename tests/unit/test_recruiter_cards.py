@@ -98,7 +98,7 @@ def test_the_site_has_the_case_study_german_cards_and_the_skills_table_on_the_st
     assert "KI- und LLM-Entwicklung" in (site / "de.html").read_text("utf-8")
     assert 'id="skills"' in (site / "stack.html").read_text("utf-8")
     rec = (site / "recruiters.html").read_text("utf-8")
-    assert rec.count('class="card role-card"') == 3 and "case-study.html" in rec
+    assert rec.count('class="card role-card"') == 5 and "case-study.html" in rec
 
 
 def test_the_committed_case_study_pdf_is_one_page() -> None:

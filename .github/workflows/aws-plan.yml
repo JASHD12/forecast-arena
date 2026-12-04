@@ -37,7 +37,6 @@ jobs:
           terraform_version: "1.17.2"
       - name: Plan (no apply)
         working-directory: infra/aws
-        env:
         run: |
           set -o pipefail
           terraform init -input=false -backend-config="bucket=${{ vars.AWS_STATE_BUCKET }}"

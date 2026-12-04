@@ -299,3 +299,5 @@ Read 2026-12-04 (AWS Bedrock model card "Claude Haiku 5.5", launch date October 
 - `eu.anthropic.claude-haiku-5-5` can be called from `eu-north-1` (Stockholm is a listed source Region) and routes to eu-central-1, eu-north-1, eu-south-1, eu-south-2, eu-west-1 and eu-west-3. In-Region invocation (no profile) is **not supported** in eu-north-1.
 - Converse API, client-side tool use and explicit prompt caching (min 512 tokens per checkpoint, 5 minutes or 1 hour) are supported. The page does not say anything about enabling model access or a use-case form; whether this account may use it is not known until a call is made.
 - Not read: the Bedrock price for this model (the code uses the Anthropic list price as an assumption, flagged in `arena.site.llm_obs.PRICES`).
+- 2026-12-04 llama.cpp install: the install guide (`docs/install.md`) lists conda-forge, Homebrew, Nix and Winget; it does not name the Linux release archives, and the release page's asset list could not be read, so `serve-bench.yml` uses `brew install llama.cpp` and the job log records `llama-server --version`. Latest release seen: v1.1.1 (4 Dec).
+

@@ -1,0 +1,62 @@
+name: serve-bench
+
+# T479a: llama.cpp server arm of serving-r2 on a CPU runner (lab/prereg/serving-r2.md).
+# Manual only; no secret, no API key, no cost. Evaluation only: nothing here touches the live record.
+# llama.cpp comes from Homebrew (documented in the llama.cpp install guide); the pre-built release
+# assets could not be confirmed from the docs on 2026-12-04, so none is downloaded by guessed URL.
+# The server version is printed and kept in the job log; the result file records the hardware.
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Questions of the frozen November set (the pre-registered value is 24)"
+        type: string
+        default: "24"
+
+permissions:
+  contents: read
+
+jobs:
+  llamacpp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+      - name: Install pinned dependencies
+        run: make setup
+      - name: Install llama.cpp (llama-server) from Homebrew
+        run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew install llama.cpp
+          echo "/home/linuxbrew/.linuxbrew/bin" >> "$GITHUB_PATH"
+          llama-server --version 2>&1 | head -3
+      - name: Download the pinned GGUF (the vllm-serving-r1 model file)
+        run: |
+          .venv/bin/python -c "from arena.llm.local import model_path; print(model_path('.cache/gguf'))" | tail -1 > gguf_path.txt
+          cat gguf_path.txt
+      - name: Show the CPU
+        run: lscpu | grep -E "Model name|^CPU\(s\)" | cut -c1-200
+      - name: Run the benchmark (llama-server, concurrency 1, 4 and 16)
+        run: |
+          .venv/bin/arena lab serve-bench --backend llamacpp --model "$(cat gguf_path.txt)" \
+            --served-name qwen2.5-1.5b-instruct-q4_k_m --limit "${{ inputs.limit }}" \
+            --concurrency 1,4,16 --repeats 2 --out evals/results/lab-serving-r2-llamacpp.json
+      - name: Print the result
+        if: always()
+        run: |
+          echo "::group::result json"
+          cat evals/results/lab-serving-r2-llamacpp.json || true
+          echo "::endgroup::"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lab-serving-r2-llamacpp
+          path: evals/results/lab-serving-r2-llamacpp.json
+          if-no-files-found: ignore

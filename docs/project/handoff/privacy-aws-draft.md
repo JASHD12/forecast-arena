@@ -62,3 +62,6 @@ Still no cookies, no analytics, no third-party content.
 3. Confirm the Art. 50(2) marking question and the CloudFront price class.
 4. Tick H69 in `docs/project/HUMAN_TODO.md`. Only then do I copy the text into `privacy.md`, add the
    Art. 50(1) line to the Ask box, and run `aws-apply` with `enable_ask_api=true`.
+
+## Decisions recorded
+- 2026-12-04: owner chose to keep Bedrock data retention at `Inherit` (model default). The notice says AWS may keep prompts and answers briefly for abuse detection. No `none` mode is set.

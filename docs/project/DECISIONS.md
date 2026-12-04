@@ -1917,3 +1917,9 @@ Made by: agent (D1 and D2 by the owner)
 - **Context:** the owner asked that the Ask API cost be minimal and whether a cheaper model than Haiku could be used. Amazon Nova Micro, Nova Lite and Nova 2 Lite have `eu.` profiles callable from eu-north-1 (model cards read 2026-12-04) but no price could be read, the owner could not find one in the console, and Ergo (also an Amazon model) was refused for the account.
 - **Decision:** keep `eu.anthropic.claude-haiku-5-5`. Limits: 20 model calls per UTC day (was 30) and a US$1 monthly meter (was US$3); 300 output tokens and the existing throttling stay. Meter prices when enabling: US$0.12 input and US$0.60 output per 1M tokens, which is the Anthropic list price (0.10 and 0.50) plus 20 percent as a safety margin for a possible geo-profile surcharge; a meter that over-counts stops earlier, never later. The real Bedrock price was not read (SOURCES), the AWS bill is the check. The Bedrock Guardrail price is still unread and may exceed the model cost at this volume; read it before enabling.
 - **Alternatives:** Nova Micro (price and account access unknown, saving about cents a month); no Ask API at all (H68 yes, the owner accepts the opt-in).
+
+## 2026-12-04 - Bedrock data retention stays at Inherit
+- Context: the Bedrock console shows Data retention = Inherit (model default); invocation logging is Disabled. The default may keep data briefly for abuse detection; zero retention (`none`) is API/CLI only and blocks models that require retention.
+- Decision (owner): keep Inherit; the privacy notice says AWS may retain data briefly for abuse detection (draft in `docs/project/handoff/privacy-aws-draft.md`).
+- Alternatives: set `none` by CLI after a Haiku 5.5 smoke run. Revisit if the owner or a lawyer wants it.
+

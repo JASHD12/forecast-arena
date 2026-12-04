@@ -17,3 +17,9 @@ output "ecr_repository_url" {
   description = "Where to push the API image."
   value       = aws_ecr_repository.api.repository_url
 }
+
+output "distribution_id" {
+  description = "CloudFront distribution id (the repository variable AWS_CLOUDFRONT_ID, for cache invalidation)."
+  value       = aws_cloudfront_distribution.site.id
+}
+

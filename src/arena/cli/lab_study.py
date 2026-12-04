@@ -281,3 +281,264 @@ def lab_stacking(obj: Ctx, out: Path) -> None:
         click.echo(f"{k}: {m}")
     for p in paired:
         click.echo(p)
+
+
+@lab.command("selector")
+@click.option(
+    "--out", type=click.Path(path_type=Path), default=Path("evals/results/lab-selector-r1.json")
+)
+@click.pass_obj
+def lab_selector(obj: Ctx, out: Path) -> None:
+    """Walk-forward evaluation of the forecaster selector on the live record (T430)."""
+    import hashlib
+    from datetime import date as _date
+
+    from arena.lab import selector_study as ss
+    from arena.lab.results import LabResult
+    from arena.scoring.core import load
+    from arena.site.shaping import official_start
+
+    rec = load(obj.ledger)
+    start_s = official_start(obj.ledger)
+    start = _date.fromisoformat(start_s) if start_s else None
+    res = ss.evaluate(rec, obj.ledger, start)
+    metrics: dict[str, dict[str, float | int | str | None]] = {}
+    for key, arms in res["tables"].items():
+        for arm, m in arms.items():
+            metrics[f"{key}/{arm}"] = dict(m)
+    verdict_notes = []
+    for hid, v in res["verdicts"].items():
+        word = "not enough data" if v["met"] is None else ("met" if v["met"] else "not met")
+        verdict_notes.append(f"{hid}: {word}.")
+    v = res["verdicts"]
+    rule = (
+        "Decision rule applied: locked questions lead with "
+        + ("the selector" if v["H-SEL1"]["met"] and v["H-SEL4"]["met"] else "ml")
+        + "; threshold estimates use "
+        + ("the P2 selector" if v["H-SEL3"]["met"] else "ml")
+        + "."
+    )
+    paired = [
+        {**p, "a": f"{p['a']} [{p['pool']} {p['scope']}]", "b": p["b"]} for p in res["paired"]
+    ]
+    result = LabResult(
+        experiment="selector-r1",
+        title="Trained forecaster selector for Ask any question",
+        created_at=obj.clock.now().strftime("%Y-%m-%dT%H:%M:%SZ"),
+        why=(
+            "Choosing the model by its measured record per kind of question is the core of "
+            "model routing in production systems."
+        ),
+        prereg_sha256=hashlib.sha256(Path("lab/prereg/selector-r1.md").read_bytes()).hexdigest(),
+        metrics=metrics,
+        paired=paired,
+        notes=[
+            " ".join(verdict_notes),
+            rule,
+            f"Walk-forward replay on the live record; {res['n_questions']['p1']} questions in P1 "
+            f"and {res['n_questions']['p2']} in P2; official start {start_s or 'not set'}. "
+            "Rules and hypotheses: lab/prereg/selector-r1.md.",
+        ],
+        limits=[
+            "Few days per cell: the selector may fall back to ml almost everywhere.",
+            "Only forecasters that answered a question can be selected for it.",
+            "P2 has a reference model for the power topic only.",
+        ],
+        card="docs/lab/selector-r1.md",
+    )
+    out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    for hid, v in res["verdicts"].items():
+        click.echo(f"{hid}: {v}")
+    for k, arms in res["tables"].items():
+        click.echo(f"{k}: {arms}")
+
+
+@lab.command("estimates")
+@click.option(
+    "--out", type=click.Path(path_type=Path), default=Path("evals/results/lab-estimates-r1.json")
+)
+@click.pass_obj
+def lab_estimates(obj: Ctx, out: Path) -> None:
+    """Calibration replay of the on-demand estimates on the live record (T433)."""
+    import hashlib
+
+    from arena.lab import estimates_eval as ee
+    from arena.lab.results import LabResult
+    from arena.scoring.core import load
+
+    rows = ee.cases(load(obj.ledger), obj.ledger)
+    summary = ee.summarise(rows)
+    if not summary:
+        raise click.ClickException("no resolved question has a model distribution yet")
+    metrics: dict[str, dict[str, float | int | str | None]] = {
+        dom: {"n": s["n"], "brier": s["brier"], "ece": s["ece"], "h_est1": s["h_est1"]}
+        for dom, s in summary.items()
+    }
+    notes = [
+        f"{dom}: H-EST1 {s['h_est1']} (ECE {s['ece']}, {s['n']} cases)."
+        for dom, s in summary.items()
+    ]
+    offered = sorted(d for d, s in summary.items() if s["h_est1"] != "not met")
+    notes.append(
+        "Decision rule applied (prereg): estimates are offered only where H-EST1 is met or not "
+        "yet measurable; topics with a measured estimate: "
+        + (", ".join(offered) if offered else "none")
+        + ". Topics without a record here (power until its forecasts carry meta['dist']) stay "
+        "'not yet measured'."
+    )
+    notes.append(
+        "Five thresholds per question at the model's own quantiles 0.1, 0.3, 0.5, 0.7, 0.9; the "
+        "distribution is the published meta['dist'] or, for crypto, currencies and weather, "
+        "recomputed from the stored morning context. Power is measured once its forecasts carry "
+        "meta['dist'] (from 2026-12-04)."
+    )
+    for dom, s in summary.items():
+        notes.append(
+            f"Reliability {dom}: "
+            + "; ".join(
+                f"{b['low']}-{b['high']}: {b['forecast']} vs {b['observed']} (n={b['n']})"
+                for b in s["reliability"]
+            )
+        )
+    result = LabResult(
+        experiment="estimates-r1",
+        title="Calibration of on-demand estimates (any threshold)",
+        created_at=obj.clock.now().strftime("%Y-%m-%dT%H:%M:%SZ"),
+        why="Checking that a probability computed from a distribution is calibrated is the "
+        "standard test of any probabilistic forecast.",
+        prereg_sha256=hashlib.sha256(Path("lab/prereg/selector-r1.md").read_bytes()).hexdigest(),
+        metrics=metrics,
+        notes=notes,
+        limits=[
+            "Thresholds are drawn at the model's own quantiles: this measures calibration of the "
+            "distribution, not skill beyond the model.",
+            "Crypto and currencies are centred at zero drift; weather uses fixed error sds.",
+            "Attention has no distribution and is not estimated.",
+        ],
+        card="docs/lab/estimates-r1.md",
+    )
+    out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    for dom, s in summary.items():
+        click.echo(f"{dom}: n={s['n']} brier={s['brier']} ece={s['ece']} H-EST1={s['h_est1']}")
+
+
+@lab.command("router")
+@click.option(
+    "--out", type=click.Path(path_type=Path), default=Path("evals/results/lab-router-r1.json")
+)
+@click.option(
+    "--model-out", type=click.Path(path_type=Path), default=Path("lab/artefacts/ask-router-r1.json")
+)
+def lab_router(out: Path, model_out: Path) -> None:
+    """Fit the intent classifier on the training families, score the test split once (T456)."""
+    import hashlib
+    import json
+    import statistics
+    import subprocess
+    import sys
+    import tempfile
+    from datetime import UTC, datetime
+
+    from arena.lab import router as rt
+    from arena.lab.results import LabResult
+
+    root = Path.cwd()
+    golden_path = root / "evals/golden/ask-router-v1.jsonl"
+    golden = rt.load_golden(golden_path)
+    with tempfile.TemporaryDirectory() as tmp:
+        site = Path(tmp) / "site"
+        subprocess.run(
+            [sys.executable, str(root / "scripts/build_e2e_site.py"), str(site)],
+            check=True,
+            capture_output=True,
+        )
+        pack_path = site / "chat" / "pack.json"
+        pack = json.loads(pack_path.read_text(encoding="utf-8"))
+        extra = rt.chat_v1_rows(root / "evals/golden/chat-v1.jsonl") + rt.lookup_rows(
+            [q["title"] for q in pack["questions"]]
+        )
+        train = [(r["q"], r["intent"]) for r in golden if r["split"] == "train"] + extra
+        val = [(r["q"], r["intent"]) for r in golden if r["split"] == "validation"]
+        best_c, best_acc = rt.C_GRID[0], -1.0
+        for c in rt.C_GRID:
+            vec, clf = rt.fit([t for t, _ in train], [y for _, y in train], c)
+            acc = rt.classify_metrics(
+                [y for _, y in val], rt.predict(vec, clf, [t for t, _ in val])
+            )["accuracy"]
+            if acc > best_acc:
+                best_c, best_acc = c, acc
+        vec, clf = rt.fit([t for t, _ in train], [y for _, y in train], best_c)
+        model = rt.export(vec, clf, best_c)
+        model_out.parent.mkdir(parents=True, exist_ok=True)
+        model_out.write_text(json.dumps(model, sort_keys=True, separators=(",", ":")) + "\n")
+        size_kb = len(model_out.read_bytes()) / 1024
+        pack["router"] = {"model": model, "use": "classifier", "verdicts": {}}
+        pack_path.write_text(json.dumps(pack, ensure_ascii=False), encoding="utf-8")
+        run = subprocess.run(
+            [
+                "node", str(root / "tools/chat-eval/router.js"),
+                str(root / "src/arena/site/static/chat.js"), str(pack_path),
+                str(golden_path), "test",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )  # fmt: skip
+    rows = json.loads(run.stdout)
+    truth = [r["truth"] for r in rows]
+    arms = {"rules": "rules", "rules+classifier": "hybrid", "classifier alone": "classifier"}
+    metrics: dict[str, dict[str, float | int | str | None]] = {}
+    for label, key in arms.items():
+        metrics[label] = dict(rt.classify_metrics(truth, [r[key] for r in rows]))
+    fams = [r["family"] for r in rows]
+    pa = rt.paired_accuracy(fams, truth, [r["rules"] for r in rows], [r["hybrid"] for r in rows])
+    ms = statistics.median(r["ms"] for r in rows)
+    h1 = pa["diff"] >= 0.03 and pa["lo"] > 0
+    h2 = all(m["missed_refusals"] == 0 for m in metrics.values())
+    h3 = size_kb <= 150 and ms < 20
+    sel = json.loads(Path("evals/results/lab-selector-r1.json").read_text(encoding="utf-8"))
+    h4 = "H-SEL3: met" in " ".join(sel.get("notes", []))
+    use = "classifier" if (h1 and h2 and h3) else "rules"
+    metrics["decision"] = {"use": use}
+    notes = [
+        "Intent accuracy, macro-F1, missed refusals, wrong-estimate rate on the test split: "
+        + "; ".join(
+            f"{k}: {m['accuracy']}, {m['macro_f1']}, {m['missed_refusals']}, "
+            f"{m['wrong_estimate_rate']}"
+            for k, m in metrics.items()
+            if "accuracy" in m
+        )
+        + ".",
+        f"H-RT1 {'met' if h1 else 'not met'} (accuracy difference {pa['diff']:+.4f}, 95% interval "
+        f"[{pa['lo']:+.4f}, {pa['hi']:+.4f}]). H-RT2 {'met' if h2 else 'not met'}. "
+        f"H-RT3 {'met' if h3 else 'not met'} (model {size_kb:.0f} KB, median {ms:.2f} ms). "
+        f"H-RT4 {'met' if h4 else 'not met'} (same data as H-SEL3).",
+        f"Decision rule applied: the page routes with {use}.",
+        f"Classifier fitted on {len(train)} training texts, C={best_c} chosen on {len(val)} "
+        f"validation questions; test split of {len(rows)} questions scored once on the offline "
+        "fixture pack.",
+    ]
+    result = LabResult(
+        experiment="router-r1",
+        title="Router for Ask any question: rules against a trained intent classifier",
+        created_at=datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        why=(
+            "Routing each request to the right path or model, with a hard guard in front, is the "
+            "common pattern of production LLM applications."
+        ),
+        prereg_sha256=hashlib.sha256(Path("lab/prereg/router-r1.md").read_bytes()).hexdigest(),
+        dataset_sha256={"ask-router-v1": hashlib.sha256(golden_path.read_bytes()).hexdigest()},
+        metrics=metrics,
+        notes=notes,
+        limits=[
+            "Synthetic template questions: real visitors may phrase things differently.",
+            "Scored on the offline fixture pack (one topic), not the live pack.",
+            "Measures the intent, not the quality of the final answer.",
+        ],
+        card="docs/lab/router-r1.md",
+    )
+    out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    for k, v in metrics.items():
+        click.echo(f"{k}: {v}")
+    for n in notes:
+        click.echo(n)

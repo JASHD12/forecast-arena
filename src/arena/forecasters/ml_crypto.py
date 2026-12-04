@@ -61,6 +61,27 @@ class CryptoModel:
         assert q.threshold is not None
         return float(2 * student_t.sf(q.threshold / scale, DOF))
 
+    def dist(self, q: Question, ctx: dict[str, Any]) -> dict[str, Any] | None:
+        """The return distribution behind `probability` (published in the forecast meta, T431).
+
+        Next-day log return ~ Student t(DOF) with this scale, centred at 0 (no drift); `spot` is the
+        latest 00:00 UTC price. Describes the model only: the probability is unchanged."""
+        rows = [
+            (date.fromisoformat(r["day"]), float(r["price"]))
+            for r in ctx.get("daily_usd_00utc", [])
+        ]
+        sigma = math.sqrt(ewma_variance(rows))
+        if sigma <= 0:
+            return None
+        return {
+            "kind": "student_t_return",
+            "spot": round(rows[-1][1], 6),
+            "scale": float(f"{sigma * math.sqrt((DOF - 2) / DOF):.12g}"),
+            "dof": DOF,
+            "horizon_days": 1,
+            "unit": "USD",
+        }
+
     def model_hash(self) -> str:
         """No artefact; the version identifies the rule."""
         return VERSION

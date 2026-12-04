@@ -1,0 +1,188 @@
+{
+ "kind": "evaluation",
+ "experiment": "selector-r1",
+ "title": "Trained forecaster selector for Ask any question",
+ "created_at": "2026-12-03T19:32:17Z",
+ "why": "Choosing the model by its measured record per kind of question is the core of model routing in production systems.",
+ "prereg_sha256": "5ce24af10c4af3f5c07f732bc9f943413acfa0f1918d284315c914febe584dd4",
+ "dataset_sha256": {},
+ "artefacts": {},
+ "metrics": {
+  "p1/official/select": {
+   "n": 371,
+   "brier": 0.1582,
+   "ece": 0.0362
+  },
+  "p1/official/blend": {
+   "n": 371,
+   "brier": 0.1668,
+   "ece": 0.08
+  },
+  "p1/official/ml": {
+   "n": 371,
+   "brier": 0.1675,
+   "ece": 0.0658
+  },
+  "p1/official/equal_mean": {
+   "n": 371,
+   "brier": 0.1881,
+   "ece": 0.1029
+  },
+  "p1/official/base_rate": {
+   "n": 371,
+   "brier": 0.2279,
+   "ece": 0.0312
+  },
+  "p1/rehearsal/select": {
+   "n": 210,
+   "brier": 0.1335,
+   "ece": 0.0814
+  },
+  "p1/rehearsal/blend": {
+   "n": 210,
+   "brier": 0.1483,
+   "ece": 0.1469
+  },
+  "p1/rehearsal/ml": {
+   "n": 210,
+   "brier": 0.1019,
+   "ece": 0.0788
+  },
+  "p1/rehearsal/equal_mean": {
+   "n": 210,
+   "brier": 0.1732,
+   "ece": 0.1935
+  },
+  "p1/rehearsal/base_rate": {
+   "n": 210,
+   "brier": 0.2653,
+   "ece": 0.1367
+  },
+  "p2/official/select": {
+   "n": 371,
+   "brier": 0.1646,
+   "ece": 0.0506
+  },
+  "p2/official/blend": {
+   "n": 371,
+   "brier": 0.1657,
+   "ece": 0.0598
+  },
+  "p2/official/ml": {
+   "n": 371,
+   "brier": 0.1675,
+   "ece": 0.0658
+  },
+  "p2/official/equal_mean": {
+   "n": 371,
+   "brier": 0.1658,
+   "ece": 0.0598
+  },
+  "p2/official/base_rate": {
+   "n": 0
+  },
+  "p2/rehearsal/select": {
+   "n": 210,
+   "brier": 0.1058,
+   "ece": 0.0823
+  },
+  "p2/rehearsal/blend": {
+   "n": 210,
+   "brier": 0.1028,
+   "ece": 0.0727
+  },
+  "p2/rehearsal/ml": {
+   "n": 210,
+   "brier": 0.1019,
+   "ece": 0.0788
+  },
+  "p2/rehearsal/equal_mean": {
+   "n": 210,
+   "brier": 0.1027,
+   "ece": 0.0727
+  },
+  "p2/rehearsal/base_rate": {
+   "n": 0
+  }
+ },
+ "paired": [
+  {
+   "pool": "p1",
+   "scope": "official",
+   "a": "select [p1 official]",
+   "b": "ml",
+   "diff": -0.00935,
+   "lo": -0.01922,
+   "hi": 0.00175,
+   "n": 371,
+   "days": 10
+  },
+  {
+   "pool": "p1",
+   "scope": "official",
+   "a": "blend [p1 official]",
+   "b": "equal_mean",
+   "diff": -0.02128,
+   "lo": -0.02515,
+   "hi": -0.01695,
+   "n": 371,
+   "days": 10
+  },
+  {
+   "pool": "p1",
+   "scope": "rehearsal",
+   "a": "select [p1 rehearsal]",
+   "b": "ml",
+   "diff": 0.03154,
+   "lo": -0.008,
+   "hi": 0.099,
+   "n": 210,
+   "days": 7
+  },
+  {
+   "pool": "p1",
+   "scope": "rehearsal",
+   "a": "blend [p1 rehearsal]",
+   "b": "equal_mean",
+   "diff": -0.02496,
+   "lo": -0.03751,
+   "hi": -0.01293,
+   "n": 210,
+   "days": 7
+  },
+  {
+   "pool": "p2",
+   "scope": "official",
+   "a": "select [p2 official]",
+   "b": "ml",
+   "diff": -0.00293,
+   "lo": -0.00588,
+   "hi": 0.00046,
+   "n": 371,
+   "days": 10
+  },
+  {
+   "pool": "p2",
+   "scope": "rehearsal",
+   "a": "select [p2 rehearsal]",
+   "b": "ml",
+   "diff": 0.00392,
+   "lo": -0.003,
+   "hi": 0.01182,
+   "n": 210,
+   "days": 7
+  }
+ ],
+ "cost_usd": 0.0,
+ "notes": [
+  "H-SEL1: not met. H-SEL2: met. H-SEL3: met. H-SEL4: met.",
+  "Decision rule applied: locked questions lead with ml; threshold estimates use the P2 selector.",
+  "Walk-forward replay on the live record; 581 questions in P1 and 581 in P2; official start 2026-11-23. Rules and hypotheses: lab/prereg/selector-r1.md."
+ ],
+ "limits": [
+  "Few days per cell: the selector may fall back to ml almost everywhere.",
+  "Only forecasters that answered a question can be selected for it.",
+  "P2 has a reference model for the power topic only."
+ ],
+ "card": "docs/lab/selector-r1.md"
+}

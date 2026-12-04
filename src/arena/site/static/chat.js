@@ -183,6 +183,29 @@
         const ids = Object.keys(q.f);
         if (!ids.length)
             return { lead: null, why: 'No forecaster published a locked forecast for this question.' };
+        const sel = pack.selector;
+        if (sel) {
+            // v2: the pre-registered selector decides (lab/prereg/selector-r1.md); ML leads unless it beat always-ML
+            const cell = sel.cells[q.domain + '/' + q.template];
+            if (sel.lead === 'selector' && cell) {
+                const hit = cell.ranking.filter((r) => q.f[r.forecaster] !== undefined)[0];
+                if (hit) {
+                    return {
+                        lead: hit.forecaster,
+                        why: 'The trained selector picks ' + (pack.forecasters[hit.forecaster] || hit.forecaster) + ' for this kind of question (shrunk Brier ' +
+                            hit.shrunk_brier.toFixed(4) + ' over ' + hit.n + ' forecasts' +
+                            (cell.base_rate_brier !== null ? '; base rate ' + cell.base_rate_brier.toFixed(4) : '') + ').',
+                    };
+                }
+            }
+            else if (q.f['ml'] !== undefined) {
+                return {
+                    lead: 'ml',
+                    why: 'The ML model leads: the trained selector did not beat always using it in the pre-registered test (H-SEL1: ' +
+                        (sel.verdicts['H-SEL1'] || 'not run') + ').',
+                };
+            }
+        }
         const ml = q.f['ml'];
         if (ml && Math.abs(ml[0] - 0.5) >= DECISIVE) {
             return { lead: 'ml', why: 'Easy case: the ML forecast is decisive (' + pct(ml[0]) + ', at least 15 points from 50%), so it leads.' };
@@ -203,6 +226,293 @@
         }
         const base = q.f['base_rate'] !== undefined ? 'base_rate' : ids[0];
         return { lead: base, why: 'Hard case with too little track record on this topic: the base rate leads.' };
+    }
+    // ---- Estimates for any threshold (Part A, D1): the same formulas as arena.lab.estimates ----
+    function lnGamma(x) {
+        const c = [57.1562356658629235, -59.5979603554754912, 14.1360979747417471, -0.491913816097620199,
+            0.339946499848118887e-4, 0.465236289270485756e-4, -0.983744753048795646e-4,
+            0.158088703224912494e-3, -0.210264441724104883e-3, 0.217439618115212643e-3,
+            -0.164318106536763890e-3, 0.844182239838527433e-4, -0.261908384015814087e-4,
+            0.368991826595316234e-5];
+        let y = x;
+        let tmp = x + 5.24218750000000000;
+        tmp = (x + 0.5) * Math.log(tmp) - tmp;
+        let ser = 0.999999999999997092;
+        for (let j = 0; j < 14; j++)
+            ser += c[j] / ++y;
+        return tmp + Math.log(2.5066282746310005 * ser / x);
+    }
+    // Regularised incomplete beta by Lentz's continued fraction (Numerical Recipes, betacf)
+    function betacf(a, b, x) {
+        const tiny = 1e-300;
+        const qab = a + b;
+        const qap = a + 1;
+        const qam = a - 1;
+        let c = 1;
+        let d = 1 - qab * x / qap;
+        if (Math.abs(d) < tiny)
+            d = tiny;
+        d = 1 / d;
+        let h = d;
+        for (let m = 1; m <= 400; m++) {
+            const m2 = 2 * m;
+            let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+            d = 1 + aa * d;
+            if (Math.abs(d) < tiny)
+                d = tiny;
+            c = 1 + aa / c;
+            if (Math.abs(c) < tiny)
+                c = tiny;
+            d = 1 / d;
+            h *= d * c;
+            aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+            d = 1 + aa * d;
+            if (Math.abs(d) < tiny)
+                d = tiny;
+            c = 1 + aa / c;
+            if (Math.abs(c) < tiny)
+                c = tiny;
+            d = 1 / d;
+            const del = d * c;
+            h *= del;
+            if (Math.abs(del - 1) < 1e-15)
+                break;
+        }
+        return h;
+    }
+    function incBeta(x, a, b) {
+        if (x <= 0)
+            return 0;
+        if (x >= 1)
+            return 1;
+        const bt = Math.exp(lnGamma(a + b) - lnGamma(a) - lnGamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+        return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b;
+    }
+    /** P(T > t) for a Student t with `dof` degrees of freedom. */
+    function studentSf(t, dof) {
+        const tail = 0.5 * incBeta(dof / (dof + t * t), dof / 2, 0.5);
+        return t >= 0 ? tail : 1 - tail;
+    }
+    // Regularised upper incomplete gamma Q(a, x), used for erfc
+    function gammaQ(a, x) {
+        if (x <= 0)
+            return 1;
+        if (x < a + 1) {
+            let ap = a;
+            let sum = 1 / a;
+            let del = sum;
+            for (let n = 0; n < 500; n++) {
+                ap += 1;
+                del *= x / ap;
+                sum += del;
+                if (Math.abs(del) < Math.abs(sum) * 1e-16)
+                    break;
+            }
+            return 1 - sum * Math.exp(-x + a * Math.log(x) - lnGamma(a));
+        }
+        const tiny = 1e-300;
+        let b = x + 1 - a;
+        let c = 1 / tiny;
+        let d = 1 / b;
+        let h = d;
+        for (let i = 1; i < 500; i++) {
+            const an = -i * (i - a);
+            b += 2;
+            d = an * d + b;
+            if (Math.abs(d) < tiny)
+                d = tiny;
+            c = b + an / c;
+            if (Math.abs(c) < tiny)
+                c = tiny;
+            d = 1 / d;
+            const del = d * c;
+            h *= del;
+            if (Math.abs(del - 1) < 1e-16)
+                break;
+        }
+        return Math.exp(-x + a * Math.log(x) - lnGamma(a)) * h;
+    }
+    /** P(Z > z) for a standard normal Z. */
+    function normalSf(z) {
+        const half = 0.5 * gammaQ(0.5, z * z / 2);
+        return z >= 0 ? half : 1 - half;
+    }
+    function logit(p) {
+        const c = Math.min(Math.max(p, 1e-4), 1 - 1e-4);
+        return Math.log(c / (1 - c));
+    }
+    function cdfAt(levels, values, t) {
+        const v = values.slice().sort((a, b) => a - b);
+        if (t < v[0])
+            return levels[0] / 2;
+        if (t >= v[v.length - 1])
+            return 1 - (1 - levels[levels.length - 1]) / 2;
+        let i = 0;
+        while (i < v.length - 2 && t >= v[i + 1])
+            i++;
+        const span = v[i + 1] - v[i];
+        return span > 0 ? levels[i] + (levels[i + 1] - levels[i]) * (t - v[i]) / span : levels[i + 1];
+    }
+    function platt(raw, pl) {
+        if (!pl)
+            return raw;
+        return 1 / (1 + Math.exp(-(pl.coef * logit(raw) + pl.intercept)));
+    }
+    /** P(quantity > x) for a published distribution. */
+    function probAbove(d, x) {
+        if (d.kind === 'normal')
+            return normalSf((x - d.mean) / d.sd);
+        if (d.kind === 'student_t_return') {
+            return studentSf(Math.log(x / d.spot) / d.scale, d.dof);
+        }
+        if (d.kind === 'quantiles')
+            return platt(1 - cdfAt(d.levels, d.values, x), d.platt);
+        throw new Error('unknown distribution ' + d.kind);
+    }
+    /** P(quantity < x). */
+    function probBelow(d, x) {
+        if (d.kind === 'quantiles')
+            return platt(cdfAt(d.levels, d.values, x), d.platt);
+        return 1 - probAbove(d, x);
+    }
+    const GT = /\b(above|over|more than|greater than|higher than|exceed(?:s|ing)?|at least|warmer than|hotter than|at or above|beyond)\b/;
+    const LT = /\b(below|under|less than|lower than|colder than|cooler than|fewer than|at most|beneath)\b/;
+    const COIN_ALIAS = { btc: 'bitcoin', eth: 'ethereum', sol: 'solana', xrp: 'ripple' };
+    function stripDates(q) {
+        return q.replace(/\b\d{4}-\d\d-\d\d\b/g, ' ')
+            .replace(/\b\d{1,2}(?:st|nd|rd|th)?[ .\-]*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/gi, ' ')
+            .replace(/\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[ .\-]*\d{1,2}(?:st|nd|rd|th)?\b/gi, ' ');
+    }
+    /** The threshold a visitor typed: "95,000", "$95k", "1.2m", "6 degrees"; null if none. */
+    function parseThreshold(q) {
+        const flat = stripDates(q).replace(/(\d),(\d{3})/g, '$1$2').replace(/[$€£]/g, ' ');
+        const after = flat.match(new RegExp('(?:' + GT.source.slice(2, -2) + '|' + LT.source.slice(2, -2) + ')\\s*(-?\\d+(?:\\.\\d+)?)\\s*([km])?\\b', 'i'));
+        const any = after || flat.match(/(-?\d+(?:\.\d+)?)\s*([km])?\b/i);
+        if (!any)
+            return null;
+        const raw = after ? after[after.length - 2] : any[1];
+        const suffix = (after ? after[after.length - 1] : any[2]) || '';
+        let v = Number(raw);
+        if (/^k$/i.test(suffix))
+            v *= 1e3;
+        if (/^m$/i.test(suffix))
+            v *= 1e6;
+        return Number.isFinite(v) ? v : null;
+    }
+    function pickVariable(q, domain) {
+        const s = q.toLowerCase();
+        if (domain === 'power') {
+            if (/\b(evening|abend)\b/.test(s))
+                return 'evening';
+            if (/\b(spread)\b/.test(s))
+                return 'spread';
+            if (/\b(max(?:imum)?|peak|highest)\b/.test(s))
+                return 'max';
+            if (/\b(min(?:imum)?|lowest|cheapest)\b/.test(s))
+                return 'min';
+            return 'mean';
+        }
+        if (domain === 'weather') {
+            if (/\b(gusts?|wind|windy)\b/.test(s))
+                return 'gust_max';
+            if (/\b(frost|minimum|lowest|overnight|night)\b/.test(s))
+                return 'tmin';
+            return 'tmax';
+        }
+        if (domain === 'crypto')
+            return 'price';
+        if (domain === 'markets')
+            return 'rate';
+        return null;
+    }
+    function pickEntity(q, domain, pack) {
+        const s = ' ' + q.toLowerCase().replace(/[^a-z0-9/ ]+/g, ' ').replace(/\s+/g, ' ') + ' ';
+        let text = s;
+        Object.keys(COIN_ALIAS).forEach((k) => { text = text.replace(new RegExp('\\b' + k + '\\b', 'g'), COIN_ALIAS[k]); });
+        let best = null;
+        let bestLen = 0;
+        (pack.entities || []).forEach((e) => {
+            if (e.domain !== domain || e.entity.indexOf('_vs_') >= 0)
+                return;
+            e.aliases.forEach((a) => {
+                if (a.length > bestLen && text.indexOf(' ' + a + ' ') >= 0) {
+                    best = e;
+                    bestLen = a.length;
+                }
+            });
+        });
+        if (!best && domain === 'power')
+            return (pack.entities || []).filter((e) => e.domain === 'power')[0] || null;
+        return best;
+    }
+    function percent(p) {
+        if (p > 0.99)
+            return '>99%';
+        if (p < 0.01)
+            return '<1%';
+        return Math.round(p * 100) + '%';
+    }
+    function fmtNum(x) {
+        return Math.abs(x) >= 1000 ? x.toLocaleString('en-US', { maximumFractionDigits: 2 }) : String(Math.round(x * 10000) / 10000);
+    }
+    function declineEstimate(text, why, sources = []) {
+        return { tier: -1, kind: 'decline', text, why, sources, intent: 'estimate' };
+    }
+    /** An estimate for a typed threshold, or a specific refusal; null when this is not that kind of question. */
+    function estimateReply(text, pack) {
+        if (!pack.estimates || !pack.entities)
+            return null;
+        const s = text.toLowerCase();
+        const cmp = GT.test(s) ? 'gt' : LT.test(s) ? 'lt' : null;
+        const threshold = parseThreshold(text);
+        const domain = parseDomain(text);
+        if (!cmp || threshold === null || !domain)
+            return null;
+        const card = 'docs/lab/estimates-r1.md';
+        if (domain === 'attention') {
+            return declineEstimate('Wikipedia attention thresholds are answered only for the questions published each day: ask for one of those. No distribution is published for other thresholds.', 'Refused: no estimate model for attention thresholds.', [card]);
+        }
+        const ent = pickEntity(text, domain, pack);
+        const variable = pickVariable(text, domain);
+        if (!ent || !variable) {
+            return declineEstimate('I can estimate thresholds only for the published ' + (pack.domains[domain] || domain) +
+                ' entities. Name one that this site publishes questions about.', 'Refused: entity not in the published list.', [card]);
+        }
+        const day = parseDate(text, pack.built);
+        const est = pack.estimates.filter((e) => e.domain === domain && e.entity === ent.entity && e.variable === variable)[0];
+        if (!est) {
+            return declineEstimate('This morning\'s model did not publish a distribution for ' + ent.entity + ' (' + variable +
+                ') yet, so there is nothing to compute an estimate from. Estimates start after the first morning run that stores the distribution.', 'Refused: no published distribution for this quantity.', [card]);
+        }
+        if (day !== null && day !== est.target) {
+            return declineEstimate('I only estimate for ' + est.target + ', the day of this morning\'s questions. Further ahead, no model of this project has a measured record.', 'Refused: only the next published day is estimated.', [card]);
+        }
+        const gate = (pack.estimate_gate || {})[domain];
+        if (gate === 'not met') {
+            return declineEstimate('The estimates for ' + (pack.domains[domain] || domain) + ' are not calibrated well enough yet (pre-registered rule H-EST1), so I do not give one. The locked forecasts for this topic are on the site.', 'Refused: the calibration check of the estimate failed for this topic.', [card]);
+        }
+        const d = est.dist;
+        const p = cmp === 'gt' ? probAbove(d, threshold) : probBelow(d, threshold);
+        const word = cmp === 'gt' ? 'above' : 'below';
+        const unit = est.unit ? ' ' + est.unit : '';
+        const sel = pack.selector;
+        const why = 'Estimate (not a locked forecast): computed in your browser from the distribution the ML model published for ' + est.target +
+            '. ' + (sel ? 'Model route: the ML model; the selector test for thresholds (H-SEL3) was ' + (sel.verdicts['H-SEL3'] || 'not run') + '. ' : '') +
+            (gate === 'met' ? 'Calibration check passed for this topic.' : 'Calibration for this topic is not yet measured.');
+        return {
+            tier: 0, kind: 'estimate', intent: 'estimate',
+            text: 'About ' + percent(p) + ' that ' + ent.entity.replace(/_/g, ' ') + ' (' + variable + ') is ' + word + ' ' + fmtNum(threshold) + unit +
+                ' on ' + est.target + '. ' + (pack.estimate_label || ''),
+            why,
+            head: ['Item', 'Value'],
+            rows: [
+                ['Estimate of YES', percent(p)], ['Quantity', ent.entity.replace(/_/g, ' ') + ', ' + variable],
+                ['Threshold', word + ' ' + fmtNum(threshold) + unit], ['Day', est.target],
+                ['Model', 'ML model, distribution of ' + est.batch + ' (' + d.kind + ')'],
+                ['Locks', 'not a forecast of record; the day\'s questions lock ' + est.lock],
+            ],
+            sources: [card, 'forecast meta.dist of ' + est.batch],
+        };
     }
     function matchQuestions(text, pack, today) {
         const qs = pack.questions;
@@ -353,7 +663,7 @@
         };
     }
     // ---- Orchestrator ------------------------------------------------------------------------
-    function answer(text, pack) {
+    function answerRules(text, pack) {
         const q = text.trim();
         const g = guard(q, pack);
         if (g.blocked) {
@@ -383,6 +693,11 @@
         if (m.length && m[0].exact && !(methodish && fc && !parseDate(q, today))) {
             return lookupReply(m, pack, wantResult);
         }
+        if (!(m.length && m[0].exact)) {
+            const er = estimateReply(q, pack);
+            if (er)
+                return er;
+        }
         const forecastish = /\b(forecast|predict|prediction|probability|chance|likely|will|expect|price)\b/.test(s);
         if ((forecastish || wantResult) && !strictMethod && (parseDate(q, today) || parseDomain(q)))
             return nearestReply(m, pack);
@@ -397,6 +712,119 @@
         if (d.tier === 1)
             return d;
         return nearestReply(m, pack);
+    }
+    // ---- Router: which path answers a typed question, and why (Part A, router-r1) -------------
+    function classify(text, m) {
+        const toks = tokens(text);
+        const grams = toks.concat(toks.slice(1).map((t, i) => toks[i] + ' ' + t));
+        const feat = {};
+        grams.forEach((g) => {
+            const i = m.vocab[g];
+            if (i !== undefined)
+                feat[i] = (feat[i] || 0) + 1;
+        });
+        let norm = 0;
+        Object.keys(feat).forEach((k) => { const v = feat[Number(k)] * m.idf[Number(k)]; feat[Number(k)] = v; norm += v * v; });
+        norm = Math.sqrt(norm) || 1;
+        const logits = m.coef.map((row, c) => {
+            let z = m.intercept[c];
+            Object.keys(feat).forEach((k) => { z += row[Number(k)] * feat[Number(k)] / norm; });
+            return z;
+        });
+        const top = Math.max.apply(null, logits);
+        const ex = logits.map((z) => Math.exp(z - top));
+        const sum = ex.reduce((a, b) => a + b, 0);
+        let best = 0;
+        ex.forEach((v, i) => { if (v > ex[best])
+            best = i; });
+        return { intent: m.labels[best], p: ex[best] / sum };
+    }
+    function intentOf(r) {
+        if (r.intent)
+            return r.intent;
+        if (r.kind === 'refusal')
+            return 'refuse';
+        if (r.kind === 'status' || r.kind === 'board')
+            return 'board';
+        if (r.kind === 'lookup')
+            return 'lookup';
+        if (r.kind === 'docs')
+            return 'docs';
+        return r.rows && r.rows.length ? 'lookup' : 'decline';
+    }
+    /** Arm (a): the intent the rule pipeline reaches. */
+    function routeRules(text, pack) {
+        return intentOf(answerRules(text, pack));
+    }
+    /** Arm (b): the classifier, with the guard as a hard override. */
+    function routeHybrid(text, pack) {
+        const g = guard(text.trim(), pack);
+        if (g.blocked)
+            return { intent: 'refuse', by: 'guard override' };
+        const m = pack.router && pack.router.model;
+        if (!m)
+            return { intent: routeRules(text, pack), by: 'rules' };
+        const c = classify(text, m);
+        return { intent: c.intent, by: 'classifier ' + Math.round(c.p * 100) + '%' };
+    }
+    function executeIntent(intent, text, pack) {
+        const q = text.trim();
+        const g = guard(q, pack);
+        if (g.blocked)
+            return { tier: -1, kind: 'refusal', text: g.text, why: 'Refused by the guard (' + g.kind + ').', sources: [] };
+        if (intent === 'refuse') {
+            return { tier: -1, kind: 'refusal', text: 'I do not answer that kind of question. This is a research project, not advice of any kind.', why: 'Refused by the router.', sources: [] };
+        }
+        if (intent === 'estimate') {
+            const e = estimateReply(q, pack);
+            if (e)
+                return e;
+            return { tier: -1, kind: 'decline', intent: 'estimate', text: 'I could not read a threshold, an entity and a day from that. Try: "Will Bitcoin be above 95,000 tomorrow?"', why: 'Declined: the estimate slots were incomplete.', sources: [] };
+        }
+        const today = pack.built;
+        const m = matchQuestions(q, pack, today);
+        if (intent === 'lookup')
+            return m.length && m[0].exact ? lookupReply(m, pack, /\b(result|resolved|outcome)\b/i.test(q)) : nearestReply(m, pack);
+        if (intent === 'board') {
+            if (/\b(official|rehearsal|status|record start)\b/i.test(q))
+                return { tier: 0, kind: 'status', text: pack.status, why: 'Tier 0, lookup: the status line of this site.', sources: ['status.html'] };
+            return boardReply(q, pack) || docsReply(q, pack);
+        }
+        if (intent === 'docs')
+            return docsReply(q, pack);
+        return nearestReply(m, pack);
+    }
+    function modelRoute(pack) {
+        const sel = pack.selector;
+        if (!sel)
+            return 'model route: fixed rule';
+        return 'model route: ' + (sel.lead === 'selector' ? 'trained selector' : 'ML model (selector H-SEL1 ' + (sel.verdicts['H-SEL1'] || 'not run') + ')');
+    }
+    /** The answer with its route: intent, who decided, the slots read and the model route. */
+    function answer(text, pack) {
+        const useClassifier = !!(pack.router && pack.router.use === 'classifier' && pack.router.model);
+        let reply;
+        let by = 'rules';
+        if (useClassifier) {
+            const r = routeHybrid(text, pack);
+            reply = executeIntent(r.intent, text, pack);
+            by = r.by;
+        }
+        else {
+            reply = answerRules(text, pack);
+        }
+        const slots = [];
+        const dom = parseDomain(text);
+        const day = parseDate(text, pack.built);
+        const thr = parseThreshold(text);
+        if (dom)
+            slots.push('topic ' + dom);
+        if (day)
+            slots.push('day ' + day);
+        if (thr !== null)
+            slots.push('threshold ' + fmtNum(thr));
+        reply.route = 'intent ' + intentOf(reply) + ' (' + by + ')' + (slots.length ? '; ' + slots.join(', ') : '') + '; ' + modelRoute(pack);
+        return reply;
     }
     let rephraser = null;
     function factsOf(r) {
@@ -414,7 +842,8 @@
     }
     const api = {
         tokens, terms, BM25, guard, parseDate, parseDomain, choose, answer, matchQuestions,
-        grounded, factsOf,
+        grounded, factsOf, studentSf, normalSf, probAbove, probBelow, parseThreshold, estimateReply,
+        classify, routeRules, routeHybrid, answerRules, intentOf,
     };
     // ---- Page --------------------------------------------------------------------------------
     function el(tag, cls, text) {
@@ -447,9 +876,11 @@
             wrap.appendChild(t);
             box.appendChild(wrap);
         }
-        const tier = reply.tier === 0 ? 'Tier 0 (lookup)' : reply.tier === 1 ? 'Tier 1 (documents)' : 'No answer';
+        const tier = reply.kind === 'estimate' ? 'Estimate (not part of the record)' : reply.tier === 0 ? 'Tier 0 (lookup)' : reply.tier === 1 ? 'Tier 1 (documents)' : 'No answer';
         const meta = el('p', 'ask-meta', tier + '. ' + reply.why + (reply.sources.length ? ' Sources: ' + reply.sources.join(', ') + '.' : ''));
         box.appendChild(meta);
+        if (reply.route)
+            box.appendChild(el('p', 'ask-meta', 'Route: ' + reply.route + '.'));
         log.appendChild(box);
         log.scrollTop = log.scrollHeight;
         return box;

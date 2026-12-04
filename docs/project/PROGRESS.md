@@ -5,6 +5,8 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
+**Handover (2026-12-04).** Start with `docs/project/handoff/HANDOVER-2026-12-04.md`: state, the approved but unbuilt T092, T435 and T470, the paid Ergo run order, the review backlog T480-T486 and the inference-engine brief T477-T479b.
+
 **LangSmith export (2026-12-04, branch `claude/langsmith-export`).** T476 built offline: `arena.llm.langsmith_export` (hand-written OTLP protobuf, metadata whitelist, EU API URL, https only), `arena lab langsmith-export`, `langsmith-export.yml` (manual, dry run by default). Blocked by H72 (the owner's LangSmith account, secret and approval); not run. LangGraph surfaced in the recruiter rows, README and explainer 05; no LangChain chains added (DECISIONS).
 
 **Remaining AWS work (2026-12-04, branch `claude/aws-remaining-2`).** T466b built offline (`bedrock_batch_run`, `arena lab ergo-batch`, `batch_smoke` in `ergo-eval.yml`); run it after the apply. T470, T444c, T435 are written up as proposals in DECISIONS (need design or owner decisions). Third `aws-apply` (run 47351226631) waits for the owner's approval of the `aws` environment.
@@ -75,6 +77,7 @@ move older "Done log" lines to `docs/progress-archive.md`.
   output, not acted on (S11).
 
 ## Done log
+- 2026-12-04: T444c threshold augmentation built (off by default); inference-engine brief for the next agent (`docs/project/handoff/inference-engines.md`, T477-T479b) and a ranked project review (`docs/project/REVIEW-2026-12-04.md`, T480-T486); H73, H74 added. T092, T435, T470 next on the same branch.
 - 2026-12-04: second `aws-apply` (run 47312313477) created the bucket, ECR and OAC, then failed on `budgets:ModifyBudget`; the deploy role gets that right on `forecast-arena-monthly` only (branch `claude/aws-budget-perm`); needs H71 (bootstrap re-apply by the owner), then a third apply. Scheduled committee check: skeptic-r4 live but `out-1024`, 4 skeptic skips (DECISIONS).
 - 2026-12-04: owner chose to skip H71: the duplicate 80 percent budget is removed from the main stack (branch `claude/aws-no-dup-budget`); the bootstrap hard-cap budget (50/80/100 percent mail and deny-all) is the cost cap. Next: merge, third `aws-apply`.
 - 2026-12-04: first `aws-apply` (run 47253261361) planned 12 resources, then failed on `ec2:DescribeVpcs`; the default VPC is now read only when `enable_container_api` is on (branch `claude/aws-apply-vpc-fix`, PR open); re-run `aws-apply` after the merge.

@@ -11,7 +11,7 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -78,6 +78,7 @@ def build_export(
     docs: Sequence[Path] = (),
     features: feat.Features = feat.TRAIN_FEATURES,
     excluded_days: frozenset[date] = frozenset(),
+    augment: Callable[[Sequence[GoldenItem]], Any] | None = None,
 ) -> Export:
     """Split the history by whole days and write the five files' rows.
 
@@ -93,6 +94,10 @@ def build_export(
         if i.question.batch_date < test_start and i.question.question_id not in test_ids
     ]
     have = [i for i in pool if i.question.question_id in p_ml]
+    extra = augment(have) if augment is not None else None
+    if extra is not None:
+        p_ml = {**p_ml, **extra.p_ml}
+        have = have + extra.items
     by_id = {i.question.question_id: i for i in have}
     examples = [
         Example(
@@ -139,6 +144,10 @@ def build_export(
         "history_without_ml": len(pool) - len(have),
         "test_without_ml": len(frozen_test) - len(test_rows),
     }
+    if extra is not None:
+        dropped["history_without_ml"] = len(pool) - len(have) + len(extra.items)
+        dropped["augmented_rows"] = len(extra.items)
+        dropped.update({f"augment_skipped_{k}": v for k, v in extra.skipped.items()})
     windows = {
         "val_start": val_start.isoformat(),
         "test_start": test_start.isoformat(),

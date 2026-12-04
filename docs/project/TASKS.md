@@ -1091,3 +1091,5 @@ Part 3 is mostly subtraction and storytelling; no new technology is added. Every
 - [x] T458 · Done 2026-12-03: `route()` and the dispatch in `chat.ts`, route trace on every answer, hard refusal override. Done when: Node tests (route trace for typed questions, a refusal is never undone by the classifier, a v1 pack falls back).
 - [x] T459 · Done 2026-12-03: docs for the router (SPEC, DECISIONS, explainer 16 router section). Done when: files committed.
 - [ ] T435 · Horizon addendum, not started: estimates up to 7 days ahead behind a pre-registered gate per topic and lead (`lab/prereg/horizon-r1.md`). Proposal for the owner, see DECISIONS.
+
+- [x] T475 · AWS cost estimate and EU/German compliance review of the AWS parts (owner request 2026-12-04): `docs/AWS_COSTS.md`, new rows in `docs/COMPLIANCE.md`, S3 version expiry, CloudFront without access logs (tests). Done when: tests pass and the owner has the monthly estimate.

@@ -51,6 +51,28 @@ resource "aws_s3_bucket_versioning" "site" {
   }
 }
 
+# Cost: every publish would otherwise keep a full old copy of the site for ever.
+resource "aws_s3_bucket_lifecycle_configuration" "site" {
+  bucket = aws_s3_bucket.site.id
+
+  rule {
+    id     = "expire-old-versions"
+    status = "Enabled"
+
+    filter {}
+
+    noncurrent_version_expiration {
+      noncurrent_days = 7
+    }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 1
+    }
+  }
+
+  depends_on = [aws_s3_bucket_versioning.site]
+}
+
 resource "aws_s3_bucket_server_side_encryption_configuration" "site" {
   bucket = aws_s3_bucket.site.id
 
@@ -73,6 +95,8 @@ resource "aws_cloudfront_distribution" "site" {
   default_root_object = "index.html"
   price_class         = "PriceClass_100"
   comment             = "Forecast Arena static site"
+  # Privacy: no `logging_config` on purpose, so CloudFront keeps no access logs with visitor IPs
+  # (tests/unit/test_aws_workflows.py). Edge servers still handle the request as a processor.
 
   origin {
     domain_name              = aws_s3_bucket.site.bucket_regional_domain_name

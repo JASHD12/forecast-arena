@@ -68,3 +68,9 @@ def test_ask_api_is_eu_only_and_cannot_be_enabled_without_an_eu_profile_and_pric
     assert "global." not in ask and "us." not in ask.replace("aws_", "").replace("status", "")
     assert "inference-profile/${var.ask_model_id}" in ask and "arn:aws:bedrock:eu-*" in ask
     assert "precondition" in ask and "MODEL_PRICE_IN_USD_PER_M" in ask
+
+
+def test_site_mirror_keeps_no_logs_and_old_versions_expire():
+    tf = (WF.parents[1] / "infra" / "aws" / "main.tf").read_text(encoding="utf-8")
+    assert "logging_config" not in tf.replace("`logging_config`", "")
+    assert "noncurrent_version_expiration" in tf and 'price_class         = "PriceClass_100"' in tf

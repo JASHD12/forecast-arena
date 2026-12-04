@@ -439,6 +439,7 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
   - The agent may not run them without it (`CLAUDE.md` lists what is pre-approved; AWS is not). Add to `CLAUDE.md` "Standing approvals" a line such as: "8. Starting this repository's `aws-apply.yml` and `ergo-eval.yml` with `gh workflow run`, which assume roles in the owner's AWS account through GitHub OIDC; calling Amazon Bedrock (Amazon Ergo) inside the US$10 monthly cap." Without it the first AWS step is marked `BLOCKED(permission)` and the agent continues with offline work.
 
 - [x] H68 · Decide whether the opt-in Ask API may send a typed question to Amazon Bedrock (T467)
+  *Draft notice text and the rules table are in `docs/project/handoff/privacy-aws-draft.md` (2026-12-04); approve or edit it, confirm the [CHECK] items, then tick H69.*
   *Owner said yes on 2026-12-04, with Claude Haiku 5.5 (EU profile) and tight limits (20 calls a day, US$1 a month; DECISIONS 2026-12-04). H69 is still open: the privacy notice does not yet name AWS or the consent, and the data-protection check is yours.*
   - Today the site promises "nothing you type is sent anywhere" (SPEC 17.x). The Ask API is a separate, opt-in endpoint (an explicit checkbox on `ask.html`, rate-limited, a hard monthly cap, no question text logged) that sends the question to Amazon Bedrock to reword facts the site already publishes. It is built but off (`enable_ask_api = false`). Tick this only if you accept that change; otherwise the API stays unbuilt in the cloud and the page is unchanged.
 

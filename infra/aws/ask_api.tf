@@ -75,8 +75,8 @@ data "aws_iam_policy_document" "ask" {
   count = local.ask
 
   statement {
-    sid       = "Model"
-    actions   = ["bedrock:InvokeModel", "bedrock:Converse"]
+    sid     = "Model"
+    actions = ["bedrock:InvokeModel", "bedrock:Converse"]
     resources = [
       "arn:aws:bedrock:eu-*:${data.aws_caller_identity.current.account_id}:inference-profile/${var.ask_model_id}",
       "arn:aws:bedrock:eu-*::foundation-model/${trimprefix(var.ask_model_id, "eu.")}",

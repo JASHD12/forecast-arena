@@ -8,33 +8,33 @@ locals {
 
   # Column names and Athena types of arena.analytics.sql.TABLES (a test keeps them equal).
   lake_tables = {
-  questions = {
-    question_id = "string"
-    domain      = "string"
-    template    = "string"
-    entity      = "string"
-    batch_date  = "date"
-    target_date = "date"
-    threshold   = "double"
-    text        = "string"
-  }
-  forecasts = {
-    question_id        = "string"
-    forecaster_id      = "string"
-    forecaster_version = "string"
-    probability        = "double"
-    created_at         = "timestamp"
-  }
-  resolutions = {
-    question_id    = "string"
-    outcome        = "int"
-    observed_value = "double"
-  }
-  skips = {
-    question_id   = "string"
-    forecaster_id = "string"
-    reason_code   = "string"
-  }
+    questions = {
+      question_id = "string"
+      domain      = "string"
+      template    = "string"
+      entity      = "string"
+      batch_date  = "date"
+      target_date = "date"
+      threshold   = "double"
+      text        = "string"
+    }
+    forecasts = {
+      question_id        = "string"
+      forecaster_id      = "string"
+      forecaster_version = "string"
+      probability        = "double"
+      created_at         = "timestamp"
+    }
+    resolutions = {
+      question_id    = "string"
+      outcome        = "int"
+      observed_value = "double"
+    }
+    skips = {
+      question_id   = "string"
+      forecaster_id = "string"
+      reason_code   = "string"
+    }
   }
 }
 

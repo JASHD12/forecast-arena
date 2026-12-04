@@ -38,6 +38,6 @@ def test_glue_columns_match_the_exported_tables() -> None:
     types["TIMESTAMPTZ"] = "timestamp"
     for table, cols in TABLES.items():
         want = {c.split()[0]: types[c.split()[1]] for c in cols.split(", ")}
-        block = tf[tf.index(f"  {table} = {{") :].split("\n  }")[0]
-        got = dict(re.findall(r'^\s{4}([a-z_]+)\s+= "([a-z]+)"', block, re.M))
+        block = tf[tf.index(f"    {table} = {{") :].split("\n    }")[0]
+        got = dict(re.findall(r'^\s{6}([a-z_]+)\s+= "([a-z]+)"', block, re.M))
         assert got == want, table

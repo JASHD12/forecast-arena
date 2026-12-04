@@ -95,6 +95,18 @@ def _estimate_gate(results: Path) -> dict[str, str]:
     return gate
 
 
+def _horizon_gate(results: Path) -> dict[str, dict[str, str]]:
+    """Per topic and lead (steps from the spot): `met`, `not met` or `not yet measured` (H-HOR1 of
+    lab/prereg/horizon-r1.md). The browser answers a lead only where it is `met`."""
+    data = _json(results / "lab-horizon-r1.json")
+    gate: dict[str, dict[str, str]] = {}
+    for key, m in ((data or {}).get("metrics") or {}).items():
+        topic, _, lead = str(key).partition(" lead ")
+        if lead.isdigit() and isinstance(m, dict) and m.get("h_hor1"):
+            gate.setdefault(topic, {})[lead] = str(m["h_hor1"])
+    return gate
+
+
 def _selector(rec: Record, today: date, results: Path) -> dict[str, Any]:
     """The cell rankings fitted for today, and which pre-registered hypotheses were met."""
     from arena.lab import selector as sel
@@ -243,6 +255,7 @@ def build_pack(
         "estimate_label": ESTIMATE_LABEL,
         "estimates": _estimates(rec),
         "estimate_gate": _estimate_gate(results),
+        "horizon_gate": _horizon_gate(results),
         "selector": _selector(rec, today, results),
         "entities": _entities(rec, keep),
         "router": _router(root, results),

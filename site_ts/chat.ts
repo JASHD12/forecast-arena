@@ -24,7 +24,7 @@ declare const module: { exports: unknown } | undefined;
   interface Dist {
     kind: string; unit?: string;
     mean?: number; sd?: number; variable?: string;                       // normal
-    spot?: number; scale?: number; dof?: number;                         // student_t_return
+    spot?: number; scale?: number; dof?: number; horizon_days?: number;    // student_t_return
     stat?: string; levels?: number[]; values?: number[];                 // quantiles
     platt?: { coef: number; intercept: number } | null;
   }
@@ -44,6 +44,7 @@ declare const module: { exports: unknown } | undefined;
     questions: QRow[]; boards: BoardData[]; docs: DocChunk[];
     // v2 (optional: a v1 pack still works)
     estimate_label?: string; estimates?: Estimate[]; estimate_gate?: Record<string, string>;
+    horizon_gate?: Record<string, Record<string, string>>;
     selector?: SelectorData; entities?: EntityRow[]; router?: RouterData;
   }
   interface Reply {
@@ -459,6 +460,21 @@ declare const module: { exports: unknown } | undefined;
   function fmtNum(x: number): string {
     return Math.abs(x) >= 1000 ? x.toLocaleString('en-US', { maximumFractionDigits: 2 }) : String(Math.round(x * 10000) / 10000);
   }
+  /** Steps from `from` to a later `to` (ISO days): calendar days, or weekdays for currencies; null otherwise. */
+  function stepsAfter(from: string, to: string, weekdays: boolean): number | null {
+    const a = Date.parse(from + 'T00:00:00Z');
+    const b = Date.parse(to + 'T00:00:00Z');
+    if (!(b > a)) return null;
+    const wd = new Date(b).getUTCDay();
+    if (weekdays && (wd === 0 || wd === 6)) return null;
+    let n = 0;
+    for (let t = a; t < b; ) {
+      t += 86400000;
+      const w = new Date(t).getUTCDay();
+      if (!weekdays || (w !== 0 && w !== 6)) n++;
+    }
+    return n;
+  }
   function declineEstimate(text: string, why: string, sources: string[] = []): Reply {
     return { tier: -1, kind: 'decline', text, why, sources, intent: 'estimate' };
   }
@@ -489,36 +505,51 @@ declare const module: { exports: unknown } | undefined;
         ') yet, so there is nothing to compute an estimate from. Estimates start after the first morning run that stores the distribution.',
         'Refused: no published distribution for this quantity.', [card]);
     }
-    if (day !== null && day !== est.target) {
-      return declineEstimate('I only estimate for ' + est.target + ', the day of this morning\'s questions. Further ahead, no model of this project has a measured record.',
-        'Refused: only the next published day is estimated.', [card]);
-    }
     const gate = (pack.estimate_gate || {})[domain];
+    let d = est.dist;
+    let lead = 0;  // 0: the published day; otherwise steps from the spot (T435, horizon-r1)
+    if (day !== null && day !== est.target) {
+      const later = d.kind === 'student_t_return' ? stepsAfter(est.target, day, domain === 'markets') : null;
+      if (later === null) {
+        return declineEstimate('I only estimate for ' + est.target + ', the day of this morning\'s questions. Further ahead, no model of this project has a measured record.',
+          'Refused: only the next published day is estimated.', [card]);
+      }
+      const h0 = d.horizon_days || 1;
+      lead = h0 + later;
+      const verdict = ((pack.horizon_gate || {})[domain] || {})[String(lead)];
+      if (gate === 'not met' || verdict !== 'met') {
+        return declineEstimate('I only estimate for ' + est.target + ', the day of this morning\'s questions. ' + (day) + ' is ' + lead +
+          ' steps ahead, and the pre-registered check for that lead (horizon-r1) is ' + (verdict || 'not available') +
+          (gate === 'not met' ? ', and the next-day check for this topic was not met' : '') + '.',
+          'Refused: no measured record for this lead.', [card, 'docs/lab/horizon-r1.md']);
+      }
+      d = Object.assign({}, d, { scale: (d.scale as number) * Math.sqrt(lead / h0), horizon_days: lead });
+    }
     if (gate === 'not met') {
       return declineEstimate('The estimates for ' + (pack.domains[domain] || domain) + ' are not calibrated well enough yet (pre-registered rule H-EST1), so I do not give one. The locked forecasts for this topic are on the site.',
         'Refused: the calibration check of the estimate failed for this topic.', [card]);
     }
-    const d = est.dist;
     const p = cmp === 'gt' ? probAbove(d, threshold) : probBelow(d, threshold);
+    const when = lead > 0 && day !== null ? day : est.target;
     const word = cmp === 'gt' ? 'above' : 'below';
     const unit = est.unit ? ' ' + est.unit : '';
     const sel = pack.selector;
     const why = 'Estimate (not a locked forecast): computed in your browser from the distribution the ML model published for ' + est.target +
-      '. ' + (sel ? 'Model route: the ML model; the selector test for thresholds (H-SEL3) was ' + (sel.verdicts['H-SEL3'] || 'not run') + '. ' : '') +
+      '. ' + (lead > 0 ? 'The spread is scaled by the square root of the lead (' + lead + ' steps; backtest check horizon-r1 met). ' : '') + (sel ? 'Model route: the ML model; the selector test for thresholds (H-SEL3) was ' + (sel.verdicts['H-SEL3'] || 'not run') + '. ' : '') +
       (gate === 'met' ? 'Calibration check passed for this topic.' : 'Calibration for this topic is not yet measured.');
     return {
       tier: 0, kind: 'estimate', intent: 'estimate',
       text: 'About ' + percent(p) + ' that ' + ent.entity.replace(/_/g, ' ') + ' (' + variable + ') is ' + word + ' ' + fmtNum(threshold) + unit +
-        ' on ' + est.target + '. ' + (pack.estimate_label || ''),
+        ' on ' + when + '. ' + (pack.estimate_label || ''),
       why,
       head: ['Item', 'Value'],
       rows: [
         ['Estimate of YES', percent(p)], ['Quantity', ent.entity.replace(/_/g, ' ') + ', ' + variable],
-        ['Threshold', word + ' ' + fmtNum(threshold) + unit], ['Day', est.target],
+        ['Threshold', word + ' ' + fmtNum(threshold) + unit], ['Day', when + (lead > 0 ? ' (' + lead + ' steps ahead)' : '')],
         ['Model', 'ML model, distribution of ' + est.batch + ' (' + d.kind + ')'],
         ['Locks', 'not a forecast of record; the day\'s questions lock ' + est.lock],
       ],
-      sources: [card, 'forecast meta.dist of ' + est.batch],
+      sources: lead > 0 ? [card, 'docs/lab/horizon-r1.md', 'forecast meta.dist of ' + est.batch] : [card, 'forecast meta.dist of ' + est.batch],
     };
   }
 
@@ -823,7 +854,7 @@ declare const module: { exports: unknown } | undefined;
 
   const api = {
     tokens, terms, BM25, guard, parseDate, parseDomain, choose, answer, matchQuestions,
-    grounded, factsOf, studentSf, normalSf, probAbove, probBelow, parseThreshold, estimateReply,
+    grounded, factsOf, studentSf, normalSf, probAbove, probBelow, parseThreshold, estimateReply, stepsAfter,
     classify, routeRules, routeHybrid, answerRules, intentOf,
   };
 

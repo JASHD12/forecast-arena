@@ -113,8 +113,42 @@ def highlights() -> str:
         'Airflow validated in CI. Live record: "too early to tell" until the statistics '
         "can decide.",
         *lab,
+        *_inference_bullets(),
     ]
     return "\n".join(lines)
+
+
+def _inference_bullets() -> list[str]:
+    """Engine simulator and multi-step estimate bullets, read from their result files (I5)."""
+    out: list[str] = []
+    sim = ROOT / "evals" / "results" / "engine-sim-r1.json"
+    if sim.is_file():
+        d = json.loads(sim.read_text(encoding="utf-8"))
+        pol = {p["policy"]: p for p in d["policies"]}
+        base, hc, rx = pol["none"], pol["hash_chain"], pol["radix"]
+        pct = lambda p: 100 * p["prefill_saved"] / base["prompt_tokens"]  # noqa: E731
+        out.append(
+            "- **How an inference engine spends tokens (simulation, not a measurement):** a "
+            "paged-KV, chunked-prefill and prefix-cache simulator replays the project's real "
+            f"prompts ({base['requests']} requests, {base['prompt_tokens']} proxy tokens): "
+            f"vLLM-style hash-chain caching saves {hc['prefill_saved']} prompt tokens "
+            f"({pct(hc):.1f}%), SGLang-style radix caching {rx['prefill_saved']} ({pct(rx):.1f}%). "
+            "A serving harness over five engines is pre-registered; its runs are pending "
+            "(`lab/prereg/serving-r2.md`)."
+        )
+    hor = ROOT / "evals" / "results" / "lab-horizon-r1.json"
+    if hor.is_file():
+        m = json.loads(hor.read_text(encoding="utf-8"))["metrics"]
+        met = sum(v["h_hor1"] == "met" for v in m.values())
+        out.append(
+            f"- **Estimates beyond tomorrow, offered only where measured:** {met} of {len(m)} "
+            "topic-and-lead checks (crypto and currencies, two to seven steps ahead) met the "
+            "pre-registered calibration rule in a backtest; the site answers a lead only when "
+            "that rule is met and the live next-day check is not 'not met', and these are "
+            "estimates, never forecasts of record "
+            "([card](docs/lab/horizon-r1.md))."
+        )
+    return out
 
 
 def _lab_bullets() -> list[str]:
@@ -266,25 +300,14 @@ def lab() -> str:
         rows.append(f"| {title} | {state} | - |")
     rows.append("")
     rows.append(
-        "Live experimental forecasters (all frozen, pre-registered where an evaluation exists, "
-        "and outside the headline board and the ensemble): the QLoRA-tuned model, the agent "
-        "with skills, the ML-forecast reviewer, the committee of specialist agents over the A2A "
-        "protocol, the learned blend, and the hybrid-retrieval, hybrid skills and LangGraph skills "
-        "agents (kept for the pre-registered live comparison because a replay cannot test them). "
-        "Four others (the calculator agent, the two chart-reading forecasters and the "
-        "recalibrated copy) were **retired on 2026-11-30** by the owner for cost, because none "
-        "showed an edge; their earlier forecasts and cards stay. Several of the live ones also "
-        "missed their pre-registered rules; each page says which. The "
-        "agent with a **memory of its own track record** (`agent_memory`, built by code from "
-        "resolved questions, with an as-of filter) was evaluated and stays off: in its "
-        "pre-registered replay the agent almost never called the memory tool, so nothing is "
-        "credited to the memory. The "
-        "cascade router was **not built**: its pre-registered rule saved no paid calls (the "
-        "routing card has the numbers). None of them enters the headline board. Details: "
-        "[Lab page](https://jashd12.github.io/"
-        "forecast-arena/lab.html), [what I measured about LLMs]"
-        "(https://jashd12.github.io/forecast-arena/llm-engineering.html), "
-        "[explainer](docs/explainers/06-experiments-lab.md)."
+        "Live experimental forecasters stay outside the headline board and the ensemble; "
+        "several missed their pre-registered rules, and four were **retired on 2026-11-30** "
+        "for cost (their earlier forecasts and cards stay). Each status, the retired list and "
+        "the cascade router that was **not built** are on the "
+        "[Lab page](https://jashd12.github.io/forecast-arena/lab.html); see also "
+        "[what I measured about LLMs]"
+        "(https://jashd12.github.io/forecast-arena/llm-engineering.html) "
+        "and the [explainer](docs/explainers/06-experiments-lab.md)."
     )
     return "\n".join(rows)
 
@@ -397,6 +420,23 @@ def stack() -> str:
     return "**Stack:** " + " · ".join(names[:10]) + more
 
 
+def _count(pattern: str) -> int:
+    return len(list(ROOT.glob(pattern)))
+
+
+def glance() -> str:
+    """One line of counts, each computed from files in the repository (I5)."""
+    tests = json.loads((ROOT / "docs" / "badges" / "tests.json").read_text())["message"]
+    cov = json.loads((ROOT / "docs" / "badges" / "coverage.json").read_text())["message"]
+    snap = _standings()
+    return (
+        f"**At a glance:** {tests} tests, {cov} coverage · {_count('.github/workflows/*.yml')} "
+        f"workflows · {_count('evals/results/lab-*.json')} lab evaluations · "
+        f"{_count('docs/explainers/[0-9]*.md')} explainers · official record since "
+        f"{snap['official_start']} ({snap['official_days']} days, too early to tell)"
+    )
+
+
 def skills() -> str:
     rows = ["| Skill | In this project | Code |", "|---|---|---|"]
     for skill, what, _, paths in PROOFS:
@@ -408,6 +448,7 @@ def skills() -> str:
 def render(readme: str) -> str:
     blocks = (
         ("top", top()),
+        ("glance", glance()),
         ("topcaption", top_caption()),
         ("contact", contact()),
         ("headline", headline()),

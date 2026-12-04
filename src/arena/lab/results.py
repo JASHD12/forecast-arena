@@ -50,6 +50,14 @@ PLANNED: tuple[tuple[str, str], ...] = (
         "pre-registered 2026-11-23 (lab/prereg/routing-ml-only.md); evaluated after 2026-12-24",
     ),
     (
+        "Serving engines compared (vLLM, SGLang, llama.cpp, TensorRT-LLM), golden questions",
+        "pre-registered 2026-12-04 (lab/prereg/serving-r2.md); runs pending (not_runnable)",
+    ),
+    (
+        "LiteRT-LM serving of Qwen4-35B-A3B on a Colab GPU",
+        "pre-registered (arms H-LR1, H-LR2); pending the owner's Colab run (H75)",
+    ),
+    (
         "In-browser model tier for Ask the Arena: real-browser test",
         "built and opt-in; tested with a fake engine only, a real-browser test is still open",
     ),

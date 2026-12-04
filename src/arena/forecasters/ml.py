@@ -103,6 +103,8 @@ class MLForecaster:
             meta["artifact_sha256"] = artifact_hash
         if interval := self._interval(model, q, ctx):
             meta["interval80"] = interval  # experimental; the probability is unchanged
+        if dist := self._dist(model, q, ctx):
+            meta["dist"] = dist  # the distribution behind the probability (T431); never changes it
         return Forecast(
             forecast_id=f"{q.question_id}::{self.forecaster_id}",
             question_id=q.question_id,
@@ -112,6 +114,18 @@ class MLForecaster:
             created_at=asof,
             meta=meta,
         )
+
+    @staticmethod
+    def _dist(model: Any, q: Question, ctx: dict[str, Any]) -> dict[str, Any] | None:
+        """The model's `dist(q, ctx)` when it has one; a failure here never affects the forecast."""
+        fn = getattr(model, "dist", None)
+        if fn is None:
+            return None
+        try:
+            out = fn(q, ctx)
+        except Exception:  # meta is optional; the probability is already computed
+            return None
+        return out if isinstance(out, dict) else None
 
     def _interval(self, model: Any, q: Question, ctx: dict[str, Any]) -> dict[str, Any] | None:
         """Experimental conformal 80% band of the question's statistic, when a margin exists."""

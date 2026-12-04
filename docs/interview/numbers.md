@@ -424,6 +424,16 @@ Paired Brier differences (95% day-block interval):
 - isotonic minus identity (all, n=1470): -0.0006 [-0.0035, +0.0025]
 - beta minus identity (all, n=1470): -0.0013 [-0.0032, +0.0007]
 
+### Calibration of on-demand estimates (any threshold)
+
+Source: `evals/results/lab-estimates-r1.json`; card `docs/lab/estimates-r1.md`
+
+| Arm | Questions | Brier | ECE |
+|---|---|---|---|
+| crypto | 200 | 0.118 | 0.123 |
+| markets | 120 | 0.21 | 0.1 |
+| weather | 885 | 0.1483 | 0.1384 |
+
 ### Conformal price bands: coverage by month
 
 Source: `evals/results/lab-conformal.json`; card `docs/lab/conformal.md`
@@ -981,6 +991,17 @@ Source: `evals/results/lab-retrieval-hybrid.json`; card `docs/lab/retrieval-hybr
 | hybrid_rerank | 143 | 0.5557 | 0.7425 | 0.3762 | 382.68 |
 | hybrid_rrf | 143 | 0.3464 | 0.6656 | 0.2196 | 59.86 |
 
+### Router for Ask any question: rules against a trained intent classifier
+
+Source: `evals/results/lab-router-r1.json`; card `docs/lab/router-r1.md`
+
+| Arm | Questions |
+|---|---|
+| classifier alone | 107 |
+| decision | - |
+| rules | 107 |
+| rules+classifier | 107 |
+
 ### Serving an open model with vLLM against llama.cpp (CPU runner)
 
 Source: `evals/results/lab-vllm-serving-r1.json`; card `docs/lab/vllm-serving-r1.md`
@@ -1101,6 +1122,42 @@ Paired Brier differences (95% day-block interval):
 - agent_quant (attention) minus ml (attention) (attention, n=60): -0.0086 [-0.0526, +0.0398]
 - agent_skills (attention) minus ml (attention) (attention, n=60): -0.0180 [-0.0558, +0.0230]
 - agent_analyst (attention) minus ml (attention) (attention, n=60): -0.0223 [-0.0478, -0.0012]
+
+### Trained forecaster selector for Ask any question
+
+Source: `evals/results/lab-selector-r1.json`; card `docs/lab/selector-r1.md`
+
+| Arm | Questions | Brier | ECE |
+|---|---|---|---|
+| p1/official/base_rate | 371 | 0.2279 | 0.0312 |
+| p1/official/blend | 371 | 0.1668 | 0.08 |
+| p1/official/equal_mean | 371 | 0.1881 | 0.1029 |
+| p1/official/ml | 371 | 0.1675 | 0.0658 |
+| p1/official/select | 371 | 0.1582 | 0.0362 |
+| p1/rehearsal/base_rate | 210 | 0.2653 | 0.1367 |
+| p1/rehearsal/blend | 210 | 0.1483 | 0.1469 |
+| p1/rehearsal/equal_mean | 210 | 0.1732 | 0.1935 |
+| p1/rehearsal/ml | 210 | 0.1019 | 0.0788 |
+| p1/rehearsal/select | 210 | 0.1335 | 0.0814 |
+| p2/official/base_rate | 0 | - | - |
+| p2/official/blend | 371 | 0.1657 | 0.0598 |
+| p2/official/equal_mean | 371 | 0.1658 | 0.0598 |
+| p2/official/ml | 371 | 0.1675 | 0.0658 |
+| p2/official/select | 371 | 0.1646 | 0.0506 |
+| p2/rehearsal/base_rate | 0 | - | - |
+| p2/rehearsal/blend | 210 | 0.1028 | 0.0727 |
+| p2/rehearsal/equal_mean | 210 | 0.1027 | 0.0727 |
+| p2/rehearsal/ml | 210 | 0.1019 | 0.0788 |
+| p2/rehearsal/select | 210 | 0.1058 | 0.0823 |
+
+Paired Brier differences (95% day-block interval):
+
+- select [p1 official] minus ml (all, n=371): -0.0094 [-0.0192, +0.0018]
+- blend [p1 official] minus equal_mean (all, n=371): -0.0213 [-0.0251, -0.0169]
+- select [p1 rehearsal] minus ml (all, n=210): +0.0315 [-0.0080, +0.0990]
+- blend [p1 rehearsal] minus equal_mean (all, n=210): -0.0250 [-0.0375, -0.0129]
+- select [p2 official] minus ml (all, n=371): -0.0029 [-0.0059, +0.0005]
+- select [p2 rehearsal] minus ml (all, n=210): +0.0039 [-0.0030, +0.0118]
 
 ### Two LLM judges compared (not human calibration)
 

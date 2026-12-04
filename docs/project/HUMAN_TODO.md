@@ -441,3 +441,6 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
 - [ ] H68 · Decide whether the opt-in Ask API may send a typed question to Amazon Bedrock (T467)
   - Today the site promises "nothing you type is sent anywhere" (SPEC 17.x). The Ask API is a separate, opt-in endpoint (an explicit checkbox on `ask.html`, rate-limited, a hard monthly cap, no question text logged) that sends the question to Amazon Bedrock to reword facts the site already publishes. It is built but off (`enable_ask_api = false`). Tick this only if you accept that change; otherwise the API stays unbuilt in the cloud and the page is unchanged.
 
+
+- [ ] H69 · EU and German data rules for the AWS parts (owner request 2026-12-04)
+  The AWS resources are in eu-north-1 (Stockholm). Amazon Ergo is offered only through the `us.` and `global.` inference profiles, and `global.` may route a request outside the EU. Before the Ask API (H68) is turned on, check this: (a) whether an EU-only Ergo profile exists by then; (b) if not, whether you accept the transfer, with a consent checkbox on `ask.html` and a privacy notice (Datenschutzerklärung) and Impressum on the German site; (c) a data-protection check by you or a lawyer. The agent gives no legal advice and keeps the Ask API off until you tick this and H68.

@@ -95,6 +95,49 @@ class WeatherRules:
             return DRY_BOTH
         return 0.5 + 0.35 * math.tanh((a - b) / 2.0)
 
+    def dist(self, q: Question, ctx: dict[str, Any]) -> dict[str, Any] | None:
+        """The normal error model behind `probability`, where there is one (T431); else None.
+
+        `tmax_gt`, `frost_day` (tmin), `gust_gt` and `warmer_than` are normals around the stored
+        forecast; `wet_day` and `wetter_than` are step or tanh rules without a distribution."""
+        fc = ctx.get("forecast_daily") or {}
+        if q.template == "tmax_gt" and fc.get("tmax") is not None:
+            return {
+                "kind": "normal",
+                "variable": "tmax",
+                "mean": float(fc["tmax"]),
+                "sd": TMAX_SIGMA,
+                "unit": "C",
+            }
+        if q.template == "frost_day" and fc.get("tmin") is not None:
+            return {
+                "kind": "normal",
+                "variable": "tmin",
+                "mean": float(fc["tmin"]),
+                "sd": TMIN_SIGMA,
+                "unit": "C",
+            }
+        if q.template == "gust_gt" and fc.get("gust_max") is not None:
+            return {
+                "kind": "normal",
+                "variable": "gust_max",
+                "mean": float(fc["gust_max"]),
+                "sd": GUST_SIGMA,
+                "unit": "km/h",
+            }
+        if q.template == "warmer_than":
+            fa = (ctx.get("city_a") or {}).get("forecast_daily")
+            fb = (ctx.get("city_b") or {}).get("forecast_daily")
+            if fa and fb:
+                return {
+                    "kind": "normal",
+                    "variable": "tmax_diff",
+                    "mean": float(fa["tmax"]) - float(fb["tmax"]),
+                    "sd": TMAX_SIGMA * math.sqrt(2),
+                    "unit": "C",
+                }
+        return None
+
     def model_hash(self) -> str:
         """Rules have no artefact; the version identifies them."""
         return VERSION

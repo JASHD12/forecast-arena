@@ -5,7 +5,7 @@ It runs in the browser from one data file, `chat/pack.json`; it needs no server 
 
 ## What was asked, and what was built
 
-The first request was a chatbot that predicts any question, such as a stock price on a given day. That was declined: a stock is a financial instrument, an on-demand prediction breaks the rule that a forecast exists before its answer (I1), and a public language-model endpoint needs a server and an exposed key. The owner chose instead a chat about the arena's own record, free in the browser, which declines what is not forecast and shows the nearest published question.
+The first request was a chatbot that predicts any question, such as a stock price on a given day. That was declined: a stock is a financial instrument, an on-demand prediction breaks the rule that a forecast exists before its answer (I1), and a public language-model endpoint needs a server and an exposed key. The owner chose instead a chat about the arena's own record, free in the browser, which declines what is not forecast and shows the nearest published question. **Update 2026-12-03:** the owner later allowed labelled estimates for a typed threshold on tomorrow's questions, with a trained selector and a router; see explainer 16. Estimates are never forecasts of record and the finance refusal stands.
 
 ## How an answer is made
 
@@ -13,7 +13,7 @@ The first request was a chatbot that predicts any question, such as a stock pric
 2. **Tier 0, lookup.** Slots (date, topic, threshold) are matched to a published question; boards and the status line are read directly. A wrong threshold is not an exact match.
 3. **Tier 1, documents.** BM25 over chunks of the SPEC, methods, explainers and lab cards; the answer is the best-matching sentences, cited by chunk id. If fewer than half of the question's content words are covered, it says it does not know.
 4. **Decline.** "There is no locked forecast for that", plus the nearest published questions.
-5. **Which forecaster leads.** If the ML forecast is at least 15 points from 50%, it leads; otherwise the forecaster with the best record on that topic (at least 20 questions), otherwise the base rate. All locked forecasts are listed. This rule comes from the routing study and is labelled a hypothesis.
+5. **Which forecaster leads.** If the ML forecast is at least 15 points from 50%, it leads; otherwise the forecaster with the best record on that topic (at least 20 questions), otherwise the base rate. All locked forecasts are listed. This rule comes from the routing study and is labelled a hypothesis. Since 2026-12-03 a trained selector may choose the lead, but only where its pre-registered test was met; with the current record it was not (H-SEL1), so `ml` leads.
 
 ## Why it is built this way
 

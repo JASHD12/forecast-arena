@@ -1,0 +1,1 @@
+{"code_sha": "12d1c2b56d848ebcdbc8286e957fddf99fc84e93", "event_sha": "12d1c2b56d848ebcdbc8286e957fddf99fc84e93", "intended_date": "2026-12-04", "job": "resolve", "roster": ["agent", "base_rate", "llm_context", "ml", "persistence"], "started_at": "2026-12-04T15:21:21.425360+00:00", "workflow_attempt": "1", "workflow_run_id": "47363777647"}

@@ -10,10 +10,10 @@ variable "name_prefix" {
   default     = "forecast-arena"
 }
 
-variable "github_repository" {
-  description = "owner/name of the repository whose workflows may assume the roles."
+variable "github_subject_prefix" {
+  description = "Prefix of the GitHub OIDC subject claim. This repository uses immutable claims (owner@id/name@id), shown in Settings, Actions, General, OIDC."
   type        = string
-  default     = "JASHD12/forecast-arena"
+  default     = "JASHD12@77898132/forecast-arena@1455059307"
 }
 
 variable "budget_limit_usd" {

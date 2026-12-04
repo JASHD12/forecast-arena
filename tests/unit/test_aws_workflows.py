@@ -54,5 +54,7 @@ def test_bootstrap_roles_are_scoped_to_this_repository_and_never_a_wildcard_subj
     tf = (WF.parents[1] / "infra" / "aws" / "bootstrap" / "main.tf").read_text(encoding="utf-8")
     assert "token.actions.githubusercontent.com:sub" in tf
     assert 'values   = ["repo:${local.repo}:environment:aws"]' in tf
+    assert "var.github_subject_prefix" in tf  # immutable claims: owner@id/name@id
+    assert "var.github_repository" not in tf
     assert "repo:*" not in tf and ':sub", values = ["*"' not in tf
     assert "aws_budgets_budget_action" in tf and "deny_all" in tf

@@ -10,7 +10,7 @@ data "aws_caller_identity" "current" {}
 
 locals {
   account      = data.aws_caller_identity.current.account_id
-  repo         = var.github_repository
+  repo         = var.github_subject_prefix
   state_bucket = "${var.name_prefix}-tfstate-${local.account}"
   batch_bucket = "${var.name_prefix}-batch-${local.account}"
   # Ergo is served through an inference profile; in-Region inference is not supported (model card,

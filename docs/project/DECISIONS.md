@@ -1768,3 +1768,7 @@ Alternatives: editing the owner's policies (rejected: it is an intended guardrai
 Not verified: whether Amazon Ergo (or its global inference profile) is available from eu-north-1; the owner checks Bedrock model access in Stockholm.
 Made by: agent
 
+## 2026-12-04 · T460 · OIDC subject uses immutable claims
+- Context: `aws-plan` could not assume the plan role. The repository uses GitHub's immutable subject claim (Settings, Actions, General, OIDC), so the token `sub` is `repo:<owner>@<id>/<name>@<id>:...`, not `repo:<owner>/<name>:...`.
+- Decision: the trust policies are built from `var.github_subject_prefix` (default `JASHD12@77898132/forecast-arena@1455059307`). The owner edited the three roles by hand in the console; Terraform now matches, so an apply does not revert it.
+- Alternatives: switching the repository back to the default template (a repository setting, S4; and the immutable form survives renames, which is safer).

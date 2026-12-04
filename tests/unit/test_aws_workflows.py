@@ -138,3 +138,18 @@ def test_ergo_eval_batch_smoke_is_opt_in_keyless_and_derives_names_from_the_acco
     assert "refused: batch_records must be a number" in smoke["run"]
     assert steps["Run the evaluation"]["if"] == "${{ !inputs.batch_smoke }}"
     assert "ARENA_LLM_API_KEY" not in text
+
+
+def test_shadow_image_is_manual_keyless_and_bakes_a_gitless_ledger_copy():
+    text, doc = _load("shadow-image.yml")
+    assert list(doc["_on"]) == ["workflow_dispatch"]
+    job = doc["jobs"]["build"]
+    assert job["environment"] == "aws"
+    assert "secrets.AWS" not in text and "AWS_ACCESS_KEY_ID" not in text
+    assert doc["permissions"] == {"id-token": "write", "contents": "read"}
+    assert "role-to-assume" in text and "ref: ledger" in text
+    assert "rm -rf shadow-ledger/.git" in text
+    assert "forecast-arena-shadow" in text and "provenance=false" in text
+    assert "terraform" not in text and "git push" not in text  # only builds an image
+    dockerfile = (WF.parents[1] / "Dockerfile.shadow").read_text(encoding="utf-8")
+    assert "arena.ops.shadow_run.handler" in dockerfile and "shadow-ledger/" in dockerfile

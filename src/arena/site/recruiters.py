@@ -322,7 +322,6 @@ ROLE_PATHS: tuple[tuple[str, str, tuple[tuple[str, str, bool], ...]], ...] = (
             ("Monthly retrain on Fargate Spot (code)", "src/arena/lab/aws_retrain.py", True),
             ("Serverless llama.cpp on Lambda (code)", "src/arena/llm/lambda_llm.py", True),
             ("Shadow day state machine (definition)", "infra/aws/state_machine.asl.json", True),
-            ("What was built on AWS", "aws.html", False),
             ("Plan on every pull request (workflow)", ".github/workflows/aws-plan.yml", True),
             ("Install-free schedule gate (code)", "scripts/gate_due.py", True),
             ("Pipeline status", "status.html", False),

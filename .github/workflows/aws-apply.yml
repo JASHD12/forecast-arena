@@ -24,6 +24,14 @@ on:
         description: "Retrain image URI (printed by retrain-image; only with enable_retrain)"
         type: string
         default: ""
+      enable_llm_lambda:
+        description: "Create the serverless llama.cpp Lambda (needs llm_lambda_image from llm-lambda-bench)"
+        type: boolean
+        default: false
+      llm_lambda_image:
+        description: "Serverless llama.cpp image URI (only with enable_llm_lambda)"
+        type: string
+        default: ""
       enable_lake:
         description: "Create the Parquet data lake, Glue catalog and Athena workgroup"
         type: boolean
@@ -72,6 +80,8 @@ jobs:
       TF_VAR_enable_shadow: ${{ inputs.enable_shadow }}
       TF_VAR_enable_watchdog: ${{ inputs.enable_watchdog }}
       TF_VAR_enable_retrain: ${{ inputs.enable_retrain }}
+      TF_VAR_enable_llm_lambda: ${{ inputs.enable_llm_lambda }}
+      TF_VAR_llm_lambda_image: ${{ inputs.llm_lambda_image }}
       TF_VAR_enable_lake: ${{ inputs.enable_lake }}
       TF_VAR_enable_pipeline: ${{ inputs.enable_pipeline }}
       TF_VAR_retrain_image: ${{ inputs.retrain_image }}

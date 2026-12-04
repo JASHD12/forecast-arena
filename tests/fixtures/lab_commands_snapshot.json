@@ -28,6 +28,7 @@
   "judge-eval",
   "judge-run",
   "judge-sheet",
+  "lambda-bench",
   "langsmith-export",
   "lineage",
   "memory-eval",

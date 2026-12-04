@@ -521,6 +521,49 @@ def lab_serve_bench(
     click.echo(f"wrote {out}")
 
 
+@lab.command("lambda-bench")
+@click.option("--function", "function", required=True, help="Lambda function name or ARN.")
+@click.option(
+    "--golden",
+    type=click.Path(exists=True, path_type=Path),
+    default=Path("evals/golden/power-2026-11a.jsonl"),
+)
+@click.option("--limit", type=int, default=24, show_default=True)
+@click.option("--out", type=click.Path(path_type=Path), required=True)
+def lab_lambda_bench(function: str, golden: Path, limit: int, out: Path) -> None:
+    """Serverless llama.cpp on AWS Lambda against the golden questions (T495, serverless-llm-r1)."""
+    import json
+
+    import boto3
+
+    from arena.evals.golden import load
+    from arena.evals.run import sample
+    from arena.forecasters.llm import LLMContext
+    from arena.lab import lambda_bench as lb
+    from arena.lab import vllm_bench as vb
+    from arena.llm import local
+    from arena.llm.lambda_llm import LambdaLLM
+
+    items, sha = load(golden)
+    items = sample(items, limit)
+    memory = boto3.client("lambda").get_function_configuration(FunctionName=function)["MemorySize"]
+    client = LambdaLLM(function, local.MODEL_ID)
+    cells = {1: vb.measure(client, items, 1, make_forecaster=LLMContext)}  # reserved concurrency 1
+    click.echo(f"lambda / c1: {cells[1]}")
+    result = lb.build(
+        function=function,
+        model=local.MODEL_ID,
+        memory_mb=int(memory),
+        cells=cells,
+        reports=client.reports,
+        golden=golden.name,
+        golden_sha256=sha,
+        n=len(items),
+    )
+    out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    click.echo(f"wrote {out}")
+
+
 @lab.command("vllm-bench")
 @click.option(
     "--golden",

@@ -310,3 +310,8 @@ Read 2026-12-04 (AWS Bedrock model card "Claude Haiku 5.5", launch date October 
 ## AWS data lake (T492), read 2026-12-04
 - The Athena SQL files use only constructs that DuckDB and Athena (Trino) both accept (`GROUP BY` on named columns, `JOIN ... USING`, `power`, `least`, `greatest`, `round`); a unit test runs them in DuckDB against the site's own queries. Athena itself is not run here.
 - ASSUMPTION, not read from the docs: the Athena workgroup setting `bytes_scanned_cutoff_per_query = 10485760` (10 MiB) is at or above the service minimum. If the first apply rejects it, raise it to the minimum the error names. Athena and Glue prices were not read; the data is a few kilobytes, so the cost is expected to be pennies and is recorded after the first query.
+
+## AWS Lambda limits and price (read 2026-12-04, T495)
+- docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html: memory 128 to 10,240 MB; timeout 1,800 s; container image up to 10 GB uncompressed; ephemeral /tmp 512 to 10,240 MB; "At 1,769 MB, a function has the equivalent of one vCPU"; default concurrency 1,000 per Region.
+- aws.amazon.com/lambda/pricing: x86 "$0.0000166667 per GB-s" and "$0.20 per 1 million requests" (examples, us-east-1); free tier 1 million requests and 400,000 GB-seconds a month. The Arm Event-function rate did not render in the page text, so `lambda_bench.PRICE_GB_S_X86` is an upper bound.
+- ASSUMPTION, checked on the first deploy: arm64 for container images was not stated on the limits page (it appears only for other Lambda products); the `public.ecr.aws/lambda/python:3.12-arm64` tag and `architectures = ["arm64"]` are used from general knowledge and the apply or build will fail loudly if wrong.

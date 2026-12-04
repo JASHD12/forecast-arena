@@ -146,3 +146,21 @@ variable "enable_pipeline" {
   type        = bool
   default     = false
 }
+
+variable "enable_llm_lambda" {
+  description = "Create the serverless llama.cpp Lambda (arm64 container, invoked only by llm-lambda-bench.yml; needs llm_lambda_image)."
+  type        = bool
+  default     = false
+}
+
+variable "llm_lambda_image" {
+  description = "Image URI of the serverless llama.cpp function (printed by the llm-lambda-bench workflow)."
+  type        = string
+  default     = ""
+}
+
+variable "llm_lambda_memory_mb" {
+  description = "Memory of the serverless llama.cpp function in MB (Lambda allows 128 to 10,240; about 1.8 GB per vCPU)."
+  type        = number
+  default     = 4096
+}

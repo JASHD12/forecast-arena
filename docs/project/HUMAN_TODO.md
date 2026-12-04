@@ -449,3 +449,7 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
 - [ ] H70 · After the apply: set three more repository variables (not secrets)
   From the Terraform outputs of the apply (the job summary): `AWS_SITE_BUCKET` (output `site_bucket`), `AWS_CLOUDFRONT_ID` (output `distribution_id`). They switch on the S3 and CloudFront mirror (`aws-mirror.yml`). Only when H68 and H69 are done and you want the cloud answer on the site: set `ARENA_ASK_API_URL` to the Ask API address (output `api_url`, an https URL); the next site build then shows the opt-in box and the privacy text.
 
+- [ ] H73 · Optional: GPU runs of the inference-engine comparison (T479b)
+  When the agent has committed `lab/notebooks/serve_bench_gpu.ipynb` and the pre-registration `serving-r2`, open it in Colab (or on your own NVIDIA GPU), run all cells, and attach the result file it writes to the pull request the agent names. TensorRT-LLM needs an NVIDIA GPU; GitHub has no free GPU runner, so the agent cannot run these arms itself.
+- [ ] H74 · Re-apply the AWS bootstrap so the budget deny-all also covers the Lambda roles (T483b)
+  After the agent's pull request for T483b is merged: in a terminal with your own AWS credentials, from the repository root, `export AWS_REGION=eu-north-1; cd infra/aws/bootstrap && terraform init && terraform apply -var budget_email=<your address>`. Read the plan first: it should change only the budget action's role list.

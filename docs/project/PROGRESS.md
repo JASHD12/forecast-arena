@@ -78,6 +78,7 @@ move older "Done log" lines to `docs/progress-archive.md`.
   output, not acted on (S11).
 
 ## Done log
+- 2026-12-04: approved Ergo smoke (`ergo-eval.yml`, run 47415967426, 3 questions) ran end to end through OIDC; Bedrock refused the model for this account (H76). US$0 spent; T465 and T466b blocked on H76.
 - README and site refresh (handoff readme-site-refresh, PR #99): lab table no longer links to None, cloud and inference in "What I built", generated at-a-glance row, engine-sim and horizon highlights, two new role cards, stack inference section, LLM page inference section, methods beyond-tomorrow rule, code tour, screenshot of 2026-12-04. Left open: the case-study PDF (needs a layout decision for a one-pager; run `scripts/case_study_pdf.py` after adding a paragraph) and the optional home "Built with" chip row.
 - 2026-12-04: T444c threshold augmentation built (off by default); inference-engine brief for the next agent (`docs/project/handoff/inference-engines.md`, T477-T479b) and a ranked project review (`docs/project/REVIEW-2026-12-04.md`, T480-T486); H73, H74 added. T092, T435, T470 next on the same branch.
 - 2026-12-04: T092a (human panel behind `ARENA_PANEL`, off), T435 (estimates 2 to 7 steps ahead for crypto and currencies; backtest met, site gate closed while the live next-day check is `not met`), T470 (shadow runner and image workflow, `ml` only) built on PR #97. Paid Ergo runs not started.

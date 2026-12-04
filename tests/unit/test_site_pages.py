@@ -280,3 +280,9 @@ def test_empty_boards_are_one_sentence_and_methods_blanks_are_labelled(tmp_path)
     assert "Incomplete common set: no scored forecasts from" in lb  # the reason is kept
     methods = (res.out_dir / "methods.html").read_text()
     assert "<td></td>" not in methods and 'aria-label="not applicable"' in methods
+
+
+def test_stack_page_describes_the_keyless_eu_aws_setup(tmp_path) -> None:
+    _, res = _site(tmp_path)
+    text = (res.out_dir / "stack.html").read_text()
+    assert "OIDC" in text and "Stockholm" in text and "EU-only" in text and "lab arm" in text

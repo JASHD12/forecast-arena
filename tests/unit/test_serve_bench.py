@@ -93,3 +93,17 @@ def test_the_command_runs_against_a_fake_server(
     r = json.loads(out.read_text())
     assert r["backend"] == "llamacpp" and set(r["cells"]) == {"1", "2"} and r["cold_start_s"] == 1.5
     assert r["agreement"]["repeats"] == 2
+
+
+def test_gpu_info_and_hardware(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(sb.shutil, "which", lambda _n: None)
+    assert sb.gpu_info() == []
+    monkeypatch.setattr(sb.shutil, "which", lambda _n: "/usr/bin/nvidia-smi")
+
+    class Done:
+        stdout = "NVIDIA L4, 24576\nbroken line\n"
+
+    monkeypatch.setattr(sb.subprocess, "run", lambda *a, **k: Done())
+    assert sb.gpu_info() == [{"name": "NVIDIA L4", "vram_gb": 24.0}]
+    hw = sb.hardware()
+    assert hw["gpus"] == [{"name": "NVIDIA L4", "vram_gb": 24.0}] and hw["cpus"]

@@ -10,7 +10,7 @@ Written 2026-12-04. Items marked [CHECK] could not be confirmed from an official
 |---|---|---|
 | GDPR Art. 6(1)(a), 7 | Consent for the typed question must be free, specific, informed, a clear act, and as easy to withdraw as to give | Code: unticked checkbox, nothing sent before ticking, server refuses without the flag. Wording is the owner's [CHECK] |
 | GDPR Art. 13 | Name the controller, purpose, legal basis, recipients, transfers, retention, rights | Draft below |
-| GDPR Art. 28 | A processor contract with AWS | AWS offers its DPA in its terms; the owner must confirm it applies to the account [CHECK: AWS DPA PDF not readable by the agent] |
+| GDPR Art. 28 | A processor contract with AWS | AWS offers its DPA in its terms; read 2026-12-04 (GDPR center + `AWS_GDPR_DPA.pdf`): the DPA says it supplements the AWS Customer Agreement, AWS is processor (1.1), the customer picks Regions and AWS does not move data out of them except as needed to provide the Services or by law (12.1), and the 2021 SCCs apply to third-country transfers (12.2). The GDPR center says SCCs apply automatically via the Service Terms; it does not say in terms that the base DPA needs no acceptance. [CHECK: keep an AWS Support reply as proof; no GDPR item appears in Artifact] |
 | GDPR Art. 44 ff. | Transfers outside the EU need a basis | Region eu-north-1 and `eu.` model profile keep inference in the EU; Terraform and the handler refuse non-EU models. AWS support access and metadata can still involve its US parent, so the notice says the DPA and SCCs/DPF apply [CHECK] |
 | TDDDG s.25 | Consent only for storing/reading data on the device | Site sets no cookies and no local storage; the consent box is not a cookie banner. Do not add storage without revisiting |
 | DDG s.5 / imprint | Provider identification | Imprint exists (`site_content/imprint.md`) |
@@ -47,8 +47,8 @@ the feature says so and stops.
 
 When the optional AWS copy of this site is switched on, the pages are delivered through Amazon S3
 and CloudFront (AWS, processor, Art. 28 GDPR). CloudFront sees your IP address and browser headers
-like any web server. Legal basis: Art. 6(1)(f) GDPR (secure, reliable delivery). Edge servers can be
-outside the EU unless the price class is limited [CHECK the Terraform price class before enabling].
+like any web server. Legal basis: Art. 6(1)(f) GDPR (secure, reliable delivery). Edge servers are in Europe
+and North America (Terraform price class `PriceClass_100`), so the DPA and SCCs are the basis for any US edge delivery.
 Still no cookies, no analytics, no third-party content.
 
 ### Changes line to add

@@ -46,6 +46,7 @@ from arena.scoring.boards import MIN_DAYS, all_boards, official, settling_rule
 from arena.scoring.core import counts, excluded, load
 from arena.scoring.findings import findings, power_table
 from arena.site.api import ENDPOINTS, build_api
+from arena.site.aws_page import load_page as load_aws_page
 from arena.site.cards_page import challenger_backtests, headline_backtest, load_cards
 from arena.site.charts import forest_svg, race_svg, series_class
 from arena.site.chatpack import build_pack, write_pack
@@ -239,13 +240,16 @@ def build_site(
     headline = all_boards(off, domains, off_days, settling_rule(rec.scored, start))
     rehearsal_boards = all_boards(rehearsal, domains)
     llm_page = load_llm_page(evals_dir, None)
+    aws_page = load_aws_page()
     common = {
         "nav": NAV,
         "llm_page_available": llm_page is not None,
         "nav_more": tuple(
             x
             for x in NAV_MORE
-            if (audit_case or x[0] != "audit.html") and (llm_page or x[0] != "llm-engineering.html")
+            if (audit_case or x[0] != "audit.html")
+            and (llm_page or x[0] != "llm-engineering.html")
+            and (aws_page or x[0] != "aws.html")
         ),
         "root": "",
         "attributions": ATTRIBUTIONS,
@@ -565,6 +569,8 @@ def build_site(
     )
     if llm_page is not None:
         pages["llm-engineering.html"] = ("LLM engineering", {"llm": llm_page})
+    if aws_page is not None:
+        pages["aws.html"] = ("Cloud (AWS)", {"aws": aws_page})
     for name, (title, ctx) in pages.items():
         root = "../" if "/" in name else ""
         nav_page = "questions/index.html" if name == "questions/index.html" else name

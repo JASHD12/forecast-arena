@@ -339,6 +339,20 @@ ROLE_PATHS: tuple[tuple[str, str, tuple[tuple[str, str, bool], ...]], ...] = (
             ("Experiments lab", "lab.html", False),
         ),
     ),
+    (
+        "Evaluation engineering",
+        "Pre-registered evaluations of an LLM agent: a gated improvement loop, cost-quality frontier, "
+        "failure clusters, tool audits, claim checks, a guarded SQL analyst and a USD spend cap.",
+        (
+            ("Gated agent improvement loop (code)", "src/arena/lab/improve_loop.py", True),
+            ("Cost-quality Pareto frontier (code)", "src/arena/lab/pareto.py", True),
+            ("Failure clusters of agent traces (code)", "src/arena/lab/macro_evals.py", True),
+            ("Claim-level evidence check (code)", "src/arena/lab/claims.py", True),
+            ("Read-only SQL analyst and its guard (code)", "src/arena/lab/sql_analyst.py", True),
+            ("USD spending controller (code)", "src/arena/llm/spend.py", True),
+            ("Experiments lab", "lab.html", False),
+        ),
+    ),
 )
 
 FACT_KEYS = ("city", "availability", "languages", "linkedin", "cv_url", "email")
@@ -402,6 +416,7 @@ ROLE_CODE = {
     "Data science": ("Proper scores and day-block intervals", "src/arena/scoring/stats.py"),
     "Cloud and platform": ("Keyless AWS bootstrap in Terraform", "infra/aws/bootstrap/main.tf"),
     "LLM inference": ("The engine simulator", "src/arena/lab/engine_sim.py"),
+    "Evaluation engineering": ("The gated improvement loop", "src/arena/lab/improve_loop.py"),
 }
 
 

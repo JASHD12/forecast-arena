@@ -473,6 +473,12 @@ Versions: v1, v2.
 
 - v1 to v2: identical text.
 
+## `sql_analyst`
+
+Versions: v1.
+
+Only one version.
+
 ## `system`
 
 Versions: v1.

@@ -380,6 +380,24 @@ Paired Brier differences (95% day-block interval):
 
 - agent_committee minus agent_skills (eval, n=37): +0.0181 [+0.0034, +0.0334]
 
+### Are the factual claims in stored rationales true?
+
+Source: `evals/results/lab-claims-r1.json`; card `docs/lab/claims-r1.md`
+
+| Arm | Questions | Supported | Contradicted | Unverifiable | Contradiction rate % | Brier with a contradiction | Brier without |
+|---|---|---|---|---|---|---|---|
+| agent | 36 | 31 | 3 | 2 | 8.82 | 0.1552 | 0.2176 |
+| agent_analyst | 12 | 9 | 3 | 0 | 25.0 | 0.0225 | 0.1503 |
+| agent_committee | 1 | 1 | 0 | 0 | 0.0 | None | 0.4225 |
+| agent_graph | 6 | 3 | 0 | 3 | 0.0 | None | 0.2856 |
+| agent_graph_skills | 2 | 2 | 0 | 0 | 0.0 | None | 0.3364 |
+| agent_hybrid | 11 | 8 | 3 | 0 | 27.27 | 0.1731 | 0.2288 |
+| agent_hybrid_skills | 1 | 0 | 1 | 0 | 100.0 | 0.0225 | None |
+| agent_skills | 3 | 3 | 0 | 0 | 0.0 | None | 0.1165 |
+| agent_vision | 1 | 1 | 0 | 0 | 0.0 | None | 0.3025 |
+| llm_context | 32 | 24 | 8 | 0 | 25.0 | 0.2114 | 0.2444 |
+| llm_local | 21 | 10 | 0 | 11 | 0.0 | None | 0.3581 |
+
 ### Ask the Arena: tiered chat over the published record
 
 Source: `evals/results/lab-ask-arena.json`; card `docs/lab/ask-arena.md`
@@ -1040,6 +1058,28 @@ Paired Brier differences (95% day-block interval):
 - gguf_q4 minus base_rate (test_all, n=276): +0.0292 [+0.0160, +0.0427]
 - gguf_q4 minus ml (test_all, n=276): +0.0810 [+0.0435, +0.1163]
 
+### Read-only SQL analyst over the public ledger
+
+Source: `evals/results/lab-sql-analyst-r1.json`; card `docs/lab/sql-analyst-r1.md`
+
+| Arm | Questions | Tokens per question | Execution accuracy % | Rejected by guard | Execution errors | No SQL |
+|---|---|---|---|---|---|---|
+| oracle | 40 | 120.0 | 100.0 | 0 | 0 | 0 |
+
+### Recurring behaviour patterns of the agent, and what they cost
+
+Source: `evals/results/lab-macro-evals-r1.json`; card `docs/lab/macro-evals-r1.md`
+
+| Arm | Questions | Brier | Share of Brier loss % | Tool calls per question | Failed tool calls % | Tokens per question |
+|---|---|---|---|---|---|---|
+| agent / all | 218 | 0.178765 | 100.0 | 0.349 | - | - |
+| agent / cluster 0: mostly crypto, low dist from half | 27 | 0.268926 | 18.63 | 0.37 | 0.0 | 5550.8 |
+| agent / cluster 1: mostly power, little weather | 51 | 0.192308 | 25.17 | 0.216 | 0.0 | 4647.9 |
+| agent / cluster 2: mostly weather, little power | 50 | 0.12555 | 16.11 | 0.62 | 0.0 | 5493.4 |
+| agent / cluster 3: mostly markets, low dist from half | 38 | 0.259755 | 25.33 | 0.395 | 0.0 | 5045.9 |
+| agent / cluster 4: high tool errors, mostly attention | 6 | 0.151567 | 2.33 | 1.0 | 100.0 | 6576.8 |
+| agent / cluster 5: mostly attention, high dist from half | 46 | 0.105313 | 12.43 | 0.065 | 0.0 | 3556.8 |
+
 ### Retrieval: dense vs BM25 vs hybrid with reranking
 
 Source: `evals/results/lab-retrieval-hybrid.json`; card `docs/lab/retrieval-hybrid.md`
@@ -1182,6 +1222,20 @@ Paired Brier differences (95% day-block interval):
 - agent_quant (attention) minus ml (attention) (attention, n=60): -0.0086 [-0.0526, +0.0398]
 - agent_skills (attention) minus ml (attention) (attention, n=60): -0.0180 [-0.0558, +0.0230]
 - agent_analyst (attention) minus ml (attention) (attention, n=60): -0.0223 [-0.0478, -0.0012]
+
+### Tool reliability in the stored live traces
+
+Source: `evals/results/lab-tool-evals.json`; card `docs/lab/tool-evals.md`
+
+| Arm | Questions | Failed tool calls % | Questions with the tool | Source tools without a source |
+|---|---|---|---|---|
+| calculate_probability | 2 | 0.0 | 2 | 0 |
+| estimate_probability | 156 | 55.77 | 156 | 0 |
+| get_base_rate | 176 | 0.0 | 176 | 0 |
+| get_ml_forecast | 76 | 0.0 | 76 | 0 |
+| load_skill | 116 | 0.0 | 116 | 0 |
+| search_news | 28 | 82.14 | 28 | 1 |
+| similar_past_questions | 149 | 0.0 | 149 | 0 |
 
 ### Trained forecaster selector for Ask any question
 

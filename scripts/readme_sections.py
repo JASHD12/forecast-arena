@@ -258,7 +258,37 @@ def _lab_bullets() -> list[str]:
         f"({vl['top_rps']} against {vl['base_rps']}), about as fast at one request at a time; "
         f"its cold start was {vl['start']:.0f} s against a pre-registered limit of 120 s (not "
         "met by a hair). Evaluation only: the live open models stay on llama.cpp.",
+        _evaluation_bullet(res),
     ]
+
+
+def _evaluation_bullet(res: Path) -> str:
+    """The evaluation-engineering bullet (T499 to T504); every figure read from result files."""
+
+    def metrics(name: str) -> dict[str, dict[str, float | int | str | None]]:
+        doc = json.loads((res / f"lab-{name}.json").read_text(encoding="utf-8"))
+        return dict(doc["metrics"])
+
+    def notes(name: str) -> list[str]:
+        return list(json.loads((res / f"lab-{name}.json").read_text(encoding="utf-8"))["notes"])
+
+    cl = metrics("claims-r1")["agent"]
+    sq = metrics("sql-analyst-r1")["oracle"]
+    return (
+        "- **Evaluation engineering, offline and labelled as evaluation:** a gated improvement "
+        "loop for the agent's prompt (reviewer proposal checked by code, paired day-block accept "
+        "gate, once-only test split; verified offline, the paid round waits for the owner), a "
+        f"cost-quality Pareto analysis ({notes('pareto')[0].rstrip('.')}), failure clusters of agent "
+        f"traces ({notes('macro-evals-r1')[0].split(';')[0]}), a tool audit "
+        f"({notes('tool-evals')[0].rstrip('.')}), a claim-level evidence check "
+        f"(for the `agent`, of {cl['n']} claims {cl['supported']} supported, "
+        f"{cl['contradicted']} contradicted and {cl['unverifiable']} unverifiable; parser "
+        "precision unknown until the owner labels a "
+        "sample) and a read-only SQL analyst whose guard rejects writes, files and other tables "
+        f"(harness check {sq['correct']}/{sq['n']} on {sq['n']} reference queries; no model arm "
+        "run yet), plus a USD spending controller that refuses calls it cannot cover "
+        "([cards](docs/lab/))."
+    )
 
 
 def headline() -> str:

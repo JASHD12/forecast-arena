@@ -50,6 +50,7 @@
   "selector",
   "sentiment-labels-run",
   "serve-bench",
+  "sql-analyst",
   "stacking",
   "tier-c-eval",
   "tier-d-eval",

@@ -496,3 +496,6 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
 
 - [ ] H83 · Label 30 claims (T502, about 10 minutes)
   `python -m arena --ledger-dir <ledger checkout> lab claims --sheet claims_sheet.csv` writes 30 seeded claims (the sentence, what the checker read from it, the stored value, the checker's verdict). Fill the last column `owner_label` with `correct` (the sentence says what the data says), `wrong` or `unclear` and give the file to the agent. The agent then reports the checker's precision (how many "contradicted" were really wrong) in a follow-up commit. Until then the card says the precision is unknown.
+
+- [ ] H84 · OK for the SQL analyst model arm (T503, optional, about US$0.05 to US$0.15)
+  The offline harness is done. To get a real execution-accuracy number, say in chat "run the SQL analyst arm". The agent then adds a manual workflow that runs `arena lab sql-analyst --arm api` inside GitHub Actions (40 short questions, `ARENA_LLM_API_KEY`, inside the lab limit shared with T498) and records the cost in `docs/project/LAB_BUDGET.md`. The free local model is not offered yet: its backend forces the forecast JSON grammar and a SQL backend is not built.

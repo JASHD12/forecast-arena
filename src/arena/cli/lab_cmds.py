@@ -291,6 +291,61 @@ def lab_claims(obj: Ctx, out: Path, sheet_out: Path | None) -> None:
         click.echo(f"{name}: {m}")
 
 
+@lab.command("sql-analyst")
+@click.option("--arm", type=click.Choice(["oracle", "api"]), default="oracle")
+@click.option(
+    "--golden", type=click.Path(path_type=Path), default=Path("evals/golden/sql-analyst-v1.jsonl")
+)
+@click.option(
+    "--out", type=click.Path(path_type=Path), default=Path("evals/results/lab-sql-analyst-r1.json")
+)
+@click.pass_obj
+def lab_sql_analyst(obj: Ctx, arm: str, golden: Path, out: Path) -> None:
+    """Score the read-only SQL analyst by execution accuracy (T503, sql-analyst-r1)."""
+    import os
+    import sys
+
+    from arena.analytics.sql import connect
+    from arena.lab import sql_analyst as sa
+    from arena.scoring.core import load
+
+    rec = load(obj.ledger)
+    items, sha = sa.load_golden(golden)
+    if arm == "api":
+        if os.environ.get("GITHUB_ACTIONS") != "true":
+            click.echo("refused: live LLM calls run only inside GitHub Actions (S8)", err=True)
+            sys.exit(2)
+        from arena.llm.factory import client_from_settings
+
+        client = client_from_settings(obj.settings)
+        if client is None:
+            click.echo("model_missing: no LLM configured", err=True)
+            sys.exit(1)
+    else:
+        client = sa.oracle(items)
+    con = connect(rec)
+    sa.lock_down(con)
+    outcomes, tin, tout = sa.evaluate(client, con, items)
+    prereg = Path("lab/prereg/sql-analyst-r1.md")
+    note = (
+        f"ledger snapshot with {len(rec.questions)} questions, {len(rec.forecasts)} forecasts, "
+        f"{len(rec.resolutions)} resolutions"
+    )
+    result = sa.to_lab_result(
+        arm,
+        outcomes,
+        (tin, tout),
+        sha,
+        note,
+        obj.clock.now(),
+        prereg.read_text(encoding="utf-8") if prereg.exists() else "",
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    for name, m in result.metrics.items():
+        click.echo(f"{name}: {m}")
+
+
 @lab.command("analyst-eval")
 @click.argument("november_run", type=click.Path(exists=True, path_type=Path))
 @click.argument("october_run", type=click.Path(exists=True, path_type=Path))

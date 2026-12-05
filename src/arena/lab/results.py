@@ -143,6 +143,10 @@ COLUMNS: dict[str, str] = {
     "contradicted": "Contradicted",
     "unverifiable": "Unverifiable",
     "contradiction_rate_pct": "Contradiction rate %",
+    "accuracy_pct": "Execution accuracy %",
+    "guard_rejected": "Rejected by guard",
+    "exec_errors": "Execution errors",
+    "no_sql": "No SQL",
     "brier_with_contradiction": "Brier with a contradiction",
     "brier_without": "Brier without",
 }

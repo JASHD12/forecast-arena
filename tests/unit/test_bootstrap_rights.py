@@ -31,3 +31,14 @@ def test_log_group_names_stay_inside_the_scoped_pattern() -> None:
         for name in re.findall(rx, f.read_text("utf-8")):
             if name not in KNOWN_OUTSIDE:
                 assert re.fullmatch(r"/aws/[^/]+/\$\{var\.name_prefix\}-.+", name), (f.name, name)
+
+
+def test_old_state_versions_expire_but_the_current_one_never_does() -> None:
+    """T483: noncurrent state versions expire after 90 days (versioning stays on)."""
+    block = BOOT.split('resource "aws_s3_bucket_lifecycle_configuration" "state"')[1].split(
+        "\n}\n"
+    )[0]
+    assert "noncurrent_days = 90" in block and "expiration {" not in block.replace(
+        "noncurrent_version_expiration {", ""
+    )
+    assert "depends_on = [aws_s3_bucket_versioning.state]" in block

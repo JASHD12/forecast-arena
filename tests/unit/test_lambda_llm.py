@@ -156,3 +156,21 @@ def test_dockerfile_installs_what_the_model_download_imports() -> None:
     assert f"pip install {pin}" in text
     assert pin in (ROOT / "requirements/rag.txt").read_text("utf-8")  # one version everywhere
     assert text.index(pin) < text.index("model_path(Path('/opt/gguf'))")
+
+
+def test_default_client_waits_for_a_cold_start_and_never_retries(monkeypatch) -> None:
+    """A retry would run and bill the function twice; the read timeout must exceed its 300 s."""
+    import sys
+    import types
+
+    seen = {}
+    fake_boto3 = types.SimpleNamespace(
+        client=lambda name, config=None: seen.update(config=config) or object()
+    )
+    fake_config = types.SimpleNamespace(Config=lambda **kw: kw)
+    monkeypatch.setitem(sys.modules, "boto3", fake_boto3)
+    monkeypatch.setitem(sys.modules, "botocore", types.SimpleNamespace())
+    monkeypatch.setitem(sys.modules, "botocore.config", fake_config)
+    LambdaLLM("fn", "m")
+    cfg = seen["config"]
+    assert cfg["read_timeout"] > 300 and cfg["retries"] == {"max_attempts": 0}

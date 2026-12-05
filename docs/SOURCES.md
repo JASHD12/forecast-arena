@@ -324,3 +324,6 @@ Read 2026-12-04 (AWS Bedrock model card "Claude Haiku 5.5", launch date October 
 
 ## 2026-12-05 · OpenAI cookbook "agent improvement loop"
 https://developers.openai.com/cookbook/examples/agents_sdk/agent_improvement_loop, read 2026-12-05. A one-pass notebook: Agents SDK traces as JSONL, hardcoded or LLM feedback, LLM-written evals graded by Promptfoo (string assertions plus an LLM rubric at threshold 0.8) on the saved outputs, a HALO diagnosis report, and a handoff document for a human or Codex. No candidate is re-run and no code accepts or rejects a change; the same five traces feed feedback, evals and the gate. Used as the starting point for the handover `docs/project/handoff/agent-improvement-loop.md` (nothing built yet).
+
+## 2026-12-05 · OpenAI Cookbook index
+https://developers.openai.com/cookbook and its index https://developers.openai.com/cookbook/llms.txt, read 2026-12-05: 61 entries (12 articles, 49 examples), grouped as agents and tools, memory and context, evals and observability, guardrails and budgets, prompting, multimodal, audio, open-weight models, Codex, platform. No entry covers Brier scoring, classical ML baselines or static sites. Used for the handover `docs/project/handoff/openai-cookbook-adoption.md`; each page it names must be read again before its item is built.

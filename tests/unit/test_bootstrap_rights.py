@@ -19,8 +19,8 @@ def test_stack_with_log_groups_can_list_them() -> None:
     assert '"logs:DescribeLogGroups"' in block and 'resources = ["*"]' in block
 
 
-#: The container API's log group (main.tf, `enable_container_api`, off) predates the `-app-`/`/aws/*/`
-#: scoping; if that switch is ever turned on, its name or the bootstrap pattern needs changing first.
+#: The container API's log group (main.tf, `enable_container_api`, off) predates the scoping of
+#: log groups to `/aws/*/<prefix>-*`; before that switch is turned on, rename it or widen the rule.
 KNOWN_OUTSIDE = {"/ecs/${var.name_prefix}-api"}
 
 

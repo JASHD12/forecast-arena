@@ -83,6 +83,8 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Done log
 
+- 2026-12-05 · Left-over tasks: T481 sysmon coverage core on in CI (72 s to 29 s on a subset, same totals), T483 decision (scoped CloudFront/Guardrail rights not safe to build blind), T483b bootstrap variable for the Lambda roles (owner applies, H74), T484 opt-in `RetryOnceLLM` (not wired live), T485 re-checked and left as proposals with reasons.
+
 - 2026-12-05 · T498 + H84 paid runs: improvement round r1 (run 47560009320, US$0.1767) found no candidate that passed the validation gate, test set unused, nothing merged; SQL analyst api arm (run 47561653664, US$0.0079) 34 of 40 correct (85.0%), 3 guard rejections. Card generator fixed for gate rows without an interval. Lab budget now US$5.62 of 6.50.
 - 2026-12-04: owner chose Claude Haiku 5.5 on Bedrock (`eu.anthropic.claude-haiku-5-5`) after the Ergo refusal; pre-registration `haiku-bedrock-r1`, role policy and price row written; waiting for H77 (owner applies the bootstrap), then the smoke run.
 - 2026-12-04: approved Ergo smoke (`ergo-eval.yml`, run 47415967426, 3 questions) ran end to end through OIDC; Bedrock refused the model for this account (H76). US$0 spent; T465 and T466b blocked on H76.

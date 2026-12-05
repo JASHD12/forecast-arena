@@ -256,7 +256,10 @@ def test_prompt_override_changes_the_version_and_not_the_live_class() -> None:
     assert prompts.fingerprint(AgentForecaster.prompt_files, "v1") in before
 
 
-def test_dry_run_command_writes_result_traces_and_handoff(tmp_path: Path) -> None:
+def test_dry_run_command_writes_result_traces_and_handoff(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)  # CI sets it; the refusal is what is tested
     g = "evals/golden/"
     res = CliRunner().invoke(
         main,

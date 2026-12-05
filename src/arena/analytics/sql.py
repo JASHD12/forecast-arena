@@ -127,11 +127,20 @@ COLUMN_DOCS: dict[str, dict[str, str]] = {
 }
 
 
+_CHUNK = 500
+
+
 def _insert(con: duckdb.DuckDBPyConnection, table: str, rows: list[tuple[Any, ...]]) -> None:
-    """Insert rows; an empty ledger simply leaves the table empty."""
-    if rows:
-        marks = ", ".join("?" * len(rows[0]))
-        con.executemany(f"INSERT INTO {table} VALUES ({marks})", rows)
+    """Insert rows in multi-row statements (same rows, same order as one by one; an empty
+    ledger simply leaves the table empty). `executemany` runs one statement per row, which was
+    the slowest step of the site build (T482, DECISIONS 2026-12-05)."""
+    if not rows:
+        return
+    one = "(" + ", ".join("?" * len(rows[0])) + ")"
+    for i in range(0, len(rows), _CHUNK):
+        chunk = rows[i : i + _CHUNK]
+        flat = [v for row in chunk for v in row]
+        con.execute(f"INSERT INTO {table} VALUES " + ", ".join([one] * len(chunk)), flat)
 
 
 def connect(rec: Record) -> duckdb.DuckDBPyConnection:

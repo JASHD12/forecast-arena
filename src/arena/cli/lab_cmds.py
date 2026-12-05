@@ -483,6 +483,8 @@ def lab_serve_bench(
     from arena.llm.openai_compatible import OpenAICompatibleLLM, urllib_post
     from arena.llm.serving_backends import ServingServer
 
+    if not model.strip():
+        raise click.UsageError("--model is empty (the model file was not found)")
     items, sha = load(golden)
     items = sample(items, limit)
     opts = dict(o.split("=", 1) for o in options)
@@ -506,6 +508,12 @@ def lab_serve_bench(
             vb.measure(client, items, 1, make_forecaster=LLMContext, probabilities=probs)
             runs.append(probs)
         startup = server.startup_seconds
+    if not any(c.get("answered") for c in cells.values()):
+        reason = f"the server answered none of the {len(items)} questions (see the job log)"
+        result = sb.not_runnable(backend, model, reason, sb.hardware())
+        out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        click.echo(f"not_runnable: {reason}")
+        return
     result = sb.build(
         backend=backend,
         model=model,

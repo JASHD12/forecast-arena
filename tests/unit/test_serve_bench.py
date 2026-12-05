@@ -107,3 +107,38 @@ def test_gpu_info_and_hardware(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) 
     assert sb.gpu_info() == [{"name": "NVIDIA L4", "vram_gb": 24.0}]
     hw = sb.hardware()
     assert hw["gpus"] == [{"name": "NVIDIA L4", "vram_gb": 24.0}] and hw["cpus"]
+
+
+def test_serve_bench_records_not_runnable_when_nothing_answers_and_refuses_an_empty_model(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from arena.lab import serve_bench as sbk2
+
+    class Fake:
+        base_url = "http://x"
+        startup_seconds = 0.1
+
+        def __init__(self, *a, **k) -> None:
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a) -> None:
+            return None
+
+    def refuse(url, headers, body, timeout=60.0):
+        return 500, b"{}"
+
+    import arena.cli.lab_cmds  # noqa: F401  (command registered)
+
+    monkeypatch.setattr("arena.llm.serving_backends.ServingServer", Fake)
+    monkeypatch.setattr("arena.llm.openai_compatible.urllib_post", refuse)
+    out = tmp_path / "r.json"
+    args = ["lab", "serve-bench", "--backend", "llamacpp", "--limit", "2", "--out", str(out)]
+    res = CliRunner().invoke(main, [*args, "--model", "m.gguf"])
+    assert res.exit_code == 0, res.output
+    r = json.loads(out.read_text())
+    assert r["status"] == "not_runnable" and "answered none" in r["reason"] and sbk2
+    bad = CliRunner().invoke(main, [*args, "--model", ""])
+    assert bad.exit_code != 0 and "empty" in bad.output

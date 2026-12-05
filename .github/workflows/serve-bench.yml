@@ -39,8 +39,10 @@ jobs:
           llama-server --version 2>&1 | head -3
       - name: Download the pinned GGUF (the vllm-serving-r1 model file)
         run: |
+          .venv/bin/pip install huggingface-hub==1.33.0
           .venv/bin/python -c "from arena.llm.local import model_path; print(model_path('.cache/gguf'))" | tail -1 > gguf_path.txt
           cat gguf_path.txt
+          test -s gguf_path.txt
       - name: Show the CPU
         run: lscpu | grep -E "Model name|^CPU\(s\)" | cut -c1-200
       - name: Run the benchmark (llama-server, concurrency 1, 4 and 16)

@@ -276,9 +276,11 @@ def _evaluation_bullet(res: Path) -> str:
     sq = metrics("sql-analyst-r1")["oracle"]
     return (
         "- **Evaluation engineering, offline and labelled as evaluation:** a gated improvement "
-        "loop for the agent's prompt (reviewer proposal checked by code, paired day-block accept "
-        "gate, once-only test split; verified offline, the paid round waits for the owner), a "
-        f"cost-quality Pareto analysis ({notes('pareto')[0].rstrip('.')}), failure clusters of agent "
+        "loop for the agent's prompt (reviewer proposal checked by code, paired day-block "
+        "accept gate, once-only test split; verified offline, the paid round waits for the "
+        "owner), a "
+        f"cost-quality Pareto analysis ({notes('pareto')[0].rstrip('.')}), failure clusters of "
+        "agent "
         f"traces ({notes('macro-evals-r1')[0].split(';')[0]}), a tool audit "
         f"({notes('tool-evals')[0].rstrip('.')}), a claim-level evidence check "
         f"(for the `agent`, of {cl['n']} claims {cl['supported']} supported, "

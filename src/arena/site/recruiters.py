@@ -341,8 +341,9 @@ ROLE_PATHS: tuple[tuple[str, str, tuple[tuple[str, str, bool], ...]], ...] = (
     ),
     (
         "Evaluation engineering",
-        "Pre-registered evaluations of an LLM agent: a gated improvement loop, cost-quality frontier, "
-        "failure clusters, tool audits, claim checks, a guarded SQL analyst and a USD spend cap.",
+        "Pre-registered evaluations of an LLM agent: a gated improvement loop, a cost-quality "
+        "frontier, failure clusters, tool audits, claim checks, a guarded SQL analyst and a USD "
+        "spend cap.",
         (
             ("Gated agent improvement loop (code)", "src/arena/lab/improve_loop.py", True),
             ("Cost-quality Pareto frontier (code)", "src/arena/lab/pareto.py", True),

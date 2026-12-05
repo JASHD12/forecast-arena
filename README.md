@@ -140,7 +140,7 @@ Each technique is tried against the project's baselines on questions it never sa
 | agent_skills r2: topic-only skills index and skill text matching the new estimate | evaluated (not a live score) | [docs/lab/agent-skills-r2.md](docs/lab/agent-skills-r2.md) |
 | Agreement of the LLM judge with human labels | waits for 30 human labels; until then the judge scores are an uncalibrated ranking | - |
 | Cost routing with the simpler ml-first rule on fresh days | pre-registered 2026-11-23 (lab/prereg/routing-ml-only.md); evaluated after 2026-12-24 | - |
-| Serving engines compared (vLLM, SGLang, llama.cpp, TensorRT-LLM), golden questions | pre-registered 2026-12-04 (lab/prereg/serving-r2.md); runs pending (not_runnable) | - |
+| Serving engines compared (vLLM, SGLang, llama.cpp, TensorRT-LLM), golden questions | pre-registered 2026-12-04 (lab/prereg/serving-r2.md); the llama.cpp server arm ran (docs/lab/serving-r2.md), the GPU engines are pending | - |
 | LiteRT-LM serving of Qwen4-35B-A3B on a Colab GPU | pre-registered (arms H-LR1, H-LR2); pending the owner's Colab run (H75) | - |
 | In-browser model tier for Ask the Arena: real-browser test | built and opt-in; tested with a fake engine only, a real-browser test is still open | - |
 

@@ -49,16 +49,16 @@ jobs:
         run: |
           .venv/bin/arena lab serve-bench --backend llamacpp --model "$(cat gguf_path.txt)" \
             --served-name qwen2.5-1.5b-instruct-q4_k_m --limit "${{ inputs.limit }}" \
-            --concurrency 1,4,16 --repeats 2 --out evals/results/lab-serving-r2-llamacpp.json
+            --concurrency 1,4,16 --repeats 2 --out evals/results/serving-r2-llamacpp.json
       - name: Print the result
         if: always()
         run: |
           echo "::group::result json"
-          cat evals/results/lab-serving-r2-llamacpp.json || true
+          cat evals/results/serving-r2-llamacpp.json || true
           echo "::endgroup::"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: lab-serving-r2-llamacpp
-          path: evals/results/lab-serving-r2-llamacpp.json
+          name: serving-r2-llamacpp
+          path: evals/results/serving-r2-llamacpp.json
           if-no-files-found: ignore

@@ -51,7 +51,10 @@ PLANNED: tuple[tuple[str, str], ...] = (
     ),
     (
         "Serving engines compared (vLLM, SGLang, llama.cpp, TensorRT-LLM), golden questions",
-        "pre-registered 2026-12-04 (lab/prereg/serving-r2.md); runs pending (not_runnable)",
+        (
+            "pre-registered 2026-12-04 (lab/prereg/serving-r2.md); the llama.cpp server arm ran "
+            "(docs/lab/serving-r2.md), the GPU engines are pending"
+        ),
     ),
     (
         "LiteRT-LM serving of Qwen4-35B-A3B on a Colab GPU",

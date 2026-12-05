@@ -51,7 +51,10 @@ PLANNED: tuple[tuple[str, str], ...] = (
     ),
     (
         "Serving engines compared (vLLM, SGLang, llama.cpp, TensorRT-LLM), golden questions",
-        "pre-registered 2026-12-04 (lab/prereg/serving-r2.md); runs pending (not_runnable)",
+        (
+            "pre-registered 2026-12-04 (lab/prereg/serving-r2.md); the llama.cpp server arm ran "
+            "(docs/lab/serving-r2.md), the GPU engines are pending"
+        ),
     ),
     (
         "LiteRT-LM serving of Qwen4-35B-A3B on a Colab GPU",
@@ -129,6 +132,23 @@ COLUMNS: dict[str, str] = {
     "size_mb": "Size (MB)",
     "cost_usd_per_1k": "US$ per 1,000",
     "cost_usd_per_1k_answered": "US$ per 1,000 answered",
+    "on_frontier": "On the frontier",
+    "loss_share_pct": "Share of Brier loss %",
+    "mean_tool_calls": "Tool calls per question",
+    "tool_error_rate_pct": "Failed tool calls %",
+    "mean_tokens": "Tokens per question",
+    "questions": "Questions with the tool",
+    "no_source_calls": "Source tools without a source",
+    "supported": "Supported",
+    "contradicted": "Contradicted",
+    "unverifiable": "Unverifiable",
+    "contradiction_rate_pct": "Contradiction rate %",
+    "accuracy_pct": "Execution accuracy %",
+    "guard_rejected": "Rejected by guard",
+    "exec_errors": "Execution errors",
+    "no_sql": "No SQL",
+    "brier_with_contradiction": "Brier with a contradiction",
+    "brier_without": "Brier without",
 }
 
 

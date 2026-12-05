@@ -39,24 +39,26 @@ jobs:
           llama-server --version 2>&1 | head -3
       - name: Download the pinned GGUF (the vllm-serving-r1 model file)
         run: |
+          .venv/bin/pip install huggingface-hub==1.33.0
           .venv/bin/python -c "from arena.llm.local import model_path; print(model_path('.cache/gguf'))" | tail -1 > gguf_path.txt
           cat gguf_path.txt
+          test -s gguf_path.txt
       - name: Show the CPU
         run: lscpu | grep -E "Model name|^CPU\(s\)" | cut -c1-200
       - name: Run the benchmark (llama-server, concurrency 1, 4 and 16)
         run: |
           .venv/bin/arena lab serve-bench --backend llamacpp --model "$(cat gguf_path.txt)" \
             --served-name qwen2.5-1.5b-instruct-q4_k_m --limit "${{ inputs.limit }}" \
-            --concurrency 1,4,16 --repeats 2 --out evals/results/lab-serving-r2-llamacpp.json
+            --concurrency 1,4,16 --repeats 2 --out evals/results/serving-r2-llamacpp.json
       - name: Print the result
         if: always()
         run: |
           echo "::group::result json"
-          cat evals/results/lab-serving-r2-llamacpp.json || true
+          cat evals/results/serving-r2-llamacpp.json || true
           echo "::endgroup::"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: lab-serving-r2-llamacpp
-          path: evals/results/lab-serving-r2-llamacpp.json
+          name: serving-r2-llamacpp
+          path: evals/results/serving-r2-llamacpp.json
           if-no-files-found: ignore

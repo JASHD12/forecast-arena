@@ -1,0 +1,144 @@
+{
+ "kind": "evaluation",
+ "experiment": "claims-r1",
+ "title": "Are the factual claims in stored rationales true?",
+ "created_at": "2026-12-05T17:36:00.457457+00:00",
+ "why": "Evidence-grounded review checks each claim against deterministic data before any model judges the answer. (openai-cookbook-evidence-review)",
+ "prereg_sha256": "be4fdeb12db30d076c74fbc433ad56abcee1bd0be452cbee8b2ed50d6a6990b3",
+ "dataset_sha256": {},
+ "artefacts": {},
+ "metrics": {
+  "agent": {
+   "n": 36,
+   "supported": 31,
+   "contradicted": 3,
+   "unverifiable": 2,
+   "contradiction_rate_pct": 8.82,
+   "brier_with_contradiction": 0.1552,
+   "n_with_contradiction": 2,
+   "brier_without": 0.2176,
+   "n_without": 19
+  },
+  "agent_analyst": {
+   "n": 12,
+   "supported": 9,
+   "contradicted": 3,
+   "unverifiable": 0,
+   "contradiction_rate_pct": 25.0,
+   "brier_with_contradiction": 0.0225,
+   "n_with_contradiction": 2,
+   "brier_without": 0.1503,
+   "n_without": 4
+  },
+  "agent_committee": {
+   "n": 1,
+   "supported": 1,
+   "contradicted": 0,
+   "unverifiable": 0,
+   "contradiction_rate_pct": 0.0,
+   "brier_with_contradiction": null,
+   "n_with_contradiction": 0,
+   "brier_without": 0.4225,
+   "n_without": 1
+  },
+  "agent_graph": {
+   "n": 6,
+   "supported": 3,
+   "contradicted": 0,
+   "unverifiable": 3,
+   "contradiction_rate_pct": 0.0,
+   "brier_with_contradiction": null,
+   "n_with_contradiction": 0,
+   "brier_without": 0.2856,
+   "n_without": 5
+  },
+  "agent_graph_skills": {
+   "n": 2,
+   "supported": 2,
+   "contradicted": 0,
+   "unverifiable": 0,
+   "contradiction_rate_pct": 0.0,
+   "brier_with_contradiction": null,
+   "n_with_contradiction": 0,
+   "brier_without": 0.3364,
+   "n_without": 2
+  },
+  "agent_hybrid": {
+   "n": 11,
+   "supported": 8,
+   "contradicted": 3,
+   "unverifiable": 0,
+   "contradiction_rate_pct": 27.27,
+   "brier_with_contradiction": 0.1731,
+   "n_with_contradiction": 3,
+   "brier_without": 0.2288,
+   "n_without": 4
+  },
+  "agent_hybrid_skills": {
+   "n": 1,
+   "supported": 0,
+   "contradicted": 1,
+   "unverifiable": 0,
+   "contradiction_rate_pct": 100.0,
+   "brier_with_contradiction": 0.0225,
+   "n_with_contradiction": 1,
+   "brier_without": null,
+   "n_without": 0
+  },
+  "agent_skills": {
+   "n": 3,
+   "supported": 3,
+   "contradicted": 0,
+   "unverifiable": 0,
+   "contradiction_rate_pct": 0.0,
+   "brier_with_contradiction": null,
+   "n_with_contradiction": 0,
+   "brier_without": 0.1165,
+   "n_without": 2
+  },
+  "agent_vision": {
+   "n": 1,
+   "supported": 1,
+   "contradicted": 0,
+   "unverifiable": 0,
+   "contradiction_rate_pct": 0.0,
+   "brier_with_contradiction": null,
+   "n_with_contradiction": 0,
+   "brier_without": 0.3025,
+   "n_without": 1
+  },
+  "llm_context": {
+   "n": 32,
+   "supported": 24,
+   "contradicted": 8,
+   "unverifiable": 0,
+   "contradiction_rate_pct": 25.0,
+   "brier_with_contradiction": 0.2114,
+   "n_with_contradiction": 6,
+   "brier_without": 0.2444,
+   "n_without": 15
+  },
+  "llm_local": {
+   "n": 21,
+   "supported": 10,
+   "contradicted": 0,
+   "unverifiable": 11,
+   "contradiction_rate_pct": 0.0,
+   "brier_with_contradiction": null,
+   "n_with_contradiction": 0,
+   "brier_without": 0.3581,
+   "n_without": 13
+  }
+ },
+ "paired": [],
+ "cost_usd": 0.0,
+ "notes": [
+  "126 claims (electricity, date + metric + number in one clause) in 92 forecasts.",
+  "Parser precision: unknown until the owner labels the 30-claim sample (`arena lab claims --sheet`); rates are rates of what the checker flagged."
+ ],
+ "limits": [
+  "Electricity only; weekday-only dates are not parsed; a claim about another metric than the parser inferred counts as contradicted.",
+  "Brier of forecasts with and without a contradicted claim is descriptive; no inference below 30 forecasts in the smaller group."
+ ],
+ "card": "docs/lab/claims-r1.md"
+}

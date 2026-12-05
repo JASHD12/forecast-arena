@@ -446,7 +446,7 @@ def build_site(
         "lab.html": (
             "Experiments lab",
             {
-                "results": lab_cards(lab_all),
+                "results": lab_svgs(lab_cards(lab_all), REPO_ROOT / "docs" / "lab"),
                 "planned": PLANNED,
                 "limit": BUDGET_LIMIT_USD,
                 "spent": budget_spent(REPO_ROOT / "docs" / "project" / "LAB_BUDGET.md")
@@ -697,3 +697,22 @@ def build_site(
         shutil.rmtree(out_dir)
     tmp.rename(out_dir)
     return SiteResult(out_dir, sorted(pages))
+
+
+def lab_svgs(cards: list[dict[str, Any]], lab_docs: Path) -> list[dict[str, Any]]:
+    """Attach the committed Pareto charts (`docs/lab/pareto/*.svg`, drawn by `arena lab pareto`)
+    to the Pareto card, each with a caption naming its question set (T505)."""
+    folder = lab_docs / "pareto"
+    for card in cards:
+        card["svgs"] = []
+        if card.get("experiment") != "pareto" or not folder.is_dir():
+            continue
+        for path in sorted(folder.glob("*.svg")):
+            caption = path.stem.replace("-jsonl-n-", ".jsonl, n=")
+            svg = path.read_text(encoding="utf-8").replace(
+                'aria-label="Cost against Brier score, one point per variant"',
+                f'aria-label="Cost against Brier score, one point per variant, {caption}"',
+                1,
+            )
+            card["svgs"].append({"caption": caption, "svg": svg})
+    return cards

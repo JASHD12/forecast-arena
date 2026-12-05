@@ -88,6 +88,14 @@ that lets scheduled workflows skip in seconds when there is no work.
 - `src/arena/site/aws_page.py`: the page `aws.html` is generated from the Terraform and result files.
   Explainer: `docs/explainers/20-aws-platform.md`.
 
+### 7c. Evaluating the agent (offline, labelled as evaluation)
+
+- `src/arena/lab/improve_loop.py`: traces, computed feedback, a reviewer whose proposal code checks, and the paired accept gate.
+- `src/arena/lab/pareto.py`, `macro_evals.py`, `tool_evals.py`, `claims.py`: frontier, behaviour clusters, tool audit, claim checks, each with a pre-registration or a note saying why none is needed.
+- `src/arena/lab/sql_analyst.py`: a SELECT-only guard on DuckDB's parse tree and an execution-accuracy eval.
+- `src/arena/llm/spend.py`: reserve the worst case, settle, refuse at the dollar cap.
+  Explainer: `docs/explainers/22-evaluation-engineering.md`.
+
 ## Then, if you have more time
 
 - `src/arena/ops/jobs.py`: the scheduled jobs (evening, morning, players, resolve), each

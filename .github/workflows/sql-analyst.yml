@@ -1,0 +1,62 @@
+name: sql-analyst
+
+# Manual run of the read-only SQL analyst model arm (T503, lab/prereg/sql-analyst-r1.md, owner item H84).
+# Paid: 40 short questions under a hard USD cap, only with the owner's OK in chat. It reads the public
+# ledger branch (read-only), writes no ledger and deploys nothing; the result file is a workflow
+# artifact labelled "evaluation" (I4). The default is the free harness check (oracle arm).
+
+on:
+  workflow_dispatch:
+    inputs:
+      arm:
+        description: "oracle = free harness check (default); api = the configured model, paid"
+        default: "oracle"
+      max_usd:
+        description: "Hard stop for the api arm in USD"
+        default: "0.15"
+
+permissions:
+  contents: read
+
+jobs:
+  sql-analyst:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ARENA_CONTACT: ${{ vars.ARENA_CONTACT }}
+      ARENA_LLM_PROVIDER: ${{ vars.ARENA_LLM_PROVIDER }}
+      ARENA_LLM_MODEL: ${{ vars.ARENA_LLM_MODEL }}
+      ARENA_LLM_EFFORT: ${{ vars.ARENA_LLM_EFFORT || 'low' }}
+      ARENA_LLM_MAX_OUTPUT_TOKENS: ${{ vars.ARENA_LLM_MAX_OUTPUT_TOKENS || '1024' }}
+      ARENA_LLM_BASE_URL: ${{ vars.ARENA_LLM_BASE_URL }}
+      ARENA_LLM_API_KEY: ${{ secrets.ARENA_LLM_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: ledger
+          path: ledger-ro
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+      - name: Install pinned dependencies
+        run: make setup
+      - name: Run the analyst eval
+        env:
+          ARM: ${{ inputs.arm }}
+          MAX_USD: ${{ inputs.max_usd }}
+        run: |
+          set -o pipefail
+          case "$ARM" in oracle|api) ;; *) echo "refused: bad arm" >&2; exit 2 ;; esac
+          .venv/bin/arena --ledger-dir ledger-ro lab sql-analyst --arm "$ARM" --max-usd "$MAX_USD" \
+            --out out/lab-sql-analyst-r1.json | tee sql.log
+          { echo "## SQL analyst (evaluation, not the live record)"; echo '```'; cat sql.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sql-analyst-result
+          path: out/

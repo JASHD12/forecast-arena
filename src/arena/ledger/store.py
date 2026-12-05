@@ -47,14 +47,30 @@ class Ledger:
         return self.abspath(rel).is_file()
 
     def list_files(self, prefix: str = "") -> list[str]:
-        """All files under `prefix`, as sorted ledger-relative paths (git metadata skipped)."""
+        """All files under `prefix`, as sorted ledger-relative paths (git metadata skipped).
+
+        One `os.walk` with string slicing instead of two `Path.relative_to` calls per file: the
+        result is identical (a test compares it with the old Path walk) and a full listing of the
+        live ledger is several times faster, which `verify` repeats once per sealed day (T482)."""
         base = self.abspath(prefix) if prefix else self.root
-        if not base.exists():
+        if not base.exists() or ".git" in PurePosixPath(prefix).parts:
             return []
+        root = str(self.root)
+        cut = len(root) + 1
         out = []
-        for p in base.rglob("*"):
-            if p.is_file() and ".git" not in p.relative_to(self.root).parts:
-                out.append(p.relative_to(self.root).as_posix())
+        for dirpath, dirnames, filenames in os.walk(base):
+            if ".git" in dirnames:
+                dirnames.remove(".git")
+            if dirpath == root:
+                head = ""
+            else:
+                head = dirpath[cut:].replace(os.sep, "/") + "/"
+            for name in filenames:
+                if name == ".git":
+                    continue
+                full = os.path.join(dirpath, name)
+                if os.path.isfile(full):
+                    out.append(head + name)
         return sorted(out)
 
     def read_bytes(self, rel: str) -> bytes:

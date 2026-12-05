@@ -1,0 +1,66 @@
+{
+ "kind": "evaluation",
+ "experiment": "tool-evals",
+ "title": "Tool reliability in the stored live traces",
+ "created_at": "2026-12-05T17:34:48.949626+00:00",
+ "why": "Agent teams test tools directly, in a controlled loop and in stored traces, because a model score hides which layer failed. (openai-cookbook-harness-evals)",
+ "prereg_sha256": null,
+ "dataset_sha256": {},
+ "artefacts": {},
+ "metrics": {
+  "calculate_probability": {
+   "n": 2,
+   "questions": 2,
+   "tool_error_rate_pct": 0.0,
+   "no_source_calls": 0
+  },
+  "estimate_probability": {
+   "n": 156,
+   "questions": 156,
+   "tool_error_rate_pct": 55.77,
+   "no_source_calls": 0
+  },
+  "get_base_rate": {
+   "n": 176,
+   "questions": 176,
+   "tool_error_rate_pct": 0.0,
+   "no_source_calls": 0
+  },
+  "get_ml_forecast": {
+   "n": 76,
+   "questions": 76,
+   "tool_error_rate_pct": 0.0,
+   "no_source_calls": 0
+  },
+  "load_skill": {
+   "n": 116,
+   "questions": 116,
+   "tool_error_rate_pct": 0.0,
+   "no_source_calls": 0
+  },
+  "search_news": {
+   "n": 28,
+   "questions": 28,
+   "tool_error_rate_pct": 82.14,
+   "no_source_calls": 1
+  },
+  "similar_past_questions": {
+   "n": 149,
+   "questions": 149,
+   "tool_error_rate_pct": 0.0,
+   "no_source_calls": 0
+  }
+ },
+ "paired": [],
+ "cost_usd": 0.0,
+ "notes": [
+  "702 stored trace lines with 703 tool calls; research-call limit 4.",
+  "Rule violations: 0",
+  "Layers a and b are unit tests (`tests/unit/test_tool_evals.py`, `test_agent_tools.py`, `test_agent.py`)."
+ ],
+ "limits": [
+  "Failed calls include tools that have no data for a topic (for example a news backend that is not configured).",
+  "Descriptive; it does not say whether a tool helped the forecast."
+ ],
+ "card": "docs/lab/tool-evals.md"
+}

@@ -171,6 +171,203 @@ def lab_card_cmd(result: Path) -> None:
     click.echo(f"card -> {out}")
 
 
+@lab.command("pareto")
+@click.option(
+    "--results", type=click.Path(exists=True, path_type=Path), default=Path("evals/results")
+)
+@click.option("--out", type=click.Path(path_type=Path), default=None, help="Result file.")
+@click.option("--svg-dir", type=click.Path(path_type=Path), default=None)
+@click.pass_obj
+def lab_pareto(obj: Ctx, results: Path, out: Path | None, svg_dir: Path | None) -> None:
+    """Cost against Brier over the committed evaluation runs, with the Pareto frontier (T499)."""
+    import re
+
+    from arena.lab import pareto as pa
+
+    points, skipped = pa.load_points(results)
+    result = pa.to_lab_result(points, skipped, obj.clock.now())
+    if out is not None:
+        out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    if svg_dir is not None:
+        svg_dir.mkdir(parents=True, exist_ok=True)
+        for g, svg in pa.card_extra(points, pa.frontier(points)).items():
+            name = re.sub(r"[^a-z0-9]+", "-", g.lower()).strip("-")
+            (svg_dir / f"{name}.svg").write_text(svg + "\n", encoding="utf-8")
+    for name, m in result.metrics.items():
+        click.echo(
+            f"{name}: brier {m['brier']}, US$/1k {m['cost_usd_per_1k_answered']}, "
+            f"frontier {m['on_frontier']}"
+        )
+
+
+@lab.command("macro-evals")
+@click.option("--forecaster", default="agent", show_default=True)
+@click.option(
+    "--out", type=click.Path(path_type=Path), default=Path("evals/results/lab-macro-evals-r1.json")
+)
+@click.pass_obj
+def lab_macro_evals(obj: Ctx, forecaster: str, out: Path) -> None:
+    """Cluster the agent's stored traces into behaviour patterns (T500, macro-evals-r1)."""
+    from arena.lab import macro_evals as me
+    from arena.scoring.core import load
+
+    rec = load(obj.ledger)
+    units = me.build_units(rec, me.read_traces(obj.ledger, forecaster), forecaster)
+    prereg = Path("lab/prereg/macro-evals-r1.md")
+    result = me.to_lab_result(
+        forecaster,
+        units,
+        obj.clock.now(),
+        prereg.read_text(encoding="utf-8") if prereg.exists() else "",
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    for name, m in result.metrics.items():
+        click.echo(f"{name}: {m}")
+    for n in result.notes:
+        click.echo(n)
+
+
+@lab.command("tool-evals")
+@click.option("--max-calls", type=int, default=4, show_default=True)
+@click.option(
+    "--out", type=click.Path(path_type=Path), default=Path("evals/results/lab-tool-evals.json")
+)
+@click.pass_obj
+def lab_tool_evals(obj: Ctx, max_calls: int, out: Path) -> None:
+    """Audit the stored live traces against the tool rules (T501, layer c)."""
+    import json
+
+    from arena.lab import tool_evals as te
+
+    traces = [
+        json.loads(line)
+        for rel in obj.ledger.list_files("agent_traces")
+        for line in obj.ledger.read_bytes(rel).decode("utf-8").splitlines()
+        if line.strip()
+    ]
+    traces = [t for t in traces if t.get("tool_calls") is not None]
+    result = te.to_lab_result(traces, max_calls, obj.clock.now())
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    for name, m in result.metrics.items():
+        click.echo(f"{name}: {m}")
+    for n in result.notes:
+        click.echo(n)
+
+
+@lab.command("claims")
+@click.option(
+    "--out", type=click.Path(path_type=Path), default=Path("evals/results/lab-claims-r1.json")
+)
+@click.option(
+    "--sheet",
+    "sheet_out",
+    type=click.Path(path_type=Path),
+    default=None,
+    help="Write the 30-claim label sheet (CSV).",
+)
+@click.pass_obj
+def lab_claims(obj: Ctx, out: Path, sheet_out: Path | None) -> None:
+    """Check factual claims in stored electricity rationales (T502, claims-r1)."""
+    from arena.lab import claims as cl
+    from arena.scoring.core import load
+
+    rec = load(obj.ledger)
+    found, bad = cl.collect(obj.ledger, rec)
+    prereg = Path("lab/prereg/claims-r1.md")
+    result = cl.to_lab_result(
+        found,
+        bad,
+        rec,
+        obj.clock.now(),
+        prereg.read_text(encoding="utf-8") if prereg.exists() else "",
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    if sheet_out is not None:
+        sheet_out.write_text(cl.sheet(found), encoding="utf-8")
+    for name, m in result.metrics.items():
+        click.echo(f"{name}: {m}")
+
+
+@lab.command("sql-analyst")
+@click.option("--arm", type=click.Choice(["oracle", "api"]), default="oracle")
+@click.option(
+    "--golden", type=click.Path(path_type=Path), default=Path("evals/golden/sql-analyst-v1.jsonl")
+)
+@click.option(
+    "--out", type=click.Path(path_type=Path), default=Path("evals/results/lab-sql-analyst-r1.json")
+)
+@click.option("--max-usd", type=float, default=0.15, help="Hard USD cap of the api arm.")
+@click.pass_obj
+def lab_sql_analyst(obj: Ctx, arm: str, golden: Path, out: Path, max_usd: float) -> None:
+    """Score the read-only SQL analyst by execution accuracy (T503, sql-analyst-r1)."""
+    import os
+    import sys
+
+    from arena.analytics.sql import connect
+    from arena.lab import sql_analyst as sa
+    from arena.scoring.core import load
+
+    rec = load(obj.ledger)
+    items, sha = sa.load_golden(golden)
+    if arm == "api":
+        if os.environ.get("GITHUB_ACTIONS") != "true":
+            click.echo("refused: live LLM calls run only inside GitHub Actions (S8)", err=True)
+            sys.exit(2)
+        from arena.llm.factory import client_from_settings
+        from arena.llm.spend import SpendController, SpendLLM
+
+        client = client_from_settings(obj.settings)
+        if client is None:
+            click.echo("model_missing: no LLM configured", err=True)
+            sys.exit(1)
+        spend = SpendController(max_usd)  # hard cap inside the run (T504)
+        client = SpendLLM(client, spend, out_cap=600)
+    else:
+        client = sa.oracle(items)
+        spend = None
+    con = connect(rec)
+    sa.lock_down(con)
+    outcomes, tin, tout = sa.evaluate(client, con, items)
+    prereg = Path("lab/prereg/sql-analyst-r1.md")
+    note = (
+        f"ledger snapshot with {len(rec.questions)} questions, {len(rec.forecasts)} forecasts, "
+        f"{len(rec.resolutions)} resolutions"
+    )
+    result = sa.to_lab_result(
+        arm,
+        outcomes,
+        (tin, tout),
+        sha,
+        note,
+        obj.clock.now(),
+        prereg.read_text(encoding="utf-8") if prereg.exists() else "",
+    )
+    if arm == "api" and spend is not None:
+        # Add the model arm to the committed result (the harness-check row stays), with its cost.
+        from arena.lab.results import LabResult
+
+        if out.exists():
+            prior = LabResult.model_validate_json(out.read_text(encoding="utf-8"))
+            result = result.model_copy(
+                update={
+                    "metrics": {**prior.metrics, **result.metrics},
+                    "notes": [*prior.notes, *result.notes],
+                    "limits": [x for x in result.limits if "Only the harness check" not in x],
+                    "cost_usd": round(prior.cost_usd + spend.spent, 4),
+                }
+            )
+        else:
+            result = result.model_copy(update={"cost_usd": round(spend.spent, 4)})
+        click.echo(f"spent {spend.spent:.4f} of {max_usd:.2f} USD; refused calls: {spend.refusals}")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    for name, m in result.metrics.items():
+        click.echo(f"{name}: {m}")
+
+
 @lab.command("analyst-eval")
 @click.argument("november_run", type=click.Path(exists=True, path_type=Path))
 @click.argument("october_run", type=click.Path(exists=True, path_type=Path))
@@ -483,6 +680,8 @@ def lab_serve_bench(
     from arena.llm.openai_compatible import OpenAICompatibleLLM, urllib_post
     from arena.llm.serving_backends import ServingServer
 
+    if not model.strip():
+        raise click.UsageError("--model is empty (the model file was not found)")
     items, sha = load(golden)
     items = sample(items, limit)
     opts = dict(o.split("=", 1) for o in options)
@@ -506,6 +705,12 @@ def lab_serve_bench(
             vb.measure(client, items, 1, make_forecaster=LLMContext, probabilities=probs)
             runs.append(probs)
         startup = server.startup_seconds
+    if not any(c.get("answered") for c in cells.values()):
+        reason = f"the server answered none of the {len(items)} questions (see the job log)"
+        result = sb.not_runnable(backend, model, reason, sb.hardware())
+        out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        click.echo(f"not_runnable: {reason}")
+        return
     result = sb.build(
         backend=backend,
         model=model,

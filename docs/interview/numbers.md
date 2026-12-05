@@ -380,6 +380,24 @@ Paired Brier differences (95% day-block interval):
 
 - agent_committee minus agent_skills (eval, n=37): +0.0181 [+0.0034, +0.0334]
 
+### Are the factual claims in stored rationales true?
+
+Source: `evals/results/lab-claims-r1.json`; card `docs/lab/claims-r1.md`
+
+| Arm | Questions | Supported | Contradicted | Unverifiable | Contradiction rate % | Brier with a contradiction | Brier without |
+|---|---|---|---|---|---|---|---|
+| agent | 36 | 31 | 3 | 2 | 8.82 | 0.1552 | 0.2176 |
+| agent_analyst | 12 | 9 | 3 | 0 | 25.0 | 0.0225 | 0.1503 |
+| agent_committee | 1 | 1 | 0 | 0 | 0.0 | None | 0.4225 |
+| agent_graph | 6 | 3 | 0 | 3 | 0.0 | None | 0.2856 |
+| agent_graph_skills | 2 | 2 | 0 | 0 | 0.0 | None | 0.3364 |
+| agent_hybrid | 11 | 8 | 3 | 0 | 27.27 | 0.1731 | 0.2288 |
+| agent_hybrid_skills | 1 | 0 | 1 | 0 | 100.0 | 0.0225 | None |
+| agent_skills | 3 | 3 | 0 | 0 | 0.0 | None | 0.1165 |
+| agent_vision | 1 | 1 | 0 | 0 | 0.0 | None | 0.3025 |
+| llm_context | 32 | 24 | 8 | 0 | 25.0 | 0.2114 | 0.2444 |
+| llm_local | 21 | 10 | 0 | 11 | 0.0 | None | 0.3581 |
+
 ### Ask the Arena: tiered chat over the published record
 
 Source: `evals/results/lab-ask-arena.json`; card `docs/lab/ask-arena.md`
@@ -445,6 +463,47 @@ Source: `evals/results/lab-conformal.json`; card `docs/lab/conformal.md`
 | mean | 214 | 7 | 0.71 | 0.794 | 0.804 | 0.925 |
 | min | 214 | 7 | 0.64 | 0.761 | 0.762 | 0.907 |
 | spread | 214 | 7 | 0.715 | 0.832 | 0.822 | 0.911 |
+
+### Cost against quality: which arms are not beaten on both
+
+Source: `evals/results/lab-pareto.json`; card `docs/lab/pareto.md`
+
+| Arm | Questions | Brier | US$ per 1,000 answered | On the frontier |
+|---|---|---|---|---|
+| power-2026-10.jsonl, n=12 / agent | 12 | 0.2056 | 0.6936 | no |
+| power-2026-10.jsonl, n=12 / llm_context | 12 | 0.192292 | 0.5456 | yes |
+| power-2026-10.jsonl, n=12 / llm_plain | 12 | 0.2255 | 0.2992 | yes |
+| power-2026-10.jsonl, n=186 / llm_context | 186 | 0.196841 | 0.554 | yes |
+| power-2026-10.jsonl, n=24 / llm_context | 24 | 0.193746 | 0.5361 | yes |
+| power-2026-10.jsonl, n=24 / llm_context_sc5 | 24 | 0.196114 | 2.7988 | no |
+| power-2026-10.jsonl, n=24 / llm_plain | 24 | 0.330933 | 0.2964 | yes |
+| power-2026-11a.jsonl, n=90 / agent | 90 | 0.135772 | 0.637 | no |
+| power-2026-11a.jsonl, n=90 / agent_analyst | 90 | 0.12566 | 0.9755 | yes |
+| power-2026-11a.jsonl, n=90 / agent_committee | 66 | 0.139088 | 3.1837 | no |
+| power-2026-11a.jsonl, n=90 / agent_memory | 90 | 0.129866 | 1.4365 | no |
+| power-2026-11a.jsonl, n=90 / agent_quant | 90 | 0.125888 | 1.162 | no |
+| power-2026-11a.jsonl, n=90 / agent_skills | 90 | 0.126559 | 1.3773 | no |
+| power-2026-11a.jsonl, n=90 / agent_vision | 90 | 0.134336 | 0.6715 | no |
+| power-2026-11a.jsonl, n=90 / llm_context | 90 | 0.135939 | 0.4991 | yes |
+| power-2026-11a.jsonl, n=90 / llm_vision | 90 | 0.129434 | 0.5297 | yes |
+| power-2026-11a.jsonl, n=90 / llm_vision_only | 90 | 0.141893 | 0.3875 | yes |
+| replay-crypto-markets-history.jsonl, n=120 / agent | 120 | 0.255303 | 0.6725 | no |
+| replay-crypto-markets-history.jsonl, n=120 / agent_analyst | 120 | 0.24997 | 0.8923 | yes |
+| replay-crypto-markets-history.jsonl, n=120 / agent_memory | 120 | 0.247201 | 1.3501 | yes |
+| replay-crypto-markets-history.jsonl, n=120 / agent_skills | 120 | 0.249084 | 1.2898 | yes |
+| replay-crypto-markets-history.jsonl, n=120 / agent_vision | 120 | 0.255012 | 0.6997 | no |
+| replay-crypto-markets-history.jsonl, n=120 / llm_context | 120 | 0.25674 | 0.454 | no |
+| replay-crypto-markets-history.jsonl, n=120 / llm_vision | 120 | 0.253103 | 0.4547 | yes |
+| replay-crypto-markets-history.jsonl, n=120 / llm_vision_only | 120 | 0.256467 | 0.2964 | yes |
+| replay-weather-attention-2026-11-25.jsonl, n=120 / agent | 120 | 0.117922 | 0.6849 | yes |
+| replay-weather-attention-2026-11-25.jsonl, n=120 / agent_analyst | 120 | 0.079466 | 0.9209 | yes |
+| replay-weather-attention-2026-11-25.jsonl, n=120 / agent_memory | 120 | 0.084352 | 1.0969 | no |
+| replay-weather-attention-2026-11-25.jsonl, n=120 / agent_quant | 120 | 0.094413 | 1.0489 | no |
+| replay-weather-attention-2026-11-25.jsonl, n=120 / agent_skills | 120 | 0.076969 | 1.1233 | yes |
+| replay-weather-attention-2026-11-25.jsonl, n=120 / agent_vision | 120 | 0.101576 | 0.711 | yes |
+| replay-weather-attention-2026-11-25.jsonl, n=120 / llm_context | 120 | 0.11909 | 0.4536 | yes |
+| replay-weather-attention-2026-11-25.jsonl, n=120 / llm_vision | 120 | 0.122413 | 0.4846 | no |
+| replay-weather-attention-2026-11-25.jsonl, n=120 / llm_vision_only | 120 | 0.185524 | 0.3587 | yes |
 
 ### Cost routing: a cheap pair first, the paid model only when they are unsure
 
@@ -999,6 +1058,28 @@ Paired Brier differences (95% day-block interval):
 - gguf_q4 minus base_rate (test_all, n=276): +0.0292 [+0.0160, +0.0427]
 - gguf_q4 minus ml (test_all, n=276): +0.0810 [+0.0435, +0.1163]
 
+### Read-only SQL analyst over the public ledger
+
+Source: `evals/results/lab-sql-analyst-r1.json`; card `docs/lab/sql-analyst-r1.md`
+
+| Arm | Questions | Tokens per question | Execution accuracy % | Rejected by guard | Execution errors | No SQL |
+|---|---|---|---|---|---|---|
+| oracle | 40 | 120.0 | 100.0 | 0 | 0 | 0 |
+
+### Recurring behaviour patterns of the agent, and what they cost
+
+Source: `evals/results/lab-macro-evals-r1.json`; card `docs/lab/macro-evals-r1.md`
+
+| Arm | Questions | Brier | Share of Brier loss % | Tool calls per question | Failed tool calls % | Tokens per question |
+|---|---|---|---|---|---|---|
+| agent / all | 218 | 0.178765 | 100.0 | 0.349 | - | - |
+| agent / cluster 0: mostly crypto, low dist from half | 27 | 0.268926 | 18.63 | 0.37 | 0.0 | 5550.8 |
+| agent / cluster 1: mostly power, little weather | 51 | 0.192308 | 25.17 | 0.216 | 0.0 | 4647.9 |
+| agent / cluster 2: mostly weather, little power | 50 | 0.12555 | 16.11 | 0.62 | 0.0 | 5493.4 |
+| agent / cluster 3: mostly markets, low dist from half | 38 | 0.259755 | 25.33 | 0.395 | 0.0 | 5045.9 |
+| agent / cluster 4: high tool errors, mostly attention | 6 | 0.151567 | 2.33 | 1.0 | 100.0 | 6576.8 |
+| agent / cluster 5: mostly attention, high dist from half | 46 | 0.105313 | 12.43 | 0.065 | 0.0 | 3556.8 |
+
 ### Retrieval: dense vs BM25 vs hybrid with reranking
 
 Source: `evals/results/lab-retrieval-hybrid.json`; card `docs/lab/retrieval-hybrid.md`
@@ -1141,6 +1222,20 @@ Paired Brier differences (95% day-block interval):
 - agent_quant (attention) minus ml (attention) (attention, n=60): -0.0086 [-0.0526, +0.0398]
 - agent_skills (attention) minus ml (attention) (attention, n=60): -0.0180 [-0.0558, +0.0230]
 - agent_analyst (attention) minus ml (attention) (attention, n=60): -0.0223 [-0.0478, -0.0012]
+
+### Tool reliability in the stored live traces
+
+Source: `evals/results/lab-tool-evals.json`; card `docs/lab/tool-evals.md`
+
+| Arm | Questions | Failed tool calls % | Questions with the tool | Source tools without a source |
+|---|---|---|---|---|
+| calculate_probability | 2 | 0.0 | 2 | 0 |
+| estimate_probability | 156 | 55.77 | 156 | 0 |
+| get_base_rate | 176 | 0.0 | 176 | 0 |
+| get_ml_forecast | 76 | 0.0 | 76 | 0 |
+| load_skill | 116 | 0.0 | 116 | 0 |
+| search_news | 28 | 82.14 | 28 | 1 |
+| similar_past_questions | 149 | 0.0 | 149 | 0 |
 
 ### Trained forecaster selector for Ask any question
 

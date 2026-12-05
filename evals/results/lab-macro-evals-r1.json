@@ -1,0 +1,78 @@
+{
+ "kind": "evaluation",
+ "experiment": "macro-evals-r1",
+ "title": "Recurring behaviour patterns of the agent, and what they cost",
+ "created_at": "2026-12-05T17:33:39.348656+00:00",
+ "why": "Grouping per-question signals into recurring failure patterns is how teams find what to fix in an agent, rather than reading single traces. (openai-cookbook-macro-evals)",
+ "prereg_sha256": "67673004cd86dd8fee1bc7fba7774bd07fe7a96a150dff9117d22fccd18fec86",
+ "dataset_sha256": {},
+ "artefacts": {},
+ "metrics": {
+  "agent / all": {
+   "n": 218,
+   "brier": 0.178765,
+   "loss_share_pct": 100.0,
+   "mean_tool_calls": 0.349
+  },
+  "agent / cluster 0: mostly crypto, low dist from half": {
+   "n": 27,
+   "brier": 0.268926,
+   "loss_share_pct": 18.63,
+   "mean_tool_calls": 0.37,
+   "tool_error_rate_pct": 0.0,
+   "mean_tokens": 5550.8
+  },
+  "agent / cluster 1: mostly power, little weather": {
+   "n": 51,
+   "brier": 0.192308,
+   "loss_share_pct": 25.17,
+   "mean_tool_calls": 0.216,
+   "tool_error_rate_pct": 0.0,
+   "mean_tokens": 4647.9
+  },
+  "agent / cluster 2: mostly weather, little power": {
+   "n": 50,
+   "brier": 0.12555,
+   "loss_share_pct": 16.11,
+   "mean_tool_calls": 0.62,
+   "tool_error_rate_pct": 0.0,
+   "mean_tokens": 5493.4
+  },
+  "agent / cluster 3: mostly markets, low dist from half": {
+   "n": 38,
+   "brier": 0.259755,
+   "loss_share_pct": 25.33,
+   "mean_tool_calls": 0.395,
+   "tool_error_rate_pct": 0.0,
+   "mean_tokens": 5045.9
+  },
+  "agent / cluster 4: high tool errors, mostly attention": {
+   "n": 6,
+   "brier": 0.151567,
+   "loss_share_pct": 2.33,
+   "mean_tool_calls": 1.0,
+   "tool_error_rate_pct": 100.0,
+   "mean_tokens": 6576.8
+  },
+  "agent / cluster 5: mostly attention, high dist from half": {
+   "n": 46,
+   "brier": 0.105313,
+   "loss_share_pct": 12.43,
+   "mean_tool_calls": 0.065,
+   "tool_error_rate_pct": 0.0,
+   "mean_tokens": 3556.8
+  }
+ },
+ "paired": [],
+ "cost_usd": 0.0,
+ "notes": [
+  "k=6 chosen by silhouette 0.479 (seed 0); silhouette near 0 means weak structure.",
+  "H-MA1 (a cluster carries at least 1.25 times its share of the units as loss): yes: cluster 0 (12% of units, 19% of loss); cluster 3 (17% of units, 25% of loss)",
+  "H-MA2 (dominant domain under 90% of that cluster): cluster 0: no (crypto 100%); cluster 3: no (markets 100%)"
+ ],
+ "limits": [
+  "Clusters describe this sample; they are not causes, and k-means finds groups even in noise.",
+  "Failed tools include tools without data for a topic. No cluster is used to change a live forecaster (I8)."
+ ],
+ "card": "docs/lab/macro-evals-r1.md"
+}

@@ -204,6 +204,13 @@ def eval_ml_probs(obj: Ctx, golden: Path, out: Path) -> None:
     default=None,
     help="Replayed ml probabilities (evals/golden/ml-probs-power.json); needed by agent_analyst.",
 )
+@click.option(
+    "--agent-prompt",
+    "agent_prompt",
+    multiple=True,
+    help="NAME=VERSION: run the plain `agent` variant with that prompt file version "
+    "(for example agent_system=v10); evaluation only, the live agent is unchanged.",
+)
 @click.option("--fake", is_flag=True, help="FakeLLM answers (the CI gate; no network).")
 @click.option("--max-tokens", type=int, default=60_000, help="Hard token cap for this run.")
 @click.option("--out", "out_dir", type=click.Path(path_type=Path), default=Path("evals/results"))
@@ -215,6 +222,7 @@ def eval_run(
     limit: int | None,
     per_topic: int | None,
     ml_probs: Path | None,
+    agent_prompt: tuple[str, ...],
     fake: bool,
     max_tokens: int,
     out_dir: Path,
@@ -313,6 +321,7 @@ def eval_run(
         caps=caps,
         ml_probs=probs,
         history=history,
+        agent_prompts=dict(a.split("=", 1) for a in agent_prompt) or None,
     )
     if fake:
         res["run_id"] = "fake-" + res["run_id"]

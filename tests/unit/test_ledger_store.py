@@ -118,3 +118,51 @@ def test_id_cache_sees_changes_made_by_another_ledger_object(led: Ledger) -> Non
     assert led.ids("questions") == {q1.record_id, q2.record_id}
     with pytest.raises(LedgerError, match="duplicate"):
         led.append(layout.questions_path(B), [q2])  # still refused through the stale object
+
+
+def _old_list_files(ledger: Ledger, prefix: str = "") -> list[str]:
+    """The Path-walk implementation `list_files` replaced (T482), kept as the reference."""
+    base = ledger.abspath(prefix) if prefix else ledger.root
+    if not base.exists():
+        return []
+    out = []
+    for p in base.rglob("*"):
+        if p.is_file() and ".git" not in p.relative_to(ledger.root).parts:
+            out.append(p.relative_to(ledger.root).as_posix())
+    return sorted(out)
+
+
+def test_list_files_matches_the_old_path_walk(tmp_path) -> None:
+    root = tmp_path / "l"
+    for rel in [
+        "questions/2026-11/a.jsonl",
+        "questions/2026-11/b.jsonl",
+        "chain/day/2026-11-01.json",
+        "runs/.tmp-x.json",
+        "zz.json",
+        ".git/config",
+        ".git/objects/ab/cd",
+        "questions/.git/inner",
+        "deep/a/b/c/d.json",
+    ]:
+        f = root / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text("x")
+    (root / "empty/dir").mkdir(parents=True)
+    (root / "link.json").symlink_to(root / "zz.json")
+    (root / "dirlink").symlink_to(root / "deep")
+    (root / "broken").symlink_to(root / "nowhere")
+    led = Ledger(root)
+    for prefix in [
+        "",
+        "questions",
+        "questions/2026-11",
+        "chain/day",
+        "deep/a",
+        "empty",
+        ".git",
+        "missing",
+        "zz.json",
+    ]:
+        assert led.list_files(prefix) == _old_list_files(led, prefix), prefix
+    assert ".git/config" not in led.list_files() and "questions/.git/inner" not in led.list_files()

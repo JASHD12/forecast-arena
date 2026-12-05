@@ -22,7 +22,7 @@ JSON = {"before": "17%", "after": "100%"}
 SIM = {"requests": 24, "hash_pct": "19.0%", "radix_pct": "20.0%"}
 
 
-def test_five_cards_with_what_a_number_and_a_code_link() -> None:
+def test_six_cards_with_what_a_number_and_a_code_link() -> None:
     cards = role_cards(ROLE_PATHS, HERO, JSON, {"questions": 10, "forecasts": 50}, SIM)
     assert [c["role"] for c in cards] == [
         "AI engineering",
@@ -30,6 +30,7 @@ def test_five_cards_with_what_a_number_and_a_code_link() -> None:
         "Data science",
         "Cloud and platform",
         "LLM inference",
+        "Evaluation engineering",
     ]
     assert cards[3]["number"] is None  # no figure is invented for the cloud card
     assert "simulation" in cards[4]["number"] and "pending" in cards[4]["number"]
@@ -45,7 +46,7 @@ def test_five_cards_with_what_a_number_and_a_code_link() -> None:
 
 def test_no_data_means_no_number_never_a_guess() -> None:
     cards = role_cards(ROLE_PATHS, None, None, {})
-    assert [c["number"] for c in cards] == [None] * 5
+    assert [c["number"] for c in cards] == [None] * 6
 
 
 def _lab(exp: str, paired: list, metrics: dict | None = None) -> NS:
@@ -98,7 +99,7 @@ def test_the_site_has_the_case_study_german_cards_and_the_skills_table_on_the_st
     assert "KI- und LLM-Entwicklung" in (site / "de.html").read_text("utf-8")
     assert 'id="skills"' in (site / "stack.html").read_text("utf-8")
     rec = (site / "recruiters.html").read_text("utf-8")
-    assert rec.count('class="card role-card"') == 5 and "case-study.html" in rec
+    assert rec.count('class="card role-card"') == 6 and "case-study.html" in rec
 
 
 def test_the_committed_case_study_pdf_is_one_page() -> None:

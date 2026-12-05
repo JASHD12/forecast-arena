@@ -32,7 +32,7 @@
 <!-- contact:end -->
 
 <!-- glance:start -->
-**At a glance:** 500+ passing tests, 87% coverage · 31 workflows · 37 lab evaluations · 21 explainers · official record since 2026-11-23 (9 days, too early to tell)
+**At a glance:** 500+ passing tests, 87% coverage · 33 workflows · 42 lab evaluations · 23 explainers · official record since 2026-11-23 (9 days, too early to tell)
 <!-- glance:end -->
 
 <details>
@@ -80,6 +80,7 @@ append-only, hash-chained ledger. When the data arrives, every forecast is score
 - **Prompt optimisation, pre-registered:** a search over eight prompt variants for the free 1.5B model, chosen on validation data only, beat the live prompt on the frozen test sets (-0.0076 [-0.0135, -0.0017]) but stayed worse than the base rate (+0.0375 [+0.0267, +0.0488]): prompting helps a little, it does not rescue a small model here.
 - **Uncertainty and serving:** conformal price bands raise 80% coverage from 71.0% to 79.4% over 7 months; LightGBM models are exported to ONNX with parity tests and served behind a REST endpoint; a cited, offline docs assistant answers 60% of a hand-written question set and refuses 83% of the out-of-scope ones.
 - **Serving an open model, benchmarked:** vLLM (continuous batching, OpenAI-compatible API) at 16 concurrent requests answered 8.8 times as many requests per second as the live llama.cpp setup on the same CPU runner (0.3123 against 0.0353), about as fast at one request at a time; its cold start was 120 s against a pre-registered limit of 120 s (not met by a hair). Evaluation only: the live open models stay on llama.cpp.
+- **Evaluation engineering, offline and labelled as evaluation:** a gated improvement loop for the agent's prompt (reviewer proposal checked by code, paired day-block accept gate, once-only test split; verified offline, the paid round waits for the owner), a cost-quality Pareto analysis (20 of 34 points are on a frontier; points are compared only within the same question set (6 sets)), failure clusters of agent traces (k=6 chosen by silhouette 0.479 (seed 0)), a tool audit (702 stored trace lines with 703 tool calls; research-call limit 4), a claim-level evidence check (for the `agent`, of 36 claims 31 supported, 3 contradicted and 2 unverifiable; parser precision unknown until the owner labels a sample) and a read-only SQL analyst whose guard rejects writes, files and other tables (harness check 40/40 on 40 reference queries; no model arm run yet), plus a USD spending controller that refuses calls it cannot cover ([cards](docs/lab/)).
 - **How an inference engine spends tokens (simulation, not a measurement):** a paged-KV, chunked-prefill and prefix-cache simulator replays the project's real prompts (24 requests, 27868 proxy tokens): vLLM-style hash-chain caching saves 5296 prompt tokens (19.0%), SGLang-style radix caching 5575 (20.0%). A serving harness over five engines is pre-registered; its runs are pending (`lab/prereg/serving-r2.md`).
 - **Estimates beyond tomorrow, offered only where measured:** 12 of 12 topic-and-lead checks (crypto and currencies, two to seven steps ahead) met the pre-registered calibration rule in a backtest; the site answers a lead only when that rule is met and the live next-day check is not 'not met', and these are estimates, never forecasts of record ([card](docs/lab/horizon-r1.md)).
 <!-- highlights:end -->
@@ -102,11 +103,13 @@ Each technique is tried against the project's baselines on questions it never sa
 | Technique | Status | Card |
 |---|---|---|
 | A committee of specialist agents over A2A against one agent with skills | evaluated (not a live score) | [docs/lab/agent-committee.md](docs/lab/agent-committee.md) |
+| Are the factual claims in stored rationales true? | evaluated (not a live score) | [docs/lab/claims-r1.md](docs/lab/claims-r1.md) |
 | Ask the Arena: tiered chat over the published record | evaluated (not a live score) | [docs/lab/ask-arena.md](docs/lab/ask-arena.md) |
 | Ask the project: cited answers over the project documents | evaluated (not a live score) | [docs/lab/docs-assistant.md](docs/lab/docs-assistant.md) |
 | Calibration methods compared: identity, Platt, isotonic, beta | evaluated (not a live score) | [docs/lab/calibration.md](docs/lab/calibration.md) |
 | Calibration of on-demand estimates (any threshold) | evaluated (not a live score) | [docs/lab/estimates-r1.md](docs/lab/estimates-r1.md) |
 | Conformal price bands: coverage by month | evaluated (not a live score) | [docs/lab/conformal.md](docs/lab/conformal.md) |
+| Cost against quality: which arms are not beaten on both | evaluated (not a live score) | [docs/lab/pareto.md](docs/lab/pareto.md) |
 | Cost routing: a cheap pair first, the paid model only when they are unsure | evaluated (not a live score) | [docs/lab/routing.md](docs/lab/routing.md) |
 | DPO preference tuning of Qwen2.5-1.5B on replayed power questions | evaluated (not a live score) | [docs/lab/dpo-r1.md](docs/lab/dpo-r1.md) |
 | Distillation from Claude into Qwen2.5-1.5B (soft-label QLoRA) | evaluated (not a live score) | [docs/lab/distill-r1.md](docs/lab/distill-r1.md) |
@@ -123,6 +126,8 @@ Each technique is tried against the project's baselines on questions it never sa
 | Online learning of which forecaster to trust (Hedge and Thompson sampling) | evaluated (not a live score) | [docs/lab/bandit.md](docs/lab/bandit.md) |
 | Price-regime clustering (k-means) as a feature for the next day's mean price | evaluated (not a live score) | [docs/lab/regimes.md](docs/lab/regimes.md) |
 | QLoRA fine-tune of Qwen2.5-1.5B on replayed power questions | evaluated (not a live score) | [docs/lab/qlora-r1.md](docs/lab/qlora-r1.md) |
+| Read-only SQL analyst over the public ledger | evaluated (not a live score) | [docs/lab/sql-analyst-r1.md](docs/lab/sql-analyst-r1.md) |
+| Recurring behaviour patterns of the agent, and what they cost | evaluated (not a live score) | [docs/lab/macro-evals-r1.md](docs/lab/macro-evals-r1.md) |
 | Retrieval: dense vs BM25 vs hybrid with reranking | evaluated (not a live score) | [docs/lab/retrieval-hybrid.md](docs/lab/retrieval-hybrid.md) |
 | Router for Ask any question: rules against a trained intent classifier | evaluated (not a live score) | [docs/lab/router-r1.md](docs/lab/router-r1.md) |
 | Serving an open model with vLLM against llama.cpp (CPU runner) | evaluated (not a live score) | [docs/lab/vllm-serving-r1.md](docs/lab/vllm-serving-r1.md) |
@@ -130,6 +135,7 @@ Each technique is tried against the project's baselines on questions it never sa
 | The committee, version r2 (output budget and reply parsing fixed), against one agent with skills | evaluated (not a live score) | [docs/lab/agent-committee-r2.md](docs/lab/agent-committee-r2.md) |
 | The tool-using agents on crypto and currency questions (replay from price history) | evaluated (not a live score) | [docs/lab/tier-d-crypto-currencies.md](docs/lab/tier-d-crypto-currencies.md) |
 | The tool-using agents on weather and Wikipedia attention (replay of live days) | evaluated (not a live score) | [docs/lab/tier-c-weather-attention.md](docs/lab/tier-c-weather-attention.md) |
+| Tool reliability in the stored live traces | evaluated (not a live score) | [docs/lab/tool-evals.md](docs/lab/tool-evals.md) |
 | Trained forecaster selector for Ask any question | evaluated (not a live score) | [docs/lab/selector-r1.md](docs/lab/selector-r1.md) |
 | Two LLM judges compared (not human calibration) | evaluated (not a live score) | [docs/lab/judge-llm.md](docs/lab/judge-llm.md) |
 | Unsupervised data-anomaly detection on price windows (Isolation Forest) | evaluated (not a live score) | [docs/lab/anomaly.md](docs/lab/anomaly.md) |
@@ -140,7 +146,7 @@ Each technique is tried against the project's baselines on questions it never sa
 | agent_skills r2: topic-only skills index and skill text matching the new estimate | evaluated (not a live score) | [docs/lab/agent-skills-r2.md](docs/lab/agent-skills-r2.md) |
 | Agreement of the LLM judge with human labels | waits for 30 human labels; until then the judge scores are an uncalibrated ranking | - |
 | Cost routing with the simpler ml-first rule on fresh days | pre-registered 2026-11-23 (lab/prereg/routing-ml-only.md); evaluated after 2026-12-24 | - |
-| Serving engines compared (vLLM, SGLang, llama.cpp, TensorRT-LLM), golden questions | pre-registered 2026-12-04 (lab/prereg/serving-r2.md); runs pending (not_runnable) | - |
+| Serving engines compared (vLLM, SGLang, llama.cpp, TensorRT-LLM), golden questions | pre-registered 2026-12-04 (lab/prereg/serving-r2.md); the llama.cpp server arm ran (docs/lab/serving-r2.md), the GPU engines are pending | - |
 | LiteRT-LM serving of Qwen4-35B-A3B on a Colab GPU | pre-registered (arms H-LR1, H-LR2); pending the owner's Colab run (H75) | - |
 | In-browser model tier for Ask the Arena: real-browser test | built and opt-in; tested with a fake engine only, a real-browser test is still open | - |
 

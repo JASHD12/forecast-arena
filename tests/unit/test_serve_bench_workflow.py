@@ -23,4 +23,4 @@ def test_no_secrets_and_runs_the_registered_arm() -> None:
     assert "secrets." not in text
     assert "--backend llamacpp" in text
     assert "--concurrency 1,4,16" in text
-    assert "evals/results/lab-serving-r2-llamacpp.json" in text
+    assert "evals/results/serving-r2-llamacpp.json" in text

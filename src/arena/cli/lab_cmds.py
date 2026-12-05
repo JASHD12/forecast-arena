@@ -228,6 +228,34 @@ def lab_macro_evals(obj: Ctx, forecaster: str, out: Path) -> None:
         click.echo(n)
 
 
+@lab.command("tool-evals")
+@click.option("--max-calls", type=int, default=4, show_default=True)
+@click.option(
+    "--out", type=click.Path(path_type=Path), default=Path("evals/results/lab-tool-evals.json")
+)
+@click.pass_obj
+def lab_tool_evals(obj: Ctx, max_calls: int, out: Path) -> None:
+    """Audit the stored live traces against the tool rules (T501, layer c)."""
+    import json
+
+    from arena.lab import tool_evals as te
+
+    traces = [
+        json.loads(line)
+        for rel in obj.ledger.list_files("agent_traces")
+        for line in obj.ledger.read_bytes(rel).decode("utf-8").splitlines()
+        if line.strip()
+    ]
+    traces = [t for t in traces if t.get("tool_calls") is not None]
+    result = te.to_lab_result(traces, max_calls, obj.clock.now())
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    for name, m in result.metrics.items():
+        click.echo(f"{name}: {m}")
+    for n in result.notes:
+        click.echo(n)
+
+
 @lab.command("analyst-eval")
 @click.argument("november_run", type=click.Path(exists=True, path_type=Path))
 @click.argument("october_run", type=click.Path(exists=True, path_type=Path))

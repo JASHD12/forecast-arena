@@ -137,6 +137,8 @@ COLUMNS: dict[str, str] = {
     "mean_tool_calls": "Tool calls per question",
     "tool_error_rate_pct": "Failed tool calls %",
     "mean_tokens": "Tokens per question",
+    "questions": "Questions with the tool",
+    "no_source_calls": "Source tools without a source",
 }
 
 

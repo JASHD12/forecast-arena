@@ -52,6 +52,7 @@
   "stacking",
   "tier-c-eval",
   "tier-d-eval",
+  "tool-evals",
   "vectordb",
   "vision-eval",
   "vllm-bench"

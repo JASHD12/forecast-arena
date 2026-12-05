@@ -160,7 +160,7 @@ variable "llm_lambda_image" {
 }
 
 variable "llm_lambda_memory_mb" {
-  description = "Memory of the serverless llama.cpp function in MB (Lambda allows 128 to 10,240; about 1.8 GB per vCPU)."
+  description = "Memory of the serverless llama.cpp function in MB (this account is capped at 3,008 until a Service Quotas increase; about 1.8 GB per vCPU)."
   type        = number
-  default     = 4096
+  default     = 3008
 }

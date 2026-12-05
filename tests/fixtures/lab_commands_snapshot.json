@@ -9,6 +9,7 @@
   "bandit",
   "calibration",
   "card",
+  "claims",
   "conformal",
   "dataset",
   "distill-labels",

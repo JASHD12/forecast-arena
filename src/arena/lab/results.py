@@ -139,6 +139,12 @@ COLUMNS: dict[str, str] = {
     "mean_tokens": "Tokens per question",
     "questions": "Questions with the tool",
     "no_source_calls": "Source tools without a source",
+    "supported": "Supported",
+    "contradicted": "Contradicted",
+    "unverifiable": "Unverifiable",
+    "contradiction_rate_pct": "Contradiction rate %",
+    "brier_with_contradiction": "Brier with a contradiction",
+    "brier_without": "Brier without",
 }
 
 

@@ -256,6 +256,41 @@ def lab_tool_evals(obj: Ctx, max_calls: int, out: Path) -> None:
         click.echo(n)
 
 
+@lab.command("claims")
+@click.option(
+    "--out", type=click.Path(path_type=Path), default=Path("evals/results/lab-claims-r1.json")
+)
+@click.option(
+    "--sheet",
+    "sheet_out",
+    type=click.Path(path_type=Path),
+    default=None,
+    help="Write the 30-claim label sheet (CSV).",
+)
+@click.pass_obj
+def lab_claims(obj: Ctx, out: Path, sheet_out: Path | None) -> None:
+    """Check factual claims in stored electricity rationales (T502, claims-r1)."""
+    from arena.lab import claims as cl
+    from arena.scoring.core import load
+
+    rec = load(obj.ledger)
+    found, bad = cl.collect(obj.ledger, rec)
+    prereg = Path("lab/prereg/claims-r1.md")
+    result = cl.to_lab_result(
+        found,
+        bad,
+        rec,
+        obj.clock.now(),
+        prereg.read_text(encoding="utf-8") if prereg.exists() else "",
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    if sheet_out is not None:
+        sheet_out.write_text(cl.sheet(found), encoding="utf-8")
+    for name, m in result.metrics.items():
+        click.echo(f"{name}: {m}")
+
+
 @lab.command("analyst-eval")
 @click.argument("november_run", type=click.Path(exists=True, path_type=Path))
 @click.argument("october_run", type=click.Path(exists=True, path_type=Path))

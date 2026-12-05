@@ -6,6 +6,9 @@ FROM public.ecr.aws/lambda/python:3.12-arm64
 
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 HF_HUB_DISABLE_XET=1
 RUN dnf install -y gcc gcc-c++ make cmake && dnf clean all
+# A generic arm64 build: the default compiles for the CPU of the build machine, and the first image
+# died on Lambda with "illegal instruction" (2026-12-05) because Graviton lacks some of its features.
+ENV CMAKE_ARGS="-DGGML_NATIVE=OFF"
 COPY requirements/lock.txt requirements/local.txt ./requirements/
 RUN pip install -r requirements/lock.txt -r requirements/local.txt
 COPY pyproject.toml README.md LICENSE ./

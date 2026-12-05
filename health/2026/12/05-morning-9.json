@@ -1,0 +1,49 @@
+{
+ "job": "morning",
+ "at": "2026-12-05T08:37:16.862215+00:00",
+ "ok": true,
+ "checks": [
+  {
+   "name": "batch_sealed",
+   "ok": true,
+   "detail": "43 questions sealed at 02:26 UTC"
+  },
+  {
+   "name": "data_contracts",
+   "ok": true,
+   "detail": "43 contexts checked, 0 violations"
+  },
+  {
+   "name": "nothing_overdue",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "name": "sources_fresh",
+   "ok": true,
+   "detail": "5 domain(s) fresh"
+  },
+  {
+   "name": "forecaster_coverage",
+   "ok": true,
+   "detail": "expected 645 forecast-or-skip pairs; complete"
+  },
+  {
+   "name": "ml_available",
+   "ok": true,
+   "detail": "0 ML model_missing/error skips"
+  },
+  {
+   "name": "parse_failures",
+   "ok": true,
+   "detail": "2 of 113 LLM answers unparseable (2%)"
+  },
+  {
+   "name": "ledger_verify",
+   "ok": true,
+   "detail": "ledger verify: PASS: 1524 files, 22 batch seals, 23 day seals, 4352 forecasts checked"
+  }
+ ],
+ "workflow_run_id": "47499500458",
+ "workflow_attempt": "1"
+}

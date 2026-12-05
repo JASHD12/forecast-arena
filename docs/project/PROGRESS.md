@@ -5,6 +5,8 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
+**Agent improvement loop (2026-12-05, branch `claude/agent-improve-loop-1796600000`).** T497 built offline: pre-registration `lab/prereg/agent-improve-r1.md`, `arena.lab.improve_loop`, `arena lab improve-loop` (dry run verified: no network, nothing kept), `--agent-prompt` and `agent_prompts`/`trace_sink` in the eval harness, workflow `agent-improve.yml` (dry run by default), explainer 21. No model call has been made. T498 (the paid round, about US$0.76 worst case of about US$1.07 left) waits for the owner's OK (H82). Handover for other agents: `docs/project/handoff/agent-improvement-loop.md` (now implemented; only the paid round and the free arm B are open).
+
 **Handover (2026-12-04).** Start with `docs/project/handoff/HANDOVER-2026-12-04.md`: state, the approved but unbuilt T092, T435 and T470, the paid Ergo run order, the review backlog T480-T486 and the inference-engine brief T477-T479b.
 **LiteRT-LM hand-off (2026-12-04).** Qwen4-35B-A3B on LiteRT-LM as a lab arm on Google Colab: brief `docs/project/handoff/litertlm-qwen4.md`, T487 (after T478, T479), owner item H75. Not built. First do T488: `aws-plan.yml` is invalid (bare `env:`) and fails on every push (section 7 of that brief).
 

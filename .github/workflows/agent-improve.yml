@@ -1,0 +1,75 @@
+name: agent-improve
+
+# Manual gated improvement loop for the agent's system prompt (T497, lab/prereg/agent-improve-r1.md).
+# The default is a dry run with a fake model: no network, no cost. A real round (dry_run false) makes
+# paid model calls under a hard USD cap and needs the owner's OK in chat first (the lab limit is in
+# src/arena/lab/results.py; this workflow never raises it). It writes no ledger and deploys nothing:
+# the result, the traces and the handoff note are a workflow artifact (labelled "evaluation", I4).
+
+on:
+  workflow_dispatch:
+    inputs:
+      round:
+        description: "Round id used in file names"
+        default: "r1"
+      dry_run:
+        description: "Fake model, no network and no cost (default). Untick only with the owner's OK."
+        type: boolean
+        default: true
+      max_iter:
+        description: "Proposals per round (pre-registered: 3)"
+        default: "3"
+      max_usd:
+        description: "Hard stop for the round in USD (pre-registered: 0.95)"
+        default: "0.95"
+
+permissions:
+  contents: read
+
+jobs:
+  improve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      ARENA_CONTACT: ${{ vars.ARENA_CONTACT }}
+      ARENA_LLM_PROVIDER: ${{ vars.ARENA_LLM_PROVIDER }}
+      ARENA_LLM_MODEL: ${{ vars.ARENA_LLM_MODEL }}
+      ARENA_LLM_EFFORT: ${{ vars.ARENA_LLM_EFFORT || 'low' }}
+      ARENA_LLM_MAX_OUTPUT_TOKENS: ${{ vars.ARENA_LLM_MAX_OUTPUT_TOKENS || '1024' }}
+      ARENA_LLM_BASE_URL: ${{ vars.ARENA_LLM_BASE_URL }}
+      ARENA_LLM_API_KEY: ${{ secrets.ARENA_LLM_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+      - name: Install pinned dependencies
+        run: make setup
+      - name: Run the loop
+        env:
+          ROUND: ${{ inputs.round }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          MAX_ITER: ${{ inputs.max_iter }}
+          MAX_USD: ${{ inputs.max_usd }}
+        run: |
+          set -o pipefail
+          case "$ROUND" in *[!a-z0-9-]*|"") echo "refused: bad round id" >&2; exit 2 ;; esac
+          flag=""
+          if [ "$DRY_RUN" = "true" ]; then flag="--dry-run"; fi
+          .venv/bin/arena lab improve-loop --round "$ROUND" \
+            --train evals/golden/power-2026-10.jsonl \
+            --validation evals/golden/power-2026-11a.jsonl \
+            --test evals/golden/replay-weather-attention-2026-11-25.jsonl \
+            --max-iter "$MAX_ITER" --max-usd "$MAX_USD" --out out/improve $flag | tee improve.log
+          { echo "## Agent improvement loop (evaluation, not the live record)"; echo '```'; cat improve.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: agent-improve-result
+          path: |
+            out/improve/*
+            src/arena/llm/prompts/agent_system_v*.md
+          retention-days: 30

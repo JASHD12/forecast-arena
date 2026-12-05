@@ -1,6 +1,6 @@
 # Pre-registration: a gated improvement loop for the `agent` forecaster's system prompt (agent-improve-r1)
 
-Experiment id: `agent-improve-r1`. Registered 2026-12-05, **before any model call of this experiment** (the code is built and tested with `FakeLLM` only).
+Experiment id: `agent-improve-r1`. Registered 2026-12-05, **before any model call of this experiment** (the code is built and tested with `FakeLLM` only). The "current agent" is the replay `agent`: prompt files `agent_system_v1` etc. (the live agent uses v2 when a retriever exists; the replay has none).
 Evaluation only (SPEC 17): nothing here changes the live `agent`, a live prompt, threshold or version (I4, I8). The loop runs on frozen golden/replay
 sets, never on the live ledger. A paid round waits for the owner's explicit OK in chat and stays inside the lab limit (`BUDGET_LIMIT_USD`, US$6.50;
 the agent does not raise it).
@@ -14,7 +14,7 @@ change. Forecasts have real answers, so a proposed change can be scored by Brier
 
 ## The mechanism (frozen as `improve-r1`)
 
-1. **Traces** of the current `agent` (prompt `agent_system_v1`, the live prompt) on the TRAIN set: per question the as-of probability, outcome, skip reason
+1. **Traces** of the current `agent` (prompt `agent_system_v1`, the prompt without a retriever) on the TRAIN set: per question the as-of probability, outcome, skip reason
    and the compact tool trace (tool names, arguments, ok flag, error text; no tool output text).
 2. **Feedback**, computed by code from the outcomes: worst Brier questions, confident misses (p > 0.8 or p < 0.2 and wrong), tool errors, parse failures,
    calibration bins, Brier against the golden base rate. In the replay, news, Wikipedia and retrieval tools have no backend and fail by design; these are

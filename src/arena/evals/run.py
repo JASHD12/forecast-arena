@@ -201,11 +201,17 @@ def run(
     now_id: Callable[[], str] | None = None,
     ml_probs: Mapping[str, float] | None = None,
     history: Sequence[GoldenItem] = (),
+    agent_prompts: Mapping[str, str] | None = None,
+    trace_sink: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Evaluate every variant in `clients` on `items`; returns the JSON-ready result.
 
     `history` is for `agent_memory` only: golden items outside the sample, whose outcomes the
     memory may recall once they have resolved (before the forecast time of each question).
+    `agent_prompts` (prompt file name to version, for example `{"agent_system": "v10"}`) runs the
+    plain `agent` variant with those prompt files instead of its own, in a subclass: the live
+    class is never changed and the forecaster version string shows the new files (I8).
+    `trace_sink` receives each agent variant's compact traces, by variant and question id.
     """
     caps = caps or EvalCaps()
     guard = BudgetGuard(
@@ -247,7 +253,14 @@ def run(
 
                 f = AgentMemory(traced, peers=peers, memory=memory_from_history(history))
             else:
-                f = cls[name](traced, peers=peers)
+                kind: type[AgentForecaster] = cls[name]
+                if name == AGENT_VARIANT and agent_prompts:
+                    kind = type(
+                        "AgentPrompted",
+                        (AgentForecaster,),
+                        {"prompt_versions": {**AgentForecaster.prompt_versions, **agent_prompts}},
+                    )
+                f = kind(traced, peers=peers)
         else:
             f = VARIANTS[name](traced)
         f.max_output_tokens = caps.max_output_tokens
@@ -263,6 +276,8 @@ def run(
             qid = it.question.question_id
             if name == "agent_memory":
                 f.memory.add(case_of(it, r.probability if isinstance(r, Forecast) else None))
+            if trace_sink is not None and qid in getattr(f, "traces", {}):
+                trace_sink.setdefault(name, {})[qid] = f.traces[qid]
             loaded = skills_loaded(getattr(f, "traces", {}).get(qid))
             rows.append(
                 {

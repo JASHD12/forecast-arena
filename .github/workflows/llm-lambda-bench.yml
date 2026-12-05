@@ -79,7 +79,7 @@ jobs:
         run: |
           mkdir -p out
           .venv/bin/arena lab lambda-bench --function forecast-arena-llm --limit "${{ inputs.limit }}" \
-            --out out/lab-serverless-llm-r1.json | tee -a "$GITHUB_STEP_SUMMARY"
+            --out out/aws-lambda-bench-r1.json | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()
         with:

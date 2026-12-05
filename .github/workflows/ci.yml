@@ -31,6 +31,9 @@ jobs:
           .venv/bin/pip install -r requirements/torch.txt
           .venv/bin/pip install -r requirements/ts.txt -r requirements/rag.txt -r requirements/graph.txt -r requirements/mcp.txt -r requirements/dashboard.txt -r requirements/api.txt -r requirements/lab.txt -r requirements/onnx.txt -r requirements/vectordb.txt -r requirements/a2a.txt
       - name: make check (with test coverage)
+        env:
+          # T481: sys.monitoring core, line coverage only (no branch mode is configured); measured 72 s to 29 s on a test subset with identical totals
+          COVERAGE_CORE: sysmon
         run: |
           set -o pipefail
           # T188: coverage floor; README badges must not overstate what CI measures

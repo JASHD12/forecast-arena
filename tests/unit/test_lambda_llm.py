@@ -143,6 +143,47 @@ def test_terraform_is_off_by_default_and_has_no_public_url() -> None:
     var = (ROOT / "infra/aws/variables.tf").read_text("utf-8")
     assert "aws_lambda_function_url" not in tf and "aws_apigatewayv2" not in tf
     assert 'architectures                  = ["arm64"]' in tf
-    assert "reserved_concurrent_executions = 1" in tf
+    assert "reserved_concurrent_executions = var.lambda_reserved_concurrency" in tf
+    assert "default     = -1" in var.split('variable "lambda_reserved_concurrency"')[1]
     block = var.split('variable "enable_llm_lambda"')[1].split("}")[0]
     assert "default     = false" in block
+
+
+def test_dockerfile_installs_what_the_model_download_imports() -> None:
+    """The first image build failed on `No module named huggingface_hub` (2026-12-05)."""
+    text = (ROOT / "Dockerfile.llm_lambda").read_text("utf-8")
+    pin = "huggingface-hub==1.33.0"
+    assert f"pip install {pin}" in text
+    assert pin in (ROOT / "requirements/rag.txt").read_text("utf-8")  # one version everywhere
+    assert text.index(pin) < text.index("model_path(Path('/opt/gguf'))")
+
+
+def test_default_client_waits_for_a_cold_start_and_never_retries(monkeypatch) -> None:
+    """A retry would run and bill the function twice; the read timeout must exceed its 300 s."""
+    import sys
+    import types
+
+    seen = {}
+    fake_boto3 = types.SimpleNamespace(
+        client=lambda name, config=None: seen.update(config=config) or object()
+    )
+    fake_config = types.SimpleNamespace(Config=lambda **kw: kw)
+    monkeypatch.setitem(sys.modules, "boto3", fake_boto3)
+    monkeypatch.setitem(sys.modules, "botocore", types.SimpleNamespace())
+    monkeypatch.setitem(sys.modules, "botocore.config", fake_config)
+    LambdaLLM("fn", "m")
+    cfg = seen["config"]
+    assert cfg["read_timeout"] > 300 and cfg["retries"] == {"max_attempts": 0}
+
+
+def test_not_runnable_records_the_reason_and_no_numbers() -> None:
+    r = lb.not_runnable("f", "m", "lambda function error: boom")
+    assert r["status"] == "not_runnable" and r["reason"].endswith("boom")
+    assert "cells" not in r and "cost" not in r  # nothing is estimated (I5)
+
+
+def test_dockerfile_builds_llama_cpp_for_a_generic_cpu() -> None:
+    """The first image crashed on Lambda with `illegal instruction` (native CPU flags)."""
+    text = (ROOT / "Dockerfile.llm_lambda").read_text("utf-8")
+    assert 'CMAKE_ARGS="-DGGML_NATIVE=OFF"' in text
+    assert text.index("GGML_NATIVE=OFF") < text.index("pip install -r requirements/lock.txt")

@@ -323,6 +323,14 @@ data "aws_iam_policy_document" "deploy" {
     resources = ["*"]
   }
 
+  # The provider reads a log group with DescribeLogGroups, which accepts no resource name (found on
+  # the first llm-lambda apply, 2026-12-05); listing is read-only.
+  statement {
+    sid       = "LogsList"
+    actions   = ["logs:DescribeLogGroups"]
+    resources = ["*"]
+  }
+
   statement {
     sid       = "Logs"
     actions   = ["logs:*"]

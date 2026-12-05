@@ -81,7 +81,7 @@ CARDS = (
             "infra/aws/llm_lambda.tf",
             "lab/prereg/serverless-llm-r1.md",
         ),
-        "lab-serverless-llm-r1.json",
+        "aws-lambda-bench-r1.json",
     ),
     (
         "Data lake (S3, Glue, Athena)",

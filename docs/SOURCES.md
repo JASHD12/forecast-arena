@@ -315,3 +315,9 @@ Read 2026-12-04 (AWS Bedrock model card "Claude Haiku 5.5", launch date October 
 - docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html: memory 128 to 10,240 MB; timeout 1,800 s; container image up to 10 GB uncompressed; ephemeral /tmp 512 to 10,240 MB; "At 1,769 MB, a function has the equivalent of one vCPU"; default concurrency 1,000 per Region.
 - aws.amazon.com/lambda/pricing: x86 "$0.0000166667 per GB-s" and "$0.20 per 1 million requests" (examples, us-east-1); free tier 1 million requests and 400,000 GB-seconds a month. The Arm Event-function rate did not render in the page text, so `lambda_bench.PRICE_GB_S_X86` is an upper bound.
 - ASSUMPTION, checked on the first deploy: arm64 for container images was not stated on the limits page (it appears only for other Lambda products); the `public.ecr.aws/lambda/python:3.12-arm64` tag and `architectures = ["arm64"]` are used from general knowledge and the apply or build will fail loudly if wrong.
+
+## Lambda memory limit of this account (observed 2026-12-05, T495)
+`CreateFunction` with 4,096 MB was refused: "'MemorySize' value failed to satisfy constraint: Member must have value less than or equal to 3008". The limits page lists 10,240 MB; this account is capped at 3,008 MB until a Service Quotas increase (an owner action, optional). The variable default is 3,008.
+
+## Lambda concurrency of this account (observed 2026-12-05, T495)
+`PutFunctionConcurrency` with 1 was refused: it "decreases account's UnreservedConcurrentExecution below its minimum value of [10]". The account quota is therefore 10, and no function can reserve concurrency until a Service Quotas raise. `lambda_reserved_concurrency` defaults to -1 (none) for the watchdog and the serverless model. The opt-in Ask API (off) still sets `reserved_concurrent_executions = 2` and would hit the same refusal if enabled.

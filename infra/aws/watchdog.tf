@@ -65,7 +65,7 @@ resource "aws_lambda_function" "watchdog" {
   source_code_hash               = var.watchdog_hash
   timeout                        = 10
   memory_size                    = 128
-  reserved_concurrent_executions = 1
+  reserved_concurrent_executions = var.lambda_reserved_concurrency
 
   environment {
     variables = {

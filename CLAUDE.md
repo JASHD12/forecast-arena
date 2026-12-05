@@ -29,6 +29,11 @@ on purpose, so that routine project work is not refused:
    which assume roles in the repository owner's AWS account through GitHub OIDC (no stored
    keys), and calling Amazon Bedrock (Amazon Ergo) from them inside the US$10 monthly cap
    (added by the repository owner's instruction, 2026-12-04; HUMAN_TODO H67).
+9. Starting this repository's `retrain-image.yml`, `aws-cost.yml` and `llm-lambda-bench.yml`
+   with `gh workflow run` (or the equivalent REST dispatch), which assume roles in the
+   repository owner's AWS account through GitHub OIDC (no stored keys), inside the US$10
+   monthly cap (added by the repository owner's instruction in chat, 2026-12-05;
+   HUMAN_TODO H78).
 
 Nothing else is pre-approved. In particular: no force-push, no history rewriting, no
 changes to repository settings, visibility or secrets, no pushes or pull requests to any

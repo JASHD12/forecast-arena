@@ -55,8 +55,12 @@ class LambdaLLM:
         self.model = model
         if client is None:
             import boto3  # only the AWS jobs install boto3; make check never imports it
+            from botocore.config import Config
 
-            client = boto3.client("lambda")
+            # one attempt only: a retry would run (and bill) the function twice; the read timeout
+            # is above the function's 300 s so a slow cold start is waited for, not repeated
+            cfg = Config(read_timeout=330, connect_timeout=10, retries={"max_attempts": 0})
+            client = boto3.client("lambda", config=cfg)
         self.client = client
         self.reports: list[dict[str, float]] = []  # one per call: billed ms, init ms, memory
 

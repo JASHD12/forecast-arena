@@ -14,7 +14,7 @@ asks what the same open model costs and how fast it answers when it runs as a fu
 
 ## Setup (frozen)
 
-- **Function:** arm64 container image, 4,096 MB memory, 300 s timeout, reserved concurrency 1, no Function URL.
+- **Function:** arm64 container image, 3,008 MB memory (see the amendment below), 300 s timeout, no reserved concurrency (see the amendment), no Function URL.
 - **Questions:** the 24 of `evals/golden/power-2026-11a.jsonl`, the same prompt (`LLMContext`) and answer grammar
   as `vllm-serving-r1` and `serving-r2`, one request at a time, after one unrecorded warm-up call.
 - **Recorded:** parse rate, p50 and p95 seconds per answer, Init Duration and model load seconds of the cold start,
@@ -37,3 +37,15 @@ asks what the same open model costs and how fast it answers when it runs as a fu
 One benchmark run after the owner applies the stack; a repeat only after a change to the image. Nothing is
 promoted. Limits: one model size, one memory setting, 24 questions, one region, one day of measurement; Lambda
 CPU depends on memory and on shared hardware. A failed run is recorded as failed with its reason (I6).
+
+## Amendment 2026-12-05 (before any run)
+The setup first said 4,096 MB. The first apply was refused by Lambda: this account's memory limit is 3,008 MB
+(`MemorySize ... less than or equal to 3008`), although the documentation lists 10,240 MB for accounts with
+raised quotas. Memory is now 3,008 MB, about 1.7 vCPU instead of 2.3. No question was answered at 4,096 MB, so
+nothing about the results has been seen. The recorded memory in the result file is the one actually used.
+
+The same apply showed that this account's concurrency quota is 10, and Lambda refuses any reservation that would
+leave fewer than 10 unreserved. The function therefore has no reserved concurrency. The benchmark sends one request
+at a time, so it never runs more than one copy at once; cost stays bounded by the 300 s timeout, 24 questions and
+the account budget.
+

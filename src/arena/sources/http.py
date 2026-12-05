@@ -9,12 +9,15 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
+import random
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 RETRY_STATUS = frozenset({429, 500, 502, 503, 504})
@@ -86,6 +89,9 @@ class HttpClient:
         backoff: float = 2.0,
         max_wait: float = 60.0,
         sleep: Callable[[float], None] = time.sleep,
+        jitter: float = 0.0,
+        rng: Callable[[], float] = random.random,
+        now: Callable[[], datetime] = lambda: datetime.now(UTC),
         snapshot_dir: Path | None = None,
     ) -> None:
         if not user_agent.strip():
@@ -97,6 +103,9 @@ class HttpClient:
         self.backoff = backoff
         self.max_wait = max_wait
         self.sleep = sleep
+        self.jitter = jitter
+        self.rng = rng
+        self.now = now
         self.snapshot_dir = snapshot_dir
 
     def get(
@@ -138,9 +147,27 @@ class HttpClient:
         raise HttpError(f"GET {url} failed after {self.retries + 1} attempts: {last}")
 
     def _wait(self, attempt: int, retry_after: str | None) -> float:
-        if retry_after and retry_after.isdigit():
-            return min(float(retry_after), self.max_wait)
-        return min(self.backoff ** (attempt - 1), self.max_wait)
+        """Seconds to wait: the server's Retry-After (delta seconds or an HTTP date),
+        else exponential backoff; capped at `max_wait`; plus up to `jitter` of itself."""
+        wait = self._retry_after_seconds(retry_after)
+        if wait is None:
+            wait = self.backoff ** (attempt - 1)
+        wait = min(wait, self.max_wait)
+        return wait * (1.0 + self.jitter * self.rng())
+
+    def _retry_after_seconds(self, value: str | None) -> float | None:
+        if not value:
+            return None
+        value = value.strip()
+        if value.isdigit():
+            return float(value)
+        try:
+            when = parsedate_to_datetime(value)
+        except (TypeError, ValueError):
+            return None
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=UTC)
+        return max(0.0, (when - self.now()).total_seconds())
 
     def _snapshot(self, resp: HttpResponse) -> Path:
         assert self.snapshot_dir is not None

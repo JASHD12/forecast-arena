@@ -47,3 +47,25 @@ def test_fetch_makes_one_grouped_call() -> None:
     f = Fake()
     fetch(f, date(2026, 12, 4))
     assert len(f.calls) == 1 and f.calls[0]["GroupBy"][0]["Key"] == "SERVICE"
+
+
+def test_negative_zero_is_written_as_zero() -> None:
+    from datetime import date
+
+    from arena.lab import aws_cost as ac
+
+    resp = {
+        "ResultsByTime": [
+            {
+                "Groups": [
+                    {
+                        "Keys": ["AWS Data Transfer"],
+                        "Metrics": {"UnblendedCost": {"Amount": "-0.0"}},
+                    }
+                ]
+            }
+        ]
+    }
+    out = ac.summarise(resp, date(2026, 12, 5), 10.0)
+    assert str(out["total_usd"]) == "0.0" and str(out["services"][0]["usd"]) == "0.0"
+    assert str(out["share_of_cap"]) == "0.0"

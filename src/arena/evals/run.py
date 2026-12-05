@@ -28,6 +28,7 @@ from arena.forecasters.selfconsistency import SelfConsistency
 from arena.forecasters.vision import LLMVision, LLMVisionOnly
 from arena.llm.budget import BudgetGuard, Caps, GuardedLLM
 from arena.llm.client import LLMClient, Usage
+from arena.llm.spend import SpendController, SpendLLM
 from arena.llm.tracing import Tracer, TracingLLM, scope
 from arena.models import Forecast, Question, Skip
 from arena.scoring.core import brier, brier_skill, log_score
@@ -203,6 +204,7 @@ def run(
     history: Sequence[GoldenItem] = (),
     agent_prompts: Mapping[str, str] | None = None,
     trace_sink: dict[str, dict[str, Any]] | None = None,
+    spend: SpendController | None = None,
 ) -> dict[str, Any]:
     """Evaluate every variant in `clients` on `items`; returns the JSON-ready result.
 
@@ -212,6 +214,8 @@ def run(
     plain `agent` variant with those prompt files instead of its own, in a subclass: the live
     class is never changed and the forecaster version string shows the new files (I8).
     `trace_sink` receives each agent variant's compact traces, by variant and question id.
+    `spend` (T504) adds a hard USD cap: each call reserves its worst-case cost first and is
+    refused (a `budget_exhausted` skip) when it would pass the cap; None changes nothing.
     """
     caps = caps or EvalCaps()
     guard = BudgetGuard(
@@ -221,7 +225,15 @@ def run(
     rows: list[dict[str, Any]] = []
     versions: dict[str, str] = {}
     for name, client in clients.items():
-        traced = TracingLLM(GuardedLLM(client, guard), tracer, clock)
+        guarded: LLMClient = GuardedLLM(client, guard)
+        if spend is not None:
+            guarded = SpendLLM(
+                guarded,
+                spend,
+                out_cap=caps.max_output_tokens,
+                attempts=int(getattr(client, "max_attempts", 1)),
+            )
+        traced = TracingLLM(guarded, tracer, clock)
         f: Any
         if name in AGENT_VARIANTS:
             from arena.agent.quant import AgentAnalyst, AgentQuant, AgentSkills

@@ -537,10 +537,12 @@ def make_evaluator(
     *,
     max_output_tokens: int = 400,
     tokens_per_question: int = 12_000,
+    spend: Any = None,
 ) -> Evaluator:
     """The real evaluator: `arena.evals.run.run` for the plain `agent` variant, with the prompt
     version of the candidate (None: the current agent). `goldens` maps a split to (name, sha256).
-    The per-run token cap is `tokens_per_question` times the questions, so one run cannot run away."""
+    The per-run token cap is `tokens_per_question` times the questions, so one run cannot run away.
+    `spend` (a `SpendController`, T504) adds a hard USD cap inside every run, shared across the round."""
     from arena.evals.run import AGENT_REQUESTS_PER_QUESTION, EvalCaps, run
 
     def evaluate(split: str, items: Sequence[GoldenItem], version: str | None) -> EvalOutput:
@@ -559,6 +561,7 @@ def make_evaluator(
             ),
             agent_prompts={"agent_system": version} if version else None,
             trace_sink=sink,
+            spend=spend,
         )
         m = res["metrics"]["agent"]
         return EvalOutput(

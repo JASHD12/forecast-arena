@@ -267,6 +267,7 @@ def lab_improve_loop(
     current = prompts.load("agent_system", prompts.PROMPT_VERSION).replace(
         "{max_calls}", "{max_calls}"
     )
+    spend = None
     if dry_run:
         agent_client: Any = FakeLLM(lambda s, t, tools: answer)
         edited = current.replace("Be calibrated", "Be calibrated and check the stored data", 1)
@@ -281,11 +282,14 @@ def lab_improve_loop(
         )
     else:
         from arena.llm.factory import client_from_settings
+        from arena.llm.spend import SpendController, SpendLLM
 
         agent_client = reviewer_client = client_from_settings(obj.settings)
         if agent_client is None:
             click.echo("model_missing: no LLM configured", err=True)
             sys.exit(1)
+        spend = SpendController(max_usd)  # hard cap inside every run, shared by agent and reviewer
+        reviewer_client = SpendLLM(agent_client, spend, out_cap=3000)
     evaluate = il.make_evaluator(
         agent_client,
         obj.clock,
@@ -295,6 +299,7 @@ def lab_improve_loop(
             "test": (test.name, e_sha),
         },
         max_output_tokens=obj.settings.llm_max_output_tokens,
+        spend=spend,
     )
     reviewer_system = prompts.load("agent_reviewer", "v1")
     res = il.run_round(

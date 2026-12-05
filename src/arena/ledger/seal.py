@@ -12,6 +12,7 @@ first seal (genesis).
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Sequence
 from datetime import date
 
 from arena.clock import Clock
@@ -58,11 +59,13 @@ def seal_batch(ledger: Ledger, batch: date, clock: Clock) -> BatchSeal:
     return seal
 
 
-def day_files(ledger: Ledger, day: date) -> dict[str, str]:
-    """Hashes of every ledger file that belongs to `day` (day seals excluded)."""
-    return {
-        rel: file_sha256(ledger, rel) for rel in ledger.list_files() if layout.day_of(rel) == day
-    }
+def day_files(ledger: Ledger, day: date, files: Sequence[str] | None = None) -> dict[str, str]:
+    """Hashes of every ledger file that belongs to `day` (day seals excluded).
+
+    `files` is an already-made listing of the whole ledger (`verify` lists once and checks every
+    day against it); without it the ledger is listed here."""
+    listing = ledger.list_files() if files is None else files
+    return {rel: file_sha256(ledger, rel) for rel in listing if layout.day_of(rel) == day}
 
 
 def day_seals(ledger: Ledger) -> list[DaySeal]:

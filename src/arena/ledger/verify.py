@@ -126,7 +126,7 @@ def verify(ledger: Ledger) -> VerifyReport:
             rep.errors.append(f"day seal {seal.day}: prev_chain_sha256 does not link to the chain")
         if chain_hash(seal.prev_chain_sha256, seal.files) != seal.chain_sha256:
             rep.errors.append(f"day seal {seal.day}: chain_sha256 does not match its files")
-        _compare(rep, f"day seal {seal.day}", seal.files, day_files(ledger, seal.day))
+        _compare(rep, f"day seal {seal.day}", seal.files, day_files(ledger, seal.day, files))
         prev = seal.chain_sha256
     if seals:
         first_day = min((d for d in map(layout.day_of, files) if d), default=seals[0].day)

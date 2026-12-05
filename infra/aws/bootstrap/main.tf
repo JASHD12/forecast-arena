@@ -493,7 +493,7 @@ resource "aws_iam_role" "budget_action" {
 
 data "aws_iam_policy_document" "budget_action" {
   statement {
-    actions   = ["iam:AttachRolePolicy", "iam:DetachRolePolicy"]
+    actions = ["iam:AttachRolePolicy", "iam:DetachRolePolicy"]
     resources = concat(
       [aws_iam_role.deploy.arn, aws_iam_role.bedrock.arn],
       [for r in var.budget_extra_denied_roles : "arn:aws:iam::${local.account}:role/${r}"],

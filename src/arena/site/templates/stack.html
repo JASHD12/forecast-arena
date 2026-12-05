@@ -85,7 +85,7 @@
 
 <h2 id="evaluation">Evaluation engineering</h2>
 <ul class="checks">
-<li><strong>Gated agent improvement loop:</strong> traces, feedback computed from resolved outcomes, an LLM reviewer that may only propose a prompt edit (checked by code), and an accept gate on a paired day-block Brier difference with a once-only test split. Offline-verified; the paid round waits for the owner. Code: <a href="{{ repo_url }}/blob/main/src/arena/lab/improve_loop.py"><code>improve_loop.py</code></a>.</li>
+<li><strong>Gated agent improvement loop:</strong> traces, feedback computed from resolved outcomes, an LLM reviewer that may only propose a prompt edit (checked by code), and an accept gate on a paired day-block Brier difference with a once-only test split. First paid round: no candidate passed the gate, so nothing changed. Code: <a href="{{ repo_url }}/blob/main/src/arena/lab/improve_loop.py"><code>improve_loop.py</code></a>.</li>
 <li><strong>Cost-quality Pareto frontier, failure clusters, tool audit, claim check:</strong> computed by code from committed result files and the public ledger, labelled as evaluations and never mixed with the live score. The claim checker's precision is shown as unknown until the owner labels a sample.</li>
 <li><strong>Read-only SQL analyst:</strong> a guard built on DuckDB's own parser (one SELECT, four tables, no file or network functions) and an execution-accuracy eval; only the harness check has run. <strong>USD spending controller:</strong> reserves the worst-case cost of each call and refuses at the cap. See the <a href="lab.html">experiments lab</a>.</li>
 </ul>

@@ -108,3 +108,32 @@ def test_budget_spent_sums_the_table_and_tolerates_a_missing_file(tmp_path) -> N
     )
     assert budget_spent(f) == 0.19
     assert budget_spent(tmp_path / "none.md") is None
+
+
+def test_card_renders_gate_rows_without_a_pair_label() -> None:
+    """Iteration rows of the improvement loop have no `a`/`b`; some have no interval."""
+    from arena.lab.results import LabResult, card_markdown
+
+    r = LabResult(
+        experiment="x",
+        title="t",
+        created_at="2026-12-05T00:00:00+00:00",
+        why="w",
+        paired=[
+            {"split": "validation", "iteration": 1, "status": "invalid_proposal"},
+            {
+                "split": "validation",
+                "iteration": 2,
+                "version": "v10",
+                "status": "rejected",
+                "diff": 0.004,
+                "lo": -0.005,
+                "hi": 0.013,
+                "n": 90,
+                "reasons": ["not enough"],
+            },
+        ],
+    )
+    text = card_markdown(r)
+    assert "iteration 1: invalid_proposal" in text
+    assert "iteration 2 (v10): rejected" in text and "not enough." in text

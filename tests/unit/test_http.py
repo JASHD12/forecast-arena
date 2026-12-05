@@ -71,3 +71,17 @@ def test_gzip_and_snapshot(tmp_path: Path) -> None:
     (snap,) = tmp_path.iterdir()
     assert snap.name == f"{resp.sha256}.json.gz"
     assert gzip.decompress(snap.read_bytes()).endswith(b'{"a":1}')
+
+
+def test_retry_after_as_an_http_date_and_jitter() -> None:
+    from datetime import UTC, datetime
+
+    now = datetime(2026, 12, 5, 12, 0, 0, tzinfo=UTC)
+    fake = Fake((503, b"", {"retry-after": "Sat, 05 Dec 2026 12:00:07 GMT"}), (200, b"{}", {}))
+    sleeps: list = []
+    client(fake, sleeps, now=lambda: now).get("https://x.test")
+    assert sleeps == [7.0]
+    fake = Fake((503, b"", {"retry-after": "not a date"}), (200, b"{}", {}))
+    sleeps = []
+    client(fake, sleeps, jitter=0.5, rng=lambda: 1.0).get("https://x.test")
+    assert sleeps == [1.5]  # falls back to backoff 2**0 = 1, plus 50 % jitter

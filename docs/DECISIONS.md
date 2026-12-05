@@ -5,3 +5,6 @@ Context: the owner asked for our own model served on AWS without an EU data-prot
 ## 2026-12-05 · The serverless image is built without native CPU flags (T495)
 Context: the first benchmark call failed with `Runtime.ExitError ... illegal instruction`: llama.cpp had been compiled with `-march=native` on the GitHub arm runner and Lambda runs on a different Graviton generation. Decision: `CMAKE_ARGS=-DGGML_NATIVE=OFF` in `Dockerfile.llm_lambda` (generic arm64 with NEON; somewhat slower than a native build). Nothing was learned about answers or Brier before this change (0 of 24 were answered), so it is a build fix, not tuning on the result (I8). The failed run is kept as the first not_runnable record in the workflow log.
 
+
+## 2026-12-05 · HTTP client: HTTP-date Retry-After, optional jitter (T485, part)
+Context: review B4 item 21. Decision: `HttpClient` also reads a `Retry-After` given as an HTTP date and can add up to `jitter` of the wait; `jitter` defaults to 0.0 so no existing wait changes. Alternatives: switch to a pooled client (new dependency, not done); jitter on by default (would change every retry time without a measured need). Left open: keep-alive.

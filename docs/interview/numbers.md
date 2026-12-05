@@ -380,6 +380,17 @@ Paired Brier differences (95% day-block interval):
 
 - agent_committee minus agent_skills (eval, n=37): +0.0181 [+0.0034, +0.0334]
 
+### A gated improvement loop for the agent forecaster's system prompt
+
+Source: `evals/results/lab-agent-improve-r1.json`; card `docs/lab/agent-improve-r1.md`
+
+| Arm | Questions | Brier |
+|---|---|---|
+| test_candidate | 0 | - |
+| test_current | 0 | - |
+| train_current | 90 | 0.2016211111111111 |
+| validation_current | 90 | 0.13410111111111112 |
+
 ### Are the factual claims in stored rationales true?
 
 Source: `evals/results/lab-claims-r1.json`; card `docs/lab/claims-r1.md`
@@ -1064,6 +1075,7 @@ Source: `evals/results/lab-sql-analyst-r1.json`; card `docs/lab/sql-analyst-r1.m
 
 | Arm | Questions | Tokens per question | Execution accuracy % | Rejected by guard | Execution errors | No SQL |
 |---|---|---|---|---|---|---|
+| api | 40 | 1452.6 | 85.0 | 3 | 0 | 0 |
 | oracle | 40 | 120.0 | 100.0 | 0 | 0 | 0 |
 
 ### Recurring behaviour patterns of the agent, and what they cost

@@ -118,6 +118,7 @@ def lab() -> str:
             f"- {p['a']} minus {p['b']} ({p.get('split', 'all')}, n={p['n']}): {p['diff']:+.4f} "
             f"[{p['lo']:+.4f}, {p['hi']:+.4f}]"
             for p in r.paired
+            if "a" in p and "lo" in p  # gate rows of the improvement loop have another shape
         ]
         parts.append(
             f"### {r.title}\n\nSource: `evals/results/lab-{r.experiment}.json`; card `{r.card}`\n\n"

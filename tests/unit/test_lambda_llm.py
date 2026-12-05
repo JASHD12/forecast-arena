@@ -183,7 +183,7 @@ def test_not_runnable_records_the_reason_and_no_numbers() -> None:
 
 
 def test_dockerfile_builds_llama_cpp_for_a_generic_cpu() -> None:
-    """The first image crashed on Lambda with `illegal instruction` (built with native CPU flags)."""
+    """The first image crashed on Lambda with `illegal instruction` (native CPU flags)."""
     text = (ROOT / "Dockerfile.llm_lambda").read_text("utf-8")
     assert 'CMAKE_ARGS="-DGGML_NATIVE=OFF"' in text
     assert text.index("GGML_NATIVE=OFF") < text.index("pip install -r requirements/lock.txt")

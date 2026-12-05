@@ -35,6 +35,7 @@
   "memory-eval",
   "own-dataset",
   "own-update",
+  "pareto",
   "prompt-final",
   "prompt-score",
   "prompt-search",

@@ -32,7 +32,7 @@
 <!-- contact:end -->
 
 <!-- glance:start -->
-**At a glance:** 500+ passing tests, 87% coverage · 32 workflows · 37 lab evaluations · 22 explainers · official record since 2026-11-23 (9 days, too early to tell)
+**At a glance:** 500+ passing tests, 87% coverage · 32 workflows · 38 lab evaluations · 22 explainers · official record since 2026-11-23 (9 days, too early to tell)
 <!-- glance:end -->
 
 <details>
@@ -107,6 +107,7 @@ Each technique is tried against the project's baselines on questions it never sa
 | Calibration methods compared: identity, Platt, isotonic, beta | evaluated (not a live score) | [docs/lab/calibration.md](docs/lab/calibration.md) |
 | Calibration of on-demand estimates (any threshold) | evaluated (not a live score) | [docs/lab/estimates-r1.md](docs/lab/estimates-r1.md) |
 | Conformal price bands: coverage by month | evaluated (not a live score) | [docs/lab/conformal.md](docs/lab/conformal.md) |
+| Cost against quality: which arms are not beaten on both | evaluated (not a live score) | [docs/lab/pareto.md](docs/lab/pareto.md) |
 | Cost routing: a cheap pair first, the paid model only when they are unsure | evaluated (not a live score) | [docs/lab/routing.md](docs/lab/routing.md) |
 | DPO preference tuning of Qwen2.5-1.5B on replayed power questions | evaluated (not a live score) | [docs/lab/dpo-r1.md](docs/lab/dpo-r1.md) |
 | Distillation from Claude into Qwen2.5-1.5B (soft-label QLoRA) | evaluated (not a live score) | [docs/lab/distill-r1.md](docs/lab/distill-r1.md) |

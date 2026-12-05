@@ -132,6 +132,7 @@ COLUMNS: dict[str, str] = {
     "size_mb": "Size (MB)",
     "cost_usd_per_1k": "US$ per 1,000",
     "cost_usd_per_1k_answered": "US$ per 1,000 answered",
+    "on_frontier": "On the frontier",
 }
 
 

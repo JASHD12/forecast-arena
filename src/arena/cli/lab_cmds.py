@@ -171,6 +171,35 @@ def lab_card_cmd(result: Path) -> None:
     click.echo(f"card -> {out}")
 
 
+@lab.command("pareto")
+@click.option(
+    "--results", type=click.Path(exists=True, path_type=Path), default=Path("evals/results")
+)
+@click.option("--out", type=click.Path(path_type=Path), default=None, help="Result file.")
+@click.option("--svg-dir", type=click.Path(path_type=Path), default=None)
+@click.pass_obj
+def lab_pareto(obj: Ctx, results: Path, out: Path | None, svg_dir: Path | None) -> None:
+    """Cost against Brier over the committed evaluation runs, with the Pareto frontier (T499)."""
+    import re
+
+    from arena.lab import pareto as pa
+
+    points, skipped = pa.load_points(results)
+    result = pa.to_lab_result(points, skipped, obj.clock.now())
+    if out is not None:
+        out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    if svg_dir is not None:
+        svg_dir.mkdir(parents=True, exist_ok=True)
+        for g, svg in pa.card_extra(points, pa.frontier(points)).items():
+            name = re.sub(r"[^a-z0-9]+", "-", g.lower()).strip("-")
+            (svg_dir / f"{name}.svg").write_text(svg + "\n", encoding="utf-8")
+    for name, m in result.metrics.items():
+        click.echo(
+            f"{name}: brier {m['brier']}, US$/1k {m['cost_usd_per_1k_answered']}, "
+            f"frontier {m['on_frontier']}"
+        )
+
+
 @lab.command("analyst-eval")
 @click.argument("november_run", type=click.Path(exists=True, path_type=Path))
 @click.argument("october_run", type=click.Path(exists=True, path_type=Path))

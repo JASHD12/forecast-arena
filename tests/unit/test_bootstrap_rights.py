@@ -42,3 +42,14 @@ def test_old_state_versions_expire_but_the_current_one_never_does() -> None:
         "noncurrent_version_expiration {", ""
     )
     assert "depends_on = [aws_s3_bucket_versioning.state]" in block
+
+
+def test_budget_action_can_lock_the_lambda_roles_but_only_named_ones() -> None:
+    """T483b: the deny-all also reaches `<prefix>-app-*` roles named in a variable."""
+    variables = (INFRA / "bootstrap" / "variables.tf").read_text("utf-8")
+    block = variables.split('variable "budget_extra_denied_roles"')[1].split("\n}\n")[0]
+    assert "default     = []" in block and 'startswith(r, "${var.name_prefix}-app-")' in block
+    assert "var.budget_extra_denied_roles" in BOOT.split('resource "aws_budgets_budget_action"')[1]
+    policy = BOOT.split('data "aws_iam_policy_document" "budget_action"')[1].split("\n}\n")[0]
+    assert "for r in var.budget_extra_denied_roles" in policy
+    assert "values   = [aws_iam_policy.deny_all.arn]" in policy

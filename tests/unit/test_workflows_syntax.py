@@ -25,3 +25,12 @@ def test_scheduled_workflows_default_to_the_live_domains() -> None:
     for name in ("morning", "evening", "resolve"):
         text = (WORKFLOWS[0].parent / f"{name}.yml").read_text(encoding="utf-8")
         assert "vars.ARENA_DOMAINS || 'power,weather,attention,markets,crypto'" in text, name
+
+
+def test_ci_check_job_uses_the_sysmon_coverage_core() -> None:
+    """T481: the coverage core is set for the `check` job (line coverage only, no branch mode)."""
+    from pathlib import Path
+
+    text = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
+    assert "COVERAGE_CORE: sysmon" in text
+    assert "branch = true" not in Path("pyproject.toml").read_text(encoding="utf-8").lower()

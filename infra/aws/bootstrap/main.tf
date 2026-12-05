@@ -493,8 +493,11 @@ resource "aws_iam_role" "budget_action" {
 
 data "aws_iam_policy_document" "budget_action" {
   statement {
-    actions   = ["iam:AttachRolePolicy", "iam:DetachRolePolicy"]
-    resources = [aws_iam_role.deploy.arn, aws_iam_role.bedrock.arn]
+    actions = ["iam:AttachRolePolicy", "iam:DetachRolePolicy"]
+    resources = concat(
+      [aws_iam_role.deploy.arn, aws_iam_role.bedrock.arn],
+      [for r in var.budget_extra_denied_roles : "arn:aws:iam::${local.account}:role/${r}"],
+    )
 
     condition {
       test     = "ArnEquals"
@@ -545,7 +548,7 @@ resource "aws_budgets_budget_action" "deny_all" {
   definition {
     iam_action_definition {
       policy_arn = aws_iam_policy.deny_all.arn
-      roles      = [aws_iam_role.deploy.name, aws_iam_role.bedrock.name]
+      roles      = concat([aws_iam_role.deploy.name, aws_iam_role.bedrock.name], var.budget_extra_denied_roles)
     }
   }
 

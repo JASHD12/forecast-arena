@@ -26,3 +26,14 @@ variable "budget_email" {
   description = "Address that receives the budget alerts at 50, 80 and 100 percent."
   type        = string
 }
+
+variable "budget_extra_denied_roles" {
+  description = "Names of the Lambda roles of the main stack (for example forecast-arena-app-ask, forecast-arena-app-shadow) that the 100 percent budget action also locks. Only roles that exist can be listed; leave empty until the main stack has created them."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for r in var.budget_extra_denied_roles : startswith(r, "${var.name_prefix}-app-")])
+    error_message = "Only roles named <name_prefix>-app-* may be listed."
+  }
+}

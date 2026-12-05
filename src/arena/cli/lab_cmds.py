@@ -548,7 +548,7 @@ def lab_lambda_bench(function: str, golden: Path, limit: int, out: Path) -> None
     items = sample(items, limit)
     memory = boto3.client("lambda").get_function_configuration(FunctionName=function)["MemorySize"]
     client = LambdaLLM(function, local.MODEL_ID)
-    cells = {1: vb.measure(client, items, 1, make_forecaster=LLMContext)}  # reserved concurrency 1
+    cells = {1: vb.measure(client, items, 1, make_forecaster=LLMContext)}  # one request at a time
     click.echo(f"lambda / c1: {cells[1]}")
     result = lb.build(
         function=function,

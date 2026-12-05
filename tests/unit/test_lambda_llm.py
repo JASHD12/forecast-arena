@@ -143,7 +143,8 @@ def test_terraform_is_off_by_default_and_has_no_public_url() -> None:
     var = (ROOT / "infra/aws/variables.tf").read_text("utf-8")
     assert "aws_lambda_function_url" not in tf and "aws_apigatewayv2" not in tf
     assert 'architectures                  = ["arm64"]' in tf
-    assert "reserved_concurrent_executions = 1" in tf
+    assert "reserved_concurrent_executions = var.lambda_reserved_concurrency" in tf
+    assert "default     = -1" in var.split('variable "lambda_reserved_concurrency"')[1]
     block = var.split('variable "enable_llm_lambda"')[1].split("}")[0]
     assert "default     = false" in block
 

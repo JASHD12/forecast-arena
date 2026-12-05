@@ -164,3 +164,9 @@ variable "llm_lambda_memory_mb" {
   type        = number
   default     = 3008
 }
+
+variable "lambda_reserved_concurrency" {
+  description = "Reserved concurrency of the watchdog and the serverless model (-1 = none). This account's quota is 10, so Lambda refuses any reservation; use 1 only after a Service Quotas raise."
+  type        = number
+  default     = -1
+}

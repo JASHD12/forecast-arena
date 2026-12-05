@@ -318,3 +318,6 @@ Read 2026-12-04 (AWS Bedrock model card "Claude Haiku 5.5", launch date October 
 
 ## Lambda memory limit of this account (observed 2026-12-05, T495)
 `CreateFunction` with 4,096 MB was refused: "'MemorySize' value failed to satisfy constraint: Member must have value less than or equal to 3008". The limits page lists 10,240 MB; this account is capped at 3,008 MB until a Service Quotas increase (an owner action, optional). The variable default is 3,008.
+
+## Lambda concurrency of this account (observed 2026-12-05, T495)
+`PutFunctionConcurrency` with 1 was refused: it "decreases account's UnreservedConcurrentExecution below its minimum value of [10]". The account quota is therefore 10, and no function can reserve concurrency until a Service Quotas raise. `lambda_reserved_concurrency` defaults to -1 (none) for the watchdog and the serverless model. The opt-in Ask API (off) still sets `reserved_concurrent_executions = 2` and would hit the same refusal if enabled.

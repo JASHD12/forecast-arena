@@ -1,7 +1,7 @@
 # Serverless llama.cpp (T495, lab/prereg/serverless-llm-r1.md): the pinned open model in an arm64
 # Lambda container image, invoked only by the manual workflow llm-lambda-bench.yml on the public
-# golden questions. No Function URL, no API Gateway, no schedule, no visitor input. Reserved
-# concurrency 1 keeps the cost bounded by construction. Nothing here is created unless
+# golden questions. No Function URL, no API Gateway, no schedule, no visitor input: cost is bounded
+# by that, a 300 s timeout, sequential calls and the account budget (a reservation needs a quota raise). Nothing here is created unless
 # `enable_llm_lambda` is true; it needs the image built by the same workflow (llm_lambda_image).
 
 locals {
@@ -72,7 +72,7 @@ resource "aws_lambda_function" "llm" {
   architectures                  = ["arm64"]
   timeout                        = 300
   memory_size                    = var.llm_lambda_memory_mb
-  reserved_concurrent_executions = 1
+  reserved_concurrent_executions = var.lambda_reserved_concurrency
 
   depends_on = [aws_cloudwatch_log_group.llm]
 }

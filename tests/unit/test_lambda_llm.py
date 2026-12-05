@@ -146,3 +146,12 @@ def test_terraform_is_off_by_default_and_has_no_public_url() -> None:
     assert "reserved_concurrent_executions = 1" in tf
     block = var.split('variable "enable_llm_lambda"')[1].split("}")[0]
     assert "default     = false" in block
+
+
+def test_dockerfile_installs_what_the_model_download_imports() -> None:
+    """The first image build failed on `No module named huggingface_hub` (2026-12-05)."""
+    text = (ROOT / "Dockerfile.llm_lambda").read_text("utf-8")
+    pin = "huggingface-hub==1.33.0"
+    assert f"pip install {pin}" in text
+    assert pin in (ROOT / "requirements/rag.txt").read_text("utf-8")  # one version everywhere
+    assert text.index(pin) < text.index("model_path(Path('/opt/gguf'))")

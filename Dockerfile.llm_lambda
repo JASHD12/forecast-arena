@@ -11,6 +11,8 @@ RUN pip install -r requirements/lock.txt -r requirements/local.txt
 COPY pyproject.toml README.md LICENSE ./
 COPY src ./src
 RUN pip install --no-deps .
+# the pinned model download needs huggingface-hub (same pin as requirements/rag.txt and ts.txt)
+RUN pip install huggingface-hub==1.33.0
 RUN python -c "from pathlib import Path; from arena.llm.local import model_path; model_path(Path('/opt/gguf'))"
 COPY apps/llm_lambda/handler.py ${LAMBDA_TASK_ROOT}/handler.py
 ENV MODEL_DIR=/opt/gguf

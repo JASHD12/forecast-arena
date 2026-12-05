@@ -542,15 +542,21 @@ def lab_lambda_bench(function: str, golden: Path, limit: int, out: Path) -> None
     from arena.lab import lambda_bench as lb
     from arena.lab import vllm_bench as vb
     from arena.llm import local
+    from arena.llm.client import LLMError, UserText
     from arena.llm.lambda_llm import LambdaLLM
 
     items, sha = load(golden)
     items = sample(items, limit)
     memory = boto3.client("lambda").get_function_configuration(FunctionName=function)["MemorySize"]
     client = LambdaLLM(function, local.MODEL_ID)
-    vb.measure(
-        client, items[:2], 1, make_forecaster=LLMContext
-    )  # warm-up (the cold start), not recorded
+    try:  # one probe: the cold start, and the exact error if the function cannot answer
+        client.complete("Reply in JSON.", [UserText("ping")], max_tokens=16)
+    except LLMError as exc:
+        result = lb.not_runnable(function, local.MODEL_ID, str(exc)[:500])
+        out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        click.echo(json.dumps(result, indent=2, sort_keys=True))
+        return
+    vb.measure(client, items[:2], 1, make_forecaster=LLMContext)  # warm-up, not recorded
     cells = {1: vb.measure(client, items, 1, make_forecaster=LLMContext)}  # one request at a time
     click.echo(f"lambda / c1: {cells[1]}")
     result = lb.build(
@@ -564,7 +570,7 @@ def lab_lambda_bench(function: str, golden: Path, limit: int, out: Path) -> None
         n=len(items),
     )
     out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    click.echo(f"wrote {out}")
+    click.echo(json.dumps(result, indent=2, sort_keys=True))
 
 
 @lab.command("vllm-bench")

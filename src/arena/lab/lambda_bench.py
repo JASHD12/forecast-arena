@@ -48,6 +48,18 @@ def cold_starts(reports: Sequence[Mapping[str, float]]) -> dict[str, Any]:
     }
 
 
+def not_runnable(function: str, model: str, reason: str) -> dict[str, Any]:
+    """The recorded outcome of a function that could not answer (nothing is estimated, I5)."""
+    return {
+        "kind": "lambda-bench",
+        "label": "measurement on the stated Lambda configuration; not a live forecast",
+        "status": "not_runnable",
+        "function": function,
+        "model": model,
+        "reason": reason,
+    }
+
+
 def build(
     *,
     function: str,

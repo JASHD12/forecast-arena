@@ -174,3 +174,9 @@ def test_default_client_waits_for_a_cold_start_and_never_retries(monkeypatch) ->
     LambdaLLM("fn", "m")
     cfg = seen["config"]
     assert cfg["read_timeout"] > 300 and cfg["retries"] == {"max_attempts": 0}
+
+
+def test_not_runnable_records_the_reason_and_no_numbers() -> None:
+    r = lb.not_runnable("f", "m", "lambda function error: boom")
+    assert r["status"] == "not_runnable" and r["reason"].endswith("boom")
+    assert "cells" not in r and "cost" not in r  # nothing is estimated (I5)

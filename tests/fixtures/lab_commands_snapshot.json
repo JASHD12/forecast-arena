@@ -32,6 +32,7 @@
   "lambda-bench",
   "langsmith-export",
   "lineage",
+  "macro-evals",
   "memory-eval",
   "own-dataset",
   "own-update",

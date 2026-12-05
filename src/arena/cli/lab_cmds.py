@@ -200,6 +200,34 @@ def lab_pareto(obj: Ctx, results: Path, out: Path | None, svg_dir: Path | None) 
         )
 
 
+@lab.command("macro-evals")
+@click.option("--forecaster", default="agent", show_default=True)
+@click.option(
+    "--out", type=click.Path(path_type=Path), default=Path("evals/results/lab-macro-evals-r1.json")
+)
+@click.pass_obj
+def lab_macro_evals(obj: Ctx, forecaster: str, out: Path) -> None:
+    """Cluster the agent's stored traces into behaviour patterns (T500, macro-evals-r1)."""
+    from arena.lab import macro_evals as me
+    from arena.scoring.core import load
+
+    rec = load(obj.ledger)
+    units = me.build_units(rec, me.read_traces(obj.ledger, forecaster), forecaster)
+    prereg = Path("lab/prereg/macro-evals-r1.md")
+    result = me.to_lab_result(
+        forecaster,
+        units,
+        obj.clock.now(),
+        prereg.read_text(encoding="utf-8") if prereg.exists() else "",
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    for name, m in result.metrics.items():
+        click.echo(f"{name}: {m}")
+    for n in result.notes:
+        click.echo(n)
+
+
 @lab.command("analyst-eval")
 @click.argument("november_run", type=click.Path(exists=True, path_type=Path))
 @click.argument("october_run", type=click.Path(exists=True, path_type=Path))

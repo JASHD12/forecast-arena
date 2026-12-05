@@ -2,7 +2,7 @@
  "kind": "evaluation",
  "experiment": "sql-analyst-r1",
  "title": "Read-only SQL analyst over the public ledger",
- "created_at": "2026-12-05T17:41:04.746585+00:00",
+ "created_at": "2026-12-05T19:49:11.557168+00:00",
  "why": "A data analyst that writes SQL is useful only if code keeps it read-only and its answers are checked by execution. (openai-cookbook-data-analyst)",
  "prereg_sha256": "4b4bf02e7d8a80562baabb68a2635c6f280958b17188a58365f386e666937efe",
  "dataset_sha256": {},
@@ -16,14 +16,24 @@
    "exec_errors": 0,
    "no_sql": 0,
    "mean_tokens": 120.0
+  },
+  "api": {
+   "n": 40,
+   "correct": 34,
+   "accuracy_pct": 85.0,
+   "guard_rejected": 3,
+   "exec_errors": 0,
+   "no_sql": 0,
+   "mean_tokens": 1452.6
   }
  },
  "paired": [],
- "cost_usd": 0.0,
+ "cost_usd": 0.0079,
  "notes": [
   "Golden set sha256 fd852c05506c, 40 questions; ledger snapshot with 807 questions, 4352 forecasts, 712 resolutions.",
   "Execution accuracy: the generated query returns the reference result set (multiset, floats to 6 places; order only when the reference has ORDER BY).",
-  "Arm A is a harness check: a scripted client that returns the reference SQL. It is not a model result."
+  "Arm A is a harness check: a scripted client that returns the reference SQL. It is not a model result.",
+  "Model arm `api` (arm B): the cost is recorded in docs/project/LAB_BUDGET.md."
  ],
  "limits": [
   "Results depend on the ledger snapshot; equal rows do not prove the question was understood.",

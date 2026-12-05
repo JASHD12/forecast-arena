@@ -42,3 +42,8 @@ review); tuning the claim parser on the live claims (a new round, not an edit); 
 8. *What does the spend controller do that the token cap does not?* It caps dollars: input and output prices differ by model and cache writes cost more, so tokens are a poor proxy. Unknown usage stays charged at the worst case.
 9. *What would you do with the first real round?* Run it once, publish whatever it shows, and never re-run on the same test split.
 10. *What is not done?* Model arms of the SQL analyst, the 30 claim labels, the paid improvement round, and a Pareto chart on the Lab page (the SVGs and cards exist).
+
+## Result (2026-12-05)
+
+- Improvement loop `agent-improve-r1` (T498): three iterations, two invalid proposals, one candidate rejected (validation Brier +0.0041 against the current prompt, interval [-0.0049, +0.0131]); the test set was not used and no prompt is merged. Cost US$0.1767. A negative result, published as such.
+- SQL analyst, `api` arm (T503b): 34 of 40 correct (85.0%), 3 queries rejected by the guard, cost US$0.0079. The oracle arm is a harness check only.

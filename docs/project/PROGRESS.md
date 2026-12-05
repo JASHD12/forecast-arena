@@ -82,6 +82,8 @@ move older "Done log" lines to `docs/progress-archive.md`.
   output, not acted on (S11).
 
 ## Done log
+
+- 2026-12-05 · T498 + H84 paid runs: improvement round r1 (run 47560009320, US$0.1767) found no candidate that passed the validation gate, test set unused, nothing merged; SQL analyst api arm (run 47561653664, US$0.0079) 34 of 40 correct (85.0%), 3 guard rejections. Card generator fixed for gate rows without an interval. Lab budget now US$5.62 of 6.50.
 - 2026-12-04: owner chose Claude Haiku 5.5 on Bedrock (`eu.anthropic.claude-haiku-5-5`) after the Ergo refusal; pre-registration `haiku-bedrock-r1`, role policy and price row written; waiting for H77 (owner applies the bootstrap), then the smoke run.
 - 2026-12-04: approved Ergo smoke (`ergo-eval.yml`, run 47415967426, 3 questions) ran end to end through OIDC; Bedrock refused the model for this account (H76). US$0 spent; T465 and T466b blocked on H76.
 - README and site refresh (handoff readme-site-refresh, PR #99): lab table no longer links to None, cloud and inference in "What I built", generated at-a-glance row, engine-sim and horizon highlights, two new role cards, stack inference section, LLM page inference section, methods beyond-tomorrow rule, code tour, screenshot of 2026-12-04. Left open: the case-study PDF (needs a layout decision for a one-pager; run `scripts/case_study_pdf.py` after adding a paragraph) and the optional home "Built with" chip row.

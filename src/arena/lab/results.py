@@ -182,6 +182,24 @@ def card_markdown(r: LabResult) -> str:
             lines.append(f"| {name} | " + " | ".join(str(m.get(c, "-")) for c in cols) + " |")
         lines.append("")
     for p in r.paired:
+        if "lo" not in p:  # a gate row without an interval (for example an invalid proposal)
+            lines.append(
+                f"- {p.get('split', '?')} iteration {p.get('iteration', '?')}: "
+                f"{p.get('status', '?')}."
+            )
+            continue
+        if "a" not in p:  # a gate row: candidate minus current
+            sig = (
+                "interval excludes zero" if p["lo"] > 0 or p["hi"] < 0 else "interval includes zero"
+            )
+            lines.append(
+                f"- {p.get('split', '?')} iteration {p.get('iteration', '?')} "
+                f"({p.get('version')}): "
+                f"{p.get('status')}; candidate minus current Brier {p['diff']:+.4f}, 95% interval "
+                f"[{p['lo']:+.4f}, {p['hi']:+.4f}] over {p['n']} questions ({sig}). "
+                + " ".join(f"{x}." for x in p.get("reasons", []))
+            )
+            continue
         sig = "interval excludes zero" if p["lo"] > 0 or p["hi"] < 0 else "interval includes zero"
         lines.append(
             f"- {p['a']} minus {p['b']}: Brier difference {p['diff']:+.4f}, 95% interval "

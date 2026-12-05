@@ -41,10 +41,10 @@ def summarise(resp: dict[str, Any], today: date, cap_usd: float) -> dict[str, An
         "month": today.strftime("%Y-%m"),
         "as_of": today.isoformat(),
         "cap_usd": cap_usd,
-        "total_usd": round(total, 4),
-        "share_of_cap": round(total / cap_usd, 4) if cap_usd else None,
+        "total_usd": round(total, 4) + 0.0,  # + 0.0 turns -0.0 into 0.0
+        "share_of_cap": round(total / cap_usd, 4) + 0.0 if cap_usd else None,
         "services": [
-            {"service": k, "usd": round(v, 4)}
+            {"service": k, "usd": round(v, 4) + 0.0}
             for k, v in sorted(per.items(), key=lambda kv: -kv[1])
         ],
         "note": "Unblended cost from Cost Explorer; month to date; not a bill.",

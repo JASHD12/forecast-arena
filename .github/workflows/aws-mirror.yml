@@ -49,6 +49,9 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e . -r requirements/cloud.txt
       - name: Download the Pages artifact of the run
+        id: pages
+        env:
+          EVENT: ${{ github.event_name }}
         run: |
           set -euo pipefail
           if [ -z "$RUN_ID" ]; then
@@ -56,17 +59,30 @@ jobs:
           fi
           echo "mirroring the site of run $RUN_ID"
           URL=$(gh api "repos/${{ github.repository }}/actions/runs/$RUN_ID/artifacts" --jq '[.artifacts[]|select(.name=="github-pages")][0].archive_download_url')
-          test -n "$URL" && test "$URL" != null
+          if [ -z "$URL" ] || [ "$URL" = null ]; then
+            # A gated no-op run (nothing was due) publishes no site: there is nothing to mirror.
+            # An explicit dispatch that names a run without a site is a mistake and fails.
+            if [ "$EVENT" = workflow_run ]; then
+              echo "::notice::run $RUN_ID published no github-pages artifact; nothing to mirror"
+              echo "found=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::error::run $RUN_ID has no github-pages artifact"
+            exit 1
+          fi
           gh api "$URL" > pages.zip
           unzip -q pages.zip -d pages
           mkdir site
           tar -xf pages/artifact.tar -C site
           test -f site/index.html
+          echo "found=true" >> "$GITHUB_OUTPUT"
       - uses: aws-actions/configure-aws-credentials@v6
+        if: ${{ steps.pages.outputs.found == 'true' }}
         with:
           role-to-assume: ${{ vars.AWS_ROLE_DEPLOY }}
           aws-region: ${{ vars.AWS_REGION || 'eu-north-1' }}
       - name: Upload to S3 and invalidate CloudFront
+        if: ${{ steps.pages.outputs.found == 'true' }}
         run: |
           arena site publish-s3 --bucket "${{ vars.AWS_SITE_BUCKET }}" --dir site --prune
           if [ -n "${{ vars.AWS_CLOUDFRONT_ID }}" ]; then

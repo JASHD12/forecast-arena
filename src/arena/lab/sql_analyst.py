@@ -25,7 +25,8 @@ import duckdb
 from arena.analytics.sql import COLUMN_DOCS, TABLES
 from arena.lab.results import LabResult
 from arena.llm import prompts
-from arena.llm.client import FakeLLM, LLMClient, UserText
+from arena.llm.budget import BudgetExhausted
+from arena.llm.client import FakeLLM, LLMClient, LLMError, UserText
 
 EXPERIMENT = "sql-analyst-r1"
 ALLOWED_TABLES = frozenset(TABLES)
@@ -254,7 +255,14 @@ def evaluate(
     for it in items:
         ref = check(con, it.sql)  # a bad reference is a bug in the golden set: raise
         _, ref_rows = execute(con, ref)
-        resp = client.complete(system, [UserText(it.question)], max_tokens=max_tokens, tools=())
+        try:
+            resp = client.complete(system, [UserText(it.question)], max_tokens=max_tokens, tools=())
+        except (
+            BudgetExhausted,
+            LLMError,
+        ) as e:  # a refused or failed call: recorded, counts as wrong
+            out.append(Outcome(it.id, "error", f"model call: {str(e)[:100]}"))
+            continue
         tin += resp.usage.input_tokens
         tout += resp.usage.output_tokens
         sql = extract_sql(resp.text)

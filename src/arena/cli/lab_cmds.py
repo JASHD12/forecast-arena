@@ -299,8 +299,9 @@ def lab_claims(obj: Ctx, out: Path, sheet_out: Path | None) -> None:
 @click.option(
     "--out", type=click.Path(path_type=Path), default=Path("evals/results/lab-sql-analyst-r1.json")
 )
+@click.option("--max-usd", type=float, default=0.15, help="Hard USD cap of the api arm.")
 @click.pass_obj
-def lab_sql_analyst(obj: Ctx, arm: str, golden: Path, out: Path) -> None:
+def lab_sql_analyst(obj: Ctx, arm: str, golden: Path, out: Path, max_usd: float) -> None:
     """Score the read-only SQL analyst by execution accuracy (T503, sql-analyst-r1)."""
     import os
     import sys
@@ -316,13 +317,17 @@ def lab_sql_analyst(obj: Ctx, arm: str, golden: Path, out: Path) -> None:
             click.echo("refused: live LLM calls run only inside GitHub Actions (S8)", err=True)
             sys.exit(2)
         from arena.llm.factory import client_from_settings
+        from arena.llm.spend import SpendController, SpendLLM
 
         client = client_from_settings(obj.settings)
         if client is None:
             click.echo("model_missing: no LLM configured", err=True)
             sys.exit(1)
+        spend = SpendController(max_usd)  # hard cap inside the run (T504)
+        client = SpendLLM(client, spend, out_cap=600)
     else:
         client = sa.oracle(items)
+        spend = None
     con = connect(rec)
     sa.lock_down(con)
     outcomes, tin, tout = sa.evaluate(client, con, items)
@@ -340,6 +345,23 @@ def lab_sql_analyst(obj: Ctx, arm: str, golden: Path, out: Path) -> None:
         obj.clock.now(),
         prereg.read_text(encoding="utf-8") if prereg.exists() else "",
     )
+    if arm == "api" and spend is not None:
+        # Add the model arm to the committed result (the harness-check row stays), with its cost.
+        from arena.lab.results import LabResult
+
+        if out.exists():
+            prior = LabResult.model_validate_json(out.read_text(encoding="utf-8"))
+            result = result.model_copy(
+                update={
+                    "metrics": {**prior.metrics, **result.metrics},
+                    "notes": [*prior.notes, *result.notes],
+                    "limits": [x for x in result.limits if "Only the harness check" not in x],
+                    "cost_usd": round(prior.cost_usd + spend.spent, 4),
+                }
+            )
+        else:
+            result = result.model_copy(update={"cost_usd": round(spend.spent, 4)})
+        click.echo(f"spent {spend.spent:.4f} of {max_usd:.2f} USD; refused calls: {spend.refusals}")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
     for name, m in result.metrics.items():

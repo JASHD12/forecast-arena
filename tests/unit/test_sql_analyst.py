@@ -161,3 +161,62 @@ def test_lab_result_counts_and_labels_the_oracle() -> None:
         and m["guard_rejected"] == 1
     )
     assert any("harness check" in n for n in r.notes)
+
+
+def test_a_refused_or_failed_model_call_is_a_recorded_error_not_a_crash() -> None:
+    from arena.llm.budget import BudgetExhausted
+    from arena.llm.client import LLMError
+
+    items = [sa.Item("i1", "q1", "SELECT COUNT(*) FROM questions")] * 2
+    out, _, _ = sa.evaluate(
+        FakeLLM(replies=[BudgetExhausted("cap"), LLMError("boom")]), _con(), items
+    )
+    assert [o.status for o in out] == ["error", "error"] and "model call" in out[0].detail
+
+
+def test_api_arm_is_refused_outside_actions_and_the_workflow_is_manual_and_read_only(
+    monkeypatch, tmp_path
+) -> None:
+    from pathlib import Path
+
+    import yaml
+    from click.testing import CliRunner
+
+    from arena.cli import main
+
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    res = CliRunner().invoke(
+        main, ["--ledger-dir", str(tmp_path), "lab", "sql-analyst", "--arm", "api"]
+    )
+    assert res.exit_code == 2 and "GitHub Actions" in res.output
+    doc = yaml.safe_load(Path(".github/workflows/sql-analyst.yml").read_text("utf-8"))
+    on = doc.get(True, doc.get("on"))  # YAML reads a bare `on` as True
+    assert list(on) == ["workflow_dispatch"] and doc["permissions"] == {"contents": "read"}
+    assert on["workflow_dispatch"]["inputs"]["arm"]["default"] == "oracle"
+    assert on["workflow_dispatch"]["inputs"]["max_usd"]["default"] == "0.15"
+    text = Path(".github/workflows/sql-analyst.yml").read_text("utf-8")
+    assert "git push" not in text and "ref: ledger" in text
+
+
+def test_api_arm_adds_a_row_and_its_cost_to_the_committed_result(monkeypatch, tmp_path) -> None:
+    import json
+    from pathlib import Path
+
+    from click.testing import CliRunner
+
+    from arena.cli import main
+    from arena.llm import factory
+
+    items, _ = sa.load_golden(GOLDEN)
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    client = sa.oracle(items)
+    client.model = "claude-haiku-5-5"  # a model with a price row
+    monkeypatch.setattr(factory, "client_from_settings", lambda settings: client)
+    out = tmp_path / "r.json"
+    base = ["--ledger-dir", str(tmp_path / "led"), "lab", "sql-analyst", "--out", str(out)]
+    assert CliRunner().invoke(main, base).exit_code == 0
+    res = CliRunner().invoke(main, [*base, "--arm", "api", "--max-usd", "0.5"])
+    assert res.exit_code == 0, res.output
+    doc = json.loads(Path(out).read_text())
+    assert set(doc["metrics"]) == {"oracle", "api"} and doc["cost_usd"] > 0
+    assert "spent" in res.output

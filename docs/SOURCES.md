@@ -321,3 +321,6 @@ Read 2026-12-04 (AWS Bedrock model card "Claude Haiku 5.5", launch date October 
 
 ## Lambda concurrency of this account (observed 2026-12-05, T495)
 `PutFunctionConcurrency` with 1 was refused: it "decreases account's UnreservedConcurrentExecution below its minimum value of [10]". The account quota is therefore 10, and no function can reserve concurrency until a Service Quotas raise. `lambda_reserved_concurrency` defaults to -1 (none) for the watchdog and the serverless model. The opt-in Ask API (off) still sets `reserved_concurrent_executions = 2` and would hit the same refusal if enabled.
+
+## 2026-12-05 · OpenAI cookbook "agent improvement loop"
+https://developers.openai.com/cookbook/examples/agents_sdk/agent_improvement_loop, read 2026-12-05. A one-pass notebook: Agents SDK traces as JSONL, hardcoded or LLM feedback, LLM-written evals graded by Promptfoo (string assertions plus an LLM rubric at threshold 0.8) on the saved outputs, a HALO diagnosis report, and a handoff document for a human or Codex. No candidate is re-run and no code accepts or rejects a change; the same five traces feed feedback, evals and the gate. Used as the starting point for the handover `docs/project/handoff/agent-improvement-loop.md` (nothing built yet).

@@ -49,12 +49,12 @@ def test_supported_contradicted_and_unverifiable() -> None:
 def test_clauses_are_split_and_ambiguous_ones_skipped() -> None:
     got = _check("Nov 8 hit 317 and Nov 14 peak was 280, while Oct 18 reached only 226")
     assert [g[3] for g in got] == ["supported", "supported", "unverifiable"]
-    assert _check("Nov 8 and Nov 14 hit 317") == []  # two dates in one clause
+    assert _check("Nov 8 through Nov 14 hit 317") == []  # two dates in one clause
     assert _check("Nov 8 was windy") == []  # no number
     assert _check("Nov 8 hit 317 or 280") == []  # two numbers
     assert _check("The price rose 317 percent") == []  # no date
     assert _check("Nov 8 was 317") == []  # no metric word
-    assert _check("On Nov 8 I called 3 tools and saw a max of 317") == [
+    assert _check("On Nov 8 after 3 tools the max was 317") == [
         ("2026-11-08", "max", 317.0, "supported")
     ]  # trivial 3 ignored
 

@@ -61,6 +61,7 @@ from arena.site.content import (
     RETIRED_FORECASTERS,
     SKIP_HELP,
 )
+from arena.site.featured import featured_five
 from arena.site.forecast_audit import CHART_CLASS, lineage, load_case
 from arena.site.forecast_audit import NAMES as AUDIT_NAMES
 from arena.site.game import live_deck, practice_deck
@@ -451,6 +452,7 @@ def build_site(
             "Experiments lab",
             {
                 "results": lab_svgs(lab_cards(lab_all), REPO_ROOT / "docs" / "lab"),
+                "featured": featured_five(lab_all),
                 "planned": PLANNED,
                 "limit": BUDGET_LIMIT_USD,
                 "spent": budget_spent(REPO_ROOT / "docs" / "project" / "LAB_BUDGET.md")

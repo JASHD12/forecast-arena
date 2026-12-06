@@ -10,6 +10,10 @@
 <li><strong>Same yardstick.</strong> Brier score on identical questions with a day-block interval, next to the base rate and the gradient-boosted model.</li>
 <li><strong>Capped cost.</strong> All paid calls of the lab together stay under US${{ "%.2f"|format(limit) }} ({{ "%.2f"|format(spent) }} spent so far).</li>
 </ul></section>
+{% if featured %}<section class="card" aria-labelledby="lab-featured"><h2 id="lab-featured">Start here: five experiments</h2>
+<p class="note">One line each, taken from the result files. The full list follows below.</p>
+<ul class="plain">{% for f in featured %}<li><strong>{{ f.tag }}.</strong> {{ f.line }} <a href="#exp-{{ f.experiment }}">Details</a></li>
+{% endfor %}</ul></section>{% endif %}
 {% for r in results %}
 <section class="card lab-card" id="exp-{{ r.experiment }}" aria-labelledby="exp-{{ r.experiment }}-h">
 <h2 id="exp-{{ r.experiment }}-h">{{ r.title }} <span class="label">evaluation</span></h2>

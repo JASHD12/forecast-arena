@@ -246,6 +246,7 @@ def _lab_bullets() -> list[str]:
         f"({fmt_po('winner', 'baseline')}) but stayed worse than the base rate "
         f"({fmt_po('winner', 'base_rate')}): prompting helps a little, it does not rescue a small "
         "model here.",
+        _tsfm_bullet(),
         f"- **Uncertainty and serving:** conformal price bands raise 80% coverage from "
         f"{100 * conf['raw80']:.1f}% to {100 * conf['conformal80']:.1f}% over {conf['months']} "
         "months; LightGBM models are exported to ONNX with parity tests and served behind a "
@@ -459,7 +460,6 @@ def top() -> str:
     sp = next(x for x in sent["paired"] if x["split"] == "bigmove" and x["b"] == "ml")
     lines = [
         _value_bullet(),
-        _tsfm_bullet(),
         f"- **Where the ML model wins, and why:** on weather it scores Brier {wml['brier']:.3f} "
         f"against {wag['brier']:.3f} for the AI agent and {wcx['brier']:.3f} for the AI with data "
         f"({w['questions']} questions, rehearsal and official days together); on electricity "

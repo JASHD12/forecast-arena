@@ -342,12 +342,14 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
   - Answered 2026-11-27 (chat): **no Reddit, stay GDELT only.** T371b is closed; no Reddit secrets or CLAUDE.md approval 8 are needed. X is not used either (DECISIONS 2026-11-27).
 
 - [ ] H45 · Approve the one paid run of the headline-label comparison (T375)
+  - *Status 2026-12-06: still open and still optional. No result file `lab-sentiment-labels.json` exists. The estimate below still fits the remaining lab budget (about US$0.88). To run it, reply "run the labels" in chat; nothing is spent before that.*
   - What it does: 500 current crypto headlines from GDELT are rated by a small open model (free, on the runner) and by Claude Haiku (paid), and the agreement is measured (`lab/prereg/sentiment-labels.md`). No headline is stored or shown. Estimated cost about 150,000 tokens, about US$0.03 to US$0.10; hard cap 400,000 tokens; lab budget left US$0.32.
   - It only helps the portfolio story (open model against LLM labeller); no forecaster needs it. Skipping it costs nothing.
   - To approve: reply "run the labels" in chat after the Part 1 pull request is merged. The agent then dispatches the workflow `lab-sentiment-labels` from `main` once.
 
-- [ ] H46 · Choose the budget tier for the Part 2 paid evaluation (T381, `lab/prereg/analyst-and-calibration.md`)
-  - The lab budget has US$0.32 left. Tier A (about US$0.13): `agent_analyst` and `llm_context` on the 90 November power questions. Tier B (about US$0.10 more): `llm_context` on the 186 October questions. Tier C (about US$0.40 more): `agent_quant`, `agent_skills` and `agent_analyst` on 120 weather and Wikipedia replay questions. The Part 1 label comparison (H45, at most about US$0.10) uses the same budget.
+- [x] H46 · Choose the budget tier for the Part 2 paid evaluation (T381, `lab/prereg/analyst-and-calibration.md`)
+  - *Status 2026-12-06: closed. The owner chose tiers A to D, the runs finished and the results are in `evals/results/` (T381, T382, Tier D). The text below is the original question and its US$ figures are out of date; the lab budget now has about US$0.88 left (US$5.62 of 6.50 spent).*
+  - The lab budget had US$0.32 left. Tier A (about US$0.13): `agent_analyst` and `llm_context` on the 90 November power questions. Tier B (about US$0.10 more): `llm_context` on the 186 October questions. Tier C (about US$0.40 more): `agent_quant`, `agent_skills` and `agent_analyst` on 120 weather and Wikipedia replay questions. The Part 1 label comparison (H45, at most about US$0.10) uses the same budget.
   - Reply with the tier and, for B or C, the new total lab budget (for example "tier A" or "tier A, B and C, lab budget US$2.50"). The agent then dispatches `llm-eval` from `main` once per tier, after the Part 2 pull request is merged. Nothing is spent before your reply.
 
 - [ ] H47 · Hiring-impact actions only you can do (Part 3 of the hand-off plan)

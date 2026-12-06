@@ -94,6 +94,7 @@ from arena.site.recruiters import (
     engine_sim_numbers,
     hero_result,
     load_facts,
+    measured_numbers,
     role_cards,
 )
 from arena.site.shaping import (
@@ -471,6 +472,7 @@ def build_site(
                     json_validity_change(eval_runs(evals_dir)),
                     {"questions": len(rec.questions), "forecasts": len(rec.forecasts)},
                     engine_sim_numbers(evals_dir),
+                    measured_numbers(evals_dir),
                 ),
                 "k": {
                     "questions": len(rec.questions),
@@ -491,6 +493,7 @@ def build_site(
                     json_validity_change(eval_runs(evals_dir)),
                     {"questions": len(rec.questions), "forecasts": len(rec.forecasts)},
                     engine_sim_numbers(evals_dir),
+                    measured_numbers(evals_dir),
                 ),
                 "hero": hero_result(headline_backtest(models_dir)),
                 "backtest": headline_backtest(models_dir),

@@ -1,76 +1,176 @@
 # HANDOVER 2026-12-07: industry ML patterns + own time-series foundation model (pretrain, mid-train, post-train)
 
-A plan for another agent to carry out. Nothing here is built yet. Read `AGENTS.md`, `CLAUDE.md`, `docs/project/PROGRESS.md` and this file first;
+A plan for another agent to carry out (Parts 0 and A to F). Nothing here is built yet; start with PART 0, which sets the order. Read `AGENTS.md`, `CLAUDE.md`, `docs/project/PROGRESS.md` and this file first;
 work on a fresh `claude/` branch from `main`, never merge, never push `main`.
 
-## PART 0: priorities and hiring-manager framing for Parts A to E
+## PART 0 (v2, 2026-12-06): priorities and hiring-manager framing. Read this first
 
+This replaces the first PART 0 of this handover. It reorders the work around one business number (PART F) and adds an owner-readiness
+track. Parts A to E stay as specified; only their priorities changed (table below). Where an item here and an item in A to E
+differ, this part wins for the order and the referenced part wins for the content.
 
-### Context (what a hiring manager sees today; read 2026-12-07)
-- **Strong:** a live, honest benchmark (locked forecasts, hash-chained ledger, pre-registered experiments, published negative results); a
-  recruiter page with role cards and a number per role; a one-page case study PDF; 1,700+ tests; AWS with OIDC and a cost cap; ML beats the
-  baselines in backtest with intervals.
-- **Weak for a 2-minute reader:** breadth hides the depth. The README is 526 lines and the first screen has 7 dense bullets; the site menu has
-  24 entries; 43 lab evaluations read as many small experiments; nothing a visitor can *click and see change* except the Play slider and Ask;
-  no explicit mapping from "what companies do" to "what I built". Two different contact e-mail addresses appear (README vs privacy page): owner to fix.
-- **Gaps vs German AI/ML/DS Werkstudent job ads** (typical keywords: forecasting, experimentation/A-B testing, recommender/personalisation,
-  MLOps/monitoring, LLM/RAG/agents, data engineering, cloud): experimentation and causal/off-policy evaluation are missing; a model trained from
-  scratch is missing (only fine-tuning and gradient boosting); monitoring/drift is thin; interactive demos are few.
+### Why this order (findings of a fresh review of code, site and README, 2026-12-06)
+- **No business number:** nothing on the site turns forecast quality into money, time or risk. Hiring managers think in KPIs; a Brier score of
+  0.193 means nothing to most of them.
+- **The recruiter hero's second item is confusing:**
+  - The base rate has the better Brier score (0.2337 against 0.2499), yet both trigger alerts on the same days, and 17 of those alerts are false.
+  - It reads as "the model does not help".
+- **Stale "pending" text:** the LLM-inference role card says "the engine benchmark runs are pending" (`src/arena/site/recruiters.py:158` and `:471`),
+  although `evals/results/serving-r2-llamacpp.json` and `aws-lambda-bench-r1.json` exist.
+- **A role card with no number:** the evaluation-engineering card has none, although the SQL analyst scored 34 of 40.
+- **Breadth hides depth:**
+  - The README has 526 lines, with 7 dense bullets on its first screen.
+  - The site menu has 24 entries.
+  - 43 lab evaluations look like many small experiments.
+- **The strongest asset is unused:**
+  - The cache holds 8 years of German **hourly** day-ahead prices (`data_cache/smard/4169`, 424 weekly chunks, 2018-10 to 2026-11).
+  - Power forecasts lock at B 09:30 UTC (SPEC 7.1), which is before the day-ahead auction closes.
+  - So the project can honestly measure what a forecast is worth for a decision that has to be committed before the auction. Energy is one of
+    Germany's largest ML employers.
+- **Authorship risk:** README line ~502 says the project was "built by an AI coding agent following an operating manual". In an interview the owner
+  must be able to defend it and must show something they built themselves. Handled openly, this is a strength: specifying, steering and
+  auditing an AI agent with integrity rules is a skill teams now hire for.
 
-### Principles for every item (the executing agent applies them)
-1. **Depth over breadth:** fewer, finished flagships; each ships with one headline number (from a result file), a 90-second demo path on the
-   site, a role-card line, an explainer with ten interview questions, and an "industry mirror" line citing a verified public source.
-2. **No new top-level menu entries:** new pages go under a single "Demos" entry and the existing "Experiments lab"; the menu keeps at most 7 primary items.
-3. All earlier rules stay: I1 to I8, zero spend by default, prereg before runs, flag-off forecasters, visitor input stays in the browser (Part B), no unverified company claims.
+### The target pitch (every flagship serves this one sentence)
+> "My forecasts of German electricity prices are committed before the day-ahead auction. Used to schedule a flexible load, they would have
+> saved **€X a year (95% interval)** against a naive plan, which is **Y% of what perfect foresight achieves**. Every number is reproducible from an
+> append-only, pre-registered record. And here is a page where you can try it yourself."
 
-### Priority order (execute strictly in this order; one PR per P-step; never merge)
+X and Y come only from a result file (I5). If the model does not beat the naive plan or persistence in euros, that is published as the result,
+and the pitch becomes the honest negative.
 
-**P0. Make the existing evidence legible (zero spend, 1 to 2 days, highest impact per hour)**
-- P0.1 **"Industry mirror" table** on the recruiter page and in the README: rows = what companies do (with a verified public source) -> what this
-  project does -> the measured result -> code link. Start with what already exists: demand/price forecasting with quantile models and calibration
-  (energy traders, Deutsche Bahn-style delay forecasting), champion/challenger promotion (MLOps), LLM agent evals with golden sets and cost caps,
-  guardrails and tracing, append-only audit ledger (regulated industries), Terraform + OIDC on AWS. Rows for new items are added when they land.
-- P0.2 **README first screen rewrite** (generated parts stay generated): one sentence, one chart, three result bullets, "Try it" links (demos once they
-  exist), "What I built" grouped by role (ML / MLOps / LLM engineering / Data / Cloud), everything else below the fold. Target: under 40 lines before `<details>`.
-- P0.3 **Menu consolidation:** 7 primary items (Home, Leaderboard, Demos, Lab, How it works, For recruiters, About); the rest under "More"; link
-  check and a11y pass; no page removed (only regrouped).
-- P0.4 **Docs lint (Part D3)** in `make check`: stale task references, stale "waits for the owner" texts, numbers in docs that disagree with result files.
-- P0.5 Owner: choose one contact address (HUMAN_TODO).
+### Principles (in addition to every earlier rule)
+- **Depth over breadth.** No new lab evaluation unless it feeds a flagship.
+- **No new top-level menu entries.** The menu has at most 7 primary items, and demos go under "Demos".
+- **One headline per flagship.** Each flagship has one headline number from a result file, a demo reachable in two clicks, a role-card line,
+  an Industry-mirror row with a verified source, and an explainer with ten interview questions.
+- **Unchanged rules:**
+  - I1 to I8 and S1 to S12;
+  - zero spend by default;
+  - pre-registration before any run;
+  - flag-off forecasters;
+  - visitor input never leaves the browser (PART B);
+  - no company claim without the company's own dated source.
 
-**P1. Flagships (zero spend; each 2 to 5 days)**
-- P1.1 **Interactive what-if explorer + forecasting game** (Part B1, B2). Industry mirror: model explainability tools and pricing/what-if
-  dashboards. Hiring manager sees: move a slider, the model's quantiles and P(YES) change, feature contributions shown; JS = Python parity test.
-- P1.2 **Experimentation and decision science** (expands Part A3): (a) contextual bandit (LinUCB / linear Thompson) choosing forecasters by context;
-  (b) **off-policy evaluation** (IPS, SNIPS, doubly robust) of a new policy from the logged ledger, validated against replay; (c) **A/B-testing toolkit
-  on forecaster comparisons**: power analysis (exists on Findings; reuse), CUPED-style variance reduction with a pre-period covariate, sequential
-  testing with always-valid intervals, and a "stop or continue" decision per comparison. Industry mirror: experimentation platforms and bandits at
-  e-commerce, food-delivery and streaming companies (verify sources, e.g. engineering blogs). This is the most-requested DS skill set in German ads.
-- P1.3 **Own time-series foundation model, pretrain -> mid-train -> post-train** (Part A1), with multi-teacher distillation from open TS models.
-  Industry mirror: foundation forecasting models (Chronos, TimesFM, Moirai) and in-house demand forecasting. Start with a tiny CPU run in `make check`,
-  then the real run (CPU or owner-run free Colab). Hiring manager sees: three-stage table, model card, ONNX, and it runs in the what-if explorer.
-- P1.4 **Ask the Arena semantic router** (Part C), EN and DE, in the browser. Industry mirror: intent routing in production assistants. Hiring
-  manager sees: type a German or English question, the route trace explains the decision; router-r2 result card.
+### Two-week target (what the owner needs first)
+- Days 1 to 2: P0 (legibility fixes, owner-readiness pack).
+- Days 3 to 9: F1, value in euros, as a backtest result with an interval.
+- Days 10 to 12: the charging-planner demo (F1 demo), plus the README, recruiter page and CV bullets regenerated with the € result.
 
-**P2. Production depth (zero spend)**
-- P2.1 **Agent control plane E1** (tool gateway with a policy file, typed memory separation, HITL checkpoint, GenAI telemetry, generated diagram).
-- P2.2 **Model monitoring and drift** (Part A5) plus a "model health" panel: input drift (PSI), prediction drift, calibration drift over time,
-  alert as a warning in the health check. Industry mirror: ML monitoring in production MLOps.
-- P2.3 **Residual transformer over the classical model** (Part A2, Uber DeepETA pattern).
-- P2.4 **SQL explorer in the browser** (Part B3, DuckDB-WASM over the published Parquet).
+Everything else comes after that.
 
-**P3. Research extensions (only after P0 to P2 are merged)**
-- `agent_wiki` (D1) and the knowledge base (D2); multitask network (A4); forecast-your-own-series (B4); ensemble/bandit simulator (B5);
-  scoring playground (B6); GNN entity embeddings (A6).
-- Blocked: AgentCore arm (E2) until Bedrock access works (H76/H80).
+### Priority map (strict order; one PR per row; never merge)
+| Order | Item | Where specified | Days | What a hiring manager sees |
+|---|---|---|---|---|
+| P0.1 | Recruiter hero and role cards fixed | below | 0.5 | 3 clear results, a number on every card, no "pending" |
+| P0.2 | README first screen ≤ 40 lines; "How it was built" told honestly | below | 0.5 | the pitch in 20 seconds |
+| P0.3 | Menu ≤ 7 primary items + "More"; "Featured 5" on the Lab page | below | 0.5 | a site that is easy to navigate |
+| P0.4 | Owner-readiness pack (Track O) | below | 1 | an owner who can defend every line |
+| P0.5 | Docs lint in `make check` | PART D3 | 0.5 | (quality; prevents stale text) |
+| P0.6 | Industry-mirror table (existing work only) | old PART 0 P0.1 | 0.5 | "this is what we do at work" |
+| **P1.1** | **F1: value of a forecast in euros (hourly profile model + decision layer)** | **PART F** | **5-7** | **a € KPI with an interval** |
+| P1.2 | F1 demo: charging/battery planner in the browser | PART F + B | 2-3 | they use it |
+| P1.3 | Experimentation: contextual bandit + OPE (IPS/SNIPS/DR) + A/B toolkit (CUPED, sequential) | A3 + old P1.2 | 4-5 | core DS skill set |
+| P1.4 | Own TS foundation model (pretrain → mid-train → post-train); hourly head is a challenger in F1, judged in € | A1 | 6-10 | "trained my own model" |
+| P1.5 | What-if explorer + local forecasting game | B1, B2 | 3-4 | explainability they can touch |
+| P1.6 | Ask the Arena semantic router (EN/DE, in browser) | C | 4 | LLM engineering with evaluation |
+| P2.1 | Model monitoring: drift (PSI), calibration drift, model-health panel | A5 | 2-3 | MLOps |
+| P2.2 | Agent control plane E1 | E1 | 3-4 | agent engineering |
+| P2.3 | F1 live shadow plan (daily, before lock, labelled shadow, not in the ledger; flag off) | PART F | 2 | runs every day |
+| P2.4 | Residual transformer over LightGBM (DeepETA pattern) | A2 | 3-4 | deep learning on tabular data |
+| P2.5 | SQL explorer in the browser (DuckDB-WASM) | B3 | 2 | data engineering |
+| P3 | agent_wiki and knowledge base (D1, D2); multitask (A4); own-series upload (B4); simulator (B5); scoring playground (B6); GNN (A6); LLM arm in F1 | as cited | - | research depth |
+| blocked | AgentCore arm (E2) | E2 | - | waits for Bedrock access (H76/H80) |
 
-### Definition of done for each flagship (P1, P2)
-Result file + card + headline number (I5); demo path reachable in two clicks from the home page; recruiter role-card line and Industry-mirror row;
-README bullet via `scripts/readme_sections.py`; explainer with ten interview questions; tests and `make check` green; CI green; PR body lists the
-90-second demo path.
+### P0 details (exact changes)
+- **P0.1 Recruiter page** (`src/arena/site/recruiters.py`, `templates/recruiters.html`, `site_content/recruiters.md`):
+  - The hero has exactly three items:
+    - (1) the backtest result with its interval (ML 0.1930 against 0.2205 for persistence and 0.2466 for the base rate, from the result file);
+    - (2) the live standings with "too early to tell";
+    - (3) the best honest negative result.
+    Once F1 lands, its € result becomes item 1.
+  - The decision-study item (`forecast_audit.headline`) moves to the case-study page unchanged.
+  - Role cards:
+    - LLM inference: use the measured numbers from `serving-r2-llamacpp.json` and `aws-lambda-bench-r1.json` (cold start, latency, cost per 1,000
+      answers) and drop the word "pending".
+    - Evaluation engineering: SQL analyst execution accuracy (34/40, from `lab-sql-analyst-r1.json`) and the improvement-loop gate verdict.
+  - Test: no role card contains "pending", and every card renders one number taken from a file.
+  - Add a short German summary paragraph only after a German speaker has checked it (owner item). Without that check, leave it out.
+- **P0.2 README** (generated parts stay generated by `scripts/readme_sections.py`):
+  - The first screen holds the pitch, the chart, three results, "Try it" links (once demos exist), "What I built" grouped by role
+    (ML / MLOps / LLM / Data / Cloud), the recruiter link and the contact block. Everything else goes inside `<details>`.
+  - Replace the line-~502 sentence with a "How it was built" paragraph that states only true facts:
+    - the owner wrote the spec and the operating manual with integrity rules;
+    - an AI coding agent implemented the code under those rules;
+    - the owner reviewed and merged every PR and approved every paid run;
+    - name what the owner built by hand (Track O2) once it exists.
+  - The owner approves this wording before it is merged (HUMAN_TODO). Never overclaim authorship.
+  - Test: the line count above `<details>` is ≤ 40.
+- **P0.3 Navigation:**
+  - 7 primary items: Home, Leaderboard, Demos, Lab, How it works, For recruiters, About. The rest goes under "More".
+  - The Lab page pins a "Featured 5" (one line and one number each, from result files). The other evaluations sit in a collapsed table.
+  - No page is removed. The link check and a11y pass.
 
-### Verification for Part 0
-Recruiter page and README render with the table; menu has at most 7 primary items and the link check passes; docs lint runs in `make check`;
-every row in the Industry-mirror table has a dated source in `docs/SOURCES.md` and a result file or code link.
+### Track O: owner readiness (agent prepares; owner does). P0.4
+- **O1 `docs/owner/defend.md`** (agent drafts):
+  - the five design decisions with their trade-offs: as-of gateway, Brier and day-block bootstrap, hash-chained ledger, pre-registration,
+    flag-off staging;
+  - what the owner decided and what the agent implemented;
+  - 25 likely interview questions drawn from the explainers, each with a short honest answer and a `file:line` link;
+  - a "whiteboard set": Brier score, the bootstrap interval and the cheapest-hours scheduler, each written from memory in under 15 minutes.
+- **O2 Owner builds one component by hand:**
+  - The agent commits only failing tests and a typed stub for `src/arena/decision/schedule.py::cheapest_hours`, the core of F1.
+  - The owner implements it (their own commit) before F1 continues. If the owner declines, the agent implements it and the README says so.
+  - HUMAN_TODO item with exact steps: run the tests, implement, run `make check`, push to a `claude/` branch or to the owner's own branch.
+- **O3 Demo script and CV bullets:**
+  - `docs/owner/demo-script.md`: a 2-minute screen-recording script along the demo path.
+  - `scripts/cv_bullets.py` writes `docs/owner/cv_bullets.md` (5 bullets, every number read from result files, I5, regenerated after each flagship).
+  - A LinkedIn post draft, which the owner edits.
+- **O4 Target list template** `docs/owner/targets.md`:
+  - columns: employer type (energy/utility/trading/flexibility; e-commerce and marketplaces for experimentation; insurance/finance for
+    calibration and risk; any for MLOps/LLM), matching flagship, and the 60-second pitch variant;
+  - the owner fills in real employers;
+  - the agent adds no employer facts without a source.
+- **O5 Owner:** choose one contact address. Today two different addresses appear (README and privacy page). Do not write either address into
+  new docs.
+
+### Industry-mirror rules and candidate rows (P0.6; then one row per finished flagship)
+Columns: what industry does | public source (the company's own blog or paper, read date in `docs/SOURCES.md`) | what this project does | measured
+result | code link.
+Drop any row without a verified source.
+
+Candidates to verify:
+- **F1:** flexibility and dynamic-tariff providers in Germany that schedule EV, heat-pump or battery loads on day-ahead prices.
+  - Candidates: Tibber, 1KOMMA5°, Octopus Energy Germany, sonnen, Next Kraftwerke. Read their own pages.
+  - Also cite the German legal context: the dynamic-tariff obligation (EnWG §41a) and controllable devices (EnWG §14a), from the official law
+    text or BNetzA.
+- **Forecasting:** probabilistic demand forecasting (Amazon's DeepAR paper; Zalando and Deutsche Bahn only if a public write-up exists).
+- **Experimentation:** Spotify (bandits); experimentation platforms at Zalando or Booking.com (verify).
+- **Foundation models:** the Chronos, TimesFM and Moirai papers.
+- **Champion/challenger, monitoring, audit trail:** generic MLOps practice. Cite a vendor-neutral source or omit the company.
+
+### Priority of each item in Parts A to E
+| Item | Priority |
+|---|---|
+| A1 `tsfm_own` | P1.4 |
+| A2 residual transformer | P2.4 |
+| A3 bandit + OPE (+ A/B toolkit) | P1.3 |
+| A5 drift | P2.1 |
+| B1, B2 | P1.5 |
+| B3 | P2.5 |
+| C | P1.6 |
+| D3 | P0.5 |
+| E1 | P2.2 |
+| A4, A6, B4 to B6, D1, D2 | P3 |
+| E2 | blocked |
+
+### Owner items (the executing agent adds them to `docs/project/HUMAN_TODO.md`)
+- approve the "How it was built" wording;
+- choose one contact address;
+- do O2 (implement `cheapest_hours`);
+- have a German speaker check any German summary;
+- approve the F1 live shadow;
+- fill `docs/owner/targets.md`.
 
 ---
 
@@ -119,7 +219,7 @@ recommenders; and similar apps in Germany, India and the US). The owner also ask
 
 ### 1. Own time-series foundation model: `tsfm_own` (pretrain, mid-train, post-train).
 
-**Priority: P1.3** (see PART 0).
+**Priority: P1.4** (see PART 0; its hourly head enters PART F as a challenger, judged in euros).
 - **Corpus (public, already fetched or cached):** SMARD power prices and load, Open-Meteo weather, Wikipedia pageviews, ECB FX, crypto
   prices; optionally a public benchmark corpus (for example GIFT-Eval or Monash) only after checking its licence. Windows strictly before the
   validation start (I3). Build `src/arena/lab/tsfm/corpus.py` (windowing, scaling per series, sha256 of the corpus manifest).
@@ -140,7 +240,7 @@ recommenders; and similar apps in Germany, India and the US). The owner also ask
 
 ### 2. Uber DeepETA pattern: residual linear-attention transformer over the classical model.
 
-**Priority: P2.3** (see PART 0).
+**Priority: P2.4** (see PART 0).
 - DeepETA (as publicly described by Uber; verify) learns a residual on top of a routing-engine ETA with a linear transformer over
   discretised/embedded features. Analogue: a small linear-attention transformer predicts the residual of `ml_power_lgbm` quantiles
   from embedded features (hour/weekday/holiday buckets, weather bins, recent errors). `src/arena/lab/residual_tx.py`, flag-off forecaster
@@ -148,7 +248,13 @@ recommenders; and similar apps in Germany, India and the US). The owner also ask
 
 ### 3. Spotify pattern: contextual bandit + off-policy evaluation.
 
-**Priority: P1.2 (expanded in PART 0 with off-policy evaluation and an A/B-testing toolkit)** (see PART 0).
+**Priority: P1.3** (see PART 0).
+
+Expanded scope (moved here from the first PART 0): (a) contextual bandit (LinUCB / linear Thompson) choosing forecasters by context;
+(b) **off-policy evaluation** (IPS, SNIPS, doubly robust) of a new policy from the logged ledger, validated against replay; (c) an
+**A/B-testing toolkit on forecaster comparisons**: power analysis (exists on Findings; reuse), CUPED-style variance reduction with a
+pre-period covariate, sequential testing with always-valid intervals, and a "stop or continue" decision per comparison. Industry mirror:
+experimentation platforms and bandits at e-commerce, food-delivery and streaming companies (verify each source; drop unverified rows).
 - Extend the non-contextual Hedge to LinUCB / linear Thompson sampling choosing (or weighting) forecasters by context (domain, template,
   horizon, recent volatility, data freshness). The hiring-relevant part is **off-policy evaluation** on the logged ledger: IPS, SNIPS and
   doubly-robust estimates of a new policy's Brier from the existing forecasts, with bootstrap intervals, validated against the replay.
@@ -162,7 +268,7 @@ recommenders; and similar apps in Germany, India and the US). The owner also ask
 
 ### 5. Anomaly and drift detection on incoming data (fraud-detection pattern used by fintechs such as N26 or Paytm; verify sources).
 
-**Priority: P2.2** (see PART 0).
+**Priority: P2.1** (see PART 0).
 - Isolation Forest / robust z-scores and PSI per source and feature on each morning's fetch; result shown on the status/ops page and as a
   health check that warns (never blocks) on drift. `src/arena/ops/drift.py`, tests with injected anomalies. Practical MLOps signal.
 
@@ -179,7 +285,7 @@ recommenders; and similar apps in Germany, India and the US). The owner also ask
 
 ## Real-world mapping section for the site (after the items exist)
 
-**Priority: P0.1 (the Industry-mirror table; rows added as items land)** (see PART 0).
+**Priority: P0.6 (the Industry-mirror table; rows added as items land)** (see PART 0).
 A Lab page block "Industry patterns, reproduced at small scale": one row per implemented item: company and public source (verified link),
 the pattern, our implementation, our measured result (from the result file), and what it does not show. Germany/EU examples to verify and
 cite where they match an item: Deutsche Bahn (delay forecasting), Zalando (recommendations, size prediction), Delivery Hero (ETA), N26
@@ -239,7 +345,7 @@ a server, or stored on the device. Then the operator does not process the visito
 
 ### Interactive features (each is a page or a section under "Demos", static files + JS, no server)
 
-**Priority: B1 and B2: P1.1; B3: P2.4; B4, B5, B6: P3** (see PART 0).
+**Priority: B1 and B2: P1.5; B3: P2.5; B4, B5, B6: P3** (see PART 0). The F1 charging planner (PART F) follows the same rules.
 1. **What-if explorer for the power model (`whatif.html`).** Export `ml_power` / `onnx_power` (and later `tsfm_own` from Part A item 1) to ONNX
    (pattern: `src/arena/forecasters/onnx_power.py`), run it in the browser with self-hosted onnxruntime-web; sliders for the features of a
    chosen published question (load, wind, solar, temperature, lagged prices) show the predicted quantiles and P(YES) live, plus per-feature
@@ -280,7 +386,7 @@ none were attempted while using each tool); `make site-e2e` (links, a11y); `make
 
 ## PART C of the 2026-12-07 handover: Ask the Arena chatbot with semantic routing, in the browser, EU/Germany rules applied
 
-**Priority: P1.4** (see PART 0).
+**Priority: P1.6** (see PART 0).
 
 
 ### Context (what exists, read 2026-12-07)
@@ -396,7 +502,7 @@ What already exists and must not be duplicated: `agent_memory` (calibration card
 
 ### D3. Docs lint for the repository (cheap, immediate value)
 
-**Priority: P0.4** (see PART 0).
+**Priority: P0.5** (see PART 0).
 - Apply the lint operation to the agent's own memory files (`PROGRESS.md`, `DECISIONS.md`, `TASKS.md`, `HUMAN_TODO.md`, explainers): stale task
   references, ticked tasks still described as open elsewhere, contradictory statements about the same task id, dead file paths. Deterministic script
   `scripts/docs_lint.py` in `make check` (warn-only first). This directly addresses mistakes seen in this project (stale README counts, stale "waits for the owner" text).
@@ -439,7 +545,7 @@ is distributed-systems engineering (decouple reasoning, memory, tool execution; 
 
 ### E1. Make the control plane explicit and testable (zero spend; highest value)
 
-**Priority: P2.1** (see PART 0).
+**Priority: P2.2** (see PART 0).
 - `src/arena/agent/control_plane.py`: one documented composition `Harness(Guard(Policy(Tools)), Memory(short, long, rag), Runtime, Telemetry)` built from the
   existing parts; no behaviour change for live forecasters (I8): a test asserts the live `agent` version string and outputs on FakeLLM fixtures are unchanged.
 - **Tool gateway with policy:** every agent tool call goes through a `ToolGateway` that checks a declarative policy file (`config/tool_policy.yaml`:
@@ -472,3 +578,102 @@ is distributed-systems engineering (decouple reasoning, memory, tool execution; 
 ### Verification (Part E)
 Unit tests for every policy rule and checkpoint (FakeLLM), unchanged live-agent version and outputs, trace contains one decision per tool call,
 no secret or path in any prompt (grep test over traced prompts in fixtures), `make check`, CI `terraform` for any E2 Terraform (default off, plan shows no resources).
+
+---
+
+## PART F: value of a forecast in euros. Flagship F1 (P1.1, P1.2, P2.3)
+
+### Question
+Does a probabilistic forecast of tomorrow's hourly German day-ahead prices, committed before the auction, lower the cost of running a flexible load?
+How much, compared with a naive plan, persistence and perfect foresight?
+
+The honest framing for the decision: a flexibility aggregator or energy trader must commit a schedule or bid before gate closure. That is exactly
+the situation our 09:30 UTC lock is in. Consumers on dynamic tariffs see tomorrow's prices after the auction and can plan on them directly, so for them the forecast
+matters only for commitments made before the auction (or further ahead). The page says so and claims no consumer savings.
+
+### Facts to verify first (official sources, dated in `docs/SOURCES.md`; never from memory)
+- the SDAC gate-closure time;
+- whether the day-ahead market moved to a 15-minute resolution (expected since 2025-10-01; verify);
+- what SMARD's `hour` series of filter 4169 contains after that change (hourly average or the hourly product). If quarter-hours are the traded
+  product, model 96 values, or aggregate to hours and state it;
+- the current German VAT rate on electricity;
+- EnWG §41a and §14a (context lines only);
+- `smard.price_available_at` is the as-of rule. Check that day B's full hourly profile is known at B 09:30 UTC.
+
+### F1a: hourly price-profile model (`power_profile`, new, flag off, evaluation and shadow only)
+- **Target:** the 24 (or 96) prices of Berlin day D, with 23/25-hour days on clock changes (reuse `smard.berlin_day_hours`).
+- **Quantiles:** 13 quantile levels per hour (`QUANTILES` from `ml_power`), sorted so they never cross.
+- **Features, as-of only, through the gateway (I3):**
+  - day B's profile;
+  - the same weekday one week back;
+  - rolling hour-of-day statistics;
+  - calendar and holidays;
+  - the existing daily-statistic forecasts of `ml_power` for D (they are themselves as-of);
+  - SMARD forecast series for load, wind and solar only if their publication time is before lock. Verify; otherwise leave them out.
+- **Models:** LightGBM quantile per hour-block or one global model with an hour feature (follow the `ml_power_lgbm` pattern). The `tsfm_own`
+  hourly head (A1) enters later as a challenger.
+- **Baselines (I7):** persistence (the profile of day B), the same weekday last week, and the climatological profile.
+- **Metrics:** pinball loss and CRPS per hour; coverage of the 10 to 90 interval.
+- **Data:** the cached SMARD hourly chunks (2018-10 to 2026-11). Split by day: train < validation < test, with the test year last.
+  Record the hashes in the prereg.
+
+### F1b: decision layer (`src/arena/decision/`)
+- **`schedule.py`** (pure functions, plus the owner's O2 piece):
+  - `cheapest_hours(prices, need_kwh, power_kw, window)` → hourly energy plan;
+  - `battery_plan(prices, capacity, power, efficiency, cycles)` → charge/discharge plan (a greedy method that is provably optimal for one cycle,
+    or a small LP in numpy/scipy if scipy is already pinned; check first, and add a DECISIONS line if it is new);
+  - `risk_aware` variant: minimise expected cost over the quantile forecast. Optional: a CVaR variant.
+- **Policies compared** (fixed in the prereg):
+  - `arrival` (charge as soon as possible, the status quo);
+  - `persistence` (plan on day B's prices);
+  - `model_median`;
+  - `model_risk`;
+  - `oracle` (perfect foresight, the upper bound).
+- **Scenarios** (illustrative parameters, stated on the page, adjustable in the demo, not claimed to be typical unless sourced):
+  - (1) EV 11 kW, 20 kWh, window 00:00 to 07:00 of day D;
+  - (2) home battery 10 kWh / 5 kW, one cycle a day, 90% round trip;
+  - (3) a heat pump shifting a block of 3 hours within ±3 hours.
+  All windows lie inside day D, so no price of D+1 is needed.
+- **Cost:** only the spot energy component times (1 + VAT). Fixed tariff parts cancel out in the differences; state this.
+- **Headline metrics:**
+  - € saved per device per year against `arrival` and against `persistence`;
+  - capture ratio = model saving / oracle saving;
+  - 95% day-block bootstrap intervals (reuse `day_block_bootstrap` in `src/arena/scoring/stats.py`; add a paired-difference helper for € with
+    tests if needed);
+  - which policy wins in which months (seasonality slice, reuse `backtest/slices.py`).
+- **Pre-registration** `lab/prereg/decision-value-r1.md` before the first run, covering:
+  - hypothesis H-DV1: `model_risk` beats `persistence` in € on the test year (interval excludes 0);
+  - the policies, the scenarios and their parameters, the split, the metrics and the decision rule;
+  - a negative result is published.
+- **Outputs:**
+  - `arena backtest decision-value`;
+  - `evals/results/backtest-decision-value-r1.json` (labelled "backtest" everywhere, I4);
+  - card `docs/lab/decision-value-r1.md`;
+  - a Lab "Featured 5" row;
+  - explainer `docs/explainers/NN-decision-value.md` with ten questions, for example: "why not just use the point forecast?", "why is
+    perfect foresight not achievable?", "what does the interval mean?", "what changes for 15-minute products?".
+
+### F1 demo (P1.2): `demos/charging.html`, in the browser, PART B rules
+- **Data:** the site build writes the test-year file (per day: the 10/50/90 quantiles per hour and the actual prices; about 0.5 MB; size test).
+- **Controls:** the visitor picks a day (or "worst/best/typical day"), then the scenario and its parameters with sliders.
+- **Output:** the page draws the forecast band and the actual prices, marks the hours each policy chose, and shows the cost of each policy and
+  the yearly totals.
+- **JS parity:** the JS scheduler equals the Python scheduler on fixtures (Node test, `make site-ts`).
+- **Privacy:** CSP `connect-src 'self'`; no storage; a Playwright no-network test.
+- **Labels:** "backtest, illustrative parameters, research, not advice" (S12).
+- **Placement:** linked from the home page and the recruiter hero in at most two clicks.
+
+### F1 live shadow (P2.3, flag `decision_shadow`, default off)
+- **Daily run:** the morning job computes tomorrow's profile and plans before lock and writes them to a shadow file outside the ledger.
+- **Scoring:** after the auction result the plans are scored.
+- **Display:** shown as "shadow, not part of the official record" with a running € total and its interval.
+- **Owner OK:** a HUMAN_TODO item, because it adds a daily output. The hourly forecasts do not fit the yes/no ledger schema, so no ledger change.
+
+### Done when (F1)
+- prereg committed before the run;
+- unit tests for the scheduler (optimality against brute force on small cases), leakage tests (no feature after B 09:30 UTC) and clock-change days;
+- a tiny offline run in `make check`;
+- result file and card from the real backtest, published whatever they show;
+- demo parity and no-network tests;
+- README, recruiter hero, role card, Industry-mirror row and CV bullets regenerated from the result file;
+- CI green.

@@ -14,12 +14,14 @@ import time
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
+from typing import Any
 
 import numpy as np
 import torch
 
 from arena.lab.tsfm import data as D
 from arena.lab.tsfm.model import MIN_POS, Config, TSModel, pinball, state_hash
+from arena.lab.tsfm.muon import Hybrid
 
 
 @dataclass(frozen=True)
@@ -34,6 +36,8 @@ class Stage:
     last_only: bool
     batch_size: int = 32
     eval_every: int = 100
+    weight_decay: float = 1e-2
+    optimizer: str = "adamw"  # or "muon" (matrices in the blocks; AdamW for the rest)
 
 
 STAGES = (
@@ -94,7 +98,11 @@ def run_stage(
     if not starts:
         raise ValueError("no training windows")
     rng = random.Random(seed * 1000 + len(stage.name))
-    opt = torch.optim.AdamW(model.parameters(), lr=stage.lr, weight_decay=1e-2)
+    opt: Any
+    if stage.optimizer == "muon":
+        opt = Hybrid(model, stage.lr, stage.weight_decay)
+    else:
+        opt = torch.optim.AdamW(model.parameters(), lr=stage.lr, weight_decay=stage.weight_decay)
     best = val_pinball(model, days, val_targets, stage.n_in)
     best_state = copy.deepcopy(model.state_dict())
     t0 = time.monotonic()
@@ -131,12 +139,13 @@ def train_all(
     train_last: date,
     val_targets: Sequence[date],
     depth: int = 2,
+    dropout: float = 0.0,
     seed: int = 0,
     stages: Sequence[Stage] = STAGES,
 ) -> tuple[TSModel, list[dict[str, float | int | str]], str]:
     """All stages in order; returns the model, a row per stage and the weights hash."""
     seed_all(seed)
-    model = TSModel(Config(depth=depth))
+    model = TSModel(Config(depth=depth, dropout=dropout))
     rows = [
         run_stage(model, s, days, train_last=train_last, val_targets=val_targets, seed=seed)
         for s in stages

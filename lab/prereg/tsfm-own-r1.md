@@ -46,3 +46,11 @@ seed 0, fixed now. Parameters count and training minutes are reported.
 H-TS1: the transformer's test pinball is within 5 % of LightGBM's. H-TS2: the transformer's `model_risk` saving is not lower than
 LightGBM's by more than the width of the interval (paired interval contains 0 or is positive). Either may fail; the card says which.
 Not claimed: that this model is better than established foundation models; it is a small model trained on one series.
+
+## Amendment, same day, before the real run
+
+Fixed training budget (steps of 32 random windows, AdamW weight decay 0.01, gradient clip 1.0): pretrain 3000 steps at learning
+rate 1e-3 with context 14; mid-train 1500 steps at 3e-4 with context 21; post-train 1500 steps at 1e-4 with context 21, validation
+every 100 steps. A 50-step smoke run on the train and validation days (no test day) checked that the code runs; it was not used to
+choose any setting. Because the context is 21 days, the transformer needs 21 complete days before a target; the comparison uses
+only test days that **both** arms can forecast, and the number of days is reported.

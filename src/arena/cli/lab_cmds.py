@@ -1422,3 +1422,68 @@ def lab_decision_value(
     days_out.write_text(dv.dump(payload) + "\n", encoding="utf-8")
     for name, m in result.metrics.items():
         click.echo(f"{name}: {m}")
+
+
+@lab.group("tsfm")
+def lab_tsfm() -> None:
+    """Our own small time-series transformer (tsfm-own-r1): train, evaluate."""
+
+
+@lab_tsfm.command("run")
+@click.option(
+    "--cache-dir", type=click.Path(exists=True, path_type=Path), default=Path("data_cache")
+)
+@click.option("--seeds", default="0,1,2", show_default=True, help="Headline is the first.")
+@click.option("--depth", default=2, show_default=True)
+@click.option(
+    "--prereg", type=click.Path(exists=True, path_type=Path), default="lab/prereg/tsfm-own-r1.md"
+)
+@click.option(
+    "--out",
+    type=click.Path(path_type=Path),
+    default=Path("evals/results/lab-tsfm-own-r1.json"),
+)
+@click.option(
+    "--weights-out", type=click.Path(path_type=Path), default=Path("evals/tsfm/tsfm-own-r1.pt")
+)
+@click.pass_obj
+def lab_tsfm_run(
+    obj: Ctx,
+    cache_dir: Path,
+    seeds: str,
+    depth: int,
+    prereg: Path,
+    out: Path,
+    weights_out: Path,
+) -> None:
+    """Pretrain, mid-train and post-train the transformer, then compare it with LightGBM on the
+    test year (an evaluation, never the live record). Reads only the SMARD cache."""
+    import hashlib
+    from datetime import date as _date
+
+    from arena.backtest import decision_value as dv
+    from arena.lab.power_profile import load_cached_days
+    from arena.lab.tsfm import report as rp
+
+    days, odd = load_cached_days(cache_dir)
+    if not days:
+        raise click.ClickException(f"no cached SMARD hourly prices under {cache_dir}")
+    study = rp.study(
+        days,
+        seeds=[int(s) for s in seeds.split(",")],
+        depth=depth,
+        weights_out=weights_out,
+        val=(_date(2025, 6, 1), _date(2025, 10, 31)),
+        test=(_date(2025, 11, 1), _date(2026, 10, 31)),
+    )
+    result = rp.to_lab_result(
+        study,
+        created_at=obj.clock.now().date().isoformat(),
+        prereg_sha256=hashlib.sha256(prereg.read_bytes()).hexdigest(),
+        data_sha256=dv.days_sha256(days),
+        days_left_out=odd,
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    for name, m in result.metrics.items():
+        click.echo(f"{name}: {m}")

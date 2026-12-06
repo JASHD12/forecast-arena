@@ -155,6 +155,10 @@ COLUMNS: dict[str, str] = {
     "capture_pct": "Share of perfect foresight %",
     "profile_pinball": "Hourly pinball loss (EUR/MWh)",
     "coverage80_pct": "10 to 90 range covers %",
+    "vs_lightgbm_eur_year": "Saving vs LightGBM plan (EUR/year)",
+    "vs_lightgbm_ci": "95% interval vs LightGBM (EUR/year)",
+    "params": "Parameters",
+    "train_minutes": "Training minutes (CPU)",
     "brier_with_contradiction": "Brier with a contradiction",
     "brier_without": "Brier without",
 }

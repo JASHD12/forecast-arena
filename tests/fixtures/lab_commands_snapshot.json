@@ -8,6 +8,7 @@
       "eval"
     ],
     "tsfm": [
+      "export",
       "run"
     ]
   },
@@ -49,6 +50,7 @@
     "lineage",
     "macro-evals",
     "memory-eval",
+    "ope",
     "own-dataset",
     "own-update",
     "pareto",

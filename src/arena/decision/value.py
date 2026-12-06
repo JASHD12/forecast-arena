@@ -88,8 +88,8 @@ def day_costs(
     plans = {
         "arrival": status_quo(sc, len(actual)),
         "persistence": plan(sc, persistence),
-        "model_median": plan(sc, quantiles[:, 6]),
-        "model_risk": plan(sc, mean + kappa * sigma, mean - kappa * sigma),
+        "model_median": plan(sc, quantiles[:, 6].tolist()),
+        "model_risk": plan(sc, (mean + kappa * sigma).tolist(), (mean - kappa * sigma).tolist()),
         "oracle": plan(sc, actual),
     }
     return {name: plan_cost(p, actual) for name, p in plans.items()}

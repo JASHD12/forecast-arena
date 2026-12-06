@@ -25,13 +25,14 @@ NAV: tuple[tuple[str, str], ...] = (
     ("questions/index.html", "Questions"),
     ("leaderboard.html", "Leaderboard"),
     ("play.html", "Play"),
+    ("value.html", "Euro value"),
     ("guide.html", "How it works"),
-    ("stack.html", "Tech stack"),
     ("recruiters.html", "For recruiters"),
 )
 
 
 NAV_MORE: tuple[tuple[str, str], ...] = (
+    ("stack.html", "Tech stack"),
     ("findings.html", "Findings"),
     ("calibration.html", "Calibration"),
     ("backtests.html", "Backtests"),

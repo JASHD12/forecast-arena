@@ -93,9 +93,9 @@ def test_no_third_party_requests_scripts_only_self_hosted(tmp_path) -> None:
         for kind, src in p.scripts:
             assert kind in ("src", "application/json"), f"inline script in {page}"
             if kind == "src":
-                assert src.endswith(("static/app.js", "static/chat.js", "static/chat-llm.js")), (
-                    f"{page} loads script {src}"
-                )
+                assert src.endswith(
+                    ("static/app.js", "static/chat.js", "static/chat-llm.js", "static/charging.js")
+                ), f"{page} loads script {src}"
         assert not p.handlers, f"inline event handlers {p.handlers} in {page}"
         assert "Content-Security-Policy" in text and "script-src 'self'" in text, page
     css = (res.out_dir / "static" / "style.css").read_text()

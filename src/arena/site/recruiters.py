@@ -155,7 +155,8 @@ PROOFS: tuple[tuple[str, str, str, tuple[str, ...]], ...] = (
     (
         "LLM inference engineering (vLLM, KV cache, batching)",
         "A labelled simulator of paged KV memory, chunked prefill and prefix caching, one serving "
-        "harness over five engines, and a pre-registered engine comparison whose runs are pending",
+        "harness over five engines, and a pre-registered engine comparison; the llama.cpp and "
+        "Lambda arms have run",
         "stack.html#inference",
         ("src/arena/lab/engine_sim.py", "src/arena/llm/serving_backends.py"),
     ),
@@ -435,12 +436,73 @@ def engine_sim_numbers(evals_dir: Path | None) -> dict[str, Any] | None:
     }
 
 
+def measured_numbers(evals_dir: Path | None) -> dict[str, Any] | None:
+    """Numbers of the committed serving, Lambda and SQL-analyst results, or None (I5)."""
+    if evals_dir is None:
+        return None
+    out: dict[str, Any] = {}
+    try:
+        serve = json.loads((evals_dir / "serving-r2-llamacpp.json").read_text(encoding="utf-8"))
+        lam = json.loads((evals_dir / "aws-lambda-bench-r1.json").read_text(encoding="utf-8"))
+        cell = serve["cells"]["4"]
+        out["serving"] = {
+            "p50": round(cell["p50_s"]),
+            "tps": round(cell["out_tokens_per_s"]),
+            "n": serve["n"],
+        }
+        out["lambda"] = {
+            "p50": round(next(iter(lam["cells"].values()))["p50_s"]),
+            "usd": f"{lam['cost']['usd_per_1000_answers']:.2f}",
+            "memory": lam["memory_mb"],
+        }
+    except (OSError, KeyError, ValueError):
+        pass
+    try:
+        sql = json.loads((evals_dir / "lab-sql-analyst-r1.json").read_text(encoding="utf-8"))
+        api = sql["metrics"]["api"]
+        out["sql"] = {"correct": api["correct"], "n": api["n"]}
+    except (OSError, KeyError, ValueError):
+        pass
+    return out or None
+
+
+def _inference_number(sim: dict[str, Any] | None, measured: dict[str, Any] | None) -> str | None:
+    """Measured serving numbers first; the simulator figure is labelled as a simulation."""
+    parts = []
+    if measured and "serving" in measured and "lambda" in measured:
+        s, lam = measured["serving"], measured["lambda"]
+        parts.append(
+            f"Measured on {s['n']} golden questions: a 1.5B model answers in a median "
+            f"{s['p50']} s with llama.cpp on a CI runner ({s['tps']} tokens/s, 4 parallel) and in "
+            f"{lam['p50']} s in a {lam['memory']} MB arm64 Lambda at an upper-bound "
+            f"US${lam['usd']} per 1,000 answers."
+        )
+    if sim:
+        parts.append(
+            f"In a simulation (not a measurement) prefix caching saves {sim['hash_pct']} "
+            f"(vLLM-style) to {sim['radix_pct']} (SGLang-style) of the prompt tokens."
+        )
+    return " ".join(parts) or None
+
+
+def _evaluation_number(measured: dict[str, Any] | None) -> str | None:
+    if not measured or "sql" not in measured:
+        return None
+    q = measured["sql"]
+    return (
+        f"A read-only SQL analyst answered {q['correct']} of {q['n']} questions correctly "
+        "(execution accuracy against reference SQL); the first paid prompt-improvement round "
+        "found no prompt that passed the gate, and that result is published."
+    )
+
+
 def role_cards(
     roles: Sequence[tuple[str, str, Sequence[tuple[str, str, bool]]]],
     hero: dict[str, str] | None,
     json_change: dict[str, str] | None,
     kpis: dict[str, Any],
     sim: dict[str, Any] | None = None,
+    measured: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     """Short cards, one per role: what, one number and one code link (T391).
 
@@ -465,13 +527,8 @@ def role_cards(
             if kpis
             else None
         ),
-        "LLM inference": (
-            f"In a simulation (not a measurement) prefix caching saves {sim['hash_pct']} "
-            f"(vLLM-style) to {sim['radix_pct']} (SGLang-style) of the prompt tokens of "
-            f"{sim['requests']} real prompts; the engine benchmark runs are pending."
-            if sim
-            else None
-        ),
+        "LLM inference": _inference_number(sim, measured),
+        "Evaluation engineering": _evaluation_number(measured),
     }
     cards = []
     for role, what, links in roles:

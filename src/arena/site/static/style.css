@@ -879,3 +879,18 @@ main summary { min-height: 1.5rem; }
 .llm-chart .lc-name, .llm-chart .lc-val, .llm-chart .lc-tick { fill: var(--text, currentColor); font-size: 12px; paint-order: stroke; stroke: var(--surface, #fff); stroke-width: 3px; stroke-linejoin: round; }
 .llm-chart .lc-tick { fill: var(--muted); }
 .llm-chart .lc-coin { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; }
+
+/* Euro value demo */
+.value-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .75rem 1rem; margin: 1rem 0; }
+.value-controls label { display: flex; flex-direction: column; gap: .25rem; font-weight: 600; }
+.value-chart { width: 100%; height: auto; max-width: 42rem; }
+.value-chart .band { fill: var(--accent); opacity: .18; }
+.value-chart path { fill: none; stroke-width: 1.5; }
+.value-chart .band { stroke: none; }
+.value-chart .l-act { stroke: var(--fg, currentColor); stroke-width: 2; }
+.value-chart .l-yest { stroke: var(--muted, #888); stroke-width: 1; }
+.value-chart .l-med { stroke: var(--accent); stroke-dasharray: 4 3; }
+.value-chart .m-yest { fill: var(--muted, #888); }
+.value-chart .m-fc { fill: var(--accent); }
+.value-chart .m-orc { fill: var(--fg, currentColor); }
+.value-chart .tick { font-size: 10px; fill: var(--muted, #888); }

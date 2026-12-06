@@ -1304,6 +1304,32 @@ Source: `evals/results/lab-anomaly.json`; card `docs/lab/anomaly.md`
 | isolation_forest | 122 |
 | robust_z | 122 |
 
+### Value of a day-ahead price forecast in euros (backtest, not the live record)
+
+Source: `evals/results/lab-decision-value-r1.json`; card `docs/lab/decision-value-r1.md`
+
+| Arm | Questions | Cost per day (EUR) | Saving vs no price information (EUR/year) | 95% interval (EUR/year) | Saving vs yesterday's prices (EUR/year) | 95% interval vs yesterday (EUR/year) | Share of perfect foresight % | Hourly pinball loss (EUR/MWh) | 10 to 90 range covers % |
+|---|---|---|---|---|---|---|---|---|---|
+| battery / arrival | 348 | 0.0 | 0.0 | [0.0, 0.0] | - | - | 0.0 | - | - |
+| battery / model_median | 348 | -1.3017 | 475.1 | [439.4, 509.4] | 26.6 | [17.8, 36.1] | 92.1 | - | - |
+| battery / model_risk | 348 | -1.3169 | 480.7 | [444.3, 514.8] | 32.1 | [23.8, 42.1] | 93.2 | - | - |
+| battery / oracle | 348 | -1.4133 | 515.8 | [479.7, 550.7] | 67.3 | [57.7, 78.3] | 100.0 | - | - |
+| battery / persistence | 348 | -1.2288 | 448.5 | [414.1, 482.4] | - | - | 86.9 | - | - |
+| ev / arrival | 348 | 2.2963 | 0.0 | [0.0, 0.0] | - | - | 0.0 | - | - |
+| ev / model_median | 348 | 2.1356 | 58.7 | [51.7, 65.9] | 14.5 | [9.9, 19.4] | 79.7 | - | - |
+| ev / model_risk | 348 | 2.1306 | 60.5 | [53.6, 68.1] | 16.3 | [11.8, 21.1] | 82.2 | - | - |
+| ev / oracle | 348 | 2.0947 | 73.6 | [66.7, 81.4] | 29.4 | [24.4, 34.7] | 100.0 | - | - |
+| ev / persistence | 348 | 2.1752 | 44.2 | [36.2, 52.6] | - | - | 60.1 | - | - |
+| heatpump / arrival | 348 | 0.6475 | 0.0 | [0.0, 0.0] | - | - | 0.0 | - | - |
+| heatpump / model_median | 348 | 0.3315 | 115.3 | [105.1, 126.0] | 0.9 | [0.0, 2.0] | 96.4 | - | - |
+| heatpump / model_risk | 348 | 0.3321 | 115.1 | [105.0, 125.8] | 0.7 | [-0.4, 1.9] | 96.2 | - | - |
+| heatpump / oracle | 348 | 0.3198 | 119.6 | [109.3, 130.1] | 5.2 | [4.0, 6.6] | 100.0 | - | - |
+| heatpump / persistence | 348 | 0.3341 | 114.4 | [104.0, 125.3] | - | - | 95.6 | - | - |
+| profile / climatology | 348 | - | - | - | - | - | - | 15.591 | - |
+| profile / last_week | 348 | - | - | - | - | - | - | 18.964 | - |
+| profile / model | 348 | - | - | - | - | - | - | 8.184 | 79.5 |
+| profile / persistence | 348 | - | - | - | - | - | - | 15.211 | - |
+
 ### Vector database: Qdrant against brute-force dense search
 
 Source: `evals/results/lab-vectordb.json`; card `docs/lab/vectordb.md`

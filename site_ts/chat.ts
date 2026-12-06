@@ -4,7 +4,6 @@
 // project documents (BM25) and refuses what is out of scope. Source of
 // src/arena/site/static/chat.js: edit this file and run `make site-ts`.
 // The pure functions are exported for the Node tests (module.exports) and used by the page.
-declare const module: { exports: unknown } | undefined;
 
 (function (): void {
   'use strict';

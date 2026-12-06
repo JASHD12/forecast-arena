@@ -1,0 +1,171 @@
+{
+ "kind": "evaluation",
+ "experiment": "decision-value-r1",
+ "title": "Value of a day-ahead price forecast in euros (backtest, not the live record)",
+ "created_at": "2026-12-06",
+ "why": "energy aggregators and traders schedule flexible loads before the auction and judge a forecast by what the plan costs, not by its score (source: docs/SOURCES.md, 2026-12-06 rows)",
+ "prereg_sha256": "f1e966c1aab5726c148ed73c8373915d7a49efe30dcd39979fab298df598bf9f",
+ "dataset_sha256": {
+  "smard_4169_days": "064f9d6b68d7ae7236a0ca88e849250d1e7d4acac57b1555aa0f7c29aad1e088"
+ },
+ "artefacts": {},
+ "metrics": {
+  "profile / model": {
+   "n": 348,
+   "coverage80_pct": 79.5,
+   "profile_pinball": 8.184
+  },
+  "profile / persistence": {
+   "n": 348,
+   "profile_pinball": 15.211
+  },
+  "profile / last_week": {
+   "n": 348,
+   "profile_pinball": 18.964
+  },
+  "profile / climatology": {
+   "n": 348,
+   "profile_pinball": 15.591
+  },
+  "ev / arrival": {
+   "n": 348,
+   "cost_eur_day": 2.2963,
+   "saving_eur_year": 0.0,
+   "saving_ci": "[0.0, 0.0]",
+   "capture_pct": 0.0
+  },
+  "ev / persistence": {
+   "n": 348,
+   "cost_eur_day": 2.1752,
+   "saving_eur_year": 44.2,
+   "saving_ci": "[36.2, 52.6]",
+   "capture_pct": 60.1
+  },
+  "ev / model_median": {
+   "n": 348,
+   "cost_eur_day": 2.1356,
+   "saving_eur_year": 58.7,
+   "saving_ci": "[51.7, 65.9]",
+   "capture_pct": 79.7,
+   "vs_persistence_eur_year": 14.5,
+   "vs_persistence_ci": "[9.9, 19.4]"
+  },
+  "ev / model_risk": {
+   "n": 348,
+   "cost_eur_day": 2.1306,
+   "saving_eur_year": 60.5,
+   "saving_ci": "[53.6, 68.1]",
+   "capture_pct": 82.2,
+   "vs_persistence_eur_year": 16.3,
+   "vs_persistence_ci": "[11.8, 21.1]"
+  },
+  "ev / oracle": {
+   "n": 348,
+   "cost_eur_day": 2.0947,
+   "saving_eur_year": 73.6,
+   "saving_ci": "[66.7, 81.4]",
+   "capture_pct": 100.0,
+   "vs_persistence_eur_year": 29.4,
+   "vs_persistence_ci": "[24.4, 34.7]"
+  },
+  "battery / arrival": {
+   "n": 348,
+   "cost_eur_day": 0.0,
+   "saving_eur_year": 0.0,
+   "saving_ci": "[0.0, 0.0]",
+   "capture_pct": 0.0
+  },
+  "battery / persistence": {
+   "n": 348,
+   "cost_eur_day": -1.2288,
+   "saving_eur_year": 448.5,
+   "saving_ci": "[414.1, 482.4]",
+   "capture_pct": 86.9
+  },
+  "battery / model_median": {
+   "n": 348,
+   "cost_eur_day": -1.3017,
+   "saving_eur_year": 475.1,
+   "saving_ci": "[439.4, 509.4]",
+   "capture_pct": 92.1,
+   "vs_persistence_eur_year": 26.6,
+   "vs_persistence_ci": "[17.8, 36.1]"
+  },
+  "battery / model_risk": {
+   "n": 348,
+   "cost_eur_day": -1.3169,
+   "saving_eur_year": 480.7,
+   "saving_ci": "[444.3, 514.8]",
+   "capture_pct": 93.2,
+   "vs_persistence_eur_year": 32.1,
+   "vs_persistence_ci": "[23.8, 42.1]"
+  },
+  "battery / oracle": {
+   "n": 348,
+   "cost_eur_day": -1.4133,
+   "saving_eur_year": 515.8,
+   "saving_ci": "[479.7, 550.7]",
+   "capture_pct": 100.0,
+   "vs_persistence_eur_year": 67.3,
+   "vs_persistence_ci": "[57.7, 78.3]"
+  },
+  "heatpump / arrival": {
+   "n": 348,
+   "cost_eur_day": 0.6475,
+   "saving_eur_year": 0.0,
+   "saving_ci": "[0.0, 0.0]",
+   "capture_pct": 0.0
+  },
+  "heatpump / persistence": {
+   "n": 348,
+   "cost_eur_day": 0.3341,
+   "saving_eur_year": 114.4,
+   "saving_ci": "[104.0, 125.3]",
+   "capture_pct": 95.6
+  },
+  "heatpump / model_median": {
+   "n": 348,
+   "cost_eur_day": 0.3315,
+   "saving_eur_year": 115.3,
+   "saving_ci": "[105.1, 126.0]",
+   "capture_pct": 96.4,
+   "vs_persistence_eur_year": 0.9,
+   "vs_persistence_ci": "[0.0, 2.0]"
+  },
+  "heatpump / model_risk": {
+   "n": 348,
+   "cost_eur_day": 0.3321,
+   "saving_eur_year": 115.1,
+   "saving_ci": "[105.0, 125.8]",
+   "capture_pct": 96.2,
+   "vs_persistence_eur_year": 0.7,
+   "vs_persistence_ci": "[-0.4, 1.9]"
+  },
+  "heatpump / oracle": {
+   "n": 348,
+   "cost_eur_day": 0.3198,
+   "saving_eur_year": 119.6,
+   "saving_ci": "[109.3, 130.1]",
+   "capture_pct": 100.0,
+   "vs_persistence_eur_year": 5.2,
+   "vs_persistence_ci": "[4.0, 6.6]"
+  }
+ },
+ "paired": [],
+ "cost_usd": 0.0,
+ "notes": [
+  "BACKTEST, not the live record (I4). Test period: 348 Berlin days; the risk weight kappa was chosen on 147 validation days and frozen: ev 0.0, battery 0.0, heatpump 0.5.",
+  "Data: SMARD day-ahead price DE/LU, hourly, 2018-10-01 to 2026-11-15; 17 days with 23 or 25 hours were left out, and so is every day whose 8 previous days include a left-out day (the features need them), so the test has 348 days instead of a full year. Annual figures are the mean daily value times 365.",
+  "Costs are the spot energy part only: no VAT, grid fees, levies or taxes.",
+  "ev: model_risk saves EUR 60.5 a year against no price information [53.6, 68.1] and EUR 16.3 against yesterday's prices [11.8, 21.1]; 82.2% of what perfect foresight saves.",
+  "battery: model_risk saves EUR 480.7 a year against no price information [444.3, 514.8] and EUR 32.1 against yesterday's prices [23.8, 42.1]; 93.2% of what perfect foresight saves.",
+  "heatpump: model_risk saves EUR 115.1 a year against no price information [105.0, 125.8] and EUR 0.7 against yesterday's prices [-0.4, 1.9]; 96.2% of what perfect foresight saves."
+ ],
+ "limits": [
+  "Spot energy only; fixed and tax parts of a real bill do not depend on the forecast.",
+  "Illustrative device parameters; savings scale with them and are not typical values.",
+  "One market, one test year; dynamic-tariff users see tomorrow's prices after auction.",
+  "Perfect foresight (oracle) is an upper bound that nobody can reach."
+ ],
+ "card": "docs/lab/decision-value-r1.md"
+}

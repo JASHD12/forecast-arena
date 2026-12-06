@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block content %}
+{{ page_head("Demo", "What a forecast is worth in euros", "The forecasts of this project are locked before the next-day auction. This page prices them: what would a flexible load have saved by planning on them? A backtest, not the live record.") }}
+<section class="card" aria-labelledby="v-h">
+<h2 id="v-h">The result</h2>
+<p>Planning a flexible load on a forecast of tomorrow's German day-ahead prices, instead of on no price information at all, would have saved (backtest, spot energy only, mean daily value times 365, 95% day-block interval):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Savings per device"><table>
+<thead><tr><th scope="col">Device</th><th scope="col">Saving a year</th><th scope="col">Against yesterday's prices</th><th scope="col">Share of perfect foresight</th></tr></thead>
+<tbody>{% for r in value.rows %}<tr><th scope="row">{{ r.text }}</th><td>{{ "%.0f"|format(r.saving) }} EUR {{ r.ci }}</td><td>{{ "%+.1f"|format(r.vs_yesterday) }} EUR {{ r.vs_yesterday_ci }}</td><td>{{ r.capture }}%</td></tr>
+{% endfor %}</tbody></table></div>
+<p class="note">Each row is {{ value.rows[0].n }} test days (November 2025 to October 2026). Perfect foresight is an upper bound nobody can reach. The hourly model scores a pinball loss of {{ value.profile.model.profile_pinball }}, against {{ value.profile.persistence.profile_pinball }} for yesterday's prices and {{ value.profile.climatology.profile_pinball }} for the average profile of the last 28 days (lower is better). Where the interval of a difference includes zero, the forecast did not help in that case.</p>
+</section>
+<section class="card" aria-labelledby="v-demo-h">
+<h2 id="v-demo-h">Try it</h2>
+<p class="note">Computed in your browser from a public data file of this site. Nothing you choose is sent or stored. Illustrative device settings, a backtest, research, not advice.</p>
+<div id="value-app" data-src="{{ root }}{{ value.days_file }}" hidden>
+<div class="value-controls">
+<label for="v-kind">Device <select id="v-kind"><option value="ev">Electric car</option><option value="heatpump">Heat pump (3-hour block)</option></select></label>
+<label for="v-kw">Power (kW) <input id="v-kw" type="number" min="1" max="22" step="0.5" value="11"></label>
+<label for="v-kwh">Energy to charge (kWh, car only) <input id="v-kwh" type="number" min="1" max="60" step="1" value="20"></label>
+<label for="v-end">Car: must be done by hour <input id="v-end" type="number" min="2" max="24" step="1" value="7"></label>
+<label for="v-day">Day: <output id="v-day-out" for="v-day"></output> <input id="v-day" type="range" min="0" max="0" step="1" value="0"></label>
+<label for="v-kappa">Caution about uncertain hours: <output id="v-kappa-out" for="v-kappa">0.50</output> <input id="v-kappa" type="range" min="0" max="1" step="0.05" value="0.5"></label>
+</div>
+<div id="v-chart"></div>
+<p class="note">Lines: actual prices (dark), yesterday's prices (thin), median forecast (dashed), band = 10th to 90th percentile of the forecast. Bars under the axis show the hours charged by yesterday's-prices plan, the forecast plan and the perfect plan.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Costs of each plan"><table>
+<thead><tr><th scope="col">Plan</th><th scope="col">Cost of this day</th><th scope="col">Saving a year vs no price information (all <span id="v-n"></span> days)</th></tr></thead>
+<tbody id="v-table"></tbody></table></div>
+</div>
+<p id="value-error" class="note" hidden>The data file could not be loaded. The table above has the same results.</p>
+<noscript><p class="note">The demo needs JavaScript. The table above has the results.</p></noscript>
+</section>
+<section class="card" aria-labelledby="v-how-h">
+<h2 id="v-how-h">How it was measured</h2>
+<ul>
+<li>Forecasts of the 24 hourly prices of the next day, 13 quantiles per hour (gradient-boosted trees), using only prices published before the lock; retrained every 91 days. The method, splits and decision rule were registered before the first run (<code>lab/prereg/decision-value-r1.md</code>).</li>
+<li>Each plan is priced at the prices that actually happened. Costs are the spot energy part only: no VAT, grid fees, levies or taxes.</li>
+<li>Who can use this: companies that must commit a schedule before the auction (aggregators, traders). A household on a dynamic tariff sees tomorrow's prices after the auction and does not need a forecast for next-day planning; no consumer saving is claimed.</li>
+</ul>
+{% for n in value.notes %}<p class="note">{{ n }}</p>{% endfor %}
+<h3>What this does not show</h3>
+<ul>{% for n in value.limits %}<li>{{ n }}</li>{% endfor %}</ul>
+<p class="note">Result file: <code>evals/results/lab-decision-value-r1.json</code>, card <a href="https://github.com/JASHD12/forecast-arena/blob/main/docs/lab/decision-value-r1.md">docs/lab/decision-value-r1.md</a>. Data: Bundesnetzagentur | SMARD.de, CC BY 4.0, hourly values and plans computed by this project.</p>
+</section>
+<script src="{{ root }}static/charging.js" defer></script>
+{% endblock %}

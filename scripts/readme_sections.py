@@ -274,6 +274,7 @@ def _evaluation_bullet(res: Path) -> str:
 
     cl = metrics("claims-r1")["agent"]
     sq = metrics("sql-analyst-r1")["oracle"]
+    sa = metrics("sql-analyst-r1")["api"]
     return (
         "- **Evaluation engineering, offline and labelled as evaluation:** a gated improvement "
         "loop for the agent's prompt (reviewer proposal checked by code, paired day-block "
@@ -287,8 +288,9 @@ def _evaluation_bullet(res: Path) -> str:
         f"{cl['contradicted']} contradicted and {cl['unverifiable']} unverifiable; parser "
         "precision unknown until the owner labels a "
         "sample) and a read-only SQL analyst whose guard rejects writes, files and other tables "
-        f"(harness check {sq['correct']}/{sq['n']} on {sq['n']} reference queries; no model arm "
-        "run yet), plus a USD spending controller that refuses calls it cannot cover "
+        f"(harness check {sq['correct']}/{sq['n']} on {sq['n']} reference queries; the "
+        f"configured API model answered {sa['correct']} of {sa['n']} correctly), plus a USD "
+        "spending controller that refuses calls it cannot cover "
         "([cards](docs/lab/))."
     )
 
@@ -403,6 +405,22 @@ def top_caption() -> str:
     )
 
 
+def _value_bullet() -> str:
+    """The euro-value bullet (decision-value-r1), copied from its result file (I5)."""
+    m = _lab("decision-value-r1")["metrics"]
+    b, e = m["battery / model_risk"], m["ev / model_risk"]
+    return (
+        "- **What the forecast is worth in euros (backtest):** scheduling a home battery on the "
+        "forecast of tomorrow's German day-ahead prices instead of on no price information would "
+        f"have saved {b['saving_eur_year']:.0f} EUR a year {b['saving_ci']} on {b['n']} test "
+        f"days, {b['capture_pct']}% of what perfect foresight saves, and "
+        f"{b['vs_persistence_eur_year']:+.0f} EUR against planning on yesterday's prices "
+        f"{b['vs_persistence_ci']}; for an electric car the saving is {e['saving_eur_year']:.0f} "
+        "EUR a year. Spot energy only, illustrative devices "
+        "([card](docs/lab/decision-value-r1.md), [try it](https://jashd12.github.io/forecast-arena/value.html))."
+    )
+
+
 def top() -> str:
     """Three result bullets (where ML wins, where the agent wins, one negative result) and the
     news-tone result, all from `docs/data/standings.json` and the committed lab results (I5)."""
@@ -422,6 +440,7 @@ def top() -> str:
     sent = _lab("sentiment")
     sp = next(x for x in sent["paired"] if x["split"] == "bigmove" and x["b"] == "ml")
     lines = [
+        _value_bullet(),
         f"- **Where the ML model wins, and why:** on weather it scores Brier {wml['brier']:.3f} "
         f"against {wag['brier']:.3f} for the AI agent and {wcx['brier']:.3f} for the AI with data "
         f"({w['questions']} questions, rehearsal and official days together); on electricity "
@@ -429,16 +448,15 @@ def top() -> str:
         "a probability with a fixed error model; the language models only read the same forecast "
         "as numbers. Too early to tell, but that is the pattern.",
         f"- **Where the AI agent wins:** on Wikipedia attention, a news-driven topic, the AI agent "
-        f"scores {aag['brier']:.3f}, {rank} the ML model's {aml['brier']:.3f} "
+        f"scores Brier {aag['brier']:.3f}, {rank} the ML model's {aml['brier']:.3f} "
         f"({a['questions']} questions; the intervals overlap).",
         f"- **One honest negative result:** a committee of specialist agents did not beat one "
         f"agent with skills (Brier difference {c['diff']:+.4f} [{c['lo']:+.4f}, {c['hi']:+.4f}], "
         f"{c['n']} questions) and cost about {cost:.1f} times as much per question; a QLoRA "
         f"fine-tune of a 1.5B model was worse than the base rate ({qp['diff']:+.4f} "
         f"[{qp['lo']:+.4f}, {qp['hi']:+.4f}], {qp['n']} questions) ([committee]"
-        "(docs/lab/agent-committee-r2.md), [fine-tune](docs/lab/qlora-r1.md)).",
-        f"- **Pre-registered, tested, negative:** news tone from GDELT added no measurable gain "
-        f"to `ml` on crypto moves (Brier difference {sp['diff']:+.4f} "
+        "(docs/lab/agent-committee-r2.md), [fine-tune](docs/lab/qlora-r1.md)); news tone from "
+        f"GDELT added no measurable gain to `ml` on crypto moves ({sp['diff']:+.4f} "
         f"[{sp['lo']:+.4f}, {sp['hi']:+.4f}], {sp['n']} questions; backtest; "
         "[card](docs/lab/sentiment.md)).",
     ]

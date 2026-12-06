@@ -94,6 +94,7 @@ from arena.site.recruiters import (
     engine_sim_numbers,
     hero_result,
     load_facts,
+    measured_numbers,
     role_cards,
 )
 from arena.site.shaping import (
@@ -131,6 +132,7 @@ from arena.site.titles import FORECASTER_NAMES, domain_name, forecaster_name, pl
 from arena.site.toc import FOLD_PAGES, TOC_PAGES, add_toc, mark_fold
 from arena.site.topics import topic
 from arena.site.typography import nowrap_dates
+from arena.site.value_page import load_page as load_value_page
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -241,10 +243,12 @@ def build_site(
     rehearsal_boards = all_boards(rehearsal, domains)
     llm_page = load_llm_page(evals_dir, None)
     aws_page = load_aws_page()
+    value_page = load_value_page()
     common = {
-        "nav": NAV,
+        "nav": tuple(x for x in NAV if value_page or x[0] != "value.html"),
         "llm_page_available": llm_page is not None,
         "has_aws_page": aws_page is not None,
+        "has_value_page": value_page is not None,
         "nav_more": tuple(
             x
             for x in NAV_MORE
@@ -468,6 +472,7 @@ def build_site(
                     json_validity_change(eval_runs(evals_dir)),
                     {"questions": len(rec.questions), "forecasts": len(rec.forecasts)},
                     engine_sim_numbers(evals_dir),
+                    measured_numbers(evals_dir),
                 ),
                 "k": {
                     "questions": len(rec.questions),
@@ -480,6 +485,7 @@ def build_site(
             "For recruiters",
             {
                 "personal": read_content("recruiters.md"),
+                "value": value_page,
                 "facts": load_facts(content),
                 "audit": audit_case,
                 "role_cards": role_cards(
@@ -488,6 +494,7 @@ def build_site(
                     json_validity_change(eval_runs(evals_dir)),
                     {"questions": len(rec.questions), "forecasts": len(rec.forecasts)},
                     engine_sim_numbers(evals_dir),
+                    measured_numbers(evals_dir),
                 ),
                 "hero": hero_result(headline_backtest(models_dir)),
                 "backtest": headline_backtest(models_dir),
@@ -572,6 +579,11 @@ def build_site(
         pages["llm-engineering.html"] = ("LLM engineering", {"llm": llm_page})
     if aws_page is not None:
         pages["aws.html"] = ("Cloud (AWS)", {"aws": aws_page})
+    if value_page is not None:
+        pages["value.html"] = ("What a forecast is worth in euros", {"value": value_page})
+        (tmp / "data" / "decision-value-r1-days.json").write_bytes(
+            value_page["days_source"].read_bytes()
+        )
     for name, (title, ctx) in pages.items():
         root = "../" if "/" in name else ""
         nav_page = "questions/index.html" if name == "questions/index.html" else name

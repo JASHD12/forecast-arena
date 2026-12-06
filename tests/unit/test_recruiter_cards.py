@@ -33,7 +33,7 @@ def test_six_cards_with_what_a_number_and_a_code_link() -> None:
         "Evaluation engineering",
     ]
     assert cards[3]["number"] is None  # no figure is invented for the cloud card
-    assert "simulation" in cards[4]["number"] and "pending" in cards[4]["number"]
+    assert "simulation" in cards[4]["number"] and "pending" not in cards[4]["number"]
     assert (
         "17%" in cards[0]["number"]
         and "0.1930" in cards[1]["number"]
@@ -106,3 +106,17 @@ def test_the_committed_case_study_pdf_is_one_page() -> None:
     pdf = (ROOT / "docs" / "case-study.pdf").read_bytes()
     assert pdf.startswith(b"%PDF") and len(pdf) > 20_000
     assert len(re.findall(rb"/Type\s*/Page\b", pdf)) == 1
+
+
+def test_measured_numbers_replace_the_pending_text_and_fill_the_evaluation_card() -> None:
+    measured = {
+        "serving": {"p50": 23, "tps": 21, "n": 24},
+        "lambda": {"p50": 214, "usd": "10.13", "memory": 3008},
+        "sql": {"correct": 34, "n": 40},
+    }
+    cards = role_cards(ROLE_PATHS, HERO, JSON, {"questions": 1, "forecasts": 2}, SIM, measured)
+    assert "Measured on 24 golden questions" in cards[4]["number"]
+    assert "34 of 40" in cards[5]["number"]
+    for c in cards:
+        assert "pending" not in (c["number"] or "")
+    assert not re.search(r"\bpending\b", " ".join(c["what"] for c in cards))

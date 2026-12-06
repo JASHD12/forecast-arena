@@ -12,6 +12,7 @@
 
 <!-- top:start -->
 - **What the forecast is worth in euros (backtest):** scheduling a home battery on the forecast of tomorrow's German day-ahead prices instead of on no price information would have saved 481 EUR a year [444.3, 514.8] on 348 test days, 93.2% of what perfect foresight saves, and +32 EUR against planning on yesterday's prices [23.8, 42.1]; for an electric car the saving is 60 EUR a year. Spot energy only, illustrative devices ([card](docs/lab/decision-value-r1.md), [try it](https://jashd12.github.io/forecast-arena/value.html)).
+- **A transformer trained from scratch (backtest):** a 446,520-parameter model for tomorrow's 24 hourly prices, trained in three stages on CPU, scores pinball loss 7.262 against 8.299 for LightGBM on 320 test days, but its 80% range covers 71.9% of hours (LightGBM 79.8%), and in euros it is a tie (-1.0 EUR a year on the battery [-6.0, 3.7]). It also runs in your browser ([card](docs/lab/tsfm-own-r1.md), [try it](https://jashd12.github.io/forecast-arena/value.html)).
 - **Where the ML model wins, and why:** on weather it scores Brier 0.066 against 0.123 for the AI agent and 0.146 for the AI with data (45 questions, rehearsal and official days together); on electricity 0.179 against 0.194. The ML model turns the DWD forecast into a probability with a fixed error model; the language models only read the same forecast as numbers. Too early to tell, but that is the pattern.
 - **Where the AI agent wins:** on Wikipedia attention, a news-driven topic, the AI agent scores Brier 0.104, ahead of the ML model's 0.146 (45 questions; the intervals overlap).
 - **One honest negative result:** a committee of specialist agents did not beat one agent with skills (Brier difference +0.0060 [-0.0036, +0.0152], 87 questions) and cost about 1.4 times as much per question; a QLoRA fine-tune of a 1.5B model was worse than the base rate (+0.0145 [+0.0021, +0.0262], 186 questions) ([committee](docs/lab/agent-committee-r2.md), [fine-tune](docs/lab/qlora-r1.md)); news tone from GDELT added no measurable gain to `ml` on crypto moves (+0.0035 [-0.0005, +0.0077], 1000 questions; backtest; [card](docs/lab/sentiment.md)).
@@ -32,7 +33,7 @@
 <!-- contact:end -->
 
 <!-- glance:start -->
-**At a glance:** 500+ passing tests, 87% coverage · 33 workflows · 44 lab evaluations · 24 explainers · official record since 2026-11-23 (9 days, too early to tell)
+**At a glance:** 500+ passing tests, 87% coverage · 33 workflows · 47 lab evaluations · 25 explainers · official record since 2026-11-23 (9 days, too early to tell)
 <!-- glance:end -->
 
 <details>
@@ -119,12 +120,15 @@ Each technique is tried against the project's baselines on questions it never sa
 | Estimates two to seven steps ahead (crypto and currencies, backtest) | evaluated (not a live score) | [docs/lab/horizon-r1.md](docs/lab/horizon-r1.md) |
 | Forecasting skills for the tool-using agent | evaluated (not a live score) | [docs/lab/agent-skills.md](docs/lab/agent-skills.md) |
 | Guardrails and red-team suite for untrusted tool and news text | evaluated (not a live score) | [docs/lab/guardrails.md](docs/lab/guardrails.md) |
+| How the local model's tokenizer reads our prompts (measurement) | evaluated (not a live score) | [docs/lab/tokenizer-study-r1.md](docs/lab/tokenizer-study-r1.md) |
 | LLM judge against the agent's own ratings (not human calibration) | evaluated (not a live score) | [docs/lab/judge-agent.md](docs/lab/judge-agent.md) |
 | LLM-as-judge for stored rationales | evaluated (not a live score) | [docs/lab/judge.md](docs/lab/judge.md) |
 | News tone (GDELT) as a crypto forecaster: sentiment-gdelt-r1 against ml | evaluated (not a live score) | [docs/lab/sentiment.md](docs/lab/sentiment.md) |
 | Numeric grounding of model rationales | evaluated (not a live score) | [docs/lab/grounding.md](docs/lab/grounding.md) |
+| Off-policy evaluation and a contextual bandit for choosing a forecaster | evaluated (not a live score) | [docs/lab/ope-r1.md](docs/lab/ope-r1.md) |
 | Offline prompt optimisation for the free local model | evaluated (not a live score) | [docs/lab/prompt-opt.md](docs/lab/prompt-opt.md) |
 | Online learning of which forecaster to trust (Hedge and Thompson sampling) | evaluated (not a live score) | [docs/lab/bandit.md](docs/lab/bandit.md) |
+| Our own small transformer for day-ahead prices vs LightGBM (evaluation) | evaluated (not a live score) | [docs/lab/tsfm-own-r1.md](docs/lab/tsfm-own-r1.md) |
 | Price-regime clustering (k-means) as a feature for the next day's mean price | evaluated (not a live score) | [docs/lab/regimes.md](docs/lab/regimes.md) |
 | QLoRA fine-tune of Qwen2.5-1.5B on replayed power questions | evaluated (not a live score) | [docs/lab/qlora-r1.md](docs/lab/qlora-r1.md) |
 | Read-only SQL analyst over the public ledger | evaluated (not a live score) | [docs/lab/sql-analyst-r1.md](docs/lab/sql-analyst-r1.md) |

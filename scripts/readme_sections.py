@@ -421,6 +421,24 @@ def _value_bullet() -> str:
     )
 
 
+def _tsfm_bullet() -> str:
+    """The own-transformer bullet (tsfm-own-r1), copied from its result file (I5)."""
+    m = _lab("tsfm-own-r1")["metrics"]
+    t, g = m["profile / tsfm_own"], m["profile / lightgbm"]
+    d = m["battery / tsfm_own minus lightgbm"]
+    return (
+        "- **A transformer trained from scratch (backtest):** a "
+        f"{m['tsfm_own / size']['params']:,}-parameter model for tomorrow's 24 hourly prices, "
+        "trained in three stages on CPU, scores pinball loss "
+        f"{t['profile_pinball']} against {g['profile_pinball']} for LightGBM "
+        f"on {t['n']} test days, but its 80% range covers {t['coverage80_pct']}% of hours "
+        f"(LightGBM {g['coverage80_pct']}%), and in euros it is a tie "
+        f"({d['vs_lightgbm_eur_year']:+.1f} EUR a year on the battery {d['vs_lightgbm_ci']}). "
+        "It also runs in your browser "
+        "([card](docs/lab/tsfm-own-r1.md), [try it](https://jashd12.github.io/forecast-arena/value.html))."
+    )
+
+
 def top() -> str:
     """Three result bullets (where ML wins, where the agent wins, one negative result) and the
     news-tone result, all from `docs/data/standings.json` and the committed lab results (I5)."""
@@ -441,6 +459,7 @@ def top() -> str:
     sp = next(x for x in sent["paired"] if x["split"] == "bigmove" and x["b"] == "ml")
     lines = [
         _value_bullet(),
+        _tsfm_bullet(),
         f"- **Where the ML model wins, and why:** on weather it scores Brier {wml['brier']:.3f} "
         f"against {wag['brier']:.3f} for the AI agent and {wcx['brier']:.3f} for the AI with data "
         f"({w['questions']} questions, rehearsal and official days together); on electricity "

@@ -156,7 +156,7 @@ def profile_metrics(
         n += 1
     out: dict[str, dict[str, float | int | str | None]] = {}
     for name, vals in acc.items():
-        out[f"profile / {name}"] = {"n": n, "pinball": round(float(np.mean(vals)), 3)}
+        out[f"profile / {name}"] = {"n": n, "profile_pinball": round(float(np.mean(vals)), 3)}
     out["profile / model"]["coverage80_pct"] = round(100 * float(np.mean(cover)), 1)
     return out
 

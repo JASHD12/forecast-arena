@@ -83,7 +83,7 @@ def test_backtest_runs_on_a_synthetic_matrix_and_is_deterministic() -> None:
     assert set(a["kappas"]) == {"ev", "battery", "heatpump"}
     row = a["metrics"]["ev / oracle"]
     assert row["capture_pct"] == 100.0
-    assert a["metrics"]["profile / model"]["pinball"] > 0
+    assert a["metrics"]["profile / model"]["profile_pinball"] > 0
     payload = dv.demo_payload(days, a["test_preds"], a["kappas"])
     assert payload["label"] == "backtest" and len(payload["days"]) == 30
 

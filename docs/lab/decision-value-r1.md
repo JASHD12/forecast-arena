@@ -6,7 +6,7 @@ Result file: `evals/results/lab-decision-value-r1.json`, created 2026-12-06.
 
 Why companies use it: energy aggregators and traders schedule flexible loads before the auction and judge a forecast by what the plan costs, not by its score (source: docs/SOURCES.md, 2026-12-06 rows)
 
-| Variant | Questions | Cost per day (EUR) | Saving vs no price information (EUR/year) | 95% interval (EUR/year) | Saving vs yesterday's prices (EUR/year) | 95% interval vs yesterday (EUR/year) | Share of perfect foresight % | Pinball loss | 10 to 90 range covers % |
+| Variant | Questions | Cost per day (EUR) | Saving vs no price information (EUR/year) | 95% interval (EUR/year) | Saving vs yesterday's prices (EUR/year) | 95% interval vs yesterday (EUR/year) | Share of perfect foresight % | Hourly pinball loss (EUR/MWh) | 10 to 90 range covers % |
 |---|---|---|---|---|---|---|---|---|---|
 | profile / model | 348 | - | - | - | - | - | - | 8.184 | 79.5 |
 | profile / persistence | 348 | - | - | - | - | - | - | 15.211 | - |

@@ -44,6 +44,7 @@ def test_empty_ledger_builds_every_page(tmp_path) -> None:
         "stack.html",
         "status.html",
         "topics/index.html",
+        "value.html",
     ]
     assert check_site(res.out_dir) == []
     for page in res.pages:

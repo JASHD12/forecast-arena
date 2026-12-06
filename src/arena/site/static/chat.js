@@ -1,4 +1,10 @@
 "use strict";
+// Ask the Arena: a small chat over the site's own published data (T312).
+// One self-hosted file, no dependencies, no storage, no network beyond the site's own
+// chat/pack.json. It never makes a new prediction: it looks up locked forecasts, searches the
+// project documents (BM25) and refuses what is out of scope. Source of
+// src/arena/site/static/chat.js: edit this file and run `make site-ts`.
+// The pure functions are exported for the Node tests (module.exports) and used by the page.
 (function () {
     'use strict';
     const MIN_COVERAGE = 0.5;

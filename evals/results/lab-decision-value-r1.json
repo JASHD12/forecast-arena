@@ -12,20 +12,20 @@
  "metrics": {
   "profile / model": {
    "n": 348,
-   "pinball": 8.184,
-   "coverage80_pct": 79.5
+   "coverage80_pct": 79.5,
+   "profile_pinball": 8.184
   },
   "profile / persistence": {
    "n": 348,
-   "pinball": 15.211
+   "profile_pinball": 15.211
   },
   "profile / last_week": {
    "n": 348,
-   "pinball": 18.964
+   "profile_pinball": 18.964
   },
   "profile / climatology": {
    "n": 348,
-   "pinball": 15.591
+   "profile_pinball": 15.591
   },
   "ev / arrival": {
    "n": 348,

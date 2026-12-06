@@ -153,7 +153,7 @@ COLUMNS: dict[str, str] = {
     "vs_persistence_eur_year": "Saving vs yesterday's prices (EUR/year)",
     "vs_persistence_ci": "95% interval vs yesterday (EUR/year)",
     "capture_pct": "Share of perfect foresight %",
-    "pinball": "Pinball loss",
+    "profile_pinball": "Hourly pinball loss (EUR/MWh)",
     "coverage80_pct": "10 to 90 range covers %",
     "brier_with_contradiction": "Brier with a contradiction",
     "brier_without": "Brier without",

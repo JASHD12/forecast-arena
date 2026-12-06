@@ -22,3 +22,4 @@ questions with honest answers.
 | `21-agent-improvement-loop.md` | Part 10 | T497 |
 | `22-evaluation-engineering.md` | Part 11 | T499 to T505 |
 | `26-off-policy-evaluation.md` | Part 12 | T522 |
+| `25-own-transformer-and-autoresearch.md` | Part 13 | T514 to T521 |

@@ -513,3 +513,8 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
 - [ ] H87 · Do exercise O2: write `cheapest_hours` yourself (`docs/owner/defend.md`, last section). 20 minutes; then say in the README which function you wrote.
 
 - [ ] H88 · Owner choices for the hiring pitch: (1) one contact e-mail address (the README and the privacy page show different ones); (2) fill `docs/owner/targets.md` if you want it (employers, with the pitch variant); (3) have a German speaker check any German summary before it is added; (4) edit `docs/owner/cv_bullets.md` (numbers are generated).
+
+- [ ] H89 · Do the three Karpathy exercises (T519), optional, about 90 minutes in total
+  - Files: `exercises/` (failing tests plus stubs, outside `make check`), guide `docs/owner/learning-path.md`. Run `pytest exercises -q` after you implement each stub; push to your own `claude/` branch or fork.
+  - Optional later: a CI run of the capped search needs a standing approval line in CLAUDE.md for a new `autoresearch.yml` workflow (not built; the run was local). An LLM-proposer session (`program.md`) is yours to start; the agent never starts it.
+

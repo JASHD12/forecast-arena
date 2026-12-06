@@ -87,7 +87,14 @@
 <ul class="checks">
 <li><strong>Gated agent improvement loop:</strong> traces, feedback computed from resolved outcomes, an LLM reviewer that may only propose a prompt edit (checked by code), and an accept gate on a paired day-block Brier difference with a once-only test split. First paid round: no candidate passed the gate, so nothing changed. Code: <a href="{{ repo_url }}/blob/main/src/arena/lab/improve_loop.py"><code>improve_loop.py</code></a>.</li>
 <li><strong>Cost-quality Pareto frontier, failure clusters, tool audit, claim check:</strong> computed by code from committed result files and the public ledger, labelled as evaluations and never mixed with the live score. The claim checker's precision is shown as unknown until the owner labels a sample.</li>
-<li><strong>Read-only SQL analyst:</strong> a guard built on DuckDB's own parser (one SELECT, four tables, no file or network functions) and an execution-accuracy eval; only the harness check has run. <strong>USD spending controller:</strong> reserves the worst-case cost of each call and refuses at the cap. See the <a href="lab.html">experiments lab</a>.</li>
+<li><strong>Read-only SQL analyst:</strong> a guard built on DuckDB's own parser (one SELECT, four tables, no file or network functions) and an execution-accuracy eval; the paid model arm has run once, and its result is on the <a href="lab.html">lab page</a>. <strong>USD spending controller:</strong> reserves the worst-case cost of each call and refuses at the cap. See the <a href="lab.html">experiments lab</a>.</li>
+</ul>
+
+<h2 id="scratch">Models from scratch</h2>
+<ul class="checks">
+<li><strong>A transformer written in plain PyTorch:</strong> a decoder-only model over day patches (24 hourly prices per patch) with a 13-quantile head, trained in three stages (pretrain, mid-train, post-train) on a CPU, with one <code>depth</code> setting. Its forward pass is also written in plain TypeScript and runs in the browser on <a href="value.html">the euro-value page</a>, checked against PyTorch to 1e-4. Code: <a href="{{ repo_url }}/blob/main/src/arena/lab/tsfm/model.py"><code>tsfm/model.py</code></a>.</li>
+<li><strong>A capped, logged search (autoresearch pattern):</strong> a seeded search over a declared space with a fixed step budget, a trial cap fixed before the run, every trial published and the test year scored once. The Muon optimiser is our own implementation of the published algorithm. Code: <a href="{{ repo_url }}/blob/main/src/arena/lab/autoresearch.py"><code>autoresearch.py</code></a>.</li>
+<li><strong>Off-policy evaluation and a contextual bandit:</strong> inverse-propensity, self-normalised and doubly robust estimates of a forecaster-selection policy from logs, checked against the truth the ledger holds. Code: <a href="{{ repo_url }}/blob/main/src/arena/lab/ope.py"><code>ope.py</code></a>. Numbers and limits are on the <a href="lab.html">lab page</a>.</li>
 </ul>
 
 <h2>Infrastructure and quality</h2>

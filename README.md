@@ -32,7 +32,7 @@
 <!-- contact:end -->
 
 <!-- glance:start -->
-**At a glance:** 500+ passing tests, 87% coverage · 33 workflows · 47 lab evaluations · 25 explainers · official record since 2026-11-23 (9 days, too early to tell)
+**At a glance:** 500+ passing tests, 87% coverage · 33 workflows · 48 lab evaluations · 26 explainers · official record since 2026-11-23 (9 days, too early to tell)
 <!-- glance:end -->
 
 <details>
@@ -103,6 +103,7 @@ Each technique is tried against the project's baselines on questions it never sa
 <!-- lab:start -->
 | Technique | Status | Card |
 |---|---|---|
+| A capped, logged search over the transformer's configuration (evaluation) | evaluated (not a live score) | [docs/lab/autoresearch-r1.md](docs/lab/autoresearch-r1.md) |
 | A committee of specialist agents over A2A against one agent with skills | evaluated (not a live score) | [docs/lab/agent-committee.md](docs/lab/agent-committee.md) |
 | A gated improvement loop for the agent forecaster's system prompt | evaluated (not a live score) | [docs/lab/agent-improve-r1.md](docs/lab/agent-improve-r1.md) |
 | Are the factual claims in stored rationales true? | evaluated (not a live score) | [docs/lab/claims-r1.md](docs/lab/claims-r1.md) |

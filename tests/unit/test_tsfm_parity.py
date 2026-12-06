@@ -42,7 +42,7 @@ def test_weight_files_round_trip(tmp_path: Path) -> None:
 @needs_node
 def test_js_forward_equals_pytorch(tmp_path: Path) -> None:
     m = _model()
-    man = ex.export(m, tmp_path)
+    ex.export(m, tmp_path)
     rng = np.random.default_rng(1)
     cases = []
     for _ in range(3):

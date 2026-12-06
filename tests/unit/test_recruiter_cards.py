@@ -22,7 +22,7 @@ JSON = {"before": "17%", "after": "100%"}
 SIM = {"requests": 24, "hash_pct": "19.0%", "radix_pct": "20.0%"}
 
 
-def test_six_cards_with_what_a_number_and_a_code_link() -> None:
+def test_seven_cards_with_what_a_number_and_a_code_link() -> None:
     cards = role_cards(ROLE_PATHS, HERO, JSON, {"questions": 10, "forecasts": 50}, SIM)
     assert [c["role"] for c in cards] == [
         "AI engineering",
@@ -30,6 +30,7 @@ def test_six_cards_with_what_a_number_and_a_code_link() -> None:
         "Data science",
         "Cloud and platform",
         "LLM inference",
+        "Models from scratch",
         "Evaluation engineering",
     ]
     assert cards[3]["number"] is None  # no figure is invented for the cloud card
@@ -46,7 +47,7 @@ def test_six_cards_with_what_a_number_and_a_code_link() -> None:
 
 def test_no_data_means_no_number_never_a_guess() -> None:
     cards = role_cards(ROLE_PATHS, None, None, {})
-    assert [c["number"] for c in cards] == [None] * 6
+    assert [c["number"] for c in cards] == [None] * 7
 
 
 def _lab(exp: str, paired: list, metrics: dict | None = None) -> NS:
@@ -99,7 +100,7 @@ def test_the_site_has_the_case_study_german_cards_and_the_skills_table_on_the_st
     assert "KI- und LLM-Entwicklung" in (site / "de.html").read_text("utf-8")
     assert 'id="skills"' in (site / "stack.html").read_text("utf-8")
     rec = (site / "recruiters.html").read_text("utf-8")
-    assert rec.count('class="card role-card"') == 6 and "case-study.html" in rec
+    assert rec.count('class="card role-card"') == 7 and "case-study.html" in rec
 
 
 def test_the_committed_case_study_pdf_is_one_page() -> None:
@@ -113,10 +114,20 @@ def test_measured_numbers_replace_the_pending_text_and_fill_the_evaluation_card(
         "serving": {"p50": 23, "tps": 21, "n": 24},
         "lambda": {"p50": 214, "usd": "10.13", "memory": 3008},
         "sql": {"correct": 34, "n": 40},
+        "scratch": {
+            "params": 446520,
+            "pin": 7.262,
+            "pin_lgbm": 8.299,
+            "trials": "30 of 216; kept 7, crashed 0",
+            "gain": "-0.031 [-0.290, 0.227]",
+            "rmse_ips": 0.01674,
+            "rmse_dr": 0.01241,
+        },
     }
     cards = role_cards(ROLE_PATHS, HERO, JSON, {"questions": 1, "forecasts": 2}, SIM, measured)
     assert "Measured on 24 golden questions" in cards[4]["number"]
-    assert "34 of 40" in cards[5]["number"]
+    assert "446,520-parameter" in cards[5]["number"] and "7.262" in cards[5]["number"]
+    assert "34 of 40" in cards[6]["number"]
     for c in cards:
         assert "pending" not in (c["number"] or "")
     assert not re.search(r"\bpending\b", " ".join(c["what"] for c in cards))

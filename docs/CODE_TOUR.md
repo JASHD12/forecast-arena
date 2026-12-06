@@ -103,6 +103,14 @@ that lets scheduled workflows skip in seconds when there is no work.
 - `src/arena/backtest/decision_value.py`: the study; `lab/prereg/decision-value-r1.md` was written first; `evals/results/lab-decision-value-r1.json` is the result.
 - `site_ts/charging.ts` and `tests/unit/test_charging_parity.py`: the browser demo and its parity with Python.
 
+## 9. A transformer from scratch and a capped search: `src/arena/lab/tsfm/`
+
+- `src/arena/lab/tsfm/model.py`: the day-patch transformer (about 150 lines); `train.py` has the three stages; `muon.py` the optimiser.
+- `src/arena/lab/autoresearch.py` and `tsfm/search.py`: the seeded, capped search; results in `evals/autoresearch/results.tsv`.
+- `src/arena/lab/ope.py`: off-policy evaluation (IPS, SNIPS, DM, DR) and a contextual bandit, checked against the ledger's full-information truth.
+- `site_ts/tsfm.ts` and `tests/unit/test_tsfm_parity.py`: the same forward pass in the browser, checked against PyTorch.
+  Explainers: `docs/explainers/25-own-transformer-and-autoresearch.md`, `26-off-policy-evaluation.md`.
+
 ## Then, if you have more time
 
 - `src/arena/ops/jobs.py`: the scheduled jobs (evening, morning, players, resolve), each

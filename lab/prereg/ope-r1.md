@@ -41,3 +41,9 @@ day-block bootstrap intervals (`arena.scoring.stats.day_block_bootstrap`).
 H-OPE1: DR has a smaller RMSE than IPS. H-OPE2: SNIPS has a smaller RMSE than IPS. H-OPE3: LinUCB has a lower mean Brier than uniform
 random choice with an interval that excludes 0. Each may fail; all are published. Not claimed: that LinUCB beats the best forecaster
 in hindsight, or that any estimate holds beyond this short record.
+
+## Amendment, same day, before the registered run
+
+A first exploratory pass over the code on the real record (no result file written) showed that DR and DM were numerically identical:
+the reward model was fitted on the very log it corrects, so the correction term sums to zero. The reward model is now **2-fold
+cross-fitted** (each half of the log is predicted by a model fitted on the other half). Nothing else changed.

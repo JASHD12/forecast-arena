@@ -159,6 +159,8 @@ COLUMNS: dict[str, str] = {
     "vs_lightgbm_ci": "95% interval vs LightGBM (EUR/year)",
     "params": "Parameters",
     "trials": "Trials",
+    "bias": "Mean error (bias)",
+    "rmse": "Root mean square error",
     "contains_control": "Control token in the prompt",
     "tokens_per_number": "Tokens per number",
     "all_digits_single_pct": "Numbers with one token per digit %",

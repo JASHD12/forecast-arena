@@ -107,6 +107,8 @@
     return;
   }
 
+  (window as unknown as { arenaCharging: unknown }).arenaCharging = { cheapestHours, planCost };
+
   const NAMES: Record<Policy, string> = {
     arrival: 'No price information', yesterday: "Yesterday's prices", forecast: 'Forecast (this project)',
     perfect: 'Perfect foresight (not achievable)',

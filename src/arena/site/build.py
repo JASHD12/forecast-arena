@@ -586,6 +586,8 @@ def build_site(
         (tmp / "data" / "decision-value-r1-days.json").write_bytes(
             value_page["days_source"].read_bytes()
         )
+        for name, src in ((value_page.get("tsfm") or {}).get("files") or {}).items():
+            (tmp / "data" / name).write_bytes(src.read_bytes())
     for name, (title, ctx) in pages.items():
         root = "../" if "/" in name else ""
         nav_page = "questions/index.html" if name == "questions/index.html" else name

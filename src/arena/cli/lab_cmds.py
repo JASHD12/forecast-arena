@@ -1596,3 +1596,30 @@ def lab_tokenizer_study(obj: Ctx, tokenizer: Path, revision: str, corpus: Path, 
     out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
     for name, m in rows.items():
         click.echo(f"{name}: {m}")
+
+
+@lab_tsfm.command("export")
+@click.option(
+    "--cache-dir", type=click.Path(exists=True, path_type=Path), default=Path("data_cache")
+)
+@click.option(
+    "--weights",
+    type=click.Path(exists=True, path_type=Path),
+    default=Path("evals/tsfm/tsfm-own-r1.pt"),
+)
+@click.option("--out-dir", type=click.Path(path_type=Path), default=Path("evals/tsfm"))
+def lab_tsfm_export(cache_dir: Path, weights: Path, out_dir: Path) -> None:
+    """Write the weights as float32 files and the price history the browser demo reads."""
+    import json
+    from datetime import date as _date
+
+    from arena.lab.power_profile import load_cached_days
+    from arena.lab.tsfm import export as ex
+
+    days, _ = load_cached_days(cache_dir)
+    man = ex.export(ex.load_model(weights), out_dir)
+    hist = ex.history_payload(days, _date(2025, 11, 1), _date(2026, 10, 31))
+    (out_dir / "tsfm-history.json").write_text(
+        json.dumps(hist, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8"
+    )
+    click.echo(f"weights {man['bytes']} bytes, history {len(hist['days'])} days")

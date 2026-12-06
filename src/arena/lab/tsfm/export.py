@@ -56,3 +56,22 @@ def read_bin(manifest: dict[str, Any], blob: bytes) -> dict[str, np.ndarray]:
         out[t["name"]] = np.frombuffer(blob, dtype="<f4", count=n, offset=pos).reshape(t["shape"])
         pos += 4 * n
     return out
+
+
+def history_payload(days: dict[Any, Any], first: Any, last: Any, n_in: int = 21) -> dict[str, Any]:
+    """Prices and next-day calendars for [first - n_in, last] so the browser can build the context
+    of every day in [first, last] that has `n_in` complete days before it."""
+    from datetime import timedelta
+
+    from arena.lab.tsfm.data import calendar
+
+    start = first - timedelta(days=n_in)
+    out_days: dict[str, list[float]] = {}
+    cal: dict[str, list[int]] = {}
+    d = start
+    while d <= last:
+        if d in days:
+            out_days[d.isoformat()] = [round(float(v), 2) for v in days[d]]
+        cal[d.isoformat()] = list(calendar(d))
+        d += timedelta(days=1)
+    return {"label": "backtest", "n_in": n_in, "days": out_days, "calendar": cal}

@@ -47,6 +47,7 @@ def load_page(root: Path = REPO_ROOT) -> dict[str, Any] | None:
         )
     prof = {k.split(" / ")[1]: v for k, v in m.items() if k.startswith("profile / ")}
     return {
+        "tsfm": load_tsfm(root),
         "rows": rows,
         "profile": prof,
         "created": r["created_at"],
@@ -54,4 +55,26 @@ def load_page(root: Path = REPO_ROOT) -> dict[str, Any] | None:
         "limits": r["limits"],
         "days_file": "data/decision-value-r1-days.json",
         "days_source": days,
+    }
+
+
+TSFM_FILES = ("tsfm-own-r1.bin", "tsfm-own-r1.json", "tsfm-history.json")
+TSFM_RESULT = "evals/results/lab-tsfm-own-r1.json"
+
+
+def load_tsfm(root: Path = REPO_ROOT) -> dict[str, Any] | None:
+    """The in-browser transformer: file list and the numbers shown beside it, or None."""
+    files = [root / "evals" / "tsfm" / f for f in TSFM_FILES]
+    res = root / TSFM_RESULT
+    if not res.is_file() or not all(f.is_file() for f in files):
+        return None
+    m = json.loads(res.read_text(encoding="utf-8"))["metrics"]
+    own, lgbm = m["profile / tsfm_own"], m["profile / lightgbm"]
+    return {
+        "files": {f.name: f for f in files},
+        "pinball": own["profile_pinball"],
+        "pinball_lightgbm": lgbm["profile_pinball"],
+        "params": m["tsfm_own / size"]["params"],
+        "bytes": files[0].stat().st_size,
+        "n": own["n"],
     }

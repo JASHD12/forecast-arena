@@ -96,6 +96,13 @@ that lets scheduled workflows skip in seconds when there is no work.
 - `src/arena/llm/spend.py`: reserve the worst case, settle, refuse at the dollar cap.
   Explainer: `docs/explainers/22-evaluation-engineering.md`.
 
+## 8. What a forecast is worth in euros: `src/arena/decision/` and `value.html`
+
+- `src/arena/decision/schedule_reference.py`: the schedulers (cheapest hours, cheapest block, battery LP); `schedule.py` re-exports them (the owner replaces `cheapest_hours`, `docs/owner/defend.md`).
+- `src/arena/lab/power_profile.py`: the hourly 13-quantile model and its as-of features.
+- `src/arena/backtest/decision_value.py`: the study; `lab/prereg/decision-value-r1.md` was written first; `evals/results/lab-decision-value-r1.json` is the result.
+- `site_ts/charging.ts` and `tests/unit/test_charging_parity.py`: the browser demo and its parity with Python.
+
 ## Then, if you have more time
 
 - `src/arena/ops/jobs.py`: the scheduled jobs (evening, morning, players, resolve), each

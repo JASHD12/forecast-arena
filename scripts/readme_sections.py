@@ -289,7 +289,8 @@ def _evaluation_bullet(res: Path) -> str:
         "precision unknown until the owner labels a "
         "sample) and a read-only SQL analyst whose guard rejects writes, files and other tables "
         f"(harness check {sq['correct']}/{sq['n']} on {sq['n']} reference queries; the "
-        f"configured API model answered {sa['correct']} of {sa['n']} correctly), plus a USD spending controller that refuses calls it cannot cover "
+        f"configured API model answered {sa['correct']} of {sa['n']} correctly), plus a USD "
+        "spending controller that refuses calls it cannot cover "
         "([cards](docs/lab/))."
     )
 
@@ -415,8 +416,8 @@ def _value_bullet() -> str:
         f"days, {b['capture_pct']}% of what perfect foresight saves, and "
         f"{b['vs_persistence_eur_year']:+.0f} EUR against planning on yesterday's prices "
         f"{b['vs_persistence_ci']}; for an electric car the saving is {e['saving_eur_year']:.0f} "
-        "EUR a year. Spot energy only, illustrative devices ([card](docs/lab/decision-value-r1.md), "
-        "[try it](https://jashd12.github.io/forecast-arena/value.html))."
+        "EUR a year. Spot energy only, illustrative devices "
+        "([card](docs/lab/decision-value-r1.md), [try it](https://jashd12.github.io/forecast-arena/value.html))."
     )
 
 

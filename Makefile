@@ -25,6 +25,7 @@ lint:
 	$(RUFF) check src tests scripts apps orchestration examples
 	$(RUFF) format --check src tests scripts apps orchestration examples
 	$(PY) -m mypy src/arena
+	$(PY) scripts/docs_lint.py
 
 PYTEST_ARGS ?=
 

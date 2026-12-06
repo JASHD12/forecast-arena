@@ -502,3 +502,12 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
 - [x] H84 · OK for the SQL analyst model arm (T503, optional, about US$0.05 to US$0.15)
   **Owner answer (chat, 2026-12-05): approved.** The workflow `sql-analyst.yml` and the hard `--max-usd 0.15` cap are built; the run starts after PR #102 is merged (workflows run from `main`).
   The offline harness is done. To get a real execution-accuracy number, say in chat "run the SQL analyst arm". The agent then adds a manual workflow that runs `arena lab sql-analyst --arm api` inside GitHub Actions (40 short questions, `ARENA_LLM_API_KEY`, inside the lab limit shared with T498) and records the cost in `docs/project/LAB_BUDGET.md`. The free local model is not offered yet: its backend forces the forecast JSON grammar and a SQL backend is not built.
+
+- [ ] H85 · OK for the daily shadow plan (T511, optional)
+  What it is: a daily plan for an EV and a battery computed before the lock and scored after the auction, shown as "shadow, not part of the record". It adds a daily output outside the ledger. Say in chat "build the shadow plan" and the agent builds it behind a flag that stays off until you turn it on.
+
+- [ ] H86 · Approve the "How it was built" wording in `README.md` (one sentence added: you reviewed and merged every pull request and approved every paid run). Change it if it is not exactly true for you.
+
+- [ ] H87 · Do exercise O2: write `cheapest_hours` yourself (`docs/owner/defend.md`, last section). 20 minutes; then say in the README which function you wrote.
+
+- [ ] H88 · Owner choices for the hiring pitch: (1) one contact e-mail address (the README and the privacy page show different ones); (2) fill `docs/owner/targets.md` if you want it (employers, with the pitch variant); (3) have a German speaker check any German summary before it is added; (4) edit `docs/owner/cv_bullets.md` (numbers are generated).

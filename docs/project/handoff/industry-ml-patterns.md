@@ -112,3 +112,77 @@ README bullet via `scripts/readme_sections.py`; CODE_TOUR stops; TASKS, PROGRESS
 `make check` (lint, mypy, unit tests with coverage floor, offline e2e incl. a tiny tsfm run); determinism tests (same seed, same weights hash);
 leakage tests (no window after the split date); paired day-block Brier with intervals for every comparison; `make site-e2e` for new Lab
 sections; CI green; every number traces to a result file; every company claim traces to a dated source.
+
+---
+
+## PART B of the 2026-12-07 handover: interactive website with visitor input, privacy by design (EU/Germany)
+
+
+### Context
+The owner wants the site to be interactive (visitors type, move sliders, upload a series) so hiring managers can *use* the ML, while staying
+inside EU/German rules. Today: the site promises no cookies, no local storage, no third-party loads, no forms (`site_content/privacy.md`);
+interactive parts already exist: Ask page with in-browser lookup answers (`static/chat.js`), an opt-in in-browser LLM that downloads only on click
+(`static/chat-llm.js`, WebLLM from jsdelivr, sha256-pinned), the off-by-default cloud Ask (`chat-cloud.js`, Bedrock; kept off; legal draft in
+`docs/project/handoff/privacy-aws-draft.md`), a Play slider (`templates/play.html`) and question search (`templates/questions_index.html`).
+
+### Core design rule: input never leaves the visitor's device
+Every new feature computes in the browser from files the site already publishes. Nothing typed, chosen or uploaded is sent anywhere, stored on
+a server, or stored on the device. Then the operator does not process the visitor's input as personal data, and the existing privacy notice
+(GitHub Pages hosting logs only) stays true apart from a short section describing the local tools. This is the agent's working reading,
+**not legal advice**: the owner confirms the final privacy text (HUMAN_TODO item; a lawyer or the HBDI Hessen can confirm).
+
+### Legal checklist the agent must satisfy and record in DECISIONS (read the official texts first, cite in SOURCES with dates)
+- **GDPR Art. 5(1)(c), 25 (data minimisation, privacy by design):** no input leaves the browser; enforce with a Content-Security-Policy
+  `<meta>` whose `connect-src` is `'self'` on the new pages (test that asserts it), and a test that greps the new JS for `fetch(`/`XMLHttpRequest`/`sendBeacon`
+  to anything but same-origin static files.
+- **TDDDG s.25 (storage on the device):** no cookies, no localStorage/sessionStorage/IndexedDB on the new pages. Persistence only by an explicit
+  "download my results (JSON)" and "load file" button (the visitor holds the file). If the owner later wants storage, it needs a fresh s.25 analysis first.
+- **No third-party requests (IP transfer, cf. LG München I, 3 O 17493/20, Google Fonts):** self-host every library and model under `site/static/vendor/`
+  with version, sha256 and licence file (onnxruntime-web, duckdb-wasm, Apache-2.0/MIT; verify). The existing click-to-download WebLLM stays as it is
+  (it names jsdelivr and Hugging Face before the click) and is not a model for new features.
+- **DDG s.5 imprint and GDPR Art. 13:** imprint exists; add a "Tools that run in your browser" section to `site_content/privacy.md` (English and German),
+  drafted by the agent, published only after the owner approves (HUMAN_TODO).
+- **EU AI Act Art. 50:** any generated text shown to visitors is labelled as AI-generated (only relevant if a new tool shows model text; the planned
+  tools show numbers from models, labelled "model output, research, not advice").
+- **Uploads:** a pasted/uploaded CSV is read with FileReader in memory, size-limited (e.g. 1 MB), never sent; the page says "stays in your browser;
+  please do not upload personal data".
+- **Accessibility:** keyboard use, labels, contrast; the existing a11y job (`make site-e2e`, CI `a11y`) must pass for every new page.
+- **Not built (needs a separate legal review and owner decision):** anything server-side with visitor input (cloud Ask, accounts, leaderboards of
+  visitors, analytics, comments, email). The Bedrock Ask stays off (`privacy-aws-draft.md` is its review path).
+
+### Interactive features (priority = hiring impact; each is a page or a section, static files + JS, no server)
+1. **What-if explorer for the power model (`whatif.html`).** Export `ml_power` / `onnx_power` (and later `tsfm_own` from Part A item 1) to ONNX
+   (pattern: `src/arena/forecasters/onnx_power.py`), run it in the browser with self-hosted onnxruntime-web; sliders for the features of a
+   chosen published question (load, wind, solar, temperature, lagged prices) show the predicted quantiles and P(YES) live, plus per-feature
+   contributions (precomputed SHAP-style baselines or finite differences in JS). A parity test checks JS (via Node in `make site-ts` tests) against
+   Python on fixed inputs to 1e-6. Labelled "model output for exploration, not the live forecast".
+2. **Your own forecast game, local only (extend `play.html`).** The visitor gives probabilities for resolved and open questions; Brier, calibration
+   curve and "you vs each model" are computed in the browser; results export/import as a JSON file; nothing stored. Teaches proper scoring.
+3. **SQL and notebook-style explorer over the public record (`explore.html`).** DuckDB-WASM (self-hosted) loads the published Parquet files
+   (`data.html` exports); a SQL box with example queries, a results table and a chart; read-only by construction (in-memory DB of public files).
+   Optionally the existing SQL guard rules (`src/arena/lab/sql_analyst.py`) ported to JS for a "safe mode" demo.
+4. **Forecast your own series (`try-model.html`).** Paste or upload a CSV (date,value); in-browser seasonal-naive, ETS and the ONNX
+   `tsfm_own`/Chronos-free model give quantile forecasts and a backtest chart; file stays in memory. Strong "I trained and ship a model" signal.
+5. **Ensemble and bandit simulator (`simulate.html`).** Choose forecasters, Hedge eta, weights or a contextual-bandit policy (Part A item 3);
+   replay the published record in the browser and see the score path with day-block intervals. Uses only published JSON.
+6. **Calibration and scoring playground (section on `methods.html`).** Drag a forecaster's probabilities or pick a recalibration (Platt, isotonic) and
+   see Brier, log score, reliability diagram and the Murphy decomposition update; reuse the scoring definitions (SPEC 10) ported to JS with a parity test.
+
+### Engineering rules for Part B
+- TypeScript sources compiled by the existing `make site-ts` (pattern of `chat.ts` -> `static/chat.js`); Node unit tests for every numeric function with
+  Python parity fixtures (scores in JS must match `arena.scoring` exactly on the fixtures).
+- Size budget per page (e.g. under 15 MB total including WASM and model; GitHub Pages limits checked and noted in SOURCES); lazy-load heavy assets only
+  after a click ("Load the model (N MB, from this site)").
+- Site build generates the data files the tools read (`src/arena/site/build.py`), so every number shown comes from code (I5); tools label results
+  "computed in your browser from the public record".
+- I4: no tool writes to or mixes with the live record; I8: nothing a visitor does changes a forecaster.
+- Explainer `docs/explainers/25-interactive-site.md` (privacy-by-design reasoning, the legal checklist, ten interview questions); recruiter page links
+  "Try it" to the tools; README bullet via `scripts/readme_sections.py`.
+
+### Owner items (HUMAN_TODO)
+- Approve the new privacy-notice section (EN and DE) before the tools are linked from the navigation (the pages can be built and tested first).
+- Optional: have the text checked by a lawyer or ask the HBDI; the agent's reading is not legal advice.
+
+### Verification (Part B)
+Node parity tests (JS vs Python on fixtures); CSP and no-network tests on the new pages (Playwright: block all non-same-origin requests and assert
+none were attempted while using each tool); `make site-e2e` (links, a11y); `make check`; CI green; privacy page updated only after owner approval.

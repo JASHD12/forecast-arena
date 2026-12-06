@@ -1,0 +1,31 @@
+run_id	config_hash	val_pinball	params	seconds	status	description
+0	cf7fdb7568	5.9344	446520	58.2	keep	default
+1	1e72f384f5	5.9283	75128	27.9	keep	depth=1, dropout=0.1, lr_scale=0.5, weight_decay=0.1
+2	5e82523a37	6.1656	446520	68.1	discard	context=14, dropout=0.1, lr_scale=0.5, optimizer=muon
+3	07bd10020a	6.3487	446520	50.6	discard	context=14, dropout=0.1, lr_scale=2.0, weight_decay=0.1
+4	54623e9bea	6.1004	446520	61.6	discard	dropout=0.1, lr_scale=2.0, weight_decay=0.1
+5	cd20ef6199	5.8703	1409400	191.6	keep	context=14, depth=3, dropout=0.1, lr_scale=0.5, optimizer=muon, weight_decay=0.0
+6	848a025dd4	5.869	1409400	198.8	keep	context=14, depth=3, dropout=0.1, lr_scale=0.5, optimizer=muon
+7	4650dee1fa	5.9195	1409400	215.2	discard	depth=3, dropout=0.1, optimizer=muon
+8	a275d3554d	5.872	75128	26.3	discard	depth=1, lr_scale=0.5
+9	dbc7938458	6.0984	1409400	204.5	discard	context=14, depth=3, lr_scale=2.0, optimizer=muon
+10	cd56dbae23	6.2485	446520	77.4	discard	lr_scale=0.5, optimizer=muon
+11	836537acf0	5.6744	75128	22.6	keep	context=14, depth=1, lr_scale=2.0, optimizer=muon, weight_decay=0.1
+12	8e429d3001	5.8184	1409400	213.1	discard	depth=3, lr_scale=2.0, optimizer=muon, weight_decay=0.0
+13	5ef39cd3b4	6.2692	1409400	225.1	discard	depth=3, dropout=0.1, lr_scale=0.5, optimizer=muon
+14	c2e7ae2998	5.7055	1409400	125.8	discard	depth=3, dropout=0.1, weight_decay=0.0
+15	229aedc41f	6.2125	1409400	210.1	discard	depth=3, optimizer=muon, weight_decay=0.1
+16	1bc8492179	5.7835	75128	24.2	discard	context=14, depth=1, dropout=0.1, weight_decay=0.1
+17	ce10c8f811	5.7989	1409400	108.7	discard	context=14, depth=3, dropout=0.1
+18	02f1c8c8fe	5.9327	446520	67.7	discard	context=14, optimizer=muon
+19	031870d464	5.9121	1409400	333.5	discard	depth=3, dropout=0.1, lr_scale=2.0, optimizer=muon
+20	217261734d	6.0739	446520	46.2	discard	context=14, lr_scale=2.0
+21	c476823e9c	5.6664	75128	26.1	keep	depth=1, lr_scale=2.0
+22	e3eb61569b	5.7815	75128	31.6	discard	depth=1, dropout=0.1, optimizer=muon, weight_decay=0.1
+23	a8d48c439b	5.7803	75128	30.5	discard	depth=1, dropout=0.1, optimizer=muon, weight_decay=0.0
+24	9621aaf985	5.7409	75128	22.5	discard	context=14, depth=1, dropout=0.1, lr_scale=2.0, weight_decay=0.1
+25	5243ef7827	6.0563	446520	52.0	discard	context=14, weight_decay=0.1
+26	0a2a31a76c	6.0422	75128	29.8	discard	depth=1, lr_scale=2.0, optimizer=muon, weight_decay=0.0
+27	dcbebda907	5.6022	75128	24.1	keep	context=14, depth=1, dropout=0.1, optimizer=muon, weight_decay=0.1
+28	3e5b54e6e1	5.7176	75128	27.4	discard	depth=1, optimizer=muon
+29	63a6df262a	6.5848	1409400	204.0	discard	depth=3, optimizer=muon

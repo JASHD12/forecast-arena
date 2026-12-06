@@ -1487,3 +1487,75 @@ def lab_tsfm_run(
     out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
     for name, m in result.metrics.items():
         click.echo(f"{name}: {m}")
+
+
+@lab.command("autoresearch")
+@click.option(
+    "--cache-dir", type=click.Path(exists=True, path_type=Path), default=Path("data_cache")
+)
+@click.option("--max-trials", default=30, show_default=True, help="Fixed in the prereg.")
+@click.option("--seed", default=0, show_default=True)
+@click.option(
+    "--prereg",
+    type=click.Path(exists=True, path_type=Path),
+    default="lab/prereg/autoresearch-r1.md",
+)
+@click.option(
+    "--out",
+    type=click.Path(path_type=Path),
+    default=Path("evals/results/lab-autoresearch-r1.json"),
+)
+@click.option("--log-dir", type=click.Path(path_type=Path), default=Path("evals/autoresearch"))
+@click.pass_obj
+def lab_autoresearch(
+    obj: Ctx, cache_dir: Path, max_trials: int, seed: int, prereg: Path, out: Path, log_dir: Path
+) -> None:
+    """Capped, logged search over the transformer's configuration (autoresearch-r1).
+
+    Trials are scored on validation days only; the best one is scored once on the test year.
+    A seeded search, not an agent; nothing is committed or reset."""
+    import hashlib
+    from datetime import date as _date
+
+    from arena.backtest import decision_value as dv
+    from arena.lab import autoresearch as ar
+    from arena.lab.power_profile import load_cached_days
+    from arena.lab.tsfm import report as rp
+    from arena.lab.tsfm import search as sr
+
+    days, odd = load_cached_days(cache_dir)
+    if not days:
+        raise click.ClickException(f"no cached SMARD hourly prices under {cache_dir}")
+    val = (_date(2025, 6, 1), _date(2025, 10, 31))
+    test = (_date(2025, 11, 1), _date(2026, 10, 31))
+    trials = ar.run_search(
+        sr.SPACE, sr.DEFAULT, sr.make_evaluate(days, val), seed=seed, max_trials=max_trials
+    )
+    log_dir.mkdir(parents=True, exist_ok=True)
+    (log_dir / "results.tsv").write_text(ar.results_tsv(trials), encoding="utf-8")
+    (log_dir / "progress.svg").write_text(ar.progress_svg(trials), encoding="utf-8")
+    best = ar.best_trial(trials)
+    lg_test = dv.predict_period(days, *test, retrain_days=91)
+    final = sr.final_scores(
+        days,
+        best.config,
+        sr.DEFAULT,
+        val=val,
+        test=test,
+        lightgbm_test=lg_test,
+        once=ar.Once(),
+    )
+    result = rp.autoresearch_result(
+        trials,
+        best,
+        final,
+        created_at=obj.clock.now().date().isoformat(),
+        prereg_sha256=hashlib.sha256(prereg.read_bytes()).hexdigest(),
+        data_sha256=dv.days_sha256(days),
+        days_left_out=odd,
+        space_size=ar.grid_size(sr.SPACE),
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    for name, m in result.metrics.items():
+        click.echo(f"{name}: {m}")

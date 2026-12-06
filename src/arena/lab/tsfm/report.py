@@ -123,3 +123,70 @@ def to_lab_result(
 def sha(path: Path) -> str:
     """sha256 of a file."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def autoresearch_result(
+    trials: Sequence[Any],
+    best: Any,
+    final: Mapping[str, Any],
+    *,
+    created_at: str,
+    prereg_sha256: str,
+    data_sha256: str,
+    days_left_out: int,
+    space_size: int,
+) -> LabResult:
+    """The result file of autoresearch-r1: the log in numbers, then the single test scoring."""
+    kept = [t for t in trials if t.status == "keep"]
+    crashed = [t for t in trials if t.status == "crash"]
+    gain, lo, hi = final["gain_default_minus_best"]
+    val_gain = final["val"]["default"] - final["val"]["best"]
+    m: dict[str, dict[str, Any]] = {
+        "search / trials": {
+            "n": len(trials),
+            "trials": f"{len(trials)} of {space_size}; kept {len(kept)}, crashed {len(crashed)}",
+        },
+        "search / best configuration": {"n": len(trials), "trials": ar_describe(best.config)},
+        "test / default": {"n": final["days"], "test_pinball": round(final["test"]["default"], 3)},
+        "test / best": {"n": final["days"], "test_pinball": round(final["test"]["best"], 3)},
+        "test / lightgbm": {
+            "n": final["days"],
+            "test_pinball": round(final["test"]["lightgbm"], 3),
+        },
+        "gain on test (default minus best)": {
+            "n": final["days"],
+            "test_pinball": f"{gain:.3f} [{lo:.3f}, {hi:.3f}]",
+        },
+        "gain on validation (default minus best)": {
+            "n": final["days"],
+            "val_pinball": round(val_gain, 3),
+        },
+    }
+    notes = [
+        f"EVALUATION, not the live record (I4). {len(trials)} trials, the registered cap; "
+        "every trial is in evals/autoresearch/results.tsv, including discards and crashes.",
+        f"H-AR1 (best beats default on test): gain {gain:.3f} [{lo:.3f}, {hi:.3f}], "
+        + ("met." if lo > 0 else "not met (the interval includes 0 or is negative)."),
+        f"H-AR2 (selection optimism): validation gain {val_gain:.3f} against test gain {gain:.3f}.",
+        "The test year was scored once (a second call raises an error in the code).",
+    ]
+    return LabResult(
+        experiment="autoresearch-r1",
+        title="A capped, logged search over the transformer's configuration (evaluation)",
+        created_at=created_at,
+        why="the autoresearch loop of Karpathy, made reproducible, capped and scored once on test",
+        prereg_sha256=prereg_sha256,
+        dataset_sha256={"smard_4169_days": data_sha256},
+        metrics=m,
+        notes=notes,
+        limits=[
+            f"{len(trials)} trials in a space of {space_size}; not claimed to be optimal.",
+            "One series, one seed per trial; differences between close trials are noise.",
+        ],
+        card="docs/lab/autoresearch-r1.md",
+    )
+
+
+def ar_describe(cfg: Mapping[str, Any]) -> str:
+    """A configuration as text."""
+    return ", ".join(f"{k}={cfg[k]}" for k in sorted(cfg))

@@ -19,13 +19,17 @@ N_IN = 21
 
 
 def tsfm_preds(
-    model: TSModel, days: Mapping[date, Sequence[float]], first: date, last: date
+    model: TSModel,
+    days: Mapping[date, Sequence[float]],
+    first: date,
+    last: date,
+    n_in: int = N_IN,
 ) -> dict[date, np.ndarray]:
     """Lock-time quantiles for every day in [first, last] with a full context."""
     model.use_calendar = True
     out = {}
     for d in dv.span(first, last):
-        ctx = D.context_for(days, d, N_IN)
+        ctx = D.context_for(days, d, n_in)
         if ctx is not None and d in days:
             out[d] = T.predict(model, *ctx)
     return out

@@ -314,3 +314,60 @@ What already exists and must not be duplicated: `agent_memory` (calibration card
 ### Verification (Part D)
 Unit tests: as-of snapshot never contains information after the cut-off (leakage test), numbers in pages equal code values, lint catches seeded
 errors, ingest is idempotent (same inputs, same pages), page hashes recorded; prereg before the replay; `make check`; site-e2e for the Knowledge base; CI green.
+
+---
+
+## PART E of the 2026-12-07 handover: agent control plane (harness, orchestration, memory, governed tools), AWS-ready
+
+### Context
+The owner shared a post on taking agents from prototype to production on AWS: the model is one piece of a control plane made of
+(1) an agent harness with input/output guardrails, auth and human-in-the-loop checkpoints; (2) an orchestration runtime (Amazon Bedrock
+AgentCore) for the reasoning loop, state and observability; (3) short-term memory, long-term memory and RAG kept separate; (4) a gateway that
+exposes tools through MCP behind an identity-aware, policy-enforced boundary so the model never sees credentials. The thesis: agent engineering
+is distributed-systems engineering (decouple reasoning, memory, tool execution; keep it secure, observable, predictable).
+
+### What this project already has (map it before building; do not duplicate)
+| Control-plane part | Existing code |
+|---|---|
+| Harness guardrails | `src/arena/llm/guards.py` (scan, sanitize, PII scrub, EN/DE patterns), SPEC 9.2 answer contract + one repair, tool call limits in `arena.agent.tools.ToolBox`, Bedrock guardrail version (Terraform, T483) |
+| Cost and rate control | `arena.llm.budget` (tokens/requests), `arena.llm.spend.SpendLLM` (USD reserve/settle), `arena.llm.retry.RetryOnceLLM` (opt-in) |
+| Human in the loop | improvement loop handoff (T497), claim labels (H83), owner approvals in HUMAN_TODO, PR review |
+| Orchestration and state | `AgentForecaster` loop, `agent_graph` (LangGraph state machine), committee, Step Functions shadow day (T494) |
+| Observability | `arena.llm.tracing` spans (no prompt text), OTLP export (`otlp.py`), LangSmith export (opt-in), LLM observability page |
+| Short-term memory | per-question tool trace and context inside one run |
+| Long-term memory | `agent_memory` (track record, as-of), Part D `agent_wiki` (planned) |
+| RAG | `arena.agent.retrieval` (BM25), `vectorstore.py` |
+| Tools via MCP | `src/arena/mcp_server.py` (read-only MCP server: questions, leaderboard, guarded `run_sql`), A2A oracle (`a2a/oracle.py`) |
+| Credentials | OIDC to AWS (no stored keys), secrets only in Actions, the model never sees keys |
+
+### E1. Make the control plane explicit and testable (zero spend; highest value)
+- `src/arena/agent/control_plane.py`: one documented composition `Harness(Guard(Policy(Tools)), Memory(short, long, rag), Runtime, Telemetry)` built from the
+  existing parts; no behaviour change for live forecasters (I8): a test asserts the live `agent` version string and outputs on FakeLLM fixtures are unchanged.
+- **Tool gateway with policy:** every agent tool call goes through a `ToolGateway` that checks a declarative policy file (`config/tool_policy.yaml`:
+  tool name, allowed arguments schema, rate per question, data scope = as-of time, read-only flag) and records allow/deny with reason in the trace.
+  Tools call the MCP server's functions in-process (same code path as `arena mcp`), so the model only ever sees tool names and results, never credentials
+  or file paths. Tests: denied argument, over-limit call, write attempt, as-of violation, injection-looking result -> each blocked by code, not by the model.
+- **Memory separation:** typed interfaces `SessionMemory` (one question, cleared after), `LongTermMemory` (as-of, versioned, read-only at forecast time), `Knowledge` (RAG/wiki);
+  a test that session memory never leaks across questions.
+- **Human-in-the-loop checkpoint:** a generic `Checkpoint` that writes a pending item (for example "accept candidate prompt", "publish wiki page") to a review
+  file and stops; resuming needs a committed approval file. Used by the improvement loop and Part D wiki publishing.
+- **Telemetry:** one span per stage (guard, policy decision, tool, memory read, model call) with OpenTelemetry GenAI attribute names (verify the current
+  semantic conventions and date them in SOURCES); an "agent control plane" diagram generated from the code on the stack or AWS page.
+- Explainer `docs/explainers/26-agent-control-plane.md` (ten interview questions: tool governance, memory design, why credentials never reach the model, how a denied call is traced).
+
+### E2. AWS deployment arm with Bedrock AgentCore (blocked until Bedrock access works)
+- Only after H76/H80 are resolved (the account cannot call Bedrock models today) and after the owner's OK: deploy the same agent as an evaluation arm on
+  AgentCore Runtime, with AgentCore Memory for long-term memory and AgentCore Gateway exposing the read-only MCP tools with IAM/OIDC-scoped identity.
+- First read the current AgentCore pricing, regions (eu-north-1 or another EU region) and quotas from the official pages; write the expected monthly cost; everything
+  inside the US$10 cap, switch `enable_agentcore = false` by default in Terraform, rights added to the bootstrap in one batch (owner re-applies).
+- Evaluation: the same golden questions through the local harness and through AgentCore; parity of answers (same model, same prompts), latency, cost per 1,000
+  answers, and what AgentCore observability shows. Prereg `lab/prereg/agentcore-r1.md` before any run. If AgentCore is not available in an EU region or
+  for this account, record `not_runnable` with the reason (I5) and keep E1 as the result.
+- No visitor input reaches AgentCore (Part B/C rules; the cloud Ask stays off).
+
+### Owner items
+- Resolve Bedrock access (H76/H80) before E2; OK in chat for the AgentCore run and its cost estimate; bootstrap re-apply for its rights.
+
+### Verification (Part E)
+Unit tests for every policy rule and checkpoint (FakeLLM), unchanged live-agent version and outputs, trace contains one decision per tool call,
+no secret or path in any prompt (grep test over traced prompts in fixtures), `make check`, CI `terraform` for any E2 Terraform (default off, plan shows no resources).

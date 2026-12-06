@@ -186,3 +186,68 @@ a server, or stored on the device. Then the operator does not process the visito
 ### Verification (Part B)
 Node parity tests (JS vs Python on fixtures); CSP and no-network tests on the new pages (Playwright: block all non-same-origin requests and assert
 none were attempted while using each tool); `make site-e2e` (links, a11y); `make check`; CI green; privacy page updated only after owner approval.
+
+---
+
+## PART C of the 2026-12-07 handover: Ask the Arena chatbot with semantic routing, in the browser, EU/Germany rules applied
+
+
+### Context (what exists, read 2026-12-07)
+- `ask.html` + `static/chat.js` (source `chat.ts`, built by `make site-ts`): rule pipeline with hard guard refusals, BM25 retrieval over the
+  published docs (same formula as `arena.agent.retrieval.BM25Index`), lookups and estimates from the site pack, a route trace on every answer.
+- Router r1 (T455 to T459, `lab/prereg/router-r1.md`, `arena.lab.router`, result `lab-router-r1.json`): TF-IDF logistic regression exported to
+  JSON; H-RT1 (beat the rules) not met, so the page routes with rules; the classifier is kept for the hybrid arm, and a refusal is never undone.
+- Tier 2: opt-in in-browser LLM (WebLLM, Qwen2.5-0.5B) that may only reword facts (numbers checked). Tier 3: cloud Ask (Bedrock), off.
+The owner wants a real **semantic router** (embedding-based, the pattern used by production assistants) and the EU/German rules applied.
+
+### Design: semantic router r2, fully in the browser
+- **Embedding model:** a small multilingual sentence-embedding model so German and English questions both work (candidates to verify:
+  a static distilled embedding such as Model2Vec, or a quantized multilingual-e5-small / MiniLM in ONNX). Choose by size (target under 30 MB,
+  lazy-loaded after a click, or under 5 MB if loaded on page open), licence (Apache-2.0/MIT, pinned revision and sha256), and CPU latency
+  (under 50 ms per question on a laptop). Self-hosted under `site/static/vendor/` (no third-party request; Part B rule).
+- **Routes:** the existing intents (lookup, estimate, methods/doc question, compare forecasters, refuse/off-topic, ...). Each route has 20 to 50
+  reviewed example utterances in EN and DE (`site_content/ask_routes.jsonl`, data, not code); centroids or kNN over example embeddings,
+  computed at site build time with the same model in Python (`src/arena/lab/semantic_router.py`) and shipped in the pack.
+- **Decision:** cosine similarity to the best route; below a calibrated threshold -> "not sure" answer with suggestions (never a guess, I6);
+  the guard refusals (personal data, advice, injection-looking text) run first and can never be overridden (as in r1). The route trace shows route,
+  score, runner-up and "routed by meaning (embedding model X)".
+- **Semantic retrieval:** hybrid BM25 + dense retrieval over the published docs and lab cards for "how does X work" questions, with reciprocal
+  rank fusion; answers quote the source passage and link it. Numbers only from the pack (the existing number check stays).
+- **Optional wording tier:** the in-browser LLM may reword the routed facts (unchanged rule: any number not in the facts is rejected).
+
+### Evaluation (pre-register first: `lab/prereg/router-r2.md`)
+- Fresh frozen golden file `evals/golden/ask-router-v2.jsonl` (EN and DE, paraphrases, typos, off-topic, injection attempts), whole template
+  families per split, hash recorded before any fit; r1's test file is not reused for selection.
+- Arms: rules, TF-IDF LR (r1), semantic r2, hybrid (guards -> semantic -> rules fallback). Metrics: macro-F1 and accuracy per route, refusal
+  precision and recall (refusal recall must not drop), "not sure" rate, German vs English accuracy, size, load time, p95 latency.
+- Decision rule fixed in the prereg (for example: hybrid replaces rules only if macro-F1 improves by at least 0.05 with refusal recall not lower);
+  a negative result is published. Parity test: Python and browser embeddings/scores equal within 1e-5 on fixtures (Node test in `make site-ts`).
+- Result `evals/results/lab-router-r2.json`, card `docs/lab/router-r2.md`, Lab page row, explainer 16 router section updated.
+
+### EU/Germany rules for the chatbot (agent records the reading in DECISIONS; owner approves the privacy text; not legal advice)
+- **GDPR (Art. 5, 25):** the question, the embedding and the answer are computed in the browser and never sent; no server, no logs of questions.
+  Enforced by the Part B CSP (`connect-src 'self'`) and a Playwright test that blocks and counts non-same-origin requests while asking 20 questions.
+- **TDDDG s.25:** no chat history stored (no cookies, no local storage); a "download this conversation" button is the only persistence.
+- **No third-party loads:** embedding model and runtime self-hosted; the existing WebLLM tier keeps its explicit click-to-download notice naming its hosts.
+- **EU AI Act Art. 50(1):** the page states clearly that the visitor is using an automated assistant (AI system), which answers from published data
+  and can be wrong; shown before the first question. **Art. 50(2):** text generated by the optional in-browser LLM is marked as AI-generated in the
+  answer and in machine-readable form (for example a `data-ai-generated="true"` attribute and the route trace); the agent reads the current Art. 50
+  guidance/Code of Practice status and dates it in SOURCES.
+- **Content limits:** no advice of any kind (S12), no answers about persons (person articles are excluded; the guard refuses questions about private
+  individuals), German and English refusal texts; input length limit stays (200 characters).
+- **Accessibility:** the chat is keyboard-usable, answers are announced to screen readers (`aria-live`), contrast checked; CI `a11y` passes.
+- **Cloud tier stays off.** Turning it on needs the separate review in `docs/project/handoff/privacy-aws-draft.md` plus Bedrock access (H76/H80) and the owner's decision.
+
+### Pieces
+`src/arena/lab/semantic_router.py` (embed, centroids, threshold calibration on validation, export to pack), `arena lab router-r2`,
+`site_content/ask_routes.jsonl`, pack `router.semantic` block with size test, `chat.ts` `routeSemantic()` and hybrid dispatch, self-hosted
+vendor files with licence and sha256, Node tests, Playwright no-network test, privacy section text (EN/DE) for the owner, explainer update,
+DECISIONS (model choice with sizes and latency measured), SOURCES (model card, licence, AI Act Art. 50 reading, dates).
+
+### Owner items
+- Approve the chatbot paragraph of the privacy notice and the AI disclosure text (EN/DE) before release.
+- Choose whether the embedding model loads on page open (smaller model) or after a click (larger, better German).
+
+### Verification (Part C)
+Prereg committed before any fit; golden hash test; Node parity tests; Playwright no-network test; `make site-e2e` (links, a11y); `make check`;
+CI green; route trace visible on every answer; refusals never overridden (test); result published whatever it shows.

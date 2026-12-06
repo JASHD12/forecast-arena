@@ -1351,3 +1351,74 @@ def lab_explain(obj: Ctx, cut: str, day: str, out: Path) -> None:
         lines.append("")
     out.write_text("\n".join(lines), encoding="utf-8")
     click.echo(f"explanations -> {out}")
+
+
+@lab.command("decision-value")
+@click.option(
+    "--cache-dir", type=click.Path(exists=True, path_type=Path), default=Path("data_cache")
+)
+@click.option("--val-first", default="2025-06-01", show_default=True)
+@click.option("--val-last", default="2025-10-31", show_default=True)
+@click.option("--test-first", default="2025-11-01", show_default=True)
+@click.option("--test-last", default="2026-10-31", show_default=True)
+@click.option(
+    "--prereg",
+    type=click.Path(exists=True, path_type=Path),
+    default="lab/prereg/decision-value-r1.md",
+)
+@click.option(
+    "--out",
+    type=click.Path(path_type=Path),
+    default=Path("evals/results/lab-decision-value-r1.json"),
+)
+@click.option(
+    "--days-out",
+    type=click.Path(path_type=Path),
+    default=Path("evals/decision/decision-value-r1-days.json"),
+    help="Per-day data for the browser demo.",
+)
+@click.pass_obj
+def lab_decision_value(
+    obj: Ctx,
+    cache_dir: Path,
+    val_first: str,
+    val_last: str,
+    test_first: str,
+    test_last: str,
+    prereg: Path,
+    out: Path,
+    days_out: Path,
+) -> None:
+    """Backtest the euro value of an hourly day-ahead price forecast (decision-value-r1).
+
+    Reads the SMARD day-ahead price cache (no network). A backtest: never the live record."""
+    import hashlib
+    from datetime import date as _date
+
+    from arena.backtest import decision_value as dv
+    from arena.lab.power_profile import load_cached_days
+
+    days, odd = load_cached_days(cache_dir)
+    if not days:
+        raise click.ClickException(f"no cached SMARD hourly prices under {cache_dir}")
+    study = dv.run(
+        days,
+        val=(_date.fromisoformat(val_first), _date.fromisoformat(val_last)),
+        test=(_date.fromisoformat(test_first), _date.fromisoformat(test_last)),
+    )
+    result = dv.to_lab_result(
+        study,
+        created_at=obj.clock.now().date().isoformat(),
+        prereg_sha256=hashlib.sha256(prereg.read_bytes()).hexdigest(),
+        data_sha256=dv.days_sha256(days),
+        days_left_out=odd,
+        first_day=min(days),
+        last_day=max(days),
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    days_out.parent.mkdir(parents=True, exist_ok=True)
+    payload = dv.demo_payload(days, study["test_preds"], study["kappas"])
+    days_out.write_text(dv.dump(payload) + "\n", encoding="utf-8")
+    for name, m in result.metrics.items():
+        click.echo(f"{name}: {m}")

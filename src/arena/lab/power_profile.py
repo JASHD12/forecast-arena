@@ -117,8 +117,14 @@ class ProfileModel:
         return np.sort(q, axis=1)  # rearrangement: quantiles never cross
 
 
-def fit(days: Days, trained_until: date, *, first: date | None = None, seed: int = 0,
-        params: dict[str, Any] | None = None) -> ProfileModel:
+def fit(
+    days: Days,
+    trained_until: date,
+    *,
+    first: date | None = None,
+    seed: int = 0,
+    params: dict[str, Any] | None = None,
+) -> ProfileModel:
     """Fit on target days in [first, trained_until] (all known by the lock of the next day)."""
     from arena.forecasters.ml_power_lgbm import DEFAULT_PARAMS, fit_quantiles_lgbm
 

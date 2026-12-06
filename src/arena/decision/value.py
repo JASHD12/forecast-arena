@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from itertools import pairwise
 
 import numpy as np
 
@@ -45,7 +46,7 @@ SCENARIOS = (
 
 def mean_and_sigma(q: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Mean and a normal-equivalent sigma per hour from a (hours, 13) quantile array."""
-    edges = [0.0] + [(a + b) / 2 for a, b in zip(LEVELS[:-1], LEVELS[1:], strict=True)] + [1.0]
+    edges = [0.0] + [(a + b) / 2 for a, b in pairwise(LEVELS)] + [1.0]
     w = np.diff(np.asarray(edges))
     return q @ w, (q[:, 10] - q[:, 2]) / Z_80
 
@@ -57,7 +58,9 @@ def plan(sc: Scenario, buy: Sequence[float], sell: Sequence[float] | None = None
     if sc.kind == "heatpump":
         return cheapest_block(buy, sc.block_hours, sc.power_kw, sc.start, sc.end)
     if sc.kind == "battery":
-        return battery_plan(buy, sell if sell is not None else buy, sc.energy_kwh, sc.power_kw, sc.round_trip)
+        return battery_plan(
+            buy, sell if sell is not None else buy, sc.energy_kwh, sc.power_kw, sc.round_trip
+        )
     raise ValueError(f"unknown scenario kind {sc.kind!r}")
 
 

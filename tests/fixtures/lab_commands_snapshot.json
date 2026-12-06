@@ -12,6 +12,7 @@
   "claims",
   "conformal",
   "dataset",
+  "decision-value",
   "distill-labels",
   "distill-merge",
   "docs-eval",

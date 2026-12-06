@@ -1559,3 +1559,40 @@ def lab_autoresearch(
     out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
     for name, m in result.metrics.items():
         click.echo(f"{name}: {m}")
+
+
+@lab.command("tokenizer-study")
+@click.option("--tokenizer", type=click.Path(exists=True, path_type=Path), required=True)
+@click.option("--revision", required=True, help="Hugging Face revision of the tokenizer file.")
+@click.option(
+    "--corpus",
+    type=click.Path(exists=True, path_type=Path),
+    default=Path("lab/data/forecast-sft/train.jsonl.gz"),
+)
+@click.option(
+    "--out",
+    type=click.Path(path_type=Path),
+    default=Path("evals/results/lab-tokenizer-study-r1.json"),
+)
+@click.pass_obj
+def lab_tokenizer_study(obj: Ctx, tokenizer: Path, revision: str, corpus: Path, out: Path) -> None:
+    """Measure how the pinned model's tokenizer reads control strings and numbers in our prompts."""
+    import hashlib
+
+    from tokenizers import Tokenizer
+
+    from arena.lab import tokenizer_study as ts
+
+    tok = Tokenizer.from_file(str(tokenizer))
+    rows = ts.study(tok, ts.load_users(corpus))
+    result = ts.to_result(
+        rows,
+        created_at=obj.clock.now().date().isoformat(),
+        tokenizer_sha256=hashlib.sha256(tokenizer.read_bytes()).hexdigest(),
+        corpus_sha256=hashlib.sha256(corpus.read_bytes()).hexdigest(),
+        revision=revision,
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    for name, m in rows.items():
+        click.echo(f"{name}: {m}")

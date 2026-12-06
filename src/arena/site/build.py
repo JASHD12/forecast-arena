@@ -485,6 +485,7 @@ def build_site(
             "For recruiters",
             {
                 "personal": read_content("recruiters.md"),
+                "value": value_page,
                 "facts": load_facts(content),
                 "audit": audit_case,
                 "role_cards": role_cards(

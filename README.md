@@ -11,10 +11,10 @@
 <!-- topcaption:end -->
 
 <!-- top:start -->
+- **What the forecast is worth in euros (backtest):** scheduling a home battery on the forecast of tomorrow's German day-ahead prices instead of on no price information would have saved 481 EUR a year [444.3, 514.8] on 348 test days, 93.2% of what perfect foresight saves, and +32 EUR against planning on yesterday's prices [23.8, 42.1]; for an electric car the saving is 60 EUR a year. Spot energy only, illustrative devices ([card](docs/lab/decision-value-r1.md), [try it](https://jashd12.github.io/forecast-arena/value.html)).
 - **Where the ML model wins, and why:** on weather it scores Brier 0.066 against 0.123 for the AI agent and 0.146 for the AI with data (45 questions, rehearsal and official days together); on electricity 0.179 against 0.194. The ML model turns the DWD forecast into a probability with a fixed error model; the language models only read the same forecast as numbers. Too early to tell, but that is the pattern.
-- **Where the AI agent wins:** on Wikipedia attention, a news-driven topic, the AI agent scores 0.104, ahead of the ML model's 0.146 (45 questions; the intervals overlap).
-- **One honest negative result:** a committee of specialist agents did not beat one agent with skills (Brier difference +0.0060 [-0.0036, +0.0152], 87 questions) and cost about 1.4 times as much per question; a QLoRA fine-tune of a 1.5B model was worse than the base rate (+0.0145 [+0.0021, +0.0262], 186 questions) ([committee](docs/lab/agent-committee-r2.md), [fine-tune](docs/lab/qlora-r1.md)).
-- **Pre-registered, tested, negative:** news tone from GDELT added no measurable gain to `ml` on crypto moves (Brier difference +0.0035 [-0.0005, +0.0077], 1000 questions; backtest; [card](docs/lab/sentiment.md)).
+- **Where the AI agent wins:** on Wikipedia attention, a news-driven topic, the AI agent scores Brier 0.104, ahead of the ML model's 0.146 (45 questions; the intervals overlap).
+- **One honest negative result:** a committee of specialist agents did not beat one agent with skills (Brier difference +0.0060 [-0.0036, +0.0152], 87 questions) and cost about 1.4 times as much per question; a QLoRA fine-tune of a 1.5B model was worse than the base rate (+0.0145 [+0.0021, +0.0262], 186 questions) ([committee](docs/lab/agent-committee-r2.md), [fine-tune](docs/lab/qlora-r1.md)); news tone from GDELT added no measurable gain to `ml` on crypto moves (+0.0035 [-0.0005, +0.0077], 1000 questions; backtest; [card](docs/lab/sentiment.md)).
 <!-- top:end -->
 
 **What I built:**
@@ -32,7 +32,7 @@
 <!-- contact:end -->
 
 <!-- glance:start -->
-**At a glance:** 500+ passing tests, 87% coverage · 33 workflows · 43 lab evaluations · 23 explainers · official record since 2026-11-23 (9 days, too early to tell)
+**At a glance:** 500+ passing tests, 87% coverage · 33 workflows · 44 lab evaluations · 23 explainers · official record since 2026-11-23 (9 days, too early to tell)
 <!-- glance:end -->
 
 <details>
@@ -80,7 +80,7 @@ append-only, hash-chained ledger. When the data arrives, every forecast is score
 - **Prompt optimisation, pre-registered:** a search over eight prompt variants for the free 1.5B model, chosen on validation data only, beat the live prompt on the frozen test sets (-0.0076 [-0.0135, -0.0017]) but stayed worse than the base rate (+0.0375 [+0.0267, +0.0488]): prompting helps a little, it does not rescue a small model here.
 - **Uncertainty and serving:** conformal price bands raise 80% coverage from 71.0% to 79.4% over 7 months; LightGBM models are exported to ONNX with parity tests and served behind a REST endpoint; a cited, offline docs assistant answers 60% of a hand-written question set and refuses 83% of the out-of-scope ones.
 - **Serving an open model, benchmarked:** vLLM (continuous batching, OpenAI-compatible API) at 16 concurrent requests answered 8.8 times as many requests per second as the live llama.cpp setup on the same CPU runner (0.3123 against 0.0353), about as fast at one request at a time; its cold start was 120 s against a pre-registered limit of 120 s (not met by a hair). Evaluation only: the live open models stay on llama.cpp.
-- **Evaluation engineering, offline and labelled as evaluation:** a gated improvement loop for the agent's prompt (reviewer proposal checked by code, paired day-block accept gate, once-only test split; the first paid round found no prompt that passed the gate), a cost-quality Pareto analysis (20 of 34 points are on a frontier; points are compared only within the same question set (6 sets)), failure clusters of agent traces (k=6 chosen by silhouette 0.479 (seed 0)), a tool audit (702 stored trace lines with 703 tool calls; research-call limit 4), a claim-level evidence check (for the `agent`, of 36 claims 31 supported, 3 contradicted and 2 unverifiable; parser precision unknown until the owner labels a sample) and a read-only SQL analyst whose guard rejects writes, files and other tables (harness check 40/40 on 40 reference queries; no model arm run yet), plus a USD spending controller that refuses calls it cannot cover ([cards](docs/lab/)).
+- **Evaluation engineering, offline and labelled as evaluation:** a gated improvement loop for the agent's prompt (reviewer proposal checked by code, paired day-block accept gate, once-only test split; the first paid round found no prompt that passed the gate), a cost-quality Pareto analysis (20 of 34 points are on a frontier; points are compared only within the same question set (6 sets)), failure clusters of agent traces (k=6 chosen by silhouette 0.479 (seed 0)), a tool audit (702 stored trace lines with 703 tool calls; research-call limit 4), a claim-level evidence check (for the `agent`, of 36 claims 31 supported, 3 contradicted and 2 unverifiable; parser precision unknown until the owner labels a sample) and a read-only SQL analyst whose guard rejects writes, files and other tables (harness check 40/40 on 40 reference queries; the configured API model answered 34 of 40 correctly), plus a USD spending controller that refuses calls it cannot cover ([cards](docs/lab/)).
 - **How an inference engine spends tokens (simulation, not a measurement):** a paged-KV, chunked-prefill and prefix-cache simulator replays the project's real prompts (24 requests, 27868 proxy tokens): vLLM-style hash-chain caching saves 5296 prompt tokens (19.0%), SGLang-style radix caching 5575 (20.0%). A serving harness over five engines is pre-registered; its runs are pending (`lab/prereg/serving-r2.md`).
 - **Estimates beyond tomorrow, offered only where measured:** 12 of 12 topic-and-lead checks (crypto and currencies, two to seven steps ahead) met the pre-registered calibration rule in a backtest; the site answers a lead only when that rule is met and the live next-day check is not 'not met', and these are estimates, never forecasts of record ([card](docs/lab/horizon-r1.md)).
 <!-- highlights:end -->
@@ -140,6 +140,7 @@ Each technique is tried against the project's baselines on questions it never sa
 | Trained forecaster selector for Ask any question | evaluated (not a live score) | [docs/lab/selector-r1.md](docs/lab/selector-r1.md) |
 | Two LLM judges compared (not human calibration) | evaluated (not a live score) | [docs/lab/judge-llm.md](docs/lab/judge-llm.md) |
 | Unsupervised data-anomaly detection on price windows (Isolation Forest) | evaluated (not a live score) | [docs/lab/anomaly.md](docs/lab/anomaly.md) |
+| Value of a day-ahead price forecast in euros (backtest, not the live record) | evaluated (not a live score) | [docs/lab/decision-value-r1.md](docs/lab/decision-value-r1.md) |
 | Vector database: Qdrant against brute-force dense search | evaluated (not a live score) | [docs/lab/vectordb.md](docs/lab/vectordb.md) |
 | agent_analyst (starts from the ml forecast) and a calibrated llm_context | evaluated (not a live score) | [docs/lab/analyst-and-calibration.md](docs/lab/analyst-and-calibration.md) |
 | agent_committee r3: working repairs, topic guidance for the chair, a skeptic that sees the data | evaluated (not a live score) | [docs/lab/agent-committee-r3.md](docs/lab/agent-committee-r3.md) |
@@ -240,7 +241,7 @@ All numbers below are **backtests**: past days replayed through the production c
 | ONNX export and serving | LightGBM quantile models exported to ONNX, parity-tested, served with ONNX Runtime behind a REST endpoint in the container | `src/arena/forecasters/onnx_power.py`<br>`src/arena/api/app.py` |
 | Vector database (Qdrant) | Past-question search on Qdrant with the forecast-time rule as a filter inside the store, checked against brute force; tested against a real server in CI | `src/arena/agent/vectorstore.py`<br>`tests/unit/test_vectorstore.py` |
 | Cloud as code (Terraform, AWS, S3) | Keyless GitHub OIDC to three scoped AWS roles and a US$10 budget action that denies spend (bootstrap applied in Stockholm); Terraform for an S3 + CloudFront mirror, an opt-in serverless Ask API on an EU-only Bedrock profile with consent, Amazon Ergo as a pre-registered lab arm, and public-data-only parts: a monthly retrain on Fargate Spot, our own model served from Lambda, a Parquet data lake on Athena, a Step Functions state machine and a cost report; planned on every pull request; main stack applied (S3 bucket, CloudFront, ECR) on 2026-12-04 | `infra/aws/main.tf`<br>`infra/aws/bootstrap/main.tf`<br>`.github/workflows/aws-plan.yml` |
-| LLM inference engineering (vLLM, KV cache, batching) | A labelled simulator of paged KV memory, chunked prefill and prefix caching, one serving harness over five engines, and a pre-registered engine comparison whose runs are pending | `src/arena/lab/engine_sim.py`<br>`src/arena/llm/serving_backends.py` |
+| LLM inference engineering (vLLM, KV cache, batching) | A labelled simulator of paged KV memory, chunked prefill and prefix caching, one serving harness over five engines, and a pre-registered engine comparison; the llama.cpp and Lambda arms have run | `src/arena/lab/engine_sim.py`<br>`src/arena/llm/serving_backends.py` |
 | Observability (Prometheus, Jaeger, OpenTelemetry) | /metrics with bounded-cardinality labels scraped by Prometheus, OTLP traces stored in Jaeger, both real servers in a CI job | `src/arena/api/metrics.py`<br>`scripts/smoke_observability.sh` |
 | TypeScript | The site's scripts are strict TypeScript compiled to single files, including the orchestrator of the Ask the Arena chat; CI fails if the committed output is stale | `site_ts/app.ts`<br>`site_ts/chat.ts`<br>`tools/site-ts/tsconfig.json` |
 | Retrieval-grounded chat with refusals | A free in-browser chat over the published record: guard, exact lookup, BM25 document search with citations, decline with the nearest question; evaluated offline for refusals and invented numbers | `src/arena/site/chatpack.py`<br>`site_ts/chat.ts`<br>`tests/unit/test_chat_orchestrator.py` |
@@ -502,7 +503,8 @@ comparison is "too early to tell".
 The project was specified by its owner (`docs/SPEC.md`) and built by an AI coding agent
 following an operating manual (`AGENTS.md`), task by task (`docs/project/TASKS.md`), with every design
 decision logged in `docs/project/DECISIONS.md` and the agent's state in `docs/project/PROGRESS.md`. The explainers in
-`docs/explainers/` describe each component and the questions it should be able to answer.
+`docs/explainers/` describe each component and the questions it should be able to answer. The owner reviewed and merged
+every pull request and approved every paid run.
 
 ## Documentation
 

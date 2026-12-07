@@ -405,6 +405,47 @@ Source: `evals/results/lab-agent-improve-r1.json`; card `docs/lab/agent-improve-
 | train_current | 90 | 0.2016211111111111 |
 | validation_current | 90 | 0.13410111111111112 |
 
+### A residual transformer over LightGBM for day-ahead prices (evaluation)
+
+Source: `evals/results/lab-residual-tx-r1.json`; card `docs/lab/residual-tx-r1.md`
+
+| Arm | Questions | Cost per day (EUR) | Saving vs no price information (EUR/year) | 95% interval (EUR/year) | Saving vs yesterday's prices (EUR/year) | 95% interval vs yesterday (EUR/year) | Share of perfect foresight % | Hourly pinball loss (EUR/MWh) | 10 to 90 range covers % | Saving vs LightGBM plan (EUR/year) | 95% interval vs LightGBM (EUR/year) | Parameters |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| battery / model_risk (lightgbm) | 348 | -1.3169 | 480.7 | [444.3, 514.8] | 32.1 | [23.8, 42.1] | 93.2 | - | - | - | - | - |
+| battery / model_risk (residual_tx) | 348 | -1.2375 | 451.7 | [418.2, 484.1] | 3.2 | [-10.9, 16.2] | 87.6 | - | - | - | - | - |
+| battery / residual_tx minus lightgbm | 348 | - | - | - | - | - | - | - | - | -29.0 | [-37.9, -21.3] | - |
+| ev / model_risk (lightgbm) | 348 | 2.1306 | 60.5 | [53.6, 68.1] | 16.3 | [11.8, 21.1] | 82.2 | - | - | - | - | - |
+| ev / model_risk (residual_tx) | 348 | 2.1314 | 60.2 | [53.7, 67.5] | 16.0 | [11.3, 21.1] | 81.8 | - | - | - | - | - |
+| ev / residual_tx minus lightgbm | 348 | - | - | - | - | - | - | - | - | -0.3 | [-2.2, 1.8] | - |
+| heatpump / model_risk (lightgbm) | 348 | 0.3321 | 115.1 | [105.0, 125.8] | 0.7 | [-0.4, 1.9] | 96.2 | - | - | - | - | - |
+| heatpump / model_risk (residual_tx) | 348 | 0.3387 | 112.7 | [103.1, 122.4] | -1.7 | [-5.0, 0.8] | 94.2 | - | - | - | - | - |
+| heatpump / residual_tx minus lightgbm | 348 | - | - | - | - | - | - | - | - | -2.4 | [-5.5, -0.3] | - |
+| pinball gain (lightgbm minus residual_tx) | 348 | - | - | - | - | - | - | -0.147 [-0.475, 0.174] | - | - | - | - |
+| profile / climatology | 348 | - | - | - | - | - | - | 15.591 | - | - | - | - |
+| profile / last_week | 348 | - | - | - | - | - | - | 18.964 | - | - | - | - |
+| profile / lightgbm | 348 | - | - | - | - | - | - | 8.184 | 79.5 | - | - | - |
+| profile / persistence | 348 | - | - | - | - | - | - | 15.211 | - | - | - | - |
+| profile / residual_tx | 348 | - | - | - | - | - | - | 8.331 | 66.5 | - | - | - |
+| residual_tx / size | 348 | - | - | - | - | - | - | - | - | - | - | 70541 |
+
+### A tiny byte-level GPT trained from scratch on the yes/no questions (evaluation)
+
+Source: `evals/results/lab-nanoforecaster-r1.json`; card `docs/lab/nanoforecaster-r1.md`
+
+| Arm | Questions | Brier | Parameters |
+|---|---|---|---|
+| base_rate / test_nov | 90 | 0.203 | - |
+| base_rate / test_oct | 186 | 0.2255 | - |
+| ml / test_nov | 90 | 0.1352 | - |
+| ml / test_oct | 186 | 0.1814 | - |
+| nano / size | 0 | - | 511616 |
+| nano / test_nov | 90 | 0.2631 | - |
+| nano / test_oct | 186 | 0.2346 | - |
+| nano minus base_rate / test_nov | 90 | 0.0601 [0.0287, 0.0888] | - |
+| nano minus base_rate / test_oct | 186 | 0.0091 [-0.0099, 0.0290] | - |
+| qlora_1_5b / test_nov | 90 | 0.233 | - |
+| qlora_1_5b / test_oct | 186 | 0.24 | - |
+
 ### Are the factual claims in stored rationales true?
 
 Source: `evals/results/lab-claims-r1.json`; card `docs/lab/claims-r1.md`

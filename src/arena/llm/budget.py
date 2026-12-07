@@ -45,6 +45,9 @@ class Caps:
     max_tokens_per_day: int
     max_output_tokens: int
     max_tool_calls: int
+    #: A caller that asks for more than `max_output_tokens` (the committee members, T429) gets up to
+    #: this many; 0 means no exception. Callers that ask for less are never raised.
+    output_ceiling: int = 0
 
     @classmethod
     def from_settings(cls, s: Settings) -> Caps:
@@ -54,6 +57,7 @@ class Caps:
             s.llm_max_tokens_per_day,
             s.llm_max_output_tokens,
             s.agent_max_tool_calls,
+            s.llm_output_ceiling,
         )
 
 
@@ -149,7 +153,8 @@ class GuardedLLM:
         self, system: str, turns: Sequence[Turn], *, max_tokens: int, tools: Sequence[ToolSpec] = ()
     ) -> LLMResponse:
         """Check the caps, call, record usage (also when the call fails after billing)."""
-        out_cap = min(max_tokens, self.guard.caps.max_output_tokens)
+        caps = self.guard.caps
+        out_cap = min(max_tokens, max(caps.max_output_tokens, caps.output_ceiling))
         estimate = estimate_input_tokens(system, turns, tools) + out_cap
         attempts = int(getattr(self.inner, "max_attempts", 1))
         self.guard.check(estimate - out_cap, out_cap, attempts)

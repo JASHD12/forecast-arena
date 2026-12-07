@@ -1942,3 +1942,10 @@ Made by: agent (D1 and D2 by the owner)
 ## 2026-12-07 - Profile cards are our own SVGs, in a `<picture>` (T523)
 
 Context: the GitHub profile had no pins and no visuals. Decision: generate a banner and project cards as plain SVG by code (numbers read from result files, I5), one light and one dark file each, referenced through `<picture>` with a `prefers-color-scheme` source because GitHub strips media queries inside SVGs shown as images. Served from the Pages site (`/profile/`). Alternatives: third-party stat widgets (extra requests, numbers we do not control), a PNG (not accessible, not generated). Removed the badge row and the standings chart from the profile README to stay under 7 KB. Pins and bio are settings only the owner can change.
+
+## 2026-12-07 - The output ceiling: a caller's own larger limit now works (T529)
+
+Context: on 2026-12-07 seven of fifteen `agent_committee` questions were skipped (skeptic reply cut off at 1,024 tokens, no JSON object). T429 had raised the skeptic's limit to 2,048, but `GuardedLLM` took `min(max_tokens, llm_max_output_tokens)` and the morning job sets 1,024, so the raise had no effect.
+Decision: `Caps.output_ceiling` (setting `llm_output_ceiling`, default 2,048); the cap per call is `min(max_tokens, max(max_output_tokens, output_ceiling))`. Agents whose own limit is the run default (1,024) are unchanged. Labs and evals build `Caps` without the ceiling and are unchanged.
+Not changed: the strict rule that a failed skeptic is a recorded skip (I6); the skeptic prompt; the sampling of `agent_graph` (1 per topic) and `agent_graph_skills` - widening them to 3 per topic is a cost and design decision for the owner (about 1.2 M of the 1.5 M daily tokens are already in use).
+Alternatives: set `ARENA_LLM_MAX_OUTPUT_TOKENS` to 2,048 for the whole job (raises every agent's limit and cost estimate); let the committee publish the chair's draft without a critique (changes what the forecaster is; would be a new version).

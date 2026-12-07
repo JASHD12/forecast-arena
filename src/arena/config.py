@@ -63,6 +63,9 @@ class Settings(BaseModel):
     llm_max_requests_per_day: int = Field(600, ge=0)  # production cap (owner, 2026-11-28)
     llm_max_tokens_per_day: int = Field(1_500_000, ge=0)  # production cap (owner, 2026-11-28)
     llm_max_output_tokens: int = Field(400, ge=1)
+    #: Callers that ask for more output than `llm_max_output_tokens` (the committee skeptic asks
+    #: for 2,048 since T429) get up to this; the daily token cap stays the cost guard.
+    llm_output_ceiling: int = Field(2048, ge=1)
     #: T190: automatic prompt caching (Anthropic); changes cost, never the answer.
     llm_cache: bool = False
     #: T190: schema-constrained answers (Anthropic structured outputs) on calls without

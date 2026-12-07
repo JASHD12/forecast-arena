@@ -5,6 +5,8 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
+**Committee skeptic cap (2026-12-07, branch `claude/committee-skeptic-cap-1796720000`).** T529: the T429 skeptic limit of 2,048 tokens was clamped to 1,024 by the guard; fixed with `Caps.output_ceiling`. Read the next real morning run: `agent_committee` errors (was 7 of 15) and the skeptic `stop_reason`. The home spotlight card now says why a forecaster has no bar.
+
 **GitHub profile (2026-12-07, branch `claude/profile-1796680000`).** T523: generated banner and project cards (light and dark SVG), profile README rebuilt, site build serves `/profile/*.svg`, owner steps in `docs/profile/OWNER_STEPS.md`. Paste only after the site is rebuilt.
 
 **Karpathy and left-overs PR (2026-12-06, branch `claude/karpathy-and-left-overs-1796595875`, PR 107).** T513 to T517, T519 to T522 built: sanitiser, own transformer (pinball 7.262 against 8.299 for LightGBM, a tie in euros, worse coverage), capped search (validation gain, no test gain), browser forward pass, tokenizer study, learning path, Lab "Start here", off-policy evaluation (all three hypotheses met). T518 (tiny GPT) and the other left-overs are not built; reasons in DECISIONS 2026-12-06. Lesson: run `scripts/readme_sections.py --check` and `make a11y` after adding a page script; the layout check cannot fetch data files from `file://`.

@@ -86,3 +86,13 @@ def pinball_ratio(metrics: Mapping[str, Mapping[str, Any]]) -> float:
         metrics["profile / tsfm_own"]["profile_pinball"]
         / metrics["profile / lightgbm"]["profile_pinball"]
     )
+
+
+def what_if(x: np.ndarray, last: int, shift: float, scale: float) -> np.ndarray:
+    """The context with its `last` most recent days multiplied by `scale` and shifted by `shift`.
+
+    The reference of `perturb` in site_ts/tsfm.ts (the what-if sliders on value.html)."""
+    out = np.array(x, dtype="float64", copy=True)
+    if last > 0:
+        out[-last:] = out[-last:] * scale + shift
+    return out

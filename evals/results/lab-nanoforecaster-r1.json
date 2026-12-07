@@ -1,0 +1,72 @@
+{
+ "kind": "evaluation",
+ "experiment": "nanoforecaster-r1",
+ "title": "A tiny byte-level GPT trained from scratch on the yes/no questions (evaluation)",
+ "created_at": "2026-12-07",
+ "why": "the whole language-model pipeline at CPU scale, measured against the base rate",
+ "prereg_sha256": "1d5a02c68b77c57f71907e9825b02dfb72f3e9739b31e4519a2486e592051ca5",
+ "dataset_sha256": {
+  "forecast-sft": "98726ddc48e2b37c351f075049acd154174b35234a86ef3d4276df3b09dd6e65"
+ },
+ "artefacts": {},
+ "metrics": {
+  "nano / size": {
+   "params": 511616,
+   "n": 0
+  },
+  "nano / test_oct": {
+   "n": 186,
+   "brier": 0.2346
+  },
+  "base_rate / test_oct": {
+   "n": 186,
+   "brier": 0.2255
+  },
+  "ml / test_oct": {
+   "n": 186,
+   "brier": 0.1814
+  },
+  "qlora_1_5b / test_oct": {
+   "n": 186,
+   "brier": 0.24
+  },
+  "nano minus base_rate / test_oct": {
+   "n": 186,
+   "brier": "0.0091 [-0.0099, 0.0290]"
+  },
+  "nano / test_nov": {
+   "n": 90,
+   "brier": 0.2631
+  },
+  "base_rate / test_nov": {
+   "n": 90,
+   "brier": 0.203
+  },
+  "ml / test_nov": {
+   "n": 90,
+   "brier": 0.1352
+  },
+  "qlora_1_5b / test_nov": {
+   "n": 90,
+   "brier": 0.233
+  },
+  "nano minus base_rate / test_nov": {
+   "n": 90,
+   "brier": "0.0601 [0.0287, 0.0888]"
+  }
+ },
+ "paired": [],
+ "cost_usd": 0.0,
+ "notes": [
+  "EVALUATION, not the live record (I4). One seed, one run; the test sets were scored once.",
+  "H-NF1 on test_oct (nano beats the base rate, interval below 0): not met. Brier 0.2346 against 0.2255.",
+  "H-NF2 on test_oct (nano does not beat ml): met.",
+  "H-NF1 on test_nov (nano beats the base rate, interval below 0): not met. Brier 0.2631 against 0.2030.",
+  "H-NF2 on test_nov (nano does not beat ml): met."
+ ],
+ "limits": [
+  "One seed, 640 bytes of context, a six-template power question set.",
+  "Says nothing about larger models."
+ ],
+ "card": "docs/lab/nanoforecaster-r1.md"
+}

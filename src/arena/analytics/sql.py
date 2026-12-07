@@ -212,6 +212,36 @@ def export_parquet(con: duckdb.DuckDBPyConnection, out_dir: Path) -> list[str]:
     return names
 
 
+def export_sqlite(con: duckdb.DuckDBPyConnection, path: Path) -> int:
+    """Write every table into one SQLite file (dates and times as ISO text); returns its size.
+
+    The file is read in the visitor's browser by the SQL explorer on the data page (T528)."""
+    import sqlite3
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.unlink(missing_ok=True)
+    db = sqlite3.connect(path)
+    try:
+        for name in TABLES:
+            # Temporal columns are cast to text inside DuckDB: fetching them as Python datetimes
+            # makes DuckDB import pytz, which the CI images do not have.
+            info = con.execute(f"DESCRIBE {name}").fetchall()
+            cols = [r[0] for r in info]
+            sel = ", ".join(
+                f'CAST("{r[0]}" AS VARCHAR) AS "{r[0]}"'
+                if any(t in str(r[1]).upper() for t in ("TIMESTAMP", "DATE", "TIME"))
+                else f'"{r[0]}"'
+                for r in info
+            )
+            db.execute(f"CREATE TABLE {name} ({', '.join(cols)})")
+            rows = con.execute(f"SELECT {sel} FROM {name}").fetchall()
+            db.executemany(f"INSERT INTO {name} VALUES ({', '.join('?' * len(cols))})", rows)
+        db.commit()
+    finally:
+        db.close()
+    return path.stat().st_size
+
+
 def column_types() -> dict[str, dict[str, str]]:
     """SQL type of every column, from `TABLES` (for the data dictionary)."""
     out: dict[str, dict[str, str]] = {}

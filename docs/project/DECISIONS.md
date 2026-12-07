@@ -1943,6 +1943,13 @@ Made by: agent (D1 and D2 by the owner)
 
 Context: the GitHub profile had no pins and no visuals. Decision: generate a banner and project cards as plain SVG by code (numbers read from result files, I5), one light and one dark file each, referenced through `<picture>` with a `prefers-color-scheme` source because GitHub strips media queries inside SVGs shown as images. Served from the Pages site (`/profile/`). Alternatives: third-party stat widgets (extra requests, numbers we do not control), a PNG (not accessible, not generated). Removed the badge row and the standings chart from the profile README to stay under 7 KB. Pins and bio are settings only the owner can change.
 
+## 2026-12-07 - SQL explorer uses sql.js (SQLite WASM), not DuckDB-WASM (T528)
+
+Context: the data page can let a visitor run SQL over the public record in the browser. The handover named DuckDB-WASM; its build is over 30 MB, far above what the Pages site should ship, and the public tables are small.
+Decision: vendor `sql.js` 1.17.0 (MIT, `sql-wasm.js` 64 KB + `sql-wasm.wasm` 688 KB, sha256 pinned in `tests/unit/test_sql_explorer.py` and `third_party/sqljs.md`, licence in `third_party/licenses/sqljs.txt`), self-hosted, loaded only after a click. The site build writes `data/record.sqlite` from the same DuckDB tables (`export_sqlite`, dates as ISO text). A JS guard accepts one SELECT or WITH query only (no write, PRAGMA, ATTACH, extension loading; 2,000 characters; 1,000 rows). The page CSP adds only `'wasm-unsafe-eval'`, `connect-src 'self'`; nothing is stored; a Chromium check (`tools/a11y/sql.js`, part of `make a11y`) proves no outside request.
+Alternatives: DuckDB-WASM (too large); a server-side query endpoint (visitor input would leave the browser, rejected by the Part B rule); no explorer.
+Dependency note: sql.js is a vendored static file, not a Python or npm runtime dependency of the build.
+
 ## 2026-12-07 - The output ceiling: a caller's own larger limit now works (T529)
 
 Context: on 2026-12-07 seven of fifteen `agent_committee` questions were skipped (skeptic reply cut off at 1,024 tokens, no JSON object). T429 had raised the skeptic's limit to 2,048, but `GuardedLLM` took `min(max_tokens, llm_max_output_tokens)` and the morning job sets 1,024, so the raise had no effect.

@@ -49,7 +49,14 @@
         const show = () => {
             const day = days[+slider.value];
             const c = context(h, day);
-            const q = api.forecast(model, c.x, c.cal);
+            const shiftIn = document.getElementById('ts-shift');
+            const scaleIn = document.getElementById('ts-scale');
+            const lastIn = document.getElementById('ts-last');
+            document.getElementById('ts-shift-out').textContent = shiftIn.value;
+            document.getElementById('ts-scale-out').textContent = scaleIn.value;
+            document.getElementById('ts-last-out').textContent = lastIn.value;
+            const x = api.perturb(c.x, +lastIn.value, +shiftIn.value, +scaleIn.value);
+            const q = api.forecast(model, x, c.cal);
             const actual = h.days[day];
             document.getElementById('ts-day-out').textContent = day;
             document.getElementById('ts-chart').innerHTML = chart(actual, q);
@@ -71,6 +78,8 @@
             document.getElementById('ts-note').textContent = note;
         };
         slider.addEventListener('input', show);
+        for (const id of ['ts-shift', 'ts-scale', 'ts-last'])
+            document.getElementById(id).addEventListener('input', show);
         document.getElementById('ts-panel').hidden = false;
         show();
     }

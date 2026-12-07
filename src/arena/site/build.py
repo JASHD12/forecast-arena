@@ -19,6 +19,7 @@ from arena.analytics.sql import (
     COLUMN_DOCS,
     column_types,
     export_parquet,
+    export_sqlite,
     run_dbt_marts,
     run_queries,
 )
@@ -40,6 +41,7 @@ from arena.ledger.verify import verify
 from arena.llm.otlp import otlp_names, write_otlp
 from arena.models import Question
 from arena.ops.jobs import LOCK as LOCK_TIME
+from arena.ops.model_health import model_health
 from arena.ops.official import STREAK, update_official_start
 from arena.ops.weekly import summaries as weekly_summaries
 from arena.scoring.boards import MIN_DAYS, all_boards, official, settling_rule
@@ -65,6 +67,7 @@ from arena.site.featured import featured_five
 from arena.site.forecast_audit import CHART_CLASS, lineage, load_case
 from arena.site.forecast_audit import NAMES as AUDIT_NAMES
 from arena.site.game import live_deck, practice_deck
+from arena.site.industry import mirror_rows
 from arena.site.llm_engineering import load_page as load_llm_page
 from arena.site.llm_obs import (
     CACHE_READ_MULT,
@@ -426,6 +429,15 @@ def build_site(
                 "parse": parse_failures(rec),
                 "contracts": contract_status(ledger, rec),
                 "anomaly": anomaly_status(ledger, rec),
+                "health_rows": [
+                    r
+                    for r in model_health(
+                        rec.scored,
+                        sorted({x.forecaster_id for x in rec.scored}),
+                        clock.now().date(),
+                    )
+                    if r.status != "too few"
+                ],
                 "interval": interval_coverage(rec),
                 "grounding": grounding_rows(ledger, rec, clock.now().date(), FORECASTER_NAMES),
                 "fresh": source_freshness(rec, clock.now()),
@@ -490,6 +502,7 @@ def build_site(
             {
                 "personal": read_content("recruiters.md"),
                 "value": value_page,
+                "mirror": mirror_rows(),
                 "facts": load_facts(content),
                 "audit": audit_case,
                 "role_cards": role_cards(
@@ -564,6 +577,7 @@ def build_site(
         "Open data & SQL",
         {
             "files": export_parquet(con, tmp / "data"),
+            "sqlite_bytes": export_sqlite(con, tmp / "data" / "record.sqlite"),
             "results": run_queries(con),
             "dictionary": COLUMN_DOCS,
             "types": column_types(),

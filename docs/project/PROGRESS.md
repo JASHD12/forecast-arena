@@ -5,6 +5,8 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
+**GitHub profile (2026-12-07, branch `claude/profile-1796680000`).** T523: generated banner and project cards (light and dark SVG), profile README rebuilt, site build serves `/profile/*.svg`, owner steps in `docs/profile/OWNER_STEPS.md`. Paste only after the site is rebuilt.
+
 **Karpathy and left-overs PR (2026-12-06, branch `claude/karpathy-and-left-overs-1796595875`, PR 107).** T513 to T517, T519 to T522 built: sanitiser, own transformer (pinball 7.262 against 8.299 for LightGBM, a tie in euros, worse coverage), capped search (validation gain, no test gain), browser forward pass, tokenizer study, learning path, Lab "Start here", off-policy evaluation (all three hypotheses met). T518 (tiny GPT) and the other left-overs are not built; reasons in DECISIONS 2026-12-06. Lesson: run `scripts/readme_sections.py --check` and `make a11y` after adding a page script; the layout check cannot fetch data files from `file://`.
 
 **Hiring-impact PR (2026-12-06, branch `claude/hiring-impact-1796600500`).** T506 to T510 and T512 built: the euro value of the hourly day-ahead forecast (pre-registered, backtest on 348 test days; battery 481 EUR a year [444.3, 514.8], EV 60 EUR; H-DV1 met for EV and battery), page `value.html`, recruiter cards with measured numbers, README and hero lead with the euro result, owner pack `docs/owner/`, docs lint. T511 (daily shadow plan) not built, waits for H85. Handover Parts A to E unchanged, in `docs/project/handoff/industry-ml-patterns.md`.

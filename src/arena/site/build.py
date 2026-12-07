@@ -551,6 +551,11 @@ def build_site(
     if rec.scored:  # the README's standings chart is this file, so it is as fresh as the site
         snap = build_snapshot(rec.scored, start, clock.now().date())
         (tmp / "standings.svg").write_text(render_svg(snap), encoding="utf-8")
+    prof = REPO_ROOT / "docs" / "profile"  # the GitHub profile README links these SVGs
+    if prof.is_dir():
+        (tmp / "profile").mkdir()
+        for svg in sorted(prof.glob("*.svg")):
+            shutil.copyfile(svg, tmp / "profile" / svg.name)
     (tmp / "data" / "game.json").write_text(game_payload + "\n", encoding="utf-8")
     pages["data.html"] = (
         "Open data & SQL",

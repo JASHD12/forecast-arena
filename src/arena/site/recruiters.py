@@ -546,6 +546,7 @@ def role_cards(
     kpis: dict[str, Any],
     sim: dict[str, Any] | None = None,
     measured: dict[str, Any] | None = None,
+    absent: frozenset[str] = frozenset(),
 ) -> list[dict[str, Any]]:
     """Short cards, one per role: what, one number and one code link (T391).
 
@@ -591,7 +592,7 @@ def role_cards(
                     }.get(role, "")
                 ),
                 "code": (label, target),
-                "more": [x for x in links if x[1] != target],
+                "more": [x for x in links if x[1] != target and x[1] not in absent],
             }
         )
     return cards

@@ -475,6 +475,7 @@ def build_site(
                     {"questions": len(rec.questions), "forecasts": len(rec.forecasts)},
                     engine_sim_numbers(evals_dir),
                     measured_numbers(evals_dir),
+                    frozenset() if value_page else frozenset({"value.html"}),
                 ),
                 "k": {
                     "questions": len(rec.questions),
@@ -497,6 +498,7 @@ def build_site(
                     {"questions": len(rec.questions), "forecasts": len(rec.forecasts)},
                     engine_sim_numbers(evals_dir),
                     measured_numbers(evals_dir),
+                    frozenset() if value_page else frozenset({"value.html"}),
                 ),
                 "hero": hero_result(headline_backtest(models_dir)),
                 "backtest": headline_backtest(models_dir),

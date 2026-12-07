@@ -223,13 +223,18 @@ def export_sqlite(con: duckdb.DuckDBPyConnection, path: Path) -> int:
     db = sqlite3.connect(path)
     try:
         for name in TABLES:
-            cur = con.execute(f"SELECT * FROM {name}")
-            cols = [d[0] for d in cur.description]
+            # Temporal columns are cast to text inside DuckDB: fetching them as Python datetimes
+            # makes DuckDB import pytz, which the CI images do not have.
+            info = con.execute(f"DESCRIBE {name}").fetchall()
+            cols = [r[0] for r in info]
+            sel = ", ".join(
+                f'CAST("{r[0]}" AS VARCHAR) AS "{r[0]}"'
+                if any(t in str(r[1]).upper() for t in ("TIMESTAMP", "DATE", "TIME"))
+                else f'"{r[0]}"'
+                for r in info
+            )
             db.execute(f"CREATE TABLE {name} ({', '.join(cols)})")
-            rows = [
-                tuple(v.isoformat() if hasattr(v, "isoformat") else v for v in r)
-                for r in cur.fetchall()
-            ]
+            rows = con.execute(f"SELECT {sel} FROM {name}").fetchall()
             db.executemany(f"INSERT INTO {name} VALUES ({', '.join('?' * len(cols))})", rows)
         db.commit()
     finally:

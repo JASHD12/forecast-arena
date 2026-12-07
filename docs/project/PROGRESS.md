@@ -5,6 +5,8 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
+**PR 108 CI fix (2026-12-07).** `docker`, `a11y` and `dbt` failed because `export_sqlite` fetched timestamps as Python datetimes and DuckDB then imports `pytz`, which only my local venv had. Timestamps are now cast to text inside DuckDB; a subprocess test with `pytz` blocked fails on the old code. Lesson: run new data paths with a `pytz`-less shim (`PYTHONPATH` dir with a `pytz.py` that raises) before pushing.
+
 **Six left-overs (2026-12-07, branch `claude/six-left-overs-1796710000`).** T524 to T528 and T518 built: model-health panel, industry-mirror table, what-if sliders, tiny forecasting GPT (worse than the base rate), residual transformer (no gain over LightGBM), SQL explorer (sql.js, in the browser). Explainer 27. Lesson: the `lab residual-tx` and `lab nanoforecaster` real runs each take about 5 to 15 minutes on 4 CPUs; run them one at a time.
 
 **T093 (2026-12-07).** The ensemble registered in the 2026-12-07 batch (47 forecasts); its leaderboard row appears after the first answers on 2026-12-08.

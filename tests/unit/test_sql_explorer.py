@@ -78,3 +78,29 @@ def test_the_data_page_template_has_the_section_and_a_wasm_only_csp() -> None:
     assert "'wasm-unsafe-eval'" in html and "connect-src 'self'" in html
     assert "https://" not in html.split("{% block content %}")[0]  # nothing third-party
     assert 'id="sql-load"' in html and 'id="sql-run"' in html
+
+
+def test_sqlite_export_needs_no_pytz_and_writes_timestamps_as_text(tmp_path: Path) -> None:
+    """CI images have no pytz: DuckDB imports it when timestamps are fetched as datetimes.
+
+    Runs in a subprocess whose `pytz` import raises, so it holds wherever pytz is installed."""
+    import sys
+
+    shim = tmp_path / "shim"
+    shim.mkdir()
+    (shim / "pytz.py").write_text("raise ImportError('no pytz here')\n", encoding="utf-8")
+    code = (
+        "import sys; sys.path.insert(0, 'tests/unit'); sys.path.insert(0, 'tests')\n"
+        "from test_analytics import _rec\n"
+        "from arena.analytics.sql import connect, export_sqlite\n"
+        "from pathlib import Path\n"
+        f"export_sqlite(connect(_rec(True)), Path(r'{tmp_path}') / 'r.sqlite')\n"
+    )
+    env = {**__import__("os").environ, "PYTHONPATH": f"{shim}:{ROOT / 'src'}"}
+    out = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, cwd=ROOT, env=env
+    )
+    assert out.returncode == 0, out.stderr[-600:]
+    db = sqlite3.connect(tmp_path / "r.sqlite")
+    created = db.execute("SELECT created_at FROM forecasts LIMIT 1").fetchone()[0]
+    assert isinstance(created, str) and created.startswith("20") and ":" in created

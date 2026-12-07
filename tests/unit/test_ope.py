@@ -61,3 +61,14 @@ def test_build_log_keeps_only_questions_every_arm_answered() -> None:
     log = ope.build_log([s("a", "base_rate"), s("a", "persistence"), s("a", "ml"), s("b", "ml")])
     assert log.ids == ["a"] and log.loss.shape == (1, 3)
     assert np.allclose(log.loss, (0.4 - 1) ** 2)
+
+
+def test_summarise_and_result_file_state_the_hypotheses() -> None:
+    log = synthetic(900)
+    log.probs[:] = 0.4
+    st = ope.summarise(log, n_sims=20)
+    assert st["n_questions"] == 900 and set(st["linucb"]) >= {"linucb", "equal_mean"}
+    res = ope.to_result(st, created_at="2026-12-07T00:00:00Z", prereg_sha256="a", ledger_hash="b")
+    text = " ".join(res.notes)
+    assert "H-OPE1" in text and "H-OPE2" in text and "H-OPE3" in text
+    assert ope.as_mapping({"a": 1}) == {"a": 1}

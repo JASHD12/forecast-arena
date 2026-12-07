@@ -148,7 +148,12 @@
             sigma: q.map((row) => (row[10] - row[2]) / 2.5631),
         };
     }
-    const api = { parse, forecast, meanAndSigma, erf };
+    // what-if: the last `last` context days scaled and shifted (arena.lab.tsfm.evaluate.what_if)
+    function perturb(x, last, shift, scale) {
+        const n = x.length;
+        return x.map((row, i) => (i >= n - last ? row.map((v) => v * scale + shift) : row.slice()));
+    }
+    const api = { parse, forecast, meanAndSigma, erf, perturb };
     if (typeof module !== 'undefined' && module && typeof document === 'undefined') {
         module.exports = api;
         return;

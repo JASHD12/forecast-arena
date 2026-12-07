@@ -1489,6 +1489,46 @@ def lab_tsfm_run(
         click.echo(f"{name}: {m}")
 
 
+@lab.command("nanoforecaster")
+@click.option("--depth", default=2, show_default=True)
+@click.option("--pre-steps", default=300, show_default=True)
+@click.option("--epochs", default=4, show_default=True)
+@click.option("--limit", type=int, default=None, help="Rows per split (smoke runs only).")
+@click.option(
+    "--prereg",
+    type=click.Path(exists=True, path_type=Path),
+    default="lab/prereg/nanoforecaster-r1.md",
+)
+@click.option(
+    "--out",
+    type=click.Path(path_type=Path),
+    default=Path("evals/results/lab-nanoforecaster-r1.json"),
+)
+@click.pass_obj
+def lab_nanoforecaster(
+    obj: Ctx, depth: int, pre_steps: int, epochs: int, limit: int | None, prereg: Path, out: Path
+) -> None:
+    """Train the tiny byte-level GPT on the SFT split and score the test sets once (K5)."""
+    import hashlib
+
+    from arena.lab.nanoforecaster import run as nf
+
+    root = Path(".")
+    res = nf.run(root, depth=depth, pre_steps=pre_steps, epochs=epochs, limit=limit)
+    data = (root / "lab" / "data" / "forecast-sft" / "manifest.json").read_bytes()
+    result = nf.to_result(
+        res,
+        root=root,
+        created_at=obj.clock.now().date().isoformat(),
+        prereg_sha256=hashlib.sha256(prereg.read_bytes()).hexdigest(),
+        data_sha256=hashlib.sha256(data).hexdigest(),
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    for name, m in result.metrics.items():
+        click.echo(f"{name}: {m}")
+
+
 @lab.command("autoresearch")
 @click.option(
     "--cache-dir", type=click.Path(exists=True, path_type=Path), default=Path("data_cache")

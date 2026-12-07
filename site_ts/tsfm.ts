@@ -148,7 +148,13 @@
     };
   }
 
-  const api = { parse, forecast, meanAndSigma, erf };
+  // what-if: the last `last` context days scaled and shifted (arena.lab.tsfm.evaluate.what_if)
+  function perturb(x: number[][], last: number, shift: number, scale: number): number[][] {
+    const n = x.length;
+    return x.map((row, i) => (i >= n - last ? row.map((v) => v * scale + shift) : row.slice()));
+  }
+
+  const api = { parse, forecast, meanAndSigma, erf, perturb };
   if (typeof module !== 'undefined' && module && typeof document === 'undefined') {
     module.exports = api;
     return;

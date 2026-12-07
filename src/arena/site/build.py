@@ -40,6 +40,7 @@ from arena.ledger.verify import verify
 from arena.llm.otlp import otlp_names, write_otlp
 from arena.models import Question
 from arena.ops.jobs import LOCK as LOCK_TIME
+from arena.ops.model_health import model_health
 from arena.ops.official import STREAK, update_official_start
 from arena.ops.weekly import summaries as weekly_summaries
 from arena.scoring.boards import MIN_DAYS, all_boards, official, settling_rule
@@ -425,6 +426,15 @@ def build_site(
                 "parse": parse_failures(rec),
                 "contracts": contract_status(ledger, rec),
                 "anomaly": anomaly_status(ledger, rec),
+                "health_rows": [
+                    r
+                    for r in model_health(
+                        rec.scored,
+                        sorted({x.forecaster_id for x in rec.scored}),
+                        clock.now().date(),
+                    )
+                    if r.status != "too few"
+                ],
                 "interval": interval_coverage(rec),
                 "grounding": grounding_rows(ledger, rec, clock.now().date(), FORECASTER_NAMES),
                 "fresh": source_freshness(rec, clock.now()),

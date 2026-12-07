@@ -1956,3 +1956,12 @@ Context: on 2026-12-07 seven of fifteen `agent_committee` questions were skipped
 Decision: `Caps.output_ceiling` (setting `llm_output_ceiling`, default 2,048); the cap per call is `min(max_tokens, max(max_output_tokens, output_ceiling))`. Agents whose own limit is the run default (1,024) are unchanged. Labs and evals build `Caps` without the ceiling and are unchanged.
 Not changed: the strict rule that a failed skeptic is a recorded skip (I6); the skeptic prompt; the sampling of `agent_graph` (1 per topic) and `agent_graph_skills` - widening them to 3 per topic is a cost and design decision for the owner (about 1.2 M of the 1.5 M daily tokens are already in use).
 Alternatives: set `ARENA_LLM_MAX_OUTPUT_TOKENS` to 2,048 for the whole job (raises every agent's limit and cost estimate); let the committee publish the chair's draft without a critique (changes what the forecaster is; would be a new version).
+
+## 2026-12-07 - Website redesign stage 1: tokens and type (T532)
+
+Context: the owner asked for a site that reads as made by a person, not generated (`docs/project/handoff/website-redesign.md`). Stage 1 changes only the visual tokens in `style.css`; markup, ids and URLs are unchanged.
+Decision: warm paper `#fbfaf7`, ink `#1d1d1b`, one accent `#1f5f8b` (links, current page, buttons); ML blue, AI terracotta `#b5562c`, baseline warm grey; dark theme warm charcoal `#161614`; radius 4 px; shadows, hero gradient and glow, pill chips, uppercase table headers removed; headings in Source Serif 4 (OFL, self-hosted, `third_party/fonts.md`), body in the system sans; tabular figures everywhere except generated SVG text (their labels are laid out for proportional digits, which `layout.js` caught).
+Kept on purpose: the scroll-hint gradients on wide tables (a functional cue), the uppercase kicker on the home hero (removed in stage 3), the 24-colour chart series (restyled in stage 5).
+Not done yet: a colour-blind simulation of the three meaning colours (planned for stage 5 with the chart pass; contrast is checked by `make a11y` in both themes).
+Alternatives: IBM Plex Sans for everything (heavier, no serif contrast); a system serif stack only (no vendored file, but inconsistent across devices).
+

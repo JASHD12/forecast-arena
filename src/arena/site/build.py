@@ -729,7 +729,10 @@ def build_site(
     write_pack(pack, tmp)
     static = Path(__file__).parent / "static"
     for f in static.iterdir():
-        shutil.copy(f, tmp / "static" / f.name)
+        if f.is_dir():
+            shutil.copytree(f, tmp / "static" / f.name)
+        else:
+            shutil.copy(f, tmp / "static" / f.name)
     (tmp / ".nojekyll").write_text("", encoding="utf-8")
     if out_dir.exists():
         shutil.rmtree(out_dir)

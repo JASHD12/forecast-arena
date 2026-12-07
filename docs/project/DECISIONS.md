@@ -1965,3 +1965,9 @@ Kept on purpose: the scroll-hint gradients on wide tables (a functional cue), th
 Not done yet: a colour-blind simulation of the three meaning colours (planned for stage 5 with the chart pass; contrast is checked by `make a11y` in both themes).
 Alternatives: IBM Plex Sans for everything (heavier, no serif contrast); a system serif stack only (no vendored file, but inconsistent across devices).
 
+## 2026-12-07 - Back to the blue palette (T533, supersedes the colours of T532)
+
+Context: after stage 1 (warm paper, teal accent, plain header) the owner said the colouring was very bad and the previous blue was good.
+Decision: `style.css` returns to the pre-stage-1 file (indigo accent, navy header and hero with the gradient, navy dark theme, 14 px radius, shadows). Only the type and label parts of stage 1 stay: Source Serif 4 headings and site name, tabular figures (not in SVG text), plain-text chips and table headers, no lift on card hover. Stages 2 to 6 of `docs/project/handoff/website-redesign.md` use this blue base; its warm-paper and teal colour direction no longer applies.
+Alternatives: keep the paper palette (rejected by the owner); go fully back including system-sans headings (not asked; easy to do by removing the serif rule).
+

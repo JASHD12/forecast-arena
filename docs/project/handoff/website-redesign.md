@@ -27,6 +27,8 @@ questions, recruiters, value, guide and lab pages).
 No third-party requests, no cookies or storage, strict CSP, no JS needed for reading, both themes, WCAG AA contrast, 24 px tap targets,
 link check, generated numbers (I5), "research project, not advice" wording (S12), baselines always visible (I7).
 
+> **Update 2026-12-07 (owner):** the warm-paper and teal colour direction below was tried in stage 1 and rejected ("previous blue was good"). Keep the previous blue/indigo palette, navy header and hero (T533). Everything else in this handover (type, labels, nav, writing, page structure) still applies.
+
 ## Design direction: "a careful researcher's notebook", not a startup landing page
 One idea carries the whole redesign: **a quiet, editorial page where the numbers are the decoration.** Think of a good data-journalism
 piece (a newspaper's election tracker) or a well-kept personal research site: white or warm-paper background, one readable typeface,

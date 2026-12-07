@@ -111,6 +111,14 @@ that lets scheduled workflows skip in seconds when there is no work.
 - `site_ts/tsfm.ts` and `tests/unit/test_tsfm_parity.py`: the same forward pass in the browser, checked against PyTorch.
   Explainers: `docs/explainers/25-own-transformer-and-autoresearch.md`, `26-off-policy-evaluation.md`.
 
+## 10. Smaller pieces: health, mirror, tiny GPT, residual model, SQL in the browser
+
+- `src/arena/ops/model_health.py`: PSI and weekly Brier per forecaster (warn only).
+- `src/arena/site/industry.py` and `site_content/industry_mirror.json`: the sourced mirror table.
+- `src/arena/lab/nanoforecaster/` and `src/arena/lab/residual_tx.py`: two from-scratch models; both results are negative and published.
+- `site_ts/explore.ts` and `tests/unit/test_sql_explorer.py`: the SELECT-only guard and the vendored engine's hashes.
+  Explainer: `docs/explainers/27-left-overs.md`.
+
 ## Then, if you have more time
 
 - `src/arena/ops/jobs.py`: the scheduled jobs (evening, morning, players, resolve), each

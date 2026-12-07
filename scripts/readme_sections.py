@@ -447,12 +447,13 @@ def _more_models_bullet() -> str:
     r = _lab("residual-tx-r1")["metrics"]
     a, b = n["nano / test_nov"], n["base_rate / test_nov"]
     d = r["battery / residual_tx minus lightgbm"]
+    params = n["nano / size"]["params"]
     return (
-        "- **Two more models built from scratch, both negative (evaluation):** a "
-        f"{n['nano / size']['params']:,}-parameter byte-level GPT for the yes/no questions scores Brier "
-        f"{a['brier']} against {b['brier']} for the base rate on {a['n']} November questions; a residual "
-        "transformer over LightGBM (the Uber DeepETA pattern) "
-        f"changes the battery plan by {d['vs_lightgbm_eur_year']:+.1f} EUR a year {d['vs_lightgbm_ci']}. "
+        "- **Two more models built from scratch, both negative (evaluation):** "
+        f"a {params:,}-parameter byte-level GPT for the yes/no questions scores Brier "
+        f"{a['brier']} against {b['brier']} for the base rate on {a['n']} November questions; "
+        "a residual transformer over LightGBM (the Uber DeepETA pattern) changes the battery "
+        f"plan by {d['vs_lightgbm_eur_year']:+.1f} EUR a year {d['vs_lightgbm_ci']}. "
         "Both are published as they came out "
         "([GPT](docs/lab/nanoforecaster-r1.md), [residual](docs/lab/residual-tx-r1.md))."
     )

@@ -66,6 +66,7 @@ from arena.site.featured import featured_five
 from arena.site.forecast_audit import CHART_CLASS, lineage, load_case
 from arena.site.forecast_audit import NAMES as AUDIT_NAMES
 from arena.site.game import live_deck, practice_deck
+from arena.site.industry import mirror_rows
 from arena.site.llm_engineering import load_page as load_llm_page
 from arena.site.llm_obs import (
     CACHE_READ_MULT,
@@ -499,6 +500,7 @@ def build_site(
             {
                 "personal": read_content("recruiters.md"),
                 "value": value_page,
+                "mirror": mirror_rows(),
                 "facts": load_facts(content),
                 "audit": audit_case,
                 "role_cards": role_cards(

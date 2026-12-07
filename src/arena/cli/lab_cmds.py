@@ -1489,6 +1489,47 @@ def lab_tsfm_run(
         click.echo(f"{name}: {m}")
 
 
+@lab.command("residual-tx")
+@click.option(
+    "--cache-dir", type=click.Path(exists=True, path_type=Path), default=Path("data_cache")
+)
+@click.option(
+    "--prereg", type=click.Path(exists=True, path_type=Path), default="lab/prereg/residual-tx-r1.md"
+)
+@click.option(
+    "--out",
+    type=click.Path(path_type=Path),
+    default=Path("evals/results/lab-residual-tx-r1.json"),
+)
+@click.pass_obj
+def lab_residual_tx(obj: Ctx, cache_dir: Path, prereg: Path, out: Path) -> None:
+    """A residual transformer over LightGBM, scored once on the test year (evaluation)."""
+    import hashlib
+    from datetime import date as _date
+
+    from arena.backtest import decision_value as dv
+    from arena.lab import residual_tx as rx
+    from arena.lab.power_profile import load_cached_days
+
+    days, _odd = load_cached_days(cache_dir)
+    if not days:
+        raise click.ClickException(f"no cached SMARD hourly prices under {cache_dir}")
+    val, test = (_date(2025, 6, 1), _date(2025, 10, 31)), (_date(2025, 11, 1), _date(2026, 10, 31))
+    lg_val = dv.predict_period(days, *val, retrain_days=91)
+    lg_test = dv.predict_period(days, *test, retrain_days=91)
+    study = rx.study(days, lg_val, lg_test)
+    result = rx.to_result(
+        study,
+        created_at=obj.clock.now().date().isoformat(),
+        prereg_sha256=hashlib.sha256(prereg.read_bytes()).hexdigest(),
+        data_sha256=dv.days_sha256(days),
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    for name, m in result.metrics.items():
+        click.echo(f"{name}: {m}")
+
+
 @lab.command("nanoforecaster")
 @click.option("--depth", default=2, show_default=True)
 @click.option("--pre-steps", default=300, show_default=True)

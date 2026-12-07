@@ -212,6 +212,31 @@ def export_parquet(con: duckdb.DuckDBPyConnection, out_dir: Path) -> list[str]:
     return names
 
 
+def export_sqlite(con: duckdb.DuckDBPyConnection, path: Path) -> int:
+    """Write every table into one SQLite file (dates and times as ISO text); returns its size.
+
+    The file is read in the visitor's browser by the SQL explorer on the data page (T528)."""
+    import sqlite3
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.unlink(missing_ok=True)
+    db = sqlite3.connect(path)
+    try:
+        for name in TABLES:
+            cur = con.execute(f"SELECT * FROM {name}")
+            cols = [d[0] for d in cur.description]
+            db.execute(f"CREATE TABLE {name} ({', '.join(cols)})")
+            rows = [
+                tuple(v.isoformat() if hasattr(v, "isoformat") else v for v in r)
+                for r in cur.fetchall()
+            ]
+            db.executemany(f"INSERT INTO {name} VALUES ({', '.join('?' * len(cols))})", rows)
+        db.commit()
+    finally:
+        db.close()
+    return path.stat().st_size
+
+
 def column_types() -> dict[str, dict[str, str]]:
     """SQL type of every column, from `TABLES` (for the data dictionary)."""
     out: dict[str, dict[str, str]] = {}

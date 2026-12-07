@@ -19,6 +19,7 @@ from arena.analytics.sql import (
     COLUMN_DOCS,
     column_types,
     export_parquet,
+    export_sqlite,
     run_dbt_marts,
     run_queries,
 )
@@ -575,6 +576,7 @@ def build_site(
         "Open data & SQL",
         {
             "files": export_parquet(con, tmp / "data"),
+            "sqlite_bytes": export_sqlite(con, tmp / "data" / "record.sqlite"),
             "results": run_queries(con),
             "dictionary": COLUMN_DOCS,
             "types": column_types(),

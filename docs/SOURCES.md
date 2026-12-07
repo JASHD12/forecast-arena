@@ -359,3 +359,6 @@ Each page was opened on 2026-12-07 and its title, authors and date read from the
 - DeepETA: How Uber Predicts Arrival Times Using Deep Learning, Binaykiya, Hu, Cirit, Uber Engineering blog, 2022-02-10: "a low-latency deep neural network architecture for global ETA prediction".
 - Doubly Robust Policy Evaluation and Learning, Dudik, Langford, Li, ICML 2011, arXiv 1103.4601.
 - A Contextual-Bandit Approach to Personalized News Article Recommendation, Li, Chu, Langford, Schapire, WWW 2010, arXiv 1003.0146.
+
+## sql.js (T528, read 2026-12-07)
+- `sql.js` 1.17.0 on the npm registry, released 2026-11-19, licence MIT (`third_party/licenses/sqljs.txt`); `dist/sql-wasm.js` and `dist/sql-wasm.wasm` copied unchanged; sha256 values in `third_party/sqljs.md`.

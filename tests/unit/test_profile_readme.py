@@ -68,3 +68,26 @@ def test_email_only_when_supplied_and_every_number_is_generated() -> None:
 def test_cv_sections_split_by_heading() -> None:
     secs = pr.cv_sections("lead\n\n## A\nx\n## B: c\ny")
     assert secs == {"": "lead", "A": "x", "B: c": "y"}
+
+
+def test_profile_cards_are_valid_small_themed_and_match_the_files() -> None:
+    import xml.etree.ElementTree as ET
+
+    cards = pr.cards()
+    assert len(cards) == 6
+    for name, svg in cards.items():
+        ET.fromstring(svg)
+        assert len(svg.encode("utf-8")) < 30_000
+        assert ("-dark" in name) == ("#0d1117" in svg)
+        assert (pr.OUT.parent / name).read_text(encoding="utf-8") == svg
+    n = pr.numbers()
+    light = cards["banner-light.svg"]
+    for key in ("euro_big", "brier_big", "locked_big"):
+        assert n[key] in light
+    assert n["ts_pin"] in cards["card-models-from-scratch-dark.svg"]
+
+
+def test_readme_uses_picture_elements_for_both_themes() -> None:
+    text = pr.render()
+    assert text.count("prefers-color-scheme: dark") == 3
+    assert "banner-light.svg" in text and "card-forecast-arena-dark.svg" in text

@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import Any, Protocol
 
 from arena.lab.dataset import Row
+from arena.llm.sanitize import neutralise_special
 
 YES, NO = "YES", "NO"
 
@@ -35,7 +36,10 @@ class Encoded:
 def prompt_text(tokenizer: Tokenizer, system: str, user: str) -> str:
     """The chat text up to the start of the assistant answer (the live prompt, unchanged)."""
     return tokenizer.apply_chat_template(
-        [{"role": "system", "content": system}, {"role": "user", "content": user}],
+        [
+            {"role": "system", "content": neutralise_special(system)},
+            {"role": "user", "content": neutralise_special(user)},
+        ],
         tokenize=False,
         add_generation_prompt=True,
     )

@@ -246,6 +246,7 @@ def _lab_bullets() -> list[str]:
         f"({fmt_po('winner', 'baseline')}) but stayed worse than the base rate "
         f"({fmt_po('winner', 'base_rate')}): prompting helps a little, it does not rescue a small "
         "model here.",
+        _tsfm_bullet(),
         f"- **Uncertainty and serving:** conformal price bands raise 80% coverage from "
         f"{100 * conf['raw80']:.1f}% to {100 * conf['conformal80']:.1f}% over {conf['months']} "
         "months; LightGBM models are exported to ONNX with parity tests and served behind a "
@@ -418,6 +419,24 @@ def _value_bullet() -> str:
         f"{b['vs_persistence_ci']}; for an electric car the saving is {e['saving_eur_year']:.0f} "
         "EUR a year. Spot energy only, illustrative devices "
         "([card](docs/lab/decision-value-r1.md), [try it](https://jashd12.github.io/forecast-arena/value.html))."
+    )
+
+
+def _tsfm_bullet() -> str:
+    """The own-transformer bullet (tsfm-own-r1), copied from its result file (I5)."""
+    m = _lab("tsfm-own-r1")["metrics"]
+    t, g = m["profile / tsfm_own"], m["profile / lightgbm"]
+    d = m["battery / tsfm_own minus lightgbm"]
+    return (
+        "- **A transformer trained from scratch (backtest):** a "
+        f"{m['tsfm_own / size']['params']:,}-parameter model for tomorrow's 24 hourly prices, "
+        "trained in three stages on CPU, scores pinball loss "
+        f"{t['profile_pinball']} against {g['profile_pinball']} for LightGBM "
+        f"on {t['n']} test days, but its 80% range covers {t['coverage80_pct']}% of hours "
+        f"(LightGBM {g['coverage80_pct']}%), and in euros it is a tie "
+        f"({d['vs_lightgbm_eur_year']:+.1f} EUR a year on the battery {d['vs_lightgbm_ci']}). "
+        "It also runs in your browser "
+        "([card](docs/lab/tsfm-own-r1.md), [try it](https://jashd12.github.io/forecast-arena/value.html))."
     )
 
 

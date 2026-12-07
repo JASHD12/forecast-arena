@@ -1422,3 +1422,204 @@ def lab_decision_value(
     days_out.write_text(dv.dump(payload) + "\n", encoding="utf-8")
     for name, m in result.metrics.items():
         click.echo(f"{name}: {m}")
+
+
+@lab.group("tsfm")
+def lab_tsfm() -> None:
+    """Our own small time-series transformer (tsfm-own-r1): train, evaluate."""
+
+
+@lab_tsfm.command("run")
+@click.option(
+    "--cache-dir", type=click.Path(exists=True, path_type=Path), default=Path("data_cache")
+)
+@click.option("--seeds", default="0,1,2", show_default=True, help="Headline is the first.")
+@click.option("--depth", default=2, show_default=True)
+@click.option(
+    "--prereg", type=click.Path(exists=True, path_type=Path), default="lab/prereg/tsfm-own-r1.md"
+)
+@click.option(
+    "--out",
+    type=click.Path(path_type=Path),
+    default=Path("evals/results/lab-tsfm-own-r1.json"),
+)
+@click.option(
+    "--weights-out", type=click.Path(path_type=Path), default=Path("evals/tsfm/tsfm-own-r1.pt")
+)
+@click.pass_obj
+def lab_tsfm_run(
+    obj: Ctx,
+    cache_dir: Path,
+    seeds: str,
+    depth: int,
+    prereg: Path,
+    out: Path,
+    weights_out: Path,
+) -> None:
+    """Pretrain, mid-train and post-train the transformer, then compare it with LightGBM on the
+    test year (an evaluation, never the live record). Reads only the SMARD cache."""
+    import hashlib
+    from datetime import date as _date
+
+    from arena.backtest import decision_value as dv
+    from arena.lab.power_profile import load_cached_days
+    from arena.lab.tsfm import report as rp
+
+    days, odd = load_cached_days(cache_dir)
+    if not days:
+        raise click.ClickException(f"no cached SMARD hourly prices under {cache_dir}")
+    study = rp.study(
+        days,
+        seeds=[int(s) for s in seeds.split(",")],
+        depth=depth,
+        weights_out=weights_out,
+        val=(_date(2025, 6, 1), _date(2025, 10, 31)),
+        test=(_date(2025, 11, 1), _date(2026, 10, 31)),
+    )
+    result = rp.to_lab_result(
+        study,
+        created_at=obj.clock.now().date().isoformat(),
+        prereg_sha256=hashlib.sha256(prereg.read_bytes()).hexdigest(),
+        data_sha256=dv.days_sha256(days),
+        days_left_out=odd,
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    for name, m in result.metrics.items():
+        click.echo(f"{name}: {m}")
+
+
+@lab.command("autoresearch")
+@click.option(
+    "--cache-dir", type=click.Path(exists=True, path_type=Path), default=Path("data_cache")
+)
+@click.option("--max-trials", default=30, show_default=True, help="Fixed in the prereg.")
+@click.option("--seed", default=0, show_default=True)
+@click.option(
+    "--prereg",
+    type=click.Path(exists=True, path_type=Path),
+    default="lab/prereg/autoresearch-r1.md",
+)
+@click.option(
+    "--out",
+    type=click.Path(path_type=Path),
+    default=Path("evals/results/lab-autoresearch-r1.json"),
+)
+@click.option("--log-dir", type=click.Path(path_type=Path), default=Path("evals/autoresearch"))
+@click.pass_obj
+def lab_autoresearch(
+    obj: Ctx, cache_dir: Path, max_trials: int, seed: int, prereg: Path, out: Path, log_dir: Path
+) -> None:
+    """Capped, logged search over the transformer's configuration (autoresearch-r1).
+
+    Trials are scored on validation days only; the best one is scored once on the test year.
+    A seeded search, not an agent; nothing is committed or reset."""
+    import hashlib
+    from datetime import date as _date
+
+    from arena.backtest import decision_value as dv
+    from arena.lab import autoresearch as ar
+    from arena.lab.power_profile import load_cached_days
+    from arena.lab.tsfm import report as rp
+    from arena.lab.tsfm import search as sr
+
+    days, odd = load_cached_days(cache_dir)
+    if not days:
+        raise click.ClickException(f"no cached SMARD hourly prices under {cache_dir}")
+    val = (_date(2025, 6, 1), _date(2025, 10, 31))
+    test = (_date(2025, 11, 1), _date(2026, 10, 31))
+    trials = ar.run_search(
+        sr.SPACE, sr.DEFAULT, sr.make_evaluate(days, val), seed=seed, max_trials=max_trials
+    )
+    log_dir.mkdir(parents=True, exist_ok=True)
+    (log_dir / "results.tsv").write_text(ar.results_tsv(trials), encoding="utf-8")
+    (log_dir / "progress.svg").write_text(ar.progress_svg(trials), encoding="utf-8")
+    best = ar.best_trial(trials)
+    lg_test = dv.predict_period(days, *test, retrain_days=91)
+    final = sr.final_scores(
+        days,
+        best.config,
+        sr.DEFAULT,
+        val=val,
+        test=test,
+        lightgbm_test=lg_test,
+        once=ar.Once(),
+    )
+    result = rp.autoresearch_result(
+        trials,
+        best,
+        final,
+        created_at=obj.clock.now().date().isoformat(),
+        prereg_sha256=hashlib.sha256(prereg.read_bytes()).hexdigest(),
+        data_sha256=dv.days_sha256(days),
+        days_left_out=odd,
+        space_size=ar.grid_size(sr.SPACE),
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    for name, m in result.metrics.items():
+        click.echo(f"{name}: {m}")
+
+
+@lab.command("tokenizer-study")
+@click.option("--tokenizer", type=click.Path(exists=True, path_type=Path), required=True)
+@click.option("--revision", required=True, help="Hugging Face revision of the tokenizer file.")
+@click.option(
+    "--corpus",
+    type=click.Path(exists=True, path_type=Path),
+    default=Path("lab/data/forecast-sft/train.jsonl.gz"),
+)
+@click.option(
+    "--out",
+    type=click.Path(path_type=Path),
+    default=Path("evals/results/lab-tokenizer-study-r1.json"),
+)
+@click.pass_obj
+def lab_tokenizer_study(obj: Ctx, tokenizer: Path, revision: str, corpus: Path, out: Path) -> None:
+    """Measure how the pinned model's tokenizer reads control strings and numbers in our prompts."""
+    import hashlib
+
+    from tokenizers import Tokenizer
+
+    from arena.lab import tokenizer_study as ts
+
+    tok = Tokenizer.from_file(str(tokenizer))
+    rows = ts.study(tok, ts.load_users(corpus))
+    result = ts.to_result(
+        rows,
+        created_at=obj.clock.now().date().isoformat(),
+        tokenizer_sha256=hashlib.sha256(tokenizer.read_bytes()).hexdigest(),
+        corpus_sha256=hashlib.sha256(corpus.read_bytes()).hexdigest(),
+        revision=revision,
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    for name, m in rows.items():
+        click.echo(f"{name}: {m}")
+
+
+@lab_tsfm.command("export")
+@click.option(
+    "--cache-dir", type=click.Path(exists=True, path_type=Path), default=Path("data_cache")
+)
+@click.option(
+    "--weights",
+    type=click.Path(exists=True, path_type=Path),
+    default=Path("evals/tsfm/tsfm-own-r1.pt"),
+)
+@click.option("--out-dir", type=click.Path(path_type=Path), default=Path("evals/tsfm"))
+def lab_tsfm_export(cache_dir: Path, weights: Path, out_dir: Path) -> None:
+    """Write the weights as float32 files and the price history the browser demo reads."""
+    import json
+    from datetime import date as _date
+
+    from arena.lab.power_profile import load_cached_days
+    from arena.lab.tsfm import export as ex
+
+    days, _ = load_cached_days(cache_dir)
+    man = ex.export(ex.load_model(weights), out_dir)
+    hist = ex.history_payload(days, _date(2025, 11, 1), _date(2026, 10, 31))
+    (out_dir / "tsfm-history.json").write_text(
+        json.dumps(hist, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8"
+    )
+    click.echo(f"weights {man['bytes']} bytes, history {len(hist['days'])} days")

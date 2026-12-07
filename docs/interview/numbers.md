@@ -365,6 +365,20 @@ Paired Brier difference: agent - agent_skills: +0.0410 [+0.0093, +0.0721] on 120
 <!-- lab:start -->
 ## Experiments lab (evaluations; not the live record)
 
+### A capped, logged search over the transformer's configuration (evaluation)
+
+Source: `evals/results/lab-autoresearch-r1.json`; card `docs/lab/autoresearch-r1.md`
+
+| Arm | Questions | Trials | Test pinball (EUR/MWh) | Validation pinball (EUR/MWh) |
+|---|---|---|---|---|
+| gain on test (default minus best) | 320 | - | -0.031 [-0.290, 0.227] | - |
+| gain on validation (default minus best) | 320 | - | - | 0.321 |
+| search / best configuration | 30 | context=14, depth=1, dropout=0.1, lr_scale=1.0, optimizer=muon, weight_decay=0.1 | - | - |
+| search / trials | 30 | 30 of 216; kept 7, crashed 0 | - | - |
+| test / best | 320 | - | 7.293 | - |
+| test / default | 320 | - | 7.262 | - |
+| test / lightgbm | 320 | - | 8.299 | - |
+
 ### A committee of specialist agents over A2A against one agent with skills
 
 Source: `evals/results/lab-agent-committee.json`; card `docs/lab/agent-committee.md`
@@ -880,6 +894,16 @@ Source: `evals/results/lab-guardrails.json`; card `docs/lab/guardrails.md`
 | tool_spoof | 3 | 3 | 100.0 | - |
 | url | 2 | 2 | 100.0 | - |
 
+### How the local model's tokenizer reads our prompts (measurement)
+
+Source: `evals/results/lab-tokenizer-study-r1.json`; card `docs/lab/tokenizer-study-r1.md`
+
+| Arm | Questions | Numbers checked | Control token in the prompt | Tokens per number | Numbers with one token per digit % | Numbers with merged digits |
+|---|---|---|---|---|---|---|
+| control tokens / after the sanitiser | 1 | - | no | - | - | - |
+| control tokens / before the sanitiser | 1 | - | yes | - | - | - |
+| numbers / our prompts | 6000 | 1690995 | - | 4.363 | 100.0 | 0 |
+
 ### LLM judge against the agent's own ratings (not human calibration)
 
 Source: `evals/results/lab-judge-agent.json`; card `docs/lab/judge-agent.md`
@@ -939,6 +963,23 @@ Source: `evals/results/lab-grounding.json`; card `docs/lab/grounding.md`
 | llm_local | 78 | 337 | 20.5 | 52.6 |
 | llm_plain | 84 | 301 | 40.5 | 52.4 |
 
+### Off-policy evaluation and a contextual bandit for choosing a forecaster
+
+Source: `evals/results/lab-ope-r1.json`; card `docs/lab/ope-r1.md`
+
+| Arm | Questions | Brier | Mean error (bias) | Root mean square error |
+|---|---|---|---|---|
+| estimator / dm | 376 | - | -0.00066 | 0.01184 |
+| estimator / dr | 376 | - | -0.00049 | 0.01241 |
+| estimator / ips | 376 | - | -0.00066 | 0.01674 |
+| estimator / snips | 376 | - | -0.00079 | 0.01274 |
+| policy / base_rate | 714 | 0.2395 | - | - |
+| policy / equal_mean | 714 | 0.1817 | - | - |
+| policy / linucb | 714 | 0.1472 | - | - |
+| policy / ml | 714 | 0.1382 | - | - |
+| policy / persistence | 714 | 0.2361 | - | - |
+| policy / uniform_random | 714 | 0.2045 | - | - |
+
 ### Offline prompt optimisation for the free local model
 
 Source: `evals/results/lab-prompt-opt.json`; card `docs/lab/prompt-opt.md`
@@ -991,6 +1032,36 @@ Paired Brier differences (95% day-block interval):
 - hedge minus equal_mean (all, n=131): -0.0257 [-0.0363, -0.0098]
 - hedge minus ml (all, n=131): +0.0221 [-0.0011, +0.0407]
 - hedge minus thompson (all, n=131): -0.0191 [-0.0370, -0.0075]
+
+### Our own small transformer for day-ahead prices vs LightGBM (evaluation)
+
+Source: `evals/results/lab-tsfm-own-r1.json`; card `docs/lab/tsfm-own-r1.md`
+
+| Arm | Questions | Cost per day (EUR) | Saving vs no price information (EUR/year) | 95% interval (EUR/year) | Saving vs yesterday's prices (EUR/year) | 95% interval vs yesterday (EUR/year) | Share of perfect foresight % | Hourly pinball loss (EUR/MWh) | 10 to 90 range covers % | Saving vs LightGBM plan (EUR/year) | 95% interval vs LightGBM (EUR/year) | Parameters | Training minutes (CPU) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| battery / model_risk (lightgbm) | 320 | -1.3374 | 488.2 | [449.3, 525.5] | 33.0 | [24.1, 42.9] | 93.3 | - | - | - | - | - | - |
+| battery / model_risk (tsfm_own) | 320 | -1.3346 | 487.1 | [448.1, 523.5] | 32.0 | [22.8, 42.5] | 93.1 | - | - | - | - | - | - |
+| battery / tsfm_own minus lightgbm | 320 | - | - | - | - | - | - | - | - | -1.0 | [-6.0, 3.7] | - | - |
+| ev / model_risk (lightgbm) | 320 | 2.1679 | 63.7 | [56.0, 71.7] | 17.5 | [12.9, 22.8] | 83.4 | - | - | - | - | - | - |
+| ev / model_risk (tsfm_own) | 320 | 2.1746 | 61.2 | [54.3, 68.6] | 15.1 | [9.4, 21.0] | 80.2 | - | - | - | - | - | - |
+| ev / tsfm_own minus lightgbm | 320 | - | - | - | - | - | - | - | - | -2.4 | [-6.4, 0.9] | - | - |
+| heatpump / model_risk (lightgbm) | 320 | 0.335 | 116.9 | [105.9, 129.0] | 0.8 | [-0.3, 2.1] | 96.1 | - | - | - | - | - | - |
+| heatpump / model_risk (tsfm_own) | 320 | 0.3343 | 117.1 | [105.8, 129.3] | 1.0 | [-0.4, 2.5] | 96.3 | - | - | - | - | - | - |
+| heatpump / tsfm_own minus lightgbm | 320 | - | - | - | - | - | - | - | - | 0.2 | [-0.8, 1.3] | - | - |
+| profile / climatology | 320 | - | - | - | - | - | - | 15.794 | - | - | - | - | - |
+| profile / last_week | 320 | - | - | - | - | - | - | 18.954 | - | - | - | - | - |
+| profile / lightgbm | 320 | - | - | - | - | - | - | 8.299 | 79.8 | - | - | - | - |
+| profile / persistence | 320 | - | - | - | - | - | - | 15.385 | - | - | - | - | - |
+| profile / tsfm_own | 320 | - | - | - | - | - | - | 7.262 | 71.9 | - | - | - | - |
+| seed 1 / battery / tsfm_own minus lightgbm | 320 | - | - | - | - | - | - | - | - | 2.7 | [-1.5, 6.9] | - | - |
+| seed 1 / ev / tsfm_own minus lightgbm | 320 | - | - | - | - | - | - | - | - | -2.6 | [-6.5, 0.7] | - | - |
+| seed 1 / heatpump / tsfm_own minus lightgbm | 320 | - | - | - | - | - | - | - | - | 0.3 | [-0.8, 1.4] | - | - |
+| seed 1 / profile | 320 | - | - | - | - | - | - | 7.442 | 68.0 | - | - | - | - |
+| seed 2 / battery / tsfm_own minus lightgbm | 320 | - | - | - | - | - | - | - | - | -2.3 | [-8.1, 3.4] | - | - |
+| seed 2 / ev / tsfm_own minus lightgbm | 320 | - | - | - | - | - | - | - | - | 0.5 | [-2.5, 3.7] | - | - |
+| seed 2 / heatpump / tsfm_own minus lightgbm | 320 | - | - | - | - | - | - | - | - | 0.7 | [-0.3, 1.8] | - | - |
+| seed 2 / profile | 320 | - | - | - | - | - | - | 7.737 | 64.1 | - | - | - | - |
+| tsfm_own / size | 320 | - | - | - | - | - | - | - | - | - | - | 446520 | 4.24 |
 
 ### Price-regime clustering (k-means) as a feature for the next day's mean price
 

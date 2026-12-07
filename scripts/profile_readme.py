@@ -18,8 +18,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import json  # noqa: E402
+import re  # noqa: E402
+
 import readme_sections as rs  # noqa: E402
 
+from arena.site.profile_cards import banner, project_card  # noqa: E402
 from arena.site.recruiters import load_facts  # noqa: E402
 
 SITE = "https://jashd12.github.io/forecast-arena/"
@@ -27,13 +31,6 @@ OUT = ROOT / "docs" / "profile" / "PROFILE_README.md"
 
 
 REPO = "https://github.com/JASHD12/forecast-arena"
-BADGES = (
-    ("Python", "3776AB"),
-    ("Azure", "0078D4"),
-    ("GitHub_Actions", "2088FF"),
-    ("PyTorch", "EE4C2C"),
-    ("LangChain", "1C3C3C"),
-)
 # The three highlight bullets shown on the profile, picked by their opening words (the text and
 # every figure in them come from readme_sections.highlights(), never typed here: I5).
 HIGHLIGHT_KEYS = ("A classical model", "Forecasts locked")
@@ -69,6 +66,83 @@ def _headline() -> str:
     return first.split(" Caveat:")[0] + "\n\n**Live record:** " + verdict
 
 
+def _res(name: str) -> dict:
+    return json.loads((ROOT / "evals" / "results" / name).read_text(encoding="utf-8"))
+
+
+def numbers() -> dict[str, str]:
+    """Every figure the profile cards show, read from result files and model cards (I5)."""
+    dv = _res("lab-decision-value-r1.json")["metrics"]["battery / model_risk"]
+    power = rs._card("power")
+    days = re.search(r"\((\d+) batch days\)", power)
+    ts = _res("lab-tsfm-own-r1.json")["metrics"]
+    ar = _res("lab-autoresearch-r1.json")["metrics"]
+    st = rs._standings()
+    return {
+        "role": "Software engineer · M.Sc. Data Science student (Marburg, expected 2028)",
+        "euro_big": f"{dv['saving_eur_year']:.0f} EUR a year",
+        "euro_small": f"battery plan on our forecast, {dv['capture_pct']}% of perfect foresight",
+        "brier_big": f"Brier {rs._brier(power, 'ml')} vs {rs._brier(power, 'base_rate')}",
+        "brier_small": f"ML vs base rate, {days.group(1) if days else '?'}-day backtest",
+        "locked_big": f"{st['official']['questions']} questions",
+        "locked_small": f"forecast before the answer, {st['official_days']} official days",
+        "euro_ci": dv["saving_ci"],
+        "ts_params": f"{ts['tsfm_own / size']['params']:,}",
+        "ts_pin": str(ts["profile / tsfm_own"]["profile_pinball"]),
+        "lgbm_pin": str(ts["profile / lightgbm"]["profile_pinball"]),
+        "ts_cov": str(ts["profile / tsfm_own"]["coverage80_pct"]),
+        "trials": ar["search / trials"]["trials"].split(";")[0],
+        "gain": ar["gain on test (default minus best)"]["test_pinball"],
+    }
+
+
+def cards() -> dict[str, str]:
+    """The SVG files (light and dark) keyed by file name."""
+    n = numbers()
+    out: dict[str, str] = {}
+    for theme in ("light", "dark"):
+        out[f"banner-{theme}.svg"] = banner(n, theme)
+        out[f"card-forecast-arena-{theme}.svg"] = project_card(
+            "Forecast Arena",
+            [
+                "A live benchmark: baselines, an ML model and LLM agents forecast tomorrow,",
+                "every forecast locked in a hash-chained ledger before the answer exists.",
+            ],
+            [
+                (n["euro_big"], f"backtest {n['euro_ci']}"),
+                (n["brier_big"], n["brier_small"]),
+                (n["locked_big"], n["locked_small"]),
+            ],
+            ("Python", "LightGBM", "LLM agents", "GitHub Actions", "AWS", "Terraform"),
+            theme,
+        )
+        out[f"card-models-from-scratch-{theme}.svg"] = project_card(
+            "Models from scratch",
+            [
+                "A transformer written in PyTorch, trained on a CPU in three stages, tuned by",
+                "a capped search, and run in the browser in plain TypeScript.",
+            ],
+            [
+                (f"{n['ts_params']} params", "own day-patch transformer"),
+                (f"pinball {n['ts_pin']}", f"vs {n['lgbm_pin']} LightGBM (backtest)"),
+                (f"{n['trials']} trials", f"test gain {n['gain']}"),
+            ],
+            ("PyTorch", "Transformer", "Muon", "TypeScript", "Off-policy eval"),
+            theme,
+        )
+    return out
+
+
+def _picture(stem: str, alt: str, href: str) -> str:
+    base = f"{SITE}profile/{stem}"
+    return (
+        f'<a href="{href}"><picture>'
+        f'<source media="(prefers-color-scheme: dark)" srcset="{base}-dark.svg">'
+        f'<img src="{base}-light.svg" alt="{alt}" width="840">'
+        "</picture></a>"
+    )
+
+
 def _skill_table(skills: str) -> str:
     rows = ["| Area | Tools |", "|---|---|"]
     for line in skills.splitlines():
@@ -93,18 +167,14 @@ def render() -> str:
     lead, _, place = secs[""].partition("\n\n")
     if place.strip():
         contact.append(place.strip().removeprefix("\U0001f4cd").strip())
-    badges = " ".join(
-        f"![{n.replace('_', ' ')}](https://img.shields.io/badge/-{n}-{c}?logo={n.lower()}"
-        f"&logoColor=white)"
-        for n, c in BADGES
-    )
     exp = _pick("Work experience", secs)
-    exp_lines = [ln for ln in exp.splitlines() if ln.startswith("**")]
+    n = numbers()
     lines = [
+        _picture("banner", "Jashdeep Singh: forecasting systems, tested honestly", SITE),
+        "",
         "# Jashdeep Singh",
         "",
-        "**Software engineer and M.Sc. Data Science student (Marburg, expected 2028)**, open to "
-        "Werkstudent and full-time roles in AI/ML, data science, data engineering and "
+        "Open to Werkstudent and full-time roles in AI/ML, data science, data engineering and "
         "software engineering in Germany.",
         "",
         (
@@ -113,36 +183,38 @@ def render() -> str:
             )
         ),
         "",
-        badges,
-        "",
         lead.strip(),
         "",
-        "## What I work on",
-        "",
-        "- **Forecasting and ML evaluation:** Forecast Arena, below.",
-        "- **Data platforms and backend:** Kafka ingestion, Azure Databricks reporting, "
-        "Java/Spring Boot APIs (see Experience).",
-        "- **LLM apps and evaluation:** a LangChain document assistant, and a measured QLoRA "
-        "fine-tuning study inside Forecast Arena.",
-        "",
         "## Featured projects",
+        "",
+        _picture("card-forecast-arena", "Forecast Arena: three results", REPO),
         "",
         f"### [Forecast Arena]({REPO})",
         "",
         "A live, public benchmark: simple baselines, a classical ML model and LLM forecasters "
-        "publish probabilities for yes/no questions about tomorrow (German day-ahead "
-        "electricity, weather, Wikipedia attention, exchange rates, crypto) **before the answer "
-        "exists**, into an append-only, hash-chained ledger. When does an LLM agent beat a "
+        "publish probabilities for yes/no questions about tomorrow (electricity, weather, "
+        "Wikipedia attention, exchange rates) **before the answer exists**, into an "
+        "append-only, hash-chained ledger. When does an LLM agent beat a "
         'classical model, and when does it not? An honest "it does not" is a valid result.',
         "",
         f"**[Live site]({SITE})** · **[For recruiters]({SITE}recruiters.html)** · "
         f"**[Ask the Arena]({SITE}ask.html)** · [Source]({REPO})",
         "",
-        f"[![Standings]({SITE}standings.svg)]({SITE})",
-        "",
         _headline(),
         "",
         _highlights(),
+        "",
+    ]
+    lines += [
+        "### Models from scratch (inside Forecast Arena)",
+        "",
+        _picture("card-models-from-scratch", "Models from scratch: transformer and search", REPO),
+        "",
+        f"A {n['ts_params']}-parameter transformer of my own scores pinball {n['ts_pin']} against "
+        f"{n['lgbm_pin']} for LightGBM on a held-out year, but its 80% range covers only "
+        f"{n['ts_cov']}% of hours; a capped search ({n['trials']} configurations) did not "
+        f"improve it on the test year ({n['gain']}). Backtest, not the live record. "
+        f"[Try it in your browser]({SITE}value.html).",
         "",
     ]
     dp = _pick("Another project", secs)
@@ -152,13 +224,7 @@ def render() -> str:
     lines += [
         "## Experience",
         "",
-        "\n".join(f"- {ln}" for ln in exp_lines),
-        "",
-        "<details><summary>What I did in each role</summary>",
-        "",
         exp,
-        "",
-        "</details>",
         "",
         "## Skills",
         "",
@@ -186,13 +252,19 @@ def main() -> int:
     """Write the file, or with --check compare it."""
     text = render()
     if "--check" in sys.argv:
-        if not OUT.exists() or OUT.read_text(encoding="utf-8") != text:
+        stale_svg = any(
+            not (OUT.parent / k).is_file() or (OUT.parent / k).read_text(encoding="utf-8") != v
+            for k, v in cards().items()
+        )
+        if stale_svg or not OUT.exists() or OUT.read_text(encoding="utf-8") != text:
             print("profile README is stale: run python scripts/profile_readme.py")
             return 1
         print("profile README up to date")
         return 0
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(text, encoding="utf-8")
+    for name, svg in cards().items():
+        (OUT.parent / name).write_text(svg, encoding="utf-8")
     print(f"wrote {OUT}")
     return 0
 

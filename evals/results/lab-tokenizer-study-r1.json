@@ -1,0 +1,40 @@
+{
+ "kind": "evaluation",
+ "experiment": "tokenizer-study-r1",
+ "title": "How the local model's tokenizer reads our prompts (measurement)",
+ "created_at": "2026-12-06",
+ "why": "untrusted text must not become control tokens (idea from minbpe's allowed_special warning), and a number format can only help if the tokenizer merges digits",
+ "prereg_sha256": "none: a measurement without a decision rule",
+ "dataset_sha256": {
+  "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+  "forecast-sft-train": "74cff093e1507ce0b7c541602dbe29be9357dc250202242ccdd26a433e42aac4"
+ },
+ "artefacts": {},
+ "metrics": {
+  "control tokens / before the sanitiser": {
+   "n": 1,
+   "contains_control": "yes"
+  },
+  "control tokens / after the sanitiser": {
+   "n": 1,
+   "contains_control": "no"
+  },
+  "numbers / our prompts": {
+   "n": 6000,
+   "numbers": 1690995,
+   "tokens_per_number": 4.363,
+   "all_digits_single_pct": 100.0,
+   "numbers_with_merged_digits": 0
+  }
+ },
+ "paired": [],
+ "cost_usd": 0.0,
+ "notes": [
+  "Tokenizer of Qwen/Qwen2.5-1.5B-Instruct at revision 989aa7980e4cf806f80c7fef2b1adb7bc71aa306 (Apache-2.0); the GGUF model we run uses the same vocabulary.",
+  "Every digit of every number is its own token, so a different number format (thousand separators, spaced digits) cannot change how the model sees a digit; the planned prompt-format experiment was therefore not run."
+ ],
+ "limits": [
+  "One tokenizer; the numbers are those of the 6,000 fine-tuning prompts."
+ ],
+ "card": "docs/lab/tokenizer-study-r1.md"
+}

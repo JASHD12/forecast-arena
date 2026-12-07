@@ -26,6 +26,15 @@ explain every item below without notes. All paths are in this repository.
   perfect foresight is an upper bound; a household on a dynamic tariff sees tomorrow's prices after the auction, so no consumer saving is claimed.
 - Whiteboard set (write each in 15 minutes from memory): the Brier score; the day-block bootstrap; `cheapest_hours` (exercise O2 below).
 
+## The transformer and the capped search
+
+- Question: can a small transformer written from scratch match LightGBM on tomorrow's hourly prices, and does a capped search help?
+  Files: `src/arena/lab/tsfm/`, `src/arena/lab/autoresearch.py`, `lab/prereg/tsfm-own-r1.md`, `lab/prereg/autoresearch-r1.md`,
+  results `lab-tsfm-own-r1.json`, `lab-autoresearch-r1.json`, explainer 25.
+- Be able to say: better pinball, worse coverage, a tie in euros; the search gained on validation and not on the test year (selection optimism);
+  one series and 446k parameters, so no claim against foundation models.
+- Off-policy evaluation (`lab-ope-r1.json`, explainer 26): doubly robust and self-normalised estimates beat plain weighting; the direct model had the lowest error.
+
 ## 20 questions you should expect (short honest answers, with where to look)
 
 1. *Did you write this code?* The specification, the rules and every review were mine; an AI coding agent wrote most of the code under

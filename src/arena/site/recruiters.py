@@ -341,6 +341,19 @@ ROLE_PATHS: tuple[tuple[str, str, tuple[tuple[str, str, bool], ...]], ...] = (
         ),
     ),
     (
+        "Models from scratch",
+        "A transformer written and trained from scratch, tuned by a capped search, plus off-policy "
+        "evaluation of forecaster-selection policies.",
+        (
+            ("Day-patch transformer (code)", "src/arena/lab/tsfm/model.py", True),
+            ("Capped autoresearch-style search (code)", "src/arena/lab/autoresearch.py", True),
+            ("Muon optimiser (code)", "src/arena/lab/tsfm/muon.py", True),
+            ("Off-policy evaluation and bandit (code)", "src/arena/lab/ope.py", True),
+            ("Run it in your browser", "value.html", False),
+            ("Experiments lab", "lab.html", False),
+        ),
+    ),
+    (
         "Evaluation engineering",
         "Pre-registered evaluations of an LLM agent: a gated improvement loop, a cost-quality "
         "frontier, failure clusters, tool audits, claim checks, a guarded SQL analyst and a USD "
@@ -419,6 +432,7 @@ ROLE_CODE = {
     "Cloud and platform": ("Keyless AWS bootstrap in Terraform", "infra/aws/bootstrap/main.tf"),
     "LLM inference": ("The engine simulator", "src/arena/lab/engine_sim.py"),
     "Evaluation engineering": ("The gated improvement loop", "src/arena/lab/improve_loop.py"),
+    "Models from scratch": ("The transformer, about 150 lines", "src/arena/lab/tsfm/model.py"),
 }
 
 
@@ -454,6 +468,21 @@ def measured_numbers(evals_dir: Path | None) -> dict[str, Any] | None:
             "p50": round(next(iter(lam["cells"].values()))["p50_s"]),
             "usd": f"{lam['cost']['usd_per_1000_answers']:.2f}",
             "memory": lam["memory_mb"],
+        }
+    except (OSError, KeyError, ValueError):
+        pass
+    try:
+        ts = json.loads((evals_dir / "lab-tsfm-own-r1.json").read_text(encoding="utf-8"))["metrics"]
+        ar = json.loads((evals_dir / "lab-autoresearch-r1.json").read_text(encoding="utf-8"))
+        op = json.loads((evals_dir / "lab-ope-r1.json").read_text(encoding="utf-8"))["metrics"]
+        out["scratch"] = {
+            "params": ts["tsfm_own / size"]["params"],
+            "pin": ts["profile / tsfm_own"]["profile_pinball"],
+            "pin_lgbm": ts["profile / lightgbm"]["profile_pinball"],
+            "trials": ar["metrics"]["search / trials"]["trials"],
+            "gain": ar["metrics"]["gain on test (default minus best)"]["test_pinball"],
+            "rmse_ips": op["estimator / ips"]["rmse"],
+            "rmse_dr": op["estimator / dr"]["rmse"],
         }
     except (OSError, KeyError, ValueError):
         pass
@@ -496,6 +525,20 @@ def _evaluation_number(measured: dict[str, Any] | None) -> str | None:
     )
 
 
+def _scratch_number(measured: dict[str, Any] | None) -> str | None:
+    if not measured or "scratch" not in measured:
+        return None
+    q = measured["scratch"]
+    tried = q["trials"].split(";")[0].replace(" of ", " of the ")
+    return (
+        f"A {q['params']:,}-parameter transformer trained on a CPU scores pinball {q['pin']} "
+        f"against {q['pin_lgbm']} for LightGBM on the test year; a search over {tried} "
+        f"configurations did not beat the default on the test year (gain {q['gain']}), and "
+        f"doubly robust off-policy estimates have RMSE {q['rmse_dr']} against "
+        f"{q['rmse_ips']} for plain weighting."
+    )
+
+
 def role_cards(
     roles: Sequence[tuple[str, str, Sequence[tuple[str, str, bool]]]],
     hero: dict[str, str] | None,
@@ -503,6 +546,7 @@ def role_cards(
     kpis: dict[str, Any],
     sim: dict[str, Any] | None = None,
     measured: dict[str, Any] | None = None,
+    absent: frozenset[str] = frozenset(),
 ) -> list[dict[str, Any]]:
     """Short cards, one per role: what, one number and one code link (T391).
 
@@ -529,6 +573,7 @@ def role_cards(
         ),
         "LLM inference": _inference_number(sim, measured),
         "Evaluation engineering": _evaluation_number(measured),
+        "Models from scratch": _scratch_number(measured),
     }
     cards = []
     for role, what, links in roles:
@@ -547,7 +592,7 @@ def role_cards(
                     }.get(role, "")
                 ),
                 "code": (label, target),
-                "more": [x for x in links if x[1] != target],
+                "more": [x for x in links if x[1] != target and x[1] not in absent],
             }
         )
     return cards

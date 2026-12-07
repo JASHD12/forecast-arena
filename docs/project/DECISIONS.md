@@ -1939,3 +1939,6 @@ Made by: agent (D1 and D2 by the owner)
 - IAM roles of the stack are named `<prefix>-app-*` and log groups `/aws/<service>/<prefix>-*` because the bootstrap deploy role is scoped to those names; the watchdog roles were renamed to match.
 - Alternatives: SageMaker (GPU quota and endpoint cost, see the handover plan); the weekly job on GitHub Actions stays the system of record.
 
+## 2026-12-07 - Profile cards are our own SVGs, in a `<picture>` (T523)
+
+Context: the GitHub profile had no pins and no visuals. Decision: generate a banner and project cards as plain SVG by code (numbers read from result files, I5), one light and one dark file each, referenced through `<picture>` with a `prefers-color-scheme` source because GitHub strips media queries inside SVGs shown as images. Served from the Pages site (`/profile/`). Alternatives: third-party stat widgets (extra requests, numbers we do not control), a PNG (not accessible, not generated). Removed the badge row and the standings chart from the profile README to stay under 7 KB. Pins and bio are settings only the owner can change.

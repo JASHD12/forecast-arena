@@ -325,6 +325,7 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
   - Work experience: added from your CV (2026-11-24) as `site_content/profile_cv.md` (four roles, wording copied from the CV, no phone or email). Edit that file and run `python scripts/profile_readme.py` to change it; `docs/profile/PROFILE_README.md` is the text to paste.
   - The agent cannot do this: the profile page is the README of a separate repository (`JASHD12/JASHD12`), and About text, topics and pinning are repository settings.
   - Profile README: GitHub > New repository, name exactly `JASHD12` (public), tick "Add a README file", create. Open its `README.md`, replace everything with the contents of `docs/profile/PROFILE_README.md` from this repository (regenerate first with `python scripts/profile_readme.py` after the latest merge), commit. It then shows on https://github.com/JASHD12.
+  - 2026-12-07: the profile now has a generated banner and project cards (light and dark SVGs, `docs/profile/*.svg`, served from the site under `/profile/`). Follow `docs/profile/OWNER_STEPS.md` (paste after the site is rebuilt; pins, bio, repo descriptions, archive old repos).
   - Pin: your profile > "Customize your pins" > tick `forecast-arena` (and `JASHD12` is not needed).
   - About box of `forecast-arena` (gear icon next to "About"): description "Live public benchmark: classical ML vs LLM agents forecasting tomorrow, with forecasts locked in a hash-chained ledger before the answer exists." Website `https://jashd12.github.io/forecast-arena/`. Topics: forecasting, machine-learning, llm, llm-agents, mlops, time-series, data-science, python, github-actions, langgraph. Tick "Use the topics..." as you like; untick Releases/Packages if empty.
   - Check the wording "Specified and directed by me; implemented with AI coding agents" is how you want to describe your role; add your CV/LinkedIn/email to `site_content/recruiter_facts.json` (H16) so the profile shows a contact line.
@@ -342,12 +343,14 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
   - Answered 2026-11-27 (chat): **no Reddit, stay GDELT only.** T371b is closed; no Reddit secrets or CLAUDE.md approval 8 are needed. X is not used either (DECISIONS 2026-11-27).
 
 - [ ] H45 · Approve the one paid run of the headline-label comparison (T375)
+  - *Status 2026-12-06: still open and still optional. No result file `lab-sentiment-labels.json` exists. The estimate below still fits the remaining lab budget (about US$0.88). To run it, reply "run the labels" in chat; nothing is spent before that.*
   - What it does: 500 current crypto headlines from GDELT are rated by a small open model (free, on the runner) and by Claude Haiku (paid), and the agreement is measured (`lab/prereg/sentiment-labels.md`). No headline is stored or shown. Estimated cost about 150,000 tokens, about US$0.03 to US$0.10; hard cap 400,000 tokens; lab budget left US$0.32.
   - It only helps the portfolio story (open model against LLM labeller); no forecaster needs it. Skipping it costs nothing.
   - To approve: reply "run the labels" in chat after the Part 1 pull request is merged. The agent then dispatches the workflow `lab-sentiment-labels` from `main` once.
 
-- [ ] H46 · Choose the budget tier for the Part 2 paid evaluation (T381, `lab/prereg/analyst-and-calibration.md`)
-  - The lab budget has US$0.32 left. Tier A (about US$0.13): `agent_analyst` and `llm_context` on the 90 November power questions. Tier B (about US$0.10 more): `llm_context` on the 186 October questions. Tier C (about US$0.40 more): `agent_quant`, `agent_skills` and `agent_analyst` on 120 weather and Wikipedia replay questions. The Part 1 label comparison (H45, at most about US$0.10) uses the same budget.
+- [x] H46 · Choose the budget tier for the Part 2 paid evaluation (T381, `lab/prereg/analyst-and-calibration.md`)
+  - *Status 2026-12-06: closed. The owner chose tiers A to D, the runs finished and the results are in `evals/results/` (T381, T382, Tier D). The text below is the original question and its US$ figures are out of date; the lab budget now has about US$0.88 left (US$5.62 of 6.50 spent).*
+  - The lab budget had US$0.32 left. Tier A (about US$0.13): `agent_analyst` and `llm_context` on the 90 November power questions. Tier B (about US$0.10 more): `llm_context` on the 186 October questions. Tier C (about US$0.40 more): `agent_quant`, `agent_skills` and `agent_analyst` on 120 weather and Wikipedia replay questions. The Part 1 label comparison (H45, at most about US$0.10) uses the same budget.
   - Reply with the tier and, for B or C, the new total lab budget (for example "tier A" or "tier A, B and C, lab budget US$2.50"). The agent then dispatches `llm-eval` from `main` once per tier, after the Part 2 pull request is merged. Nothing is spent before your reply.
 
 - [ ] H47 · Hiring-impact actions only you can do (Part 3 of the hand-off plan)
@@ -511,3 +514,8 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
 - [ ] H87 · Do exercise O2: write `cheapest_hours` yourself (`docs/owner/defend.md`, last section). 20 minutes; then say in the README which function you wrote.
 
 - [ ] H88 · Owner choices for the hiring pitch: (1) one contact e-mail address (the README and the privacy page show different ones); (2) fill `docs/owner/targets.md` if you want it (employers, with the pitch variant); (3) have a German speaker check any German summary before it is added; (4) edit `docs/owner/cv_bullets.md` (numbers are generated).
+
+- [ ] H89 · Do the three Karpathy exercises (T519), optional, about 90 minutes in total
+  - Files: `exercises/` (failing tests plus stubs, outside `make check`), guide `docs/owner/learning-path.md`. Run `pytest exercises -q` after you implement each stub; push to your own `claude/` branch or fork.
+  - Optional later: a CI run of the capped search needs a standing approval line in CLAUDE.md for a new `autoresearch.yml` workflow (not built; the run was local). An LLM-proposer session (`program.md`) is yours to start; the agent never starts it.
+

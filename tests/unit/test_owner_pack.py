@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_cv_bullets_are_current_and_have_five_bullets() -> None:
+def test_cv_bullets_are_current_and_have_six_bullets() -> None:
     r = subprocess.run(
         [sys.executable, "scripts/cv_bullets.py", "--check"],
         cwd=ROOT,
@@ -18,7 +18,7 @@ def test_cv_bullets_are_current_and_have_five_bullets() -> None:
     )
     assert r.returncode == 0, r.stdout
     text = (ROOT / "docs/owner/cv_bullets.md").read_text(encoding="utf-8")
-    assert sum(1 for ln in text.splitlines() if ln.startswith("- ")) == 5
+    assert sum(1 for ln in text.splitlines() if ln.startswith("- ")) == 6
     assert "@" not in text  # no e-mail address
 
 

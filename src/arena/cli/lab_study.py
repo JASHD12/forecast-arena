@@ -616,3 +616,32 @@ def lab_router(out: Path, model_out: Path) -> None:
         click.echo(f"{k}: {v}")
     for n in notes:
         click.echo(n)
+
+
+@lab.command("ope")
+@click.option(
+    "--out", type=click.Path(path_type=Path), default=Path("evals/results/lab-ope-r1.json")
+)
+@click.option(
+    "--prereg", type=click.Path(exists=True, path_type=Path), default="lab/prereg/ope-r1.md"
+)
+@click.pass_obj
+def lab_ope(obj: Ctx, out: Path, prereg: Path) -> None:
+    """Off-policy estimators checked against full information, and LinUCB walk-forward (ope-r1)."""
+    import hashlib
+
+    from arena.lab import ope
+    from arena.scoring.core import load
+
+    log = ope.build_log(load(obj.ledger).scored)
+    if len(log.ids) < 50:
+        raise click.ClickException("too few questions answered by every arm in the ledger")
+    result = ope.to_result(
+        ope.summarise(log),
+        created_at=obj.clock.now().strftime("%Y-%m-%dT%H:%M:%SZ"),
+        prereg_sha256=hashlib.sha256(prereg.read_bytes()).hexdigest(),
+        ledger_hash=hashlib.sha256("\n".join(log.ids).encode()).hexdigest(),
+    )
+    out.write_text(result.model_dump_json(indent=1) + "\n", encoding="utf-8")
+    for k, m in result.metrics.items():
+        click.echo(f"{k}: {m}")

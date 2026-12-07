@@ -1,4 +1,4 @@
-"""Write docs/owner/cv_bullets.md: five CV bullets whose numbers are copied from result files (I5).
+"""Write docs/owner/cv_bullets.md: six CV bullets whose numbers are copied from result files (I5).
 
 Run `python scripts/cv_bullets.py` after any result changes; `--check` fails if the file is stale.
 Wording is a draft for the owner to edit; every figure is read here, never typed.
@@ -26,6 +26,8 @@ def bullets() -> list[str]:
     serve = _res("serving-r2-llamacpp.json")
     lam = _res("aws-lambda-bench-r1.json")
     imp = _res("lab-agent-improve-r1.json")
+    ts = _res("lab-tsfm-own-r1.json")["metrics"]
+    ar = _res("lab-autoresearch-r1.json")["metrics"]
     p50 = round(serve["cells"]["4"]["p50_s"])
     assert imp["paired"], "the improvement round has gate rows"
     return [
@@ -35,6 +37,16 @@ def bullets() -> list[str]:
         f"{bat['vs_persistence_eur_year']:+.0f} EUR against planning on yesterday's prices; "
         f"an electric car {ev['saving_eur_year']:.0f} EUR a year (LightGBM quantile models, "
         "day-block bootstrap, linear-programming scheduler, spot energy only).",
+        f"Wrote a {ts['tsfm_own / size']['params']:,}-parameter transformer from scratch in "
+        "PyTorch "
+        "(plus its forward pass in TypeScript for the browser) and trained it on a CPU in three "
+        f"stages: pinball loss {ts['profile / tsfm_own']['profile_pinball']} against "
+        f"{ts['profile / lightgbm']['profile_pinball']} for LightGBM on a held-out year, a tie in "
+        "euros; a capped hyperparameter search "
+        f"({ar['search / trials']['trials'].split(';')[0]} configurations) gained on validation "
+        "and "
+        f"not on the test year (gain {ar['gain on test (default minus best)']['test_pinball']}), "
+        "which is published as selection optimism.",
         "Designed an append-only, hash-chained forecast ledger and an as-of data gateway so no "
         "forecaster can see data from after its forecast time; every published number is computed "
         "from the ledger by code.",

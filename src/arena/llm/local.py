@@ -30,6 +30,7 @@ from arena.llm.client import (
     UserText,
 )
 from arena.llm.parse import ANSWER_SCHEMA
+from arena.llm.sanitize import neutralise_special
 
 REPO = "Qwen/Qwen2.5-1.5B-Instruct-GGUF"
 FILENAME = "qwen2.5-1.5b-instruct-q4_k_m.gguf"
@@ -128,14 +129,14 @@ class LlamaCppLLM:
         if left <= 0:
             raise LLMError(f"local run time budget of {self.run_budget:.0f}s used up")
         limit = min(self.call_limit, left)
-        msgs = [{"role": "system", "content": system}]
+        msgs = [{"role": "system", "content": neutralise_special(system)}]
         for t in turns:
             if isinstance(t, UserText | ToolResults) and t.images:
                 raise ModalityUnsupported("the local model has no vision projector")
             if isinstance(t, UserText):
-                msgs.append({"role": "user", "content": t.text})
+                msgs.append({"role": "user", "content": neutralise_special(t.text)})
             elif isinstance(t, AssistantTurn):
-                msgs.append({"role": "assistant", "content": t.response.text})
+                msgs.append({"role": "assistant", "content": neutralise_special(t.response.text)})
             elif isinstance(t, ToolResults):
                 raise LLMError("tool results cannot be sent to the local model")
         start = self.monotonic()

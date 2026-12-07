@@ -61,6 +61,7 @@ from arena.site.content import (
     RETIRED_FORECASTERS,
     SKIP_HELP,
 )
+from arena.site.featured import featured_five
 from arena.site.forecast_audit import CHART_CLASS, lineage, load_case
 from arena.site.forecast_audit import NAMES as AUDIT_NAMES
 from arena.site.game import live_deck, practice_deck
@@ -451,6 +452,7 @@ def build_site(
             "Experiments lab",
             {
                 "results": lab_svgs(lab_cards(lab_all), REPO_ROOT / "docs" / "lab"),
+                "featured": featured_five(lab_all),
                 "planned": PLANNED,
                 "limit": BUDGET_LIMIT_USD,
                 "spent": budget_spent(REPO_ROOT / "docs" / "project" / "LAB_BUDGET.md")
@@ -473,6 +475,7 @@ def build_site(
                     {"questions": len(rec.questions), "forecasts": len(rec.forecasts)},
                     engine_sim_numbers(evals_dir),
                     measured_numbers(evals_dir),
+                    frozenset() if value_page else frozenset({"value.html"}),
                 ),
                 "k": {
                     "questions": len(rec.questions),
@@ -495,6 +498,7 @@ def build_site(
                     {"questions": len(rec.questions), "forecasts": len(rec.forecasts)},
                     engine_sim_numbers(evals_dir),
                     measured_numbers(evals_dir),
+                    frozenset() if value_page else frozenset({"value.html"}),
                 ),
                 "hero": hero_result(headline_backtest(models_dir)),
                 "backtest": headline_backtest(models_dir),
@@ -549,6 +553,11 @@ def build_site(
     if rec.scored:  # the README's standings chart is this file, so it is as fresh as the site
         snap = build_snapshot(rec.scored, start, clock.now().date())
         (tmp / "standings.svg").write_text(render_svg(snap), encoding="utf-8")
+    prof = REPO_ROOT / "docs" / "profile"  # the GitHub profile README links these SVGs
+    if prof.is_dir():
+        (tmp / "profile").mkdir()
+        for svg in sorted(prof.glob("*.svg")):
+            shutil.copyfile(svg, tmp / "profile" / svg.name)
     (tmp / "data" / "game.json").write_text(game_payload + "\n", encoding="utf-8")
     pages["data.html"] = (
         "Open data & SQL",
@@ -584,6 +593,8 @@ def build_site(
         (tmp / "data" / "decision-value-r1-days.json").write_bytes(
             value_page["days_source"].read_bytes()
         )
+        for name, src in ((value_page.get("tsfm") or {}).get("files") or {}).items():
+            (tmp / "data" / name).write_bytes(src.read_bytes())
     for name, (title, ctx) in pages.items():
         root = "../" if "/" in name else ""
         nav_page = "questions/index.html" if name == "questions/index.html" else name

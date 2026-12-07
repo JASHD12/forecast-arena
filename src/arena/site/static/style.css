@@ -894,3 +894,4 @@ main summary { min-height: 1.5rem; }
 .value-chart .m-fc { fill: var(--accent); }
 .value-chart .m-orc { fill: var(--fg, currentColor); }
 .value-chart .tick { font-size: 10px; fill: var(--muted, #888); }
+#ts-load { min-height: 2.75rem; padding: .5rem 1rem; }

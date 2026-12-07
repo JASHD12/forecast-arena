@@ -1,28 +1,22 @@
+<a href="https://jashd12.github.io/forecast-arena/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://jashd12.github.io/forecast-arena/profile/banner-dark.svg"><img src="https://jashd12.github.io/forecast-arena/profile/banner-light.svg" alt="Jashdeep Singh: forecasting systems, tested honestly" width="840"></picture></a>
+
 # Jashdeep Singh
 
-**Software engineer and M.Sc. Data Science student (Marburg, expected 2028)**, open to Werkstudent and full-time roles in AI/ML, data science, data engineering and software engineering in Germany.
+Open to Werkstudent and full-time roles in AI/ML, data science, data engineering and software engineering in Germany.
 
 [jashdeep188@gmail.com](mailto:jashdeep188@gmail.com) · 📍 Gießen, Germany · open to relocating anywhere in Germany
 
-![Python](https://img.shields.io/badge/-Python-3776AB?logo=python&logoColor=white) ![Azure](https://img.shields.io/badge/-Azure-0078D4?logo=azure&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/-GitHub_Actions-2088FF?logo=github_actions&logoColor=white) ![PyTorch](https://img.shields.io/badge/-PyTorch-EE4C2C?logo=pytorch&logoColor=white) ![LangChain](https://img.shields.io/badge/-LangChain-1C3C3C?logo=langchain&logoColor=white)
-
 M.Sc. Data Science student and software engineer (three years): Python, Azure, data platforms, ML and LLM evaluation. I automate reporting, build APIs and CI/CD checks, and compare forecasts and text classifiers on fixed test sets, documenting how to repeat the experiments.
-
-## What I work on
-
-- **Forecasting and ML evaluation:** Forecast Arena, below.
-- **Data platforms and backend:** Kafka ingestion, Azure Databricks reporting, Java/Spring Boot APIs (see Experience).
-- **LLM apps and evaluation:** a LangChain document assistant, and a measured QLoRA fine-tuning study inside Forecast Arena.
 
 ## Featured projects
 
+<a href="https://github.com/JASHD12/forecast-arena"><picture><source media="(prefers-color-scheme: dark)" srcset="https://jashd12.github.io/forecast-arena/profile/card-forecast-arena-dark.svg"><img src="https://jashd12.github.io/forecast-arena/profile/card-forecast-arena-light.svg" alt="Forecast Arena: three results" width="840"></picture></a>
+
 ### [Forecast Arena](https://github.com/JASHD12/forecast-arena)
 
-A live, public benchmark: simple baselines, a classical ML model and LLM forecasters publish probabilities for yes/no questions about tomorrow (German day-ahead electricity, weather, Wikipedia attention, exchange rates, crypto) **before the answer exists**, into an append-only, hash-chained ledger. When does an LLM agent beat a classical model, and when does it not? An honest "it does not" is a valid result.
+A live, public benchmark: simple baselines, a classical ML model and LLM forecasters publish probabilities for yes/no questions about tomorrow (electricity, weather, Wikipedia attention, exchange rates) **before the answer exists**, into an append-only, hash-chained ledger. When does an LLM agent beat a classical model, and when does it not? An honest "it does not" is a valid result.
 
 **[Live site](https://jashd12.github.io/forecast-arena/)** · **[For recruiters](https://jashd12.github.io/forecast-arena/recruiters.html)** · **[Ask the Arena](https://jashd12.github.io/forecast-arena/ask.html)** · [Source](https://github.com/JASHD12/forecast-arena)
-
-[![Standings](https://jashd12.github.io/forecast-arena/standings.svg)](https://jashd12.github.io/forecast-arena/)
 
 **Result so far (backtest, not the live record):** over 365 days of German day-ahead electricity, the gradient-boosted model scores Brier 0.1930 against 0.2205 for "same as last time" and 0.2466 for the base rate (lower is better; always saying 50% scores 0.25). Paired difference to persistence: -0.0275 [-0.0378, -0.0162], supported.
 
@@ -31,19 +25,18 @@ A live, public benchmark: simple baselines, a classical ML model and LLM forecas
 - **A classical model that clearly beats the base rate** (backtest, 365 days of German electricity): Brier 0.1930 vs 0.2466, paired difference -0.0536 [-0.0655, -0.0414]. Calibrated gradient-boosted quantile regression.
 - **Forecasts locked before the truth:** an append-only, hash-chained ledger on a git branch; `arena ledger verify --git` lets anyone check that no forecast was written after its question locked. Failures are recorded as skips, never filled in.
 
+### Models from scratch (inside Forecast Arena)
+
+<a href="https://github.com/JASHD12/forecast-arena"><picture><source media="(prefers-color-scheme: dark)" srcset="https://jashd12.github.io/forecast-arena/profile/card-models-from-scratch-dark.svg"><img src="https://jashd12.github.io/forecast-arena/profile/card-models-from-scratch-light.svg" alt="Models from scratch: transformer and search" width="840"></picture></a>
+
+A 446,520-parameter transformer of my own scores pinball 7.262 against 8.299 for LightGBM on a held-out year, but its 80% range covers only 71.9% of hours; a capped search (30 of 216 configurations) did not improve it on the test year (-0.031 [-0.290, 0.227]). Backtest, not the live record. [Try it in your browser](https://jashd12.github.io/forecast-arena/value.html).
+
 ### DataPilot (text classification and retrieval, 2026)
 
 - Compared word and character TF-IDF on 40,423 chronologically split Portuguese reviews. Checked macro-F1 on held-out reviews with previously unseen wording.
 - Evaluated multilingual retrieval with lexical search, E5 embeddings and reciprocal-rank fusion.
 
 ## Experience
-
-- **Software Engineer, Paytm Money** · India · Jan 2025 – Sep 2026
-- **Software Engineer 1, MAQ Software** · India · Nov 2023 – Nov 2024
-- **Software Developer (Full-time), Advantage Club** · India · Jul 2023 – Sep 2023
-- **Software Development Intern, Advantage Club** · India · Jan 2023 – Jun 2023
-
-<details><summary>What I did in each role</summary>
 
 **Software Engineer, Paytm Money** · India · Jan 2025 – Sep 2026
 - Built Kafka ingestion and validation for portfolio data across 5M accounts. Investigated production issues using AWS logs and metrics.
@@ -59,8 +52,6 @@ A live, public benchmark: simple baselines, a classical ML model and LLM forecas
 
 **Software Development Intern, Advantage Club** · India · Jan 2023 – Jun 2023
 - Integrated services into an HR dashboard and cut award email processing time by 60%.
-
-</details>
 
 ## Skills
 

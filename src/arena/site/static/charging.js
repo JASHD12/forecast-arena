@@ -102,6 +102,7 @@
         module.exports = { cheapestHours, earliestHours, cheapestBlock, planCost, dayCosts, yearly };
         return;
     }
+    window.arenaCharging = { cheapestHours, planCost };
     const NAMES = {
         arrival: 'No price information', yesterday: "Yesterday's prices", forecast: 'Forecast (this project)',
         perfect: 'Perfect foresight (not achievable)',

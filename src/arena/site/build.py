@@ -303,6 +303,7 @@ def build_site(
                 "race": race_data(off if off else rehearsal),
                 "race_scope": "official record" if off else "rehearsal days",
                 "featured": featured_row(latest),
+                "skip_help": SKIP_HELP,
                 "topics": domain_stats(rec),
                 "forecast_count": len(rec.forecasts),
                 "ml_live": any(f.forecaster_id == "ml" for f in rec.forecasts),

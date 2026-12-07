@@ -895,3 +895,5 @@ main summary { min-height: 1.5rem; }
 .value-chart .m-orc { fill: var(--fg, currentColor); }
 .value-chart .tick { font-size: 10px; fill: var(--muted, #888); }
 #ts-load { min-height: 2.75rem; padding: .5rem 1rem; }
+.bars-missing { margin: .6rem 0 0; }
+.missing-list { margin: .4rem 0 .4rem 1.1rem; padding: 0; font-size: .86rem; }

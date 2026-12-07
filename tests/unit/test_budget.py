@@ -48,6 +48,31 @@ def test_output_tokens_capped_per_call() -> None:
     assert seen == [50]
 
 
+def test_a_larger_request_gets_up_to_the_ceiling_and_a_smaller_one_is_not_raised() -> None:
+    """T429: the skeptic asks for 2,048 tokens; the run default of 1,024 must not clamp it."""
+    seen = []
+
+    class Spy(FakeLLM):
+        def complete(self, system, turns, *, max_tokens, tools=()):
+            seen.append(max_tokens)
+            return super().complete(system, turns, max_tokens=max_tokens, tools=tools)
+
+    caps = Caps(10, 10**6, 50, 4, output_ceiling=200)
+    llm = GuardedLLM(Spy(["a", "b", "c"]), BudgetGuard(caps, Usage()))
+    for ask in (150, 9999, 30):
+        llm.complete("s", [], max_tokens=ask)
+    assert seen == [150, 200, 30]
+
+
+def test_the_live_caps_let_the_committee_skeptic_use_its_own_limit() -> None:
+    from arena.agent.committee_members import SCOUT_MAX_TOKENS, SKEPTIC_MAX_TOKENS
+    from arena.config import Settings
+
+    caps = Caps.from_settings(Settings(llm_max_output_tokens=1024))
+    assert max(caps.max_output_tokens, caps.output_ceiling) >= SKEPTIC_MAX_TOKENS
+    assert SCOUT_MAX_TOKENS <= SKEPTIC_MAX_TOKENS
+
+
 def test_usage_summed_across_runs_of_the_day(tmp_path) -> None:
     led = Ledger(tmp_path)
     clock = FixedClock(datetime(2026, 11, 12, 6, tzinfo=UTC))

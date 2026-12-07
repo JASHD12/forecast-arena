@@ -10,6 +10,7 @@ move older "Done log" lines to `docs/progress-archive.md`.
 **Six left-overs (2026-12-07, branch `claude/six-left-overs-1796710000`).** T524 to T528 and T518 built: model-health panel, industry-mirror table, what-if sliders, tiny forecasting GPT (worse than the base rate), residual transformer (no gain over LightGBM), SQL explorer (sql.js, in the browser). Explainer 27. Lesson: the `lab residual-tx` and `lab nanoforecaster` real runs each take about 5 to 15 minutes on 4 CPUs; run them one at a time.
 
 **T093 (2026-12-07).** The ensemble registered in the 2026-12-07 batch (47 forecasts); its leaderboard row appears after the first answers on 2026-12-08.
+**Committee skeptic cap (2026-12-07, branch `claude/committee-skeptic-cap-1796720000`).** T529: the T429 skeptic limit of 2,048 tokens was clamped to 1,024 by the guard; fixed with `Caps.output_ceiling`. Read the next real morning run: `agent_committee` errors (was 7 of 15) and the skeptic `stop_reason`. The home spotlight card now says why a forecaster has no bar.
 
 **GitHub profile (2026-12-07, branch `claude/profile-1796680000`).** T523: generated banner and project cards (light and dark SVG), profile README rebuilt, site build serves `/profile/*.svg`, owner steps in `docs/profile/OWNER_STEPS.md`. Paste only after the site is rebuilt.
 

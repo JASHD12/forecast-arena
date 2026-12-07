@@ -348,3 +348,17 @@ Read 2026-12-06 from the repositories' own README pages (github.com/karpathy: mi
 | nanochat: one `depth` dial, Muon plus AdamW, stages pretrain, mid-train, post-train; a GPT-2-level run costs about US$15 to 48 on rented GPUs | github.com/karpathy/nanochat README | paid run is a proposal only (owner decision: free only) |
 | nanoGPT: about 300-line `model.py` and `train.py`; deprecated in favour of nanochat | github.com/karpathy/nanoGPT README | style reference for `arena.lab.tsfm.model` |
 | llm.c checks every kernel against a PyTorch reference | github.com/karpathy/llm.c README | basis of the browser parity test (T516) |
+
+## Industry-mirror sources (read 2026-12-07, T525)
+
+Each page was opened on 2026-12-07 and its title, authors and date read from the page; nothing is quoted beyond one short sentence each.
+
+- DeepAR: Probabilistic Forecasting with Autoregressive Recurrent Networks, Salinas, Flunkert, Gasthaus, arXiv 1704.04110 (submitted 2017-04-13).
+- Chronos: Learning the Language of Time Series, Ansari et al., arXiv 2403.07815 (submitted 2024-03-12).
+- A decoder-only foundation model for time-series forecasting (TimesFM), Das, Kong, Sen, Zhou, arXiv 2310.10688 (submitted 2023-10-14).
+- DeepETA: How Uber Predicts Arrival Times Using Deep Learning, Binaykiya, Hu, Cirit, Uber Engineering blog, 2022-02-10: "a low-latency deep neural network architecture for global ETA prediction".
+- Doubly Robust Policy Evaluation and Learning, Dudik, Langford, Li, ICML 2011, arXiv 1103.4601.
+- A Contextual-Bandit Approach to Personalized News Article Recommendation, Li, Chu, Langford, Schapire, WWW 2010, arXiv 1003.0146.
+
+## sql.js (T528, read 2026-12-07)
+- `sql.js` 1.17.0 on the npm registry, released 2026-11-19, licence MIT (`third_party/licenses/sqljs.txt`); `dist/sql-wasm.js` and `dist/sql-wasm.wasm` copied unchanged; sha256 values in `third_party/sqljs.md`.

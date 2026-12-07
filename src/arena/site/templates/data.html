@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% block csp %}<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; form-action 'self'">{% endblock %}
 {% block content %}
 <section class="hero hero-small" aria-labelledby="data-title">
 <p class="kicker">Open data</p>
@@ -12,6 +13,25 @@
 
 {% if dashboard_url %}<p><a class="btn btn-accent" href="{{ dashboard_url }}">Open the interactive dashboard</a> <span class="note">(Streamlit, hosted separately; reads these same files)</span></p>{% endif %}
 <p>Prefer JSON? The same data is available as a small static <a href="api.html">JSON API</a> with schemas.</p>
+
+<section class="card" id="sql-explorer" aria-labelledby="sql-h">
+<h2 id="sql-h">Run your own SQL, in your browser</h2>
+<p class="note">Loads SQLite (WebAssembly, <a href="{{ repo_url }}/blob/main/third_party/sqljs.md">sql.js</a>, MIT) and the public tables ({{ "%.1f"|format(sqlite_bytes / 1048576) }} MB) from this site after you click. Read-only SELECT queries; what you type is not sent anywhere and not stored. The tables are <code>questions</code>, <code>forecasts</code>, <code>resolutions</code> and <code>skips</code>. Research data, not advice.</p>
+<div id="sql-app" hidden data-lib="{{ root }}static/sql-wasm.js" data-wasm="{{ root }}static/sql-wasm.wasm" data-db="{{ root }}data/record.sqlite">
+<button type="button" id="sql-load" class="btn btn-accent">Load the SQL engine and the data</button>
+<div id="sql-panel" hidden>
+<label for="sql-input">Query (one SELECT, up to 2,000 characters)</label>
+<textarea id="sql-input" rows="4" maxlength="2000" spellcheck="false">SELECT forecaster_id, COUNT(*) AS n FROM forecasts GROUP BY forecaster_id ORDER BY n DESC LIMIT 10</textarea>
+<p><button type="button" id="sql-run" class="btn">Run</button>
+<button type="button" class="btn" data-sql="SELECT domain, COUNT(*) AS questions FROM questions GROUP BY domain ORDER BY questions DESC">Questions per domain</button>
+<button type="button" class="btn" data-sql="SELECT forecaster_id, ROUND(AVG(probability), 3) AS mean_p FROM forecasts GROUP BY forecaster_id ORDER BY mean_p">Mean probability per forecaster</button></p>
+<p id="sql-msg" class="note" role="status" aria-live="polite"></p>
+<div id="sql-out"></div>
+</div>
+</div>
+<noscript><p class="note">This section needs JavaScript. The Parquet files above work without it.</p></noscript>
+<script src="{{ root }}static/explore.js" defer></script>
+</section>
 <h2>Data dictionary</h2>
 <p class="note">Every column of every file. Probabilities are stored exactly as published; scores clip them to [0.01, 0.99]. Questions excluded by a void have no resolution row. A source revision keeps the first resolution and its score; revision warnings remain visible on the question page and in the JSON API. The original ledger retains every resolution and void.</p>
 {% for table, cols in dictionary.items() %}<h3><code>{{ table }}.parquet</code></h3>

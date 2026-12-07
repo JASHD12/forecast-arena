@@ -1,0 +1,56 @@
+[
+  {
+    "practice": "Quantile (probabilistic) forecasts from one model trained across many series",
+    "who": "Salinas, Flunkert, Gasthaus: DeepAR, 2017",
+    "url": "https://arxiv.org/abs/1704.04110",
+    "read": "2026-12-07",
+    "ours": "A 13-quantile hourly price profile for German day-ahead electricity, scored with pinball loss.",
+    "result": {"file": "lab-tsfm-own-r1.json", "metric": "profile / lightgbm", "field": "profile_pinball", "text": "LightGBM profile pinball {v}"},
+    "code": "src/arena/lab/power_profile.py"
+  },
+  {
+    "practice": "Pretrained probabilistic time-series models used as forecasters",
+    "who": "Ansari et al.: Chronos, 2024",
+    "url": "https://arxiv.org/abs/2403.07815",
+    "read": "2026-12-07",
+    "ours": "Chronos is a benchmarked challenger; we also train a small model of our own in three stages (pretrain, mid-train, post-train).",
+    "result": {"file": "lab-tsfm-own-r1.json", "metric": "profile / tsfm_own", "field": "profile_pinball", "text": "own transformer pinball {v}"},
+    "code": "src/arena/lab/tsfm/train.py"
+  },
+  {
+    "practice": "A decoder-only foundation model for time-series forecasting",
+    "who": "Das, Kong, Sen, Zhou: TimesFM, 2023",
+    "url": "https://arxiv.org/abs/2310.10688",
+    "read": "2026-12-07",
+    "ours": "Our own decoder-only transformer over day patches, small enough to train on a CPU and to run in the browser.",
+    "result": {"file": "lab-tsfm-own-r1.json", "metric": "tsfm_own / size", "field": "params", "text": "{v} parameters"},
+    "code": "src/arena/lab/tsfm/model.py"
+  },
+  {
+    "practice": "A low-latency deep network that predicts arrival times in production",
+    "who": "Binaykiya, Hu, Cirit (Uber): DeepETA, 2022",
+    "url": "https://www.uber.com/blog/deepeta-how-uber-predicts-arrival-times/",
+    "read": "2026-12-07",
+    "ours": "The same model class served with no framework: a plain TypeScript forward pass in the browser, checked against PyTorch.",
+    "result": {"file": "lab-tsfm-own-r1.json", "metric": "tsfm_own / size", "field": "params", "text": "{v} parameters served in the browser"},
+    "code": "site_ts/tsfm.ts"
+  },
+  {
+    "practice": "Doubly robust estimates of a new policy's value from logged data",
+    "who": "Dudik, Langford, Li: ICML 2011",
+    "url": "https://arxiv.org/abs/1103.4601",
+    "read": "2026-12-07",
+    "ours": "IPS, SNIPS, direct and doubly robust estimators checked against the full-information truth of our ledger.",
+    "result": {"file": "lab-ope-r1.json", "metric": "estimator / dr", "field": "rmse", "text": "doubly robust RMSE {v}"},
+    "code": "src/arena/lab/ope.py"
+  },
+  {
+    "practice": "Contextual bandits that choose what to show from the context",
+    "who": "Li, Chu, Langford, Schapire: WWW 2010",
+    "url": "https://arxiv.org/abs/1003.0146",
+    "read": "2026-12-07",
+    "ours": "LinUCB chooses which forecaster to trust per question; it did not beat the best single forecaster, and the page says so.",
+    "result": {"file": "lab-ope-r1.json", "metric": "policy / linucb", "field": "brier", "text": "LinUCB Brier {v}"},
+    "code": "src/arena/lab/ope.py"
+  }
+]

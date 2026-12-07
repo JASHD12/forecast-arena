@@ -39,6 +39,12 @@
 <p><button type="button" id="ts-load">Load the model ({{ (value.tsfm.bytes / 1000000)|round(1) }} MB from this site)</button></p>
 <div id="ts-panel" hidden>
 <label for="ts-day">Day: <output id="ts-day-out" for="ts-day"></output> <input id="ts-day" type="range" min="0" max="0" step="1" value="0"></label>
+<fieldset class="whatif"><legend>What if the recent prices had been different?</legend>
+<p class="note">The sliders change the days the model reads before it forecasts the chosen day. The chart then shows how its forecast moves; the actual prices stay the real ones. A model exploration, not a live forecast.</p>
+<p><label for="ts-last">Days changed (the most recent): <output id="ts-last-out" for="ts-last">0</output></label><br><input id="ts-last" type="range" min="0" max="7" step="1" value="0"></p>
+<p><label for="ts-shift">Add to every price (EUR/MWh): <output id="ts-shift-out" for="ts-shift">0</output></label><br><input id="ts-shift" type="range" min="-50" max="50" step="5" value="0"></p>
+<p><label for="ts-scale">Multiply every price by: <output id="ts-scale-out" for="ts-scale">1</output></label><br><input id="ts-scale" type="range" min="0.5" max="1.5" step="0.1" value="1"></p>
+</fieldset>
 <div id="ts-chart"></div>
 <p class="note" id="ts-note"></p>
 </div></div>

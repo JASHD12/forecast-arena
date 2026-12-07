@@ -57,6 +57,7 @@ a11y: site-e2e  ## axe-core accessibility lint (needs Node and tools/a11y depend
 	NODE_PATH=tools/a11y/node_modules node tools/a11y/check.js _site_e2e
 	NODE_PATH=tools/a11y/node_modules node tools/a11y/layout.js _site_e2e
 	NODE_PATH=tools/a11y/node_modules node tools/a11y/play.js _site_e2e
+	NODE_PATH=tools/a11y/node_modules node tools/a11y/sql.js _site_e2e
 
 notebook: site-e2e  ## Execute notebooks/explore.ipynb on the e2e Parquet export (needs requirements/nb.txt)
 	$(PY) scripts/run_notebook.py notebooks/explore.ipynb _site_e2e/data

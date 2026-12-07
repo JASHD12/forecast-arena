@@ -247,6 +247,7 @@ def _lab_bullets() -> list[str]:
         f"({fmt_po('winner', 'base_rate')}): prompting helps a little, it does not rescue a small "
         "model here.",
         _tsfm_bullet(),
+        _more_models_bullet(),
         f"- **Uncertainty and serving:** conformal price bands raise 80% coverage from "
         f"{100 * conf['raw80']:.1f}% to {100 * conf['conformal80']:.1f}% over {conf['months']} "
         "months; LightGBM models are exported to ONNX with parity tests and served behind a "
@@ -437,6 +438,24 @@ def _tsfm_bullet() -> str:
         f"({d['vs_lightgbm_eur_year']:+.1f} EUR a year on the battery {d['vs_lightgbm_ci']}). "
         "It also runs in your browser "
         "([card](docs/lab/tsfm-own-r1.md), [try it](https://jashd12.github.io/forecast-arena/value.html))."
+    )
+
+
+def _more_models_bullet() -> str:
+    """Two more from-scratch models and what they measured, copied from their result files (I5)."""
+    n = _lab("nanoforecaster-r1")["metrics"]
+    r = _lab("residual-tx-r1")["metrics"]
+    a, b = n["nano / test_nov"], n["base_rate / test_nov"]
+    d = r["battery / residual_tx minus lightgbm"]
+    params = n["nano / size"]["params"]
+    return (
+        "- **Two more models built from scratch, both negative (evaluation):** "
+        f"a {params:,}-parameter byte-level GPT for the yes/no questions scores Brier "
+        f"{a['brier']} against {b['brier']} for the base rate on {a['n']} November questions; "
+        "a residual transformer over LightGBM (the Uber DeepETA pattern) changes the battery "
+        f"plan by {d['vs_lightgbm_eur_year']:+.1f} EUR a year {d['vs_lightgbm_ci']}. "
+        "Both are published as they came out "
+        "([GPT](docs/lab/nanoforecaster-r1.md), [residual](docs/lab/residual-tx-r1.md))."
     )
 
 

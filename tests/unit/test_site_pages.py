@@ -101,6 +101,7 @@ def test_no_third_party_requests_scripts_only_self_hosted(tmp_path) -> None:
                         "static/charging.js",
                         "static/tsfm.js",
                         "static/tsfm-demo.js",
+                        "static/explore.js",
                     )
                 ), f"{page} loads script {src}"
         assert not p.handlers, f"inline event handlers {p.handlers} in {page}"

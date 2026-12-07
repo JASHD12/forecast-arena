@@ -374,7 +374,7 @@ Keep the first line of each task in exactly this shape; the status script parses
 - [ ] T092 · Enable the human panel (live; the wiring is T092a, what is left is recruiting and the two repository variables) (deps: T091, T046; needs: H06) (2026-12-04: owner approved building the flag-off wiring now, design in `docs/project/handoff/HANDOVER-2026-12-04.md`; 2026-11-28 note: the intake code exists in `forecasters/panel.py`, but nothing reads `panel_csv_url` outside `config.py`; `wiring.py`, `morning.yml` and the catalog have no flag for it, so besides recruiting the panel (H06) the wiring and a workflow variable are still to be written)
   - Do: enable intake in the morning job.
   - Done when: a real morning run ingests panel rows, or `WAIT(until=<date>)`.
-- [!] T093 · Enable the ensemble (live) (deps: T090, T068) WAIT(until=2026-12-07) (2026-12-03: it self-registers with the batch of Monday 2026-12-07, see DECISIONS; read that batch and tick)
+- [x] T093 · Done 2026-12-07: the ensemble registered with the batch of 2026-12-07 (47 `ensemble` forecasts, version `ensemble-lr-r1-2026-12-05-n156`, same count as every other forecaster, read from `origin/ledger` `forecasts/2026/12/07.jsonl`). It has no scored leaderboard row yet: its first questions resolve on 2026-12-08. (Enable the ensemble (live), deps: T090, T068.)
   - 2026-11-19 (owner: yes, start 2026-11-23): nothing is left to code. The ensemble registers itself once
     `meta/official_start.json` exists and 300 resolved common-set forecasts (75 questions answered by all
     four members of the common group, about 12 to 15 a day; this said 60 questions and five members before

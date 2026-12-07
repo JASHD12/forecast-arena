@@ -5,6 +5,8 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
+**T093 (2026-12-07).** The ensemble registered in the 2026-12-07 batch (47 forecasts); its leaderboard row appears after the first answers on 2026-12-08.
+
 **GitHub profile (2026-12-07, branch `claude/profile-1796680000`).** T523: generated banner and project cards (light and dark SVG), profile README rebuilt, site build serves `/profile/*.svg`, owner steps in `docs/profile/OWNER_STEPS.md`. Paste only after the site is rebuilt.
 
 **Karpathy and left-overs PR (2026-12-06, branch `claude/karpathy-and-left-overs-1796595875`, PR 107).** T513 to T517, T519 to T522 built: sanitiser, own transformer (pinball 7.262 against 8.299 for LightGBM, a tie in euros, worse coverage), capped search (validation gain, no test gain), browser forward pass, tokenizer study, learning path, Lab "Start here", off-policy evaluation (all three hypotheses met). T518 (tiny GPT) and the other left-overs are not built; reasons in DECISIONS 2026-12-06. Lesson: run `scripts/readme_sections.py --check` and `make a11y` after adding a page script; the layout check cannot fetch data files from `file://`.

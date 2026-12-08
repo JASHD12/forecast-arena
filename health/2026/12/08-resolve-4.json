@@ -1,0 +1,34 @@
+{
+ "job": "resolve",
+ "at": "2026-12-08T09:22:07.412546+00:00",
+ "ok": true,
+ "checks": [
+  {
+   "name": "batch_sealed",
+   "ok": true,
+   "detail": "not due before the 09:30 UTC lock"
+  },
+  {
+   "name": "nothing_overdue",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "name": "sources_fresh",
+   "ok": true,
+   "detail": "5 domain(s) fresh"
+  },
+  {
+   "name": "parse_failures",
+   "ok": true,
+   "detail": "1 of 145 LLM answers unparseable (1%)"
+  },
+  {
+   "name": "ledger_verify",
+   "ok": true,
+   "detail": "ledger verify: PASS: 1851 files, 25 batch seals, 26 day seals, 5324 forecasts checked"
+  }
+ ],
+ "workflow_run_id": "48028436012",
+ "workflow_attempt": "1"
+}

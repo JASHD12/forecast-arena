@@ -1,0 +1,49 @@
+{
+ "job": "morning",
+ "at": "2026-12-11T07:07:57.575871+00:00",
+ "ok": true,
+ "checks": [
+  {
+   "name": "batch_sealed",
+   "ok": true,
+   "detail": "47 questions sealed at 02:31 UTC"
+  },
+  {
+   "name": "data_contracts",
+   "ok": true,
+   "detail": "47 contexts checked, 1 violations: attention attention-views_ge-dewiki.Kabinett_Siegmund-2026-12-12-v2: 2 days of page views, expected at least 7"
+  },
+  {
+   "name": "nothing_overdue",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "name": "sources_fresh",
+   "ok": true,
+   "detail": "5 domain(s) fresh"
+  },
+  {
+   "name": "forecaster_coverage",
+   "ok": true,
+   "detail": "expected 705 forecast-or-skip pairs; complete"
+  },
+  {
+   "name": "ml_available",
+   "ok": true,
+   "detail": "0 ML model_missing/error skips"
+  },
+  {
+   "name": "parse_failures",
+   "ok": true,
+   "detail": "0 of 144 LLM answers unparseable (0%)"
+  },
+  {
+   "name": "ledger_verify",
+   "ok": true,
+   "detail": "ledger verify: PASS: 2128 files, 28 batch seals, 29 day seals, 6366 forecasts checked"
+  }
+ ],
+ "workflow_run_id": "48732900945",
+ "workflow_attempt": "1"
+}

@@ -1981,3 +1981,9 @@ Performance: the T482/T485 code items (ledger index, parse cache, vectorised sco
 Load test: run in the agent's container (4 cores), not a GitHub runner; the card says so and `serve-load.yml` can repeat it. H-S2 (batching gives 3 times the throughput) was not met and is published as found.
 No new dependency: the load client uses the standard library; the PDF uses the existing Playwright print script.
 Alternatives: a second project (costs the hours Part D needs); more features (makes the breadth problem worse).
+
+## 2026-12-15 - README, website and code polish (T554 to T576)
+
+Context: the owner asked for the website, README and code to read well for full-time ML / AI, data science and software roles at large firms in India and Germany; plan `docs/project/handoff/readme-site-code-polish.md`.
+Decision: no feature, model or service is added. Refactors are proved byte-identical with `scripts/golden_hash.py` (SHA-256 of the ledger and the site of the offline run with a constant site URL). The blue look stays (T533).
+Alternatives: a new portfolio project (costs the owner's hours); a CSS framework (new dependency, rejected).

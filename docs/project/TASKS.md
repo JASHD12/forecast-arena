@@ -1179,3 +1179,29 @@ Part 3 is mostly subtraction and storytelling; no new technology is added. Every
 - [x] T551 · Done 2026-12-15: `exercises/core/` (hash-chained ledger, Brier and day-block bootstrap, as-of gateway): specs and failing tests for the owner, outside `make check`.
 - [x] T552 · Done 2026-12-15: `scores` contribution rules and open issues re-read (SOURCES), three small candidates in `docs/upstream/scores-candidate.md`; opening them is the owner's (H40).
 - [x] T553 · Done 2026-12-15: interview and application pack: `docs/interview/ml-system-design.md` (six walk-throughs), `star-stories-work.md` (owner fills the facts), `docs/owner/weekly-plan.md`, `applications.csv`, `referral-kit.md`, `targets.md` header; serving numbers in `docs/interview/numbers.md`.
+
+## Part 11 · README, website and code polish for big-tech reviewers (owner request 2026-12-15; plan `docs/project/handoff/readme-site-code-polish.md`)
+
+- [x] T554 · Done 2026-12-15: plan saved under `docs/project/handoff/`, DECISIONS entry, H95 to H98, `scripts/golden_hash.py` (ledger and site hash of the offline run; two seeds give the same hashes). Done when: two runs with different `PYTHONHASHSEED` print the same two hashes.
+- [ ] T555 · Race chart on the common group, home and topic pages. Done when: late-joiner test passes; the chart is drawn on the e2e home page.
+- [ ] T556 · No placeholder published; chart labels clear; no sideways scroll at 390 px; one name and number format. Done when: built-site scan test passes.
+- [ ] T557 · Front files (`SECURITY.md`, `CHANGELOG.md`, PR and issue templates) and `docs/README.md`. Done when: files exist; `docs_lint` clean.
+- [ ] T558 · About 12 decision records in `docs/adr/`. Done when: every code and test link resolves.
+- [ ] T559 · README in the open, no stale numbers, badge check, `make demo`. Done when: at most 200 lines; `readme_sections.py --check` clean; badge check fails on a 20% gap.
+- [ ] T560 · Dependency rule, module moves, `tests/unit/test_architecture.py`. Done when: no core-to-site and no live-to-lab import; golden hashes equal.
+- [ ] T561 · `build_site` split into `arena/site/pages/` with `SiteContext`. Done when: `build_site` at most 60 lines; golden hashes equal.
+- [ ] T562 · Five-item menu, "All pages", sitemap, robots, canonical, descriptions. Done when: one test each; CSP test passes.
+- [ ] T563 · `arena.site.markdown` and the six engineering notes. Done when: number test passes.
+- [ ] T564 · "About me" page. Done when: budget 2,800 / 6,000 px.
+- [ ] T565 · Four role pages and the `recruiters-ml.html` stub. Done when: every row link resolves.
+- [ ] T566 · Lab index and one page per experiment. Done when: old anchors land; lab budget met.
+- [ ] T567 · Home and long pages; `tools/a11y/budget.js`. Done when: budgets met inside `make a11y`.
+- [ ] T568 · Chart style, opening sentences, print stylesheet, screenshots.
+- [ ] T569 · `cli/lab_cmds.py` split by area. Done when: command-tree snapshot equal.
+- [ ] T570 · Long functions; ruff `C901`, `PLR0915`, `PLR0913` with a named list. Done when: golden hashes equal.
+- [ ] T571 · Strict mypy for the core, `scripts/quality_report.py`. Done when: strict mypy passes for the core.
+- [ ] T572 · Wider ruff families. Done when: `ruff check` clean, no blanket ignore.
+- [ ] T573 · Property-based tests for seven invariants.
+- [ ] T574 · `tests/unit/` in folders, `tests/README.md`. Done when: same collected test count.
+- [ ] T575 · Composite setup action, SHA pins, dry run of `morning.yml`.
+- [ ] T576 · Explainer 28, PROGRESS, ROADMAP, PR ready.

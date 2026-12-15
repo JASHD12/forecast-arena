@@ -542,3 +542,8 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
 
 - [ ] H94 · Optional: run the load test on a GitHub runner after the merge
   - `gh workflow run serve-load.yml` (manual, no secret). Not covered by a standing approval line; say "run serve-load" in chat or start it yourself. The result is an artifact; the committed numbers are from the agent's container.
+
+- [ ] H95 · Fill `site_content/recruiter_facts.json` (role, locations, notice period, work authorisation, LinkedIn, CV link) and the "About me" text (extends H16, H90); optional photo. Nothing is shown until it is filled.
+- [ ] H96 · Read and approve the first-person text on the About and role pages (`recruiters.html`, `for-*.html`).
+- [ ] H97 · On GitHub (repository settings, only you can do this): About text "Live forecasting benchmark: baselines, ML and LLM agents scored daily on an append-only ledger"; website `https://jashd12.github.io/forecast-arena/`; topics `forecasting`, `llm-evaluation`, `mlops`, `machine-learning`, `python`, `github-actions`; pin the repository; upload `src/arena/site/static/og.png` as the social preview.
+- [ ] H98 · When the draft PR shows screenshots, and again after the merge: open the About page on a phone and say what still reads badly.

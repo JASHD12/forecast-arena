@@ -32,6 +32,7 @@ from arena.lab.results import (
     COLUMNS,
     PLANNED,
     budget_spent,
+    grouped,
     lab_cards,
     load_lab_results,
     total_cost,
@@ -92,11 +93,13 @@ from arena.site.ops_status import (
 from arena.site.participation import participants, sample_links
 from arena.site.profiles import profile
 from arena.site.recruiters import (
+    DEFAULT_ROLE,
     PROOFS,
     ROLE_PATHS,
     case_results,
     engine_sim_numbers,
     hero_result,
+    load_experience,
     load_facts,
     measured_numbers,
     role_cards,
@@ -187,6 +190,16 @@ def _https_origin(url: str | None) -> str | None:
         return None
     u = urlparse(url)
     return f"https://{u.netloc}" if u.scheme == "https" and u.netloc else None
+
+
+def _authorship() -> dict[str, Any] | None:
+    """Counts from docs/data/authorship.json (T542), or None when the file is absent."""
+    path = REPO_ROOT / "docs" / "data" / "authorship.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
 
 
 def build_site(
@@ -466,6 +479,9 @@ def build_site(
             {
                 "results": lab_svgs(lab_cards(lab_all), REPO_ROOT / "docs" / "lab"),
                 "featured": featured_five(lab_all),
+                "groups": [
+                    (g, [(r.experiment, r.title) for r in rs]) for g, rs in grouped(lab_all)
+                ],
                 "planned": PLANNED,
                 "limit": BUDGET_LIMIT_USD,
                 "spent": budget_spent(REPO_ROOT / "docs" / "project" / "LAB_BUDGET.md")
@@ -504,6 +520,9 @@ def build_site(
                 "value": value_page,
                 "mirror": mirror_rows(),
                 "facts": load_facts(content),
+                "experience": load_experience(content),
+                "default_role": DEFAULT_ROLE,
+                "authorship": _authorship(),
                 "audit": audit_case,
                 "role_cards": role_cards(
                     ROLE_PATHS,
@@ -594,6 +613,11 @@ def build_site(
         )
         ml_ctx = {**pages["recruiters.html"][1], "audience": "engineer"}
         pages["recruiters-ml.html"] = ("For recruiters: ML engineering", ml_ctx)
+    # T543: the default page is for experienced hires; the working-student wording is a variant
+    pages["recruiters-student.html"] = (
+        "For recruiters: working student",
+        {**pages["recruiters.html"][1], "audience": "student"},
+    )
     ask_origin = _https_origin(ask_api_url)
     pages["ask.html"] = (
         "Ask the Arena",

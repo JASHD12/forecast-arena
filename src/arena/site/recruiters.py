@@ -370,7 +370,22 @@ ROLE_PATHS: tuple[tuple[str, str, tuple[tuple[str, str, bool], ...]], ...] = (
     ),
 )
 
-FACT_KEYS = ("city", "availability", "languages", "linkedin", "cv_url", "email")
+FACT_KEYS = (
+    "city",
+    "availability",
+    "languages",
+    "linkedin",
+    "cv_url",
+    "email",
+    # T543: what an experienced-hire screen asks first; shown only when the owner fills them
+    "target_role",
+    "notice_period",
+    "locations",
+    "work_authorisation",
+)
+#: The role the default recruiter page is written for (owner answer 2026-12-15: ML / AI engineer,
+#: full time, India and Germany). `target_role` in recruiter_facts.json overrides it.
+DEFAULT_ROLE = "ML / AI engineer"
 _DRAFT = "[FILL IN"
 
 
@@ -401,6 +416,37 @@ def load_facts(content_dir: Path | None) -> dict[str, str]:
             continue
         out[key] = val
     return out
+
+
+def load_experience(content_dir: Path | None) -> dict[str, Any] | None:
+    """The owner's summary and work experience, read from `profile_cv.md` (T543).
+
+    Text is copied as the owner wrote it (the same file the profile README uses); entries are
+    `**Title, Company** · place · dates` lines followed by `- ` bullets. Returns None when the file
+    or the section is missing, so the page shows nothing rather than a guess (I5)."""
+    if content_dir is None:
+        return None
+    path = content_dir / "profile_cv.md"
+    if not path.is_file():
+        return None
+    text = path.read_text(encoding="utf-8")
+    if _DRAFT in text:
+        return None
+    lead = text.split("\n## ", 1)[0].strip().splitlines()
+    m = re.search(r"^## Work experience\s*$(.*?)(?=^## |\Z)", text, re.M | re.S)
+    if m is None:
+        return None
+    jobs: list[dict[str, Any]] = []
+    for line in m.group(1).splitlines():
+        line = line.strip()
+        head = re.match(r"^\*\*(.+?)\*\*\s*(.*)$", line)
+        if head:
+            jobs.append({"title": head.group(1), "meta": head.group(2).strip(" ·"), "bullets": []})
+        elif line.startswith("- ") and jobs:
+            jobs[-1]["bullets"].append(line[2:].strip())
+    if not jobs:
+        return None
+    return {"summary": lead[0] if lead else "", "jobs": jobs}
 
 
 def hero_result(backtest: dict[str, Any] | None) -> dict[str, str] | None:

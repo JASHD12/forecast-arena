@@ -76,7 +76,7 @@ def test_page_states_scope_and_links_to_the_contract(tmp_path: Path) -> None:
 
 def test_recruiter_entries_and_the_german_line(tmp_path: Path) -> None:
     res = _site(tmp_path)
-    student = _text((res.out_dir / "recruiters.html").read_text())
+    student = _text((res.out_dir / "recruiters-student.html").read_text())
     engineer_html = (res.out_dir / "recruiters-ml.html").read_text()
     engineer = _text(engineer_html)
     assert "Werkstudent AI / Machine Learning" in student and "Backend engineer" not in student

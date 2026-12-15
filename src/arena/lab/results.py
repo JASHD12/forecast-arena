@@ -67,6 +67,96 @@ PLANNED: tuple[tuple[str, str], ...] = (
 )
 
 
+#: The five areas the lab index groups its results under (T541), in display order. Every result
+#: file must belong to one area (a test enforces it), so a new experiment cannot silently land
+#: outside the index.
+LAB_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    (
+        "Classical ML and statistics",
+        (
+            "decision-value-r1",
+            "calibration",
+            "conformal",
+            "stacking",
+            "regimes",
+            "anomaly",
+            "bandit",
+            "ope-r1",
+            "horizon-r1",
+            "estimates-r1",
+            "selector-r1",
+            "router-r1",
+        ),
+    ),
+    (
+        "LLM agents",
+        (
+            "analyst-and-calibration",
+            "agent-skills",
+            "agent-skills-r2",
+            "agent-quant-r2",
+            "agent-committee",
+            "agent-committee-r2",
+            "agent-committee-r3",
+            "agent-memory-r1",
+            "agent-improve-r1",
+            "tier-c-weather-attention",
+            "tier-d-crypto-currencies",
+            "sentiment",
+            "vision-charts-r1",
+            "routing",
+            "retrieval-hybrid",
+            "vectordb",
+            "guardrails",
+        ),
+    ),
+    (
+        "Fine-tuning and models built here",
+        (
+            "tsfm-own-r1",
+            "autoresearch-r1",
+            "residual-tx-r1",
+            "nanoforecaster-r1",
+            "qlora-r1",
+            "dpo-r1",
+            "distill-r1",
+            "prompt-opt",
+            "tokenizer-study-r1",
+        ),
+    ),
+    ("Serving and products", ("vllm-serving-r1", "ask-arena", "docs-assistant", "sql-analyst-r1")),
+    (
+        "Evaluation method",
+        (
+            "pareto",
+            "macro-evals-r1",
+            "tool-evals",
+            "claims-r1",
+            "grounding",
+            "judge",
+            "judge-agent",
+            "judge-llm",
+        ),
+    ),
+)
+
+
+def lab_group(experiment: str) -> str | None:
+    """The index area of one experiment, or None if it is in no area (a test fails then)."""
+    return next((name for name, members in LAB_GROUPS if experiment in members), None)
+
+
+def grouped(results: list[LabResult]) -> list[tuple[str, list[LabResult]]]:
+    """Results by area in the order of LAB_GROUPS (and in that order within an area)."""
+    by = {r.experiment: r for r in results}
+    out = []
+    for name, members in LAB_GROUPS:
+        rows = [by[m] for m in members if m in by]
+        if rows:
+            out.append((name, rows))
+    return out
+
+
 def load_lab_results(results_dir: Path | None) -> list[LabResult]:
     """Committed lab results, newest first; an invalid file raises (never hidden)."""
     if results_dir is None or not results_dir.is_dir():

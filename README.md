@@ -18,21 +18,23 @@
 <!-- top:end -->
 
 **What I built:**
-- **Data pipeline with an as-of gateway:** public sources only, and no forecaster can see data from after its forecast time ([`src/arena/sources/`](src/arena/sources/), [`src/arena/domains/`](src/arena/domains/)).
-- **Classical ML with champion/challenger promotion:** gradient boosting, calibration and a weekly CI-gated promotion rule ([`registry.py`](src/arena/forecasters/registry.py), [`weekly.py`](src/arena/ops/weekly.py)).
-- **LLM agents with tools, evals and cost caps:** tool-using, LangGraph and committee agents, golden-set evals, hard daily token caps ([`src/arena/agent/`](src/arena/agent/), [`src/arena/evals/`](src/arena/evals/)).
-- **A tamper-evident ledger:** append-only and hash-chained on a git branch, so a forecast written after its question locked is detectable ([`src/arena/ledger/`](src/arena/ledger/)).
-- **Cloud on AWS (Terraform, no stored keys, opt-in):** GitHub OIDC, an optional Lambda "Ask the Arena" API on Amazon Bedrock with a US$10 monthly cap and kill switch, a shadow runner that replays the `ml` forecaster from a baked ledger copy, a monthly retrain on Fargate Spot, our own open model served from a Lambda container, a Parquet data lake on Athena, a Step Functions state machine and a Cost Explorer report (all off by default); plan runs on every pull request, applying is a manual step by the owner ([`infra/aws/`](infra/aws/), [explainer](docs/explainers/18-aws-bedrock.md), [platform explainer](docs/explainers/20-aws-platform.md)).
-- **LLM inference engineering:** a paged-KV, chunked-prefill and prefix-cache simulator, a serving harness over five engines (vLLM, SGLang, llama.cpp, TensorRT-LLM, LiteRT-LM) and a pre-registered benchmark whose runs are still pending ([`engine_sim.py`](src/arena/lab/engine_sim.py), [`serving_backends.py`](src/arena/llm/serving_backends.py), [prereg](lab/prereg/serving-r2.md), [explainer](docs/explainers/19-inference-engines.md)).
-- **CI/CD and operations that fail loudly:** scheduled GitHub Actions with an install-free gate, a workflow-syntax test, idempotent jobs, Docker, Kubernetes (kind), health checks with incident issues ([`.github/workflows/`](.github/workflows/), [`gate_due.py`](scripts/gate_due.py), [`deploy/`](deploy/)).
+- **Data pipeline with an as-of gateway:** no forecaster can see data from after its forecast time ([`src/arena/sources/`](src/arena/sources/)).
+- **Classical ML with champion/challenger promotion** and calibration ([`registry.py`](src/arena/forecasters/registry.py)).
+- **LLM agents with tools, evals and hard cost caps** ([`src/arena/agent/`](src/arena/agent/), [`src/arena/evals/`](src/arena/evals/)).
+- **A tamper-evident ledger:** append-only, hash-chained, verifiable by anyone ([`src/arena/ledger/`](src/arena/ledger/)).
+- **Operations that fail loudly:** scheduled jobs, CI gates, health checks, incident issues ([architecture](docs/interview/system-design.md), [design doc](docs/DESIGN.md)).
 
-**For recruiters (60 s):** [the recruiter page](https://jashd12.github.io/forecast-arena/recruiters.html) · [live site](https://jashd12.github.io/forecast-arena/) · [one-page case study (PDF)](docs/case-study.pdf) · [model cards](docs/model-cards/README.md) · [code tour](docs/CODE_TOUR.md)
+<!-- built:start -->
+**How this was built:** I wrote the specification and the rules, made the decisions and merged 102 pull requests; AI coding agents wrote the code (658 commits) under 8 integrity rules that tests and CI enforce. [The full account](docs/HOW_THIS_WAS_BUILT.md).
+<!-- built:end -->
+
+**For recruiters (60 s):** [the recruiter page](https://jashd12.github.io/forecast-arena/recruiters.html) · [live site](https://jashd12.github.io/forecast-arena/) · [technical report](docs/report/forecast-arena-report.md) · [one-page case study (PDF)](docs/case-study.pdf) · [model cards](docs/model-cards/README.md) · [code tour](docs/CODE_TOUR.md)
 <!-- contact:start -->
 **Contact and facts:** Open to relocating anywhere in Germany · English C1 (IELTS), German A1 (learning), Hindi (native) · [jashdeep188@gmail.com](mailto:jashdeep188@gmail.com)
 <!-- contact:end -->
 
 <!-- glance:start -->
-**At a glance:** 500+ passing tests, 87% coverage · 33 workflows · 50 lab evaluations · 27 explainers · official record since 2026-11-23 (9 days, too early to tell)
+**At a glance:** 500+ passing tests, 87% coverage · 34 workflows · 50 lab evaluations · 27 explainers · official record since 2026-11-23 (9 days, too early to tell)
 <!-- glance:end -->
 
 <details>
@@ -66,6 +68,17 @@ append-only, hash-chained ledger. When the data arrives, every forecast is score
 [![The home page](docs/img/home.png)](https://jashd12.github.io/forecast-arena/)
 
 *Screenshot of the site built from the public ledger on 2026-12-04. Research project, not advice.*
+
+## What I built, in detail
+
+- **Data pipeline with an as-of gateway:** public sources only, and no forecaster can see data from after its forecast time ([`src/arena/sources/`](src/arena/sources/), [`src/arena/domains/`](src/arena/domains/)).
+- **Classical ML with champion/challenger promotion:** gradient boosting, calibration and a weekly CI-gated promotion rule ([`registry.py`](src/arena/forecasters/registry.py), [`weekly.py`](src/arena/ops/weekly.py)).
+- **LLM agents with tools, evals and cost caps:** tool-using, LangGraph and committee agents, golden-set evals, hard daily token caps ([`src/arena/agent/`](src/arena/agent/), [`src/arena/evals/`](src/arena/evals/)).
+- **A tamper-evident ledger:** append-only and hash-chained on a git branch, so a forecast written after its question locked is detectable ([`src/arena/ledger/`](src/arena/ledger/)).
+- **Cloud on AWS (Terraform, no stored keys, opt-in):** GitHub OIDC, an optional Lambda "Ask the Arena" API on Amazon Bedrock with a US$10 monthly cap and kill switch, a shadow runner that replays the `ml` forecaster from a baked ledger copy, a monthly retrain on Fargate Spot, our own open model served from a Lambda container, a Parquet data lake on Athena, a Step Functions state machine and a Cost Explorer report (all off by default); plan runs on every pull request, applying is a manual step by the owner ([`infra/aws/`](infra/aws/), [explainer](docs/explainers/18-aws-bedrock.md), [platform explainer](docs/explainers/20-aws-platform.md)).
+- **LLM inference engineering:** a paged-KV, chunked-prefill and prefix-cache simulator, a serving harness over five engines (vLLM, SGLang, llama.cpp, TensorRT-LLM, LiteRT-LM) and a pre-registered benchmark whose runs are still pending ([`engine_sim.py`](src/arena/lab/engine_sim.py), [`serving_backends.py`](src/arena/llm/serving_backends.py), [prereg](lab/prereg/serving-r2.md), [explainer](docs/explainers/19-inference-engines.md)).
+- **CI/CD and operations that fail loudly:** scheduled GitHub Actions with an install-free gate, a workflow-syntax test, idempotent jobs, Docker, Kubernetes (kind), health checks with incident issues ([`.github/workflows/`](.github/workflows/), [`gate_due.py`](scripts/gate_due.py), [`deploy/`](deploy/)).
+
 
 ## What this shows
 
@@ -104,56 +117,62 @@ Each technique is tried against the project's baselines on questions it never sa
 <!-- lab:start -->
 | Technique | Status | Card |
 |---|---|---|
-| A capped, logged search over the transformer's configuration (evaluation) | evaluated (not a live score) | [docs/lab/autoresearch-r1.md](docs/lab/autoresearch-r1.md) |
+| **Classical ML and statistics** | | |
+| Value of a day-ahead price forecast in euros (backtest, not the live record) | evaluated (not a live score) | [docs/lab/decision-value-r1.md](docs/lab/decision-value-r1.md) |
+| Calibration methods compared: identity, Platt, isotonic, beta | evaluated (not a live score) | [docs/lab/calibration.md](docs/lab/calibration.md) |
+| Conformal price bands: coverage by month | evaluated (not a live score) | [docs/lab/conformal.md](docs/lab/conformal.md) |
+| Stacking with a scikit-learn Pipeline on pandas DataFrames | evaluated (not a live score) | [docs/lab/stacking.md](docs/lab/stacking.md) |
+| Price-regime clustering (k-means) as a feature for the next day's mean price | evaluated (not a live score) | [docs/lab/regimes.md](docs/lab/regimes.md) |
+| Unsupervised data-anomaly detection on price windows (Isolation Forest) | evaluated (not a live score) | [docs/lab/anomaly.md](docs/lab/anomaly.md) |
+| Online learning of which forecaster to trust (Hedge and Thompson sampling) | evaluated (not a live score) | [docs/lab/bandit.md](docs/lab/bandit.md) |
+| Off-policy evaluation and a contextual bandit for choosing a forecaster | evaluated (not a live score) | [docs/lab/ope-r1.md](docs/lab/ope-r1.md) |
+| Estimates two to seven steps ahead (crypto and currencies, backtest) | evaluated (not a live score) | [docs/lab/horizon-r1.md](docs/lab/horizon-r1.md) |
+| Calibration of on-demand estimates (any threshold) | evaluated (not a live score) | [docs/lab/estimates-r1.md](docs/lab/estimates-r1.md) |
+| Trained forecaster selector for Ask any question | evaluated (not a live score) | [docs/lab/selector-r1.md](docs/lab/selector-r1.md) |
+| Router for Ask any question: rules against a trained intent classifier | evaluated (not a live score) | [docs/lab/router-r1.md](docs/lab/router-r1.md) |
+| **LLM agents** | | |
+| agent_analyst (starts from the ml forecast) and a calibrated llm_context | evaluated (not a live score) | [docs/lab/analyst-and-calibration.md](docs/lab/analyst-and-calibration.md) |
+| Forecasting skills for the tool-using agent | evaluated (not a live score) | [docs/lab/agent-skills.md](docs/lab/agent-skills.md) |
+| agent_skills r2: topic-only skills index and skill text matching the new estimate | evaluated (not a live score) | [docs/lab/agent-skills-r2.md](docs/lab/agent-skills-r2.md) |
+| agent_quant r2: a better reference estimate and a prompt that may move away from it | evaluated (not a live score) | [docs/lab/agent-quant-r2.md](docs/lab/agent-quant-r2.md) |
 | A committee of specialist agents over A2A against one agent with skills | evaluated (not a live score) | [docs/lab/agent-committee.md](docs/lab/agent-committee.md) |
+| The committee, version r2 (output budget and reply parsing fixed), against one agent with skills | evaluated (not a live score) | [docs/lab/agent-committee-r2.md](docs/lab/agent-committee-r2.md) |
+| agent_committee r3: working repairs, topic guidance for the chair, a skeptic that sees the data | evaluated (not a live score) | [docs/lab/agent-committee-r3.md](docs/lab/agent-committee-r3.md) |
+| Does an agent that remembers its own track record forecast better? (walk-forward replay) | evaluated (not a live score) | [docs/lab/agent-memory-r1.md](docs/lab/agent-memory-r1.md) |
 | A gated improvement loop for the agent forecaster's system prompt | evaluated (not a live score) | [docs/lab/agent-improve-r1.md](docs/lab/agent-improve-r1.md) |
+| The tool-using agents on weather and Wikipedia attention (replay of live days) | evaluated (not a live score) | [docs/lab/tier-c-weather-attention.md](docs/lab/tier-c-weather-attention.md) |
+| The tool-using agents on crypto and currency questions (replay from price history) | evaluated (not a live score) | [docs/lab/tier-d-crypto-currencies.md](docs/lab/tier-d-crypto-currencies.md) |
+| News tone (GDELT) as a crypto forecaster: sentiment-gdelt-r1 against ml | evaluated (not a live score) | [docs/lab/sentiment.md](docs/lab/sentiment.md) |
+| Do models forecast better when they can see a chart of the data? (replay) | evaluated (not a live score) | [docs/lab/vision-charts-r1.md](docs/lab/vision-charts-r1.md) |
+| Cost routing: a cheap pair first, the paid model only when they are unsure | evaluated (not a live score) | [docs/lab/routing.md](docs/lab/routing.md) |
+| Retrieval: dense vs BM25 vs hybrid with reranking | evaluated (not a live score) | [docs/lab/retrieval-hybrid.md](docs/lab/retrieval-hybrid.md) |
+| Vector database: Qdrant against brute-force dense search | evaluated (not a live score) | [docs/lab/vectordb.md](docs/lab/vectordb.md) |
+| Guardrails and red-team suite for untrusted tool and news text | evaluated (not a live score) | [docs/lab/guardrails.md](docs/lab/guardrails.md) |
+| **Fine-tuning and models built here** | | |
+| Our own small transformer for day-ahead prices vs LightGBM (evaluation) | evaluated (not a live score) | [docs/lab/tsfm-own-r1.md](docs/lab/tsfm-own-r1.md) |
+| A capped, logged search over the transformer's configuration (evaluation) | evaluated (not a live score) | [docs/lab/autoresearch-r1.md](docs/lab/autoresearch-r1.md) |
 | A residual transformer over LightGBM for day-ahead prices (evaluation) | evaluated (not a live score) | [docs/lab/residual-tx-r1.md](docs/lab/residual-tx-r1.md) |
 | A tiny byte-level GPT trained from scratch on the yes/no questions (evaluation) | evaluated (not a live score) | [docs/lab/nanoforecaster-r1.md](docs/lab/nanoforecaster-r1.md) |
-| Are the factual claims in stored rationales true? | evaluated (not a live score) | [docs/lab/claims-r1.md](docs/lab/claims-r1.md) |
-| Ask the Arena: tiered chat over the published record | evaluated (not a live score) | [docs/lab/ask-arena.md](docs/lab/ask-arena.md) |
-| Ask the project: cited answers over the project documents | evaluated (not a live score) | [docs/lab/docs-assistant.md](docs/lab/docs-assistant.md) |
-| Calibration methods compared: identity, Platt, isotonic, beta | evaluated (not a live score) | [docs/lab/calibration.md](docs/lab/calibration.md) |
-| Calibration of on-demand estimates (any threshold) | evaluated (not a live score) | [docs/lab/estimates-r1.md](docs/lab/estimates-r1.md) |
-| Conformal price bands: coverage by month | evaluated (not a live score) | [docs/lab/conformal.md](docs/lab/conformal.md) |
-| Cost against quality: which arms are not beaten on both | evaluated (not a live score) | [docs/lab/pareto.md](docs/lab/pareto.md) |
-| Cost routing: a cheap pair first, the paid model only when they are unsure | evaluated (not a live score) | [docs/lab/routing.md](docs/lab/routing.md) |
+| QLoRA fine-tune of Qwen2.5-1.5B on replayed power questions | evaluated (not a live score) | [docs/lab/qlora-r1.md](docs/lab/qlora-r1.md) |
 | DPO preference tuning of Qwen2.5-1.5B on replayed power questions | evaluated (not a live score) | [docs/lab/dpo-r1.md](docs/lab/dpo-r1.md) |
 | Distillation from Claude into Qwen2.5-1.5B (soft-label QLoRA) | evaluated (not a live score) | [docs/lab/distill-r1.md](docs/lab/distill-r1.md) |
-| Do models forecast better when they can see a chart of the data? (replay) | evaluated (not a live score) | [docs/lab/vision-charts-r1.md](docs/lab/vision-charts-r1.md) |
-| Does an agent that remembers its own track record forecast better? (walk-forward replay) | evaluated (not a live score) | [docs/lab/agent-memory-r1.md](docs/lab/agent-memory-r1.md) |
-| Estimates two to seven steps ahead (crypto and currencies, backtest) | evaluated (not a live score) | [docs/lab/horizon-r1.md](docs/lab/horizon-r1.md) |
-| Forecasting skills for the tool-using agent | evaluated (not a live score) | [docs/lab/agent-skills.md](docs/lab/agent-skills.md) |
-| Guardrails and red-team suite for untrusted tool and news text | evaluated (not a live score) | [docs/lab/guardrails.md](docs/lab/guardrails.md) |
-| How the local model's tokenizer reads our prompts (measurement) | evaluated (not a live score) | [docs/lab/tokenizer-study-r1.md](docs/lab/tokenizer-study-r1.md) |
-| LLM judge against the agent's own ratings (not human calibration) | evaluated (not a live score) | [docs/lab/judge-agent.md](docs/lab/judge-agent.md) |
-| LLM-as-judge for stored rationales | evaluated (not a live score) | [docs/lab/judge.md](docs/lab/judge.md) |
-| News tone (GDELT) as a crypto forecaster: sentiment-gdelt-r1 against ml | evaluated (not a live score) | [docs/lab/sentiment.md](docs/lab/sentiment.md) |
-| Numeric grounding of model rationales | evaluated (not a live score) | [docs/lab/grounding.md](docs/lab/grounding.md) |
-| Off-policy evaluation and a contextual bandit for choosing a forecaster | evaluated (not a live score) | [docs/lab/ope-r1.md](docs/lab/ope-r1.md) |
 | Offline prompt optimisation for the free local model | evaluated (not a live score) | [docs/lab/prompt-opt.md](docs/lab/prompt-opt.md) |
-| Online learning of which forecaster to trust (Hedge and Thompson sampling) | evaluated (not a live score) | [docs/lab/bandit.md](docs/lab/bandit.md) |
-| Our own small transformer for day-ahead prices vs LightGBM (evaluation) | evaluated (not a live score) | [docs/lab/tsfm-own-r1.md](docs/lab/tsfm-own-r1.md) |
-| Price-regime clustering (k-means) as a feature for the next day's mean price | evaluated (not a live score) | [docs/lab/regimes.md](docs/lab/regimes.md) |
-| QLoRA fine-tune of Qwen2.5-1.5B on replayed power questions | evaluated (not a live score) | [docs/lab/qlora-r1.md](docs/lab/qlora-r1.md) |
-| Read-only SQL analyst over the public ledger | evaluated (not a live score) | [docs/lab/sql-analyst-r1.md](docs/lab/sql-analyst-r1.md) |
-| Recurring behaviour patterns of the agent, and what they cost | evaluated (not a live score) | [docs/lab/macro-evals-r1.md](docs/lab/macro-evals-r1.md) |
-| Retrieval: dense vs BM25 vs hybrid with reranking | evaluated (not a live score) | [docs/lab/retrieval-hybrid.md](docs/lab/retrieval-hybrid.md) |
-| Router for Ask any question: rules against a trained intent classifier | evaluated (not a live score) | [docs/lab/router-r1.md](docs/lab/router-r1.md) |
+| How the local model's tokenizer reads our prompts (measurement) | evaluated (not a live score) | [docs/lab/tokenizer-study-r1.md](docs/lab/tokenizer-study-r1.md) |
+| **Serving and products** | | |
 | Serving an open model with vLLM against llama.cpp (CPU runner) | evaluated (not a live score) | [docs/lab/vllm-serving-r1.md](docs/lab/vllm-serving-r1.md) |
-| Stacking with a scikit-learn Pipeline on pandas DataFrames | evaluated (not a live score) | [docs/lab/stacking.md](docs/lab/stacking.md) |
-| The committee, version r2 (output budget and reply parsing fixed), against one agent with skills | evaluated (not a live score) | [docs/lab/agent-committee-r2.md](docs/lab/agent-committee-r2.md) |
-| The tool-using agents on crypto and currency questions (replay from price history) | evaluated (not a live score) | [docs/lab/tier-d-crypto-currencies.md](docs/lab/tier-d-crypto-currencies.md) |
-| The tool-using agents on weather and Wikipedia attention (replay of live days) | evaluated (not a live score) | [docs/lab/tier-c-weather-attention.md](docs/lab/tier-c-weather-attention.md) |
+| Ask the Arena: tiered chat over the published record | evaluated (not a live score) | [docs/lab/ask-arena.md](docs/lab/ask-arena.md) |
+| Ask the project: cited answers over the project documents | evaluated (not a live score) | [docs/lab/docs-assistant.md](docs/lab/docs-assistant.md) |
+| Read-only SQL analyst over the public ledger | evaluated (not a live score) | [docs/lab/sql-analyst-r1.md](docs/lab/sql-analyst-r1.md) |
+| **Evaluation method** | | |
+| Cost against quality: which arms are not beaten on both | evaluated (not a live score) | [docs/lab/pareto.md](docs/lab/pareto.md) |
+| Recurring behaviour patterns of the agent, and what they cost | evaluated (not a live score) | [docs/lab/macro-evals-r1.md](docs/lab/macro-evals-r1.md) |
 | Tool reliability in the stored live traces | evaluated (not a live score) | [docs/lab/tool-evals.md](docs/lab/tool-evals.md) |
-| Trained forecaster selector for Ask any question | evaluated (not a live score) | [docs/lab/selector-r1.md](docs/lab/selector-r1.md) |
+| Are the factual claims in stored rationales true? | evaluated (not a live score) | [docs/lab/claims-r1.md](docs/lab/claims-r1.md) |
+| Numeric grounding of model rationales | evaluated (not a live score) | [docs/lab/grounding.md](docs/lab/grounding.md) |
+| LLM-as-judge for stored rationales | evaluated (not a live score) | [docs/lab/judge.md](docs/lab/judge.md) |
+| LLM judge against the agent's own ratings (not human calibration) | evaluated (not a live score) | [docs/lab/judge-agent.md](docs/lab/judge-agent.md) |
 | Two LLM judges compared (not human calibration) | evaluated (not a live score) | [docs/lab/judge-llm.md](docs/lab/judge-llm.md) |
-| Unsupervised data-anomaly detection on price windows (Isolation Forest) | evaluated (not a live score) | [docs/lab/anomaly.md](docs/lab/anomaly.md) |
-| Value of a day-ahead price forecast in euros (backtest, not the live record) | evaluated (not a live score) | [docs/lab/decision-value-r1.md](docs/lab/decision-value-r1.md) |
-| Vector database: Qdrant against brute-force dense search | evaluated (not a live score) | [docs/lab/vectordb.md](docs/lab/vectordb.md) |
-| agent_analyst (starts from the ml forecast) and a calibrated llm_context | evaluated (not a live score) | [docs/lab/analyst-and-calibration.md](docs/lab/analyst-and-calibration.md) |
-| agent_committee r3: working repairs, topic guidance for the chair, a skeptic that sees the data | evaluated (not a live score) | [docs/lab/agent-committee-r3.md](docs/lab/agent-committee-r3.md) |
-| agent_quant r2: a better reference estimate and a prompt that may move away from it | evaluated (not a live score) | [docs/lab/agent-quant-r2.md](docs/lab/agent-quant-r2.md) |
-| agent_skills r2: topic-only skills index and skill text matching the new estimate | evaluated (not a live score) | [docs/lab/agent-skills-r2.md](docs/lab/agent-skills-r2.md) |
+| **Planned** | | |
 | Agreement of the LLM judge with human labels | waits for 30 human labels; until then the judge scores are an uncalibrated ranking | - |
 | Cost routing with the simpler ml-first rule on fresh days | pre-registered 2026-11-23 (lab/prereg/routing-ml-only.md); evaluated after 2026-12-24 | - |
 | Serving engines compared (vLLM, SGLang, llama.cpp, TensorRT-LLM), golden questions | pre-registered 2026-12-04 (lab/prereg/serving-r2.md); the llama.cpp server arm ran (docs/lab/serving-r2.md), the GPU engines are pending | - |

@@ -1,15 +1,23 @@
 {% extends "base.html" %}
 {% from "macros.html" import page_head %}
 {% block content %}
-{% set engineer = audience|default("student") == "engineer" %}
-<section class="hero recruiter-hero"><p class="kicker">Jashdeep Singh{% if not engineer %} · Werkstudent AI / Machine Learning / Data Science{% endif %}{% for k in ("city", "availability") %}{% if facts[k] %} · {{ facts[k] }}{% endif %}{% endfor %}</p>
+{% set audience = audience|default("experienced") %}
+{% set engineer = audience == "engineer" %}
+{% set student = audience == "student" %}
+<section class="hero recruiter-hero"><p class="kicker">Jashdeep Singh{% if student %} · Werkstudent AI / Machine Learning / Data Science{% elif not engineer %} · {{ facts.target_role or default_role }}{% endif %}{% for k in ("city", "availability") %}{% if facts[k] %} · {{ facts[k] }}{% endif %}{% endfor %}</p>
 <h1>I build forecasting systems and test them honestly.</h1>
 {% if hero %}<p class="hero-result"><strong>A gradient-boosted model beats "same as last time" on German day-ahead electricity:</strong> Brier {{ hero.ml }} vs {{ hero.persistence }} over {{ hero.days }} backtest days (paired difference {{ hero.diff }} {{ hero.interval }}{% if hero.supported == "yes" %}, excludes zero{% else %}, includes zero{% endif %}). The live comparison with LLM agents is still <em>too early to tell</em>. <a href="backtests.html#card-power">Scores, intervals and limits</a>.</p>
 {% else %}<p class="hero-result">Forecast Arena compares classical models and LLM agents on forecasts published before the outcome is known.</p>{% endif %}
 {% if value %}{% set b = value.rows[1] %}<p class="hero-result"><strong>What the forecasts are worth in euros:</strong> scheduling a home battery on the forecast of tomorrow's German day-ahead prices instead of on no price information would have saved about {{ "%.0f"|format(b.saving) }} EUR a year in a backtest (95% interval {{ b.ci }}; spot energy only), {{ b.capture }}% of what perfect foresight saves; {{ "%+.0f"|format(b.vs_yesterday) }} EUR a year against planning on yesterday's prices. <a href="value.html">Try it</a>.</p>{% endif %}
-<p class="actions"><a class="btn" href="case-study.html">One-page case study</a> {% if audit %}<a class="btn btn-ghost" href="audit.html">Explore the electricity case</a> {% endif %}{% if facts.cv_url %}<a class="btn" href="{{ facts.cv_url }}">Download CV (PDF)</a>{% elif facts.linkedin %}<a class="btn" href="{{ facts.linkedin }}">Contact on LinkedIn</a>{% elif facts.email %}<a class="btn" href="mailto:{{ facts.email }}">Contact by email</a>{% else %}<a class="btn btn-ghost" href="#r-five">60-second evidence tour</a>{% endif %} {% if facts.cv_url or facts.linkedin or facts.email %}<a class="btn btn-ghost" href="#r-five">60-second evidence tour</a> {% endif %}<a class="btn btn-ghost" href="{{ repo_url }}">Read the code</a></p>
+<p class="actions"><a class="btn" href="case-study.html">One-page case study</a> <a class="btn btn-ghost" href="{{ repo_url }}/blob/main/docs/report/forecast-arena-report.pdf">Technical report (PDF)</a> {% if audit %}<a class="btn btn-ghost" href="audit.html">Explore the electricity case</a> {% endif %}{% if facts.cv_url %}<a class="btn" href="{{ facts.cv_url }}">Download CV (PDF)</a>{% elif facts.linkedin %}<a class="btn" href="{{ facts.linkedin }}">Contact on LinkedIn</a>{% elif facts.email %}<a class="btn" href="mailto:{{ facts.email }}">Contact by email</a>{% else %}<a class="btn btn-ghost" href="#r-five">60-second evidence tour</a>{% endif %} {% if facts.cv_url or facts.linkedin or facts.email %}<a class="btn btn-ghost" href="#r-five">60-second evidence tour</a> {% endif %}<a class="btn btn-ghost" href="{{ repo_url }}">Read the code</a></p>
 {% if engineer and facts.linkedin and facts.cv_url %}<p class="note"><a href="{{ facts.linkedin }}">LinkedIn</a></p>{% endif %}
+{% if not student and (facts.locations or facts.notice_period or facts.work_authorisation) %}<ul class="plain facts">{% if facts.locations %}<li><strong>Locations:</strong> {{ facts.locations }}</li>{% endif %}{% if facts.work_authorisation %}<li><strong>Work authorisation:</strong> {{ facts.work_authorisation }}</li>{% endif %}{% if facts.notice_period %}<li><strong>Notice period:</strong> {{ facts.notice_period }}</li>{% endif %}</ul>{% endif %}
 </section>
+{% if experience and not student %}<section class="card" aria-labelledby="r-exp"><h2 id="r-exp">Work experience</h2>
+{% if experience.summary %}<p>{{ experience.summary }}</p>{% endif %}
+{% for j in experience.jobs %}<h3>{{ j.title }}</h3>{% if j.meta %}<p class="note">{{ j.meta }}</p>{% endif %}
+{% if j.bullets %}<ul>{% for b in j.bullets %}<li>{{ b }}</li>{% endfor %}</ul>{% endif %}
+{% endfor %}<p class="note">Copied from my CV. The project below is what I built next to it.</p></section>{% endif %}
 <section class="roles" aria-label="Where to look, by role">
 {% for c in role_cards %}<article class="card role-card"><h2>{{ c.role }}</h2>
 <ul class="plain">
@@ -46,7 +54,9 @@
 <tbody>{% for m in mirror %}<tr><td>{{ m.practice }}</td><td><a href="{{ m.url }}">{{ m.who }}</a></td><td>{{ m.ours }} <a href="{{ repo_url ~ "/blob/main/" ~ m.code }}">Code</a></td><td>{{ m.number }} (backtest, <code>{{ m.result_file }}</code>)</td></tr>
 {% endfor %}</tbody></table></div>
 <p class="note">Each row cites the paper or post itself (read 2026-12-07). The table claims no affiliation with the authors or their employers, and our numbers come from small backtests and replays, not from their systems.</p></section>{% endif %}
+{% if authorship %}<section class="card" aria-labelledby="r-built"><h2 id="r-built">How this was built</h2>
+<p>I wrote the specification and the rules, made the decisions and merged {{ authorship.pull_requests_merged }} pull requests. AI coding agents wrote the code ({{ authorship.agent_commits }} commits), one task at a time, under {{ authorship.integrity_rules }} integrity rules that tests and CI enforce: {{ authorship.tasks_done }} tasks done, {{ authorship.decisions }} decisions recorded, {{ authorship.preregistrations }} experiments pre-registered before they ran. <a href="{{ repo_url }}/blob/main/docs/HOW_THIS_WAS_BUILT.md">The full account</a>.</p></section>{% endif %}
 {% if personal %}<section class="card" aria-labelledby="r-me"><h2 id="r-me">About me</h2><div class="prose">{{ personal }}</div></section>{% endif %}
 <p class="note">The full table of skills and where each is proven is on the <a href="stack.html#skills">tech stack page</a>. Honest limits are on the <a href="methods.html">Methods</a> page; results that lose are published too.</p>
-<p><a class="btn btn-accent" href="{{ repo_url }}">Source code on GitHub</a></p>
+<p><a class="btn btn-accent" href="{{ repo_url }}">Source code on GitHub</a>{% if not student %} <a class="btn btn-ghost" href="recruiters-student.html">Working-student version</a>{% endif %}</p>
 {% endblock %}

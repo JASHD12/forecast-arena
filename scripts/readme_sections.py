@@ -326,12 +326,15 @@ def headline() -> str:
 
 def lab() -> str:
     """The Experiments lab table: committed results with their cards, then what is pending."""
-    from arena.lab.results import PLANNED, load_lab_results
+    from arena.lab.results import PLANNED, grouped, load_lab_results
 
     rows = ["| Technique | Status | Card |", "|---|---|---|"]
-    for r in sorted(load_lab_results(ROOT / "evals" / "results"), key=lambda r: r.title):
-        card = f"[{r.card}]({r.card})" if r.card else "-"
-        rows.append(f"| {r.title} | evaluated (not a live score) | {card} |")
+    for area, results in grouped(load_lab_results(ROOT / "evals" / "results")):
+        rows.append(f"| **{area}** | | |")  # T541: five areas instead of one long list
+        for r in results:
+            card = f"[{r.card}]({r.card})" if r.card else "-"
+            rows.append(f"| {r.title} | evaluated (not a live score) | {card} |")
+    rows.append("| **Planned** | | |")
     for title, state in PLANNED:
         rows.append(f"| {title} | {state} | - |")
     rows.append("")
@@ -525,6 +528,17 @@ def glance() -> str:
     )
 
 
+def built() -> str:
+    """How this was built, one line from docs/data/authorship.json (T542; I5)."""
+    d = json.loads((ROOT / "docs" / "data" / "authorship.json").read_text(encoding="utf-8"))
+    return (
+        "**How this was built:** I wrote the specification and the rules, made the decisions and "
+        f"merged {d['pull_requests_merged']} pull requests; AI coding agents wrote the code "
+        f"({d['agent_commits']} commits) under {d['integrity_rules']} integrity rules that tests "
+        "and CI enforce. [The full account](docs/HOW_THIS_WAS_BUILT.md)."
+    )
+
+
 def skills() -> str:
     rows = ["| Skill | In this project | Code |", "|---|---|---|"]
     for skill, what, _, paths in PROOFS:
@@ -537,6 +551,7 @@ def render(readme: str) -> str:
     blocks = (
         ("top", top()),
         ("glance", glance()),
+        ("built", built()),
         ("topcaption", top_caption()),
         ("contact", contact()),
         ("headline", headline()),

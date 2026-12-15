@@ -14,6 +14,9 @@
 <p class="note">One line each, taken from the result files. The full list follows below.</p>
 <ul class="plain">{% for f in featured %}<li><strong>{{ f.tag }}.</strong> {{ f.line }} <a href="#exp-{{ f.experiment }}">Details</a></li>
 {% endfor %}</ul></section>{% endif %}
+{% if groups %}<section class="card" aria-labelledby="lab-areas"><h2 id="lab-areas">All experiments, by area</h2>
+{% for area, rows in groups %}<details class="faq"><summary>{{ area }} ({{ rows|length }})</summary><ul class="plain">{% for exp, title in rows %}<li><a href="#exp-{{ exp }}">{{ title }}</a></li>{% endfor %}</ul></details>
+{% endfor %}</section>{% endif %}
 {% for r in results %}
 <section class="card lab-card" id="exp-{{ r.experiment }}" aria-labelledby="exp-{{ r.experiment }}-h">
 <h2 id="exp-{{ r.experiment }}-h">{{ r.title }} <span class="label">evaluation</span></h2>

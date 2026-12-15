@@ -523,8 +523,9 @@ def glance() -> str:
     return (
         f"**At a glance:** {tests} tests, {cov} coverage · {_count('.github/workflows/*.yml')} "
         f"workflows · {_count('evals/results/lab-*.json')} lab evaluations · "
-        f"{_count('docs/explainers/[0-9]*.md')} explainers · official record since "
-        f"{snap['official_start']} ({snap['official_days']} days, too early to tell)"
+        f"{_count('docs/explainers/[0-9]*.md')} explainers · "
+        f"{_count('docs/adr/[0-9]*.md')} decision records · official record since "
+        f"{snap['official_start']}"
     )
 
 
@@ -547,39 +548,137 @@ def skills() -> str:
     return "\n".join(rows)
 
 
-def render(readme: str) -> str:
-    blocks = (
-        ("top", top()),
-        ("glance", glance()),
-        ("built", built()),
-        ("topcaption", top_caption()),
-        ("contact", contact()),
-        ("headline", headline()),
-        ("highlights", highlights()),
-        ("lab", lab()),
-        ("audit", audit()),
-        ("stack", stack()),
-        ("results", results()),
-        ("skills", skills()),
+def answer() -> str:
+    """One plain sentence with the current answer to the research question (T559, I5)."""
+    from datetime import date, timedelta
+
+    from arena.analytics.readout import WINDOWS
+
+    s = _standings()
+    start = date.fromisoformat(s["official_start"])
+    day30 = start + timedelta(days=WINDOWS["r1"] - 1)
+    readout = ROOT / "evals" / "results" / "live-readout-r1.json"
+    if readout.is_file():
+        return (
+            f"**The answer so far:** the pre-registered {WINDOWS['r1']}-day read-out is in "
+            "([technical report](docs/report/forecast-arena-report.md))."
+        )
+    return (
+        f"**The answer so far:** too early to tell. The official record started on {start}; "
+        f"the first pre-registered read-out is on day {WINDOWS['r1']} ({day30} or later), "
+        "with its rules fixed in advance ([pre-registration](lab/prereg/live-readout-r1.md))."
     )
-    for name, body in blocks:
+
+
+def results_table() -> str:
+    """Four results, one number each, all from committed files (T559, I5)."""
+    s = _standings()
+    power = _card("power")
+    span = re.search(r"\((\d+) batch days\)", power)
+    days = int(span.group(1)) if span else 0
+    d, ci, ok = _diff(power, "ml - base_rate")
+    b = _lab("decision-value-r1")["metrics"]["battery / model_risk"]
+    c = _lab("agent-committee-r2")["paired"][0]
+    return "\n".join(
+        [
+            "| Result | Number | Kind |",
+            "|---|---|---|",
+            f"| Live record, official since {s['official_start']} | too early to tell until the "
+            "day-30 read-out; the chart above is rebuilt daily | "
+            "[live leaderboard](https://jashd12.github.io/forecast-arena/leaderboard.html) |",
+            f"| Gradient-boosted model vs base rate, German electricity | Brier "
+            f"{_brier(power, 'ml')} vs {_brier(power, 'base_rate')}; difference {d} {ci}"
+            f"{', supported' if ok else ''} | backtest, {days} days "
+            "([card](docs/models/power.md)) |",
+            f"| Home battery scheduled on the forecast | {b['saving_eur_year']:.0f} EUR a year "
+            f"{b['saving_ci']}, {b['capture_pct']}% of perfect foresight | backtest, {b['n']} days "
+            "([card](docs/lab/decision-value-r1.md)) |",
+            f"| Committee of agents vs one agent with skills (negative) | Brier difference "
+            f"{c['diff']:+.3f} [{c['lo']:+.3f}, {c['hi']:+.3f}], no gain at higher cost | "
+            f"evaluation, {c['n']} questions ([card](docs/lab/agent-committee-r2.md)) |",
+        ]
+    )
+
+
+#: Which generated blocks live in which file (T559: the README is short; detail is in docs/).
+TARGETS: dict[str, tuple[str, ...]] = {
+    "README.md": ("answer", "resultstable", "built", "contact", "glance"),
+    "docs/lab/README.md": (
+        "headline",
+        "top",
+        "highlights",
+        "lab",
+        "audit",
+        "stack",
+        "results",
+        "skills",
+    ),
+}
+
+
+def blocks() -> dict[str, str]:
+    """Every generated block by name."""
+    return {
+        "answer": answer(),
+        "resultstable": results_table(),
+        "top": top(),
+        "glance": glance(),
+        "built": built(),
+        "contact": contact(),
+        "headline": headline(),
+        "highlights": highlights(),
+        "lab": lab(),
+        "audit": audit(),
+        "stack": stack(),
+        "results": results(),
+        "skills": skills(),
+    }
+
+
+def relink(md: str, prefix: str) -> str:
+    """Prefix repository-relative Markdown links, for a block shown in a file below the root."""
+    if not prefix:
+        return md
+    return re.sub(
+        r"\]\((?!https?://|#|mailto:|\.\./)([^)]+)\)", lambda m: f"]({prefix}{m.group(1)})", md
+    )
+
+
+def render(
+    text: str, names: tuple[str, ...], made: dict[str, str] | None = None, prefix: str = ""
+) -> str:
+    """Replace each named block between its markers; a missing marker is an error.
+    `prefix` ("../../" for docs/lab/README.md) keeps repository-relative links working."""
+    made = made if made is not None else blocks()
+    for name in names:
+        body = relink(made[name], prefix)
         start, end = f"<!-- {name}:start -->", f"<!-- {name}:end -->"
         pat = re.compile(re.escape(start) + r".*?" + re.escape(end), re.S)
-        if not pat.search(readme):
-            raise SystemExit(f"README is missing the {start} ... {end} markers")
-        readme = pat.sub(lambda _m, b=body, s=start, e=end: f"{s}\n{b}\n{e}", readme)
-    return readme
+        if not pat.search(text):
+            raise SystemExit(f"missing the {start} ... {end} markers")
+        text = pat.sub(lambda _m, b=body, s=start, e=end: f"{s}\n{b}\n{e}", text)
+    return text
 
 
 if __name__ == "__main__":
-    path = ROOT / "README.md"
-    old = path.read_text(encoding="utf-8")
-    new = render(old)
-    if "--check" in sys.argv:
+    made = blocks()
+    stale = []
+    for rel, names in TARGETS.items():
+        path = ROOT / rel
+        old = path.read_text(encoding="utf-8")
+        prefix = "../" * rel.count("/")
+        new = render(old, names, made, prefix)
         if new != old:
-            print("README sections are stale: run python scripts/readme_sections.py")
+            stale.append(rel)
+            if "--check" not in sys.argv:
+                path.write_text(new, encoding="utf-8")
+    if "--check" in sys.argv:
+        if stale:
+            print(
+                f"generated sections are stale in {', '.join(stale)}: "
+                "run python scripts/readme_sections.py"
+            )
             sys.exit(1)
         print("README sections up to date")
     else:
-        path.write_text(new, encoding="utf-8")
         print("README sections written")

@@ -6,7 +6,8 @@
 The files are shields.io "endpoint" JSON. The coverage badge shows whole percent rounded
 down; the check fails when the badge claims more than CI measured, or lags it by more
 than two points. The test badge shows the passing count rounded down to a multiple of 50
-("500+"), so adding tests does not break CI, and must not exceed the measured count.
+("1800+"), so adding tests does not break CI, and must not exceed the measured count; it
+must not fall more than 20% below it either (T559: a "500+" badge sat under 1,844 tests).
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "badges"
 TESTS_STEP = 50
 COVERAGE_LAG = 2
+TESTS_LAG = 0.8  # the tests badge must show at least 80% of the measured count
 
 
 def measured(coverage_xml: Path, junit_xml: Path) -> tuple[int, int]:
@@ -64,6 +66,8 @@ def check(cov: int, tests: int) -> list[str]:
     shown_tests = int(str(t["message"]).split("+")[0])
     if shown_tests > tests:
         errors.append(f"tests badge says {shown_tests}+ but only {tests} passed")
+    elif shown_tests < TESTS_LAG * tests:
+        errors.append(f"tests badge {shown_tests}+ lags the measured {tests}; regenerate it")
     return errors
 
 

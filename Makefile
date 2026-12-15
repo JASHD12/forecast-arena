@@ -6,7 +6,7 @@ export PYTHONPATH := src
 # One OpenMP thread: deterministic model fits and no oversubscription in parallel jobs.
 export OMP_NUM_THREADS ?= 1
 
-.PHONY: setup setup-offline lint test e2e check status smoke-sources smoke-site smoke-observability site-ts schemas site-e2e a11y notebook dbt
+.PHONY: setup setup-offline lint test e2e check status smoke-sources smoke-site smoke-observability site-ts schemas site-e2e a11y demo notebook dbt
 
 setup:  ## Create .venv and install pinned dependencies
 	@if uv --version >/dev/null 2>&1; then \
@@ -52,6 +52,9 @@ smoke-site:  ## Smoke-test the published site over HTTP (T182; override with SIT
 site-e2e:  ## Build the site from the offline e2e run into _site_e2e/ (link-checked)
 	$(PY) scripts/build_e2e_site.py _site_e2e
 	$(PY) -m arena.site.linkcheck _site_e2e
+
+demo: site-e2e  ## T559: build the offline site and serve it on http://localhost:8000 (Ctrl+C stops)
+	$(PY) -m http.server 8000 --bind 127.0.0.1 --directory _site_e2e
 
 a11y: site-e2e  ## axe-core accessibility lint (needs Node and tools/a11y dependencies)
 	NODE_PATH=tools/a11y/node_modules node tools/a11y/check.js _site_e2e

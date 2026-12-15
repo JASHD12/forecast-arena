@@ -61,3 +61,16 @@ def test_site_without_result_files_has_no_dead_link_to_the_page(tmp_path) -> Non
     assert check_site(res.out_dir) == []
     for page in ("stack.html", "recruiters.html"):
         assert "llm-engineering.html" not in (res.out_dir / page).read_text(encoding="utf-8")
+
+
+def test_value_labels_never_cross_the_reference_line() -> None:
+    """T556: a bar ending just before 0.25 used to put its label under the dashed line."""
+    import re
+
+    from arena.site.llm_engineering import chart_svg
+
+    svg = str(chart_svg([("A", 0.24, "x"), ("B", 0.10, "y"), ("C", 0.26, "z")]))
+    coin = float(re.search(r'class="lc-coin" x1="([\d.]+)"', svg).group(1))
+    assert svg.index("lc-coin") < svg.index("lc-bar")  # the line is under the bars
+    for lx in map(float, re.findall(r'class="lc-val" x="([\d.]+)"', svg)):
+        assert not (lx - 2 <= coin <= lx + 36), lx

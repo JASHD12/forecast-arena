@@ -12,7 +12,7 @@
 </ul></section>
 {% if featured %}<section class="card" aria-labelledby="lab-featured"><h2 id="lab-featured">Start here: five experiments</h2>
 <p class="note">One line each, taken from the result files. The full list follows below.</p>
-<ul class="plain">{% for f in featured %}<li><strong>{{ f.tag }}.</strong> {{ f.line }} <a href="#exp-{{ f.experiment }}">Details</a></li>
+<ul class="plain">{% for f in featured %}<li><strong>{{ f.tag }}.</strong> {{ f.line }} <a class="in-text" href="#exp-{{ f.experiment }}">Details</a></li>
 {% endfor %}</ul></section>{% endif %}
 {% if groups %}<section class="card" aria-labelledby="lab-areas"><h2 id="lab-areas">All experiments, by area</h2>
 {% for area, rows in groups %}<details class="faq"><summary>{{ area }} ({{ rows|length }})</summary><ul class="plain">{% for exp, title in rows %}<li><a href="#exp-{{ exp }}">{{ title }}</a></li>{% endfor %}</ul></details>
@@ -26,7 +26,7 @@
 <tbody>{% for name, m in r.metrics.items() %}<tr><th scope="row">{{ name }}</th>{% for c in r.cols %}<td class="num">{{ m.get(c) if m.get(c) is not none else "–" }}</td>{% endfor %}</tr>
 {% endfor %}</tbody></table></div>{% endif %}
 {% if r.paired %}<ul class="plain">{% for p in r.paired %}{% if p.lo is not defined %}<li>{{ p.split }} iteration {{ p.iteration }}: {{ p.status }}.</li>{% elif p.a is not defined %}<li>{{ p.split }} iteration {{ p.iteration }} ({{ p.version }}): {{ p.status }}; candidate minus current Brier {{ "%+.4f"|format(p.diff) }}, 95% interval [{{ "%+.4f"|format(p.lo) }}, {{ "%+.4f"|format(p.hi) }}] over {{ p.n }} questions ({% if p.lo > 0 or p.hi < 0 %}interval excludes zero{% else %}interval includes zero: no difference shown{% endif %}).</li>{% else %}<li>{{ p.a }} minus {{ p.b }}: Brier difference {{ "%+.4f"|format(p.diff) }}, 95% interval [{{ "%+.4f"|format(p.lo) }}, {{ "%+.4f"|format(p.hi) }}] over {{ p.n }} questions ({% if p.lo > 0 or p.hi < 0 %}interval excludes zero{% else %}interval includes zero: no difference shown{% endif %}).</li>{% endif %}{% endfor %}</ul>{% endif %}
-{% for f in r.svgs %}<figure class="chart"><figcaption class="note">{{ f.caption }}</figcaption>{{ f.svg|safe }}</figure>
+{% for f in r.svgs %}<figure class="chart-fig"><figcaption class="note">{{ f.caption }}</figcaption><div class="table-scroll" tabindex="0" role="region" aria-label="Pareto chart {{ f.caption }} (scrolls sideways on small screens)"><div class="pareto-svg">{{ f.svg|safe }}</div></div></figure>
 {% endfor %}
 {% for n in r.notes %}<p class="note">{{ n }}</p>{% endfor %}
 {% if r.limits %}<details class="faq"><summary>What this does and does not show</summary><ul>{% for x in r.limits %}<li>{{ x }}</li>{% endfor %}</ul></details>{% endif %}

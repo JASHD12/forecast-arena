@@ -45,8 +45,22 @@ def tree_hash(root: Path, skip: dict[str, str] | None = None) -> str:
     return h.hexdigest()
 
 
+def _pin_code_sha() -> None:
+    """Run manifests record the checked-out commit (`code_sha`), and the hash chain covers
+    the manifests, so every commit would change the ledger. Pin it for this run only."""
+    from arena.forecasters import registry
+    from arena.ledger import manifest
+
+    def pinned(repo_dir: Path | None = None) -> str:
+        return "golden"
+
+    manifest.code_sha = pinned  # type: ignore[assignment]
+    registry.code_sha = pinned  # type: ignore[attr-defined]
+
+
 def golden() -> dict[str, str]:
     """Run the offline schedule, build the site, return the two hashes."""
+    _pin_code_sha()
     with tempfile.TemporaryDirectory() as tmp:
         led = run_schedule(Path(tmp) / "ledger")
         out = Path(tmp) / "site"
@@ -55,6 +69,7 @@ def golden() -> dict[str, str]:
             out,
             FixedClock(datetime(2026, 10, 27, tzinfo=UTC)),
             site_url=SITE_URL,
+            evals_dir=ROOT / "evals/results",
             golden_path=ROOT / "evals/golden/power-2026-10.jsonl",
             models_dir=ROOT / "docs/models",
             marts_dir=ROOT / "analytics/dbt/models/marts",

@@ -6,6 +6,7 @@ Every number on the site is computed here from the ledger by code (integrity rul
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from dataclasses import dataclass
 from datetime import date
@@ -179,7 +180,26 @@ def _env() -> Environment:
         audit_names=AUDIT_NAMES,
         audit_class=CHART_CLASS,
     )
+    # T556: one number format on every page (scores to 3 decimals).
+    env.filters.update(score=fmt_score, signed=fmt_signed, plain_ids=plain_ids)
     return env
+
+
+def fmt_score(v: float | None) -> str:
+    """A Brier, log or calibration score for display: 3 decimals, "–" when missing."""
+    return "–" if v is None else f"{v:.3f}"
+
+
+def fmt_signed(v: float | None) -> str:
+    """A score difference for display: sign and 3 decimals, "–" when missing."""
+    return "–" if v is None else f"{v:+.3f}"
+
+
+def plain_ids(text: str) -> str:
+    """Replace forecaster ids in a sentence by their display names (longest id first)."""
+    for fid in sorted(FORECASTER_NAMES, key=len, reverse=True):
+        text = re.sub(rf"(?<![\w-]){re.escape(fid)}(?![\w-])", FORECASTER_NAMES[fid], text)
+    return text
 
 
 def _https_origin(url: str | None) -> str | None:

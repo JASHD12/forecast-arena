@@ -809,6 +809,8 @@ main > .wrap > h3 { margin: var(--s-5) 0 var(--s-3); }
 .plain a, .five a, .proof th a, .role-card a, .qcard h3 a, .agent-card h2 a, .footer-links a { text-decoration: none; }
 .role-card li > a { text-decoration: underline; }
 .plain a:hover, .five a:hover, .proof th a:hover, .role-card a:hover, .qcard h3 a:hover, .footer-links a:hover { text-decoration: underline; }
+/* T556: a link inside a sentence keeps its underline, even in a plain list. */
+.plain a.in-text { text-decoration: underline; }
 .five { padding-left: 1.2rem; }
 .five li { margin: .5rem 0; }
 
@@ -902,3 +904,8 @@ main summary { min-height: 1.5rem; }
 
 /* Generated SVG charts lay their labels out for proportional digits */
 svg text { font-variant-numeric: normal; }
+
+/* T556: long ids and paths in notes wrap instead of widening the page on a phone. */
+main p, main li, main dd, main figcaption { overflow-wrap: break-word; }
+/* T556: the Pareto charts are drawn 640 wide; show them at that size (12 px text), scrolling on a phone. */
+.pareto-svg svg { width: 640px; max-width: none; height: auto; display: block; }

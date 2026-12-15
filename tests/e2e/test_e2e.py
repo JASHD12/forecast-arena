@@ -105,6 +105,11 @@ def test_five_days_offline(tmp_path) -> None:
 
     site = build_site(led, tmp_path / "site", FixedClock(datetime(2026, 10, 27, tzinfo=UTC)))
     assert check_site(site.out_dir) == []
+    # T556: no placeholder text is ever published
+    for page in site.out_dir.rglob("*.html"):
+        text = page.read_text(encoding="utf-8")
+        for marker in ("[FILL IN", "will write their own", "lorem ipsum", "TODO:"):
+            assert marker not in text, (page.name, marker)
     home = (site.out_dir / "index.html").read_text()
     assert "base_rate" in home and "not advice" in home and "SMARD.de" in home
     # the README's standings chart is served from the site, so it is rebuilt with it

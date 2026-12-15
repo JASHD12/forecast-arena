@@ -18,9 +18,9 @@ from typing import Any
 import PIL
 from PIL import Image, ImageDraw, ImageFont
 
+from arena.domains.chart_data import ChartData, chart_data
 from arena.llm.client import ImageBlock
 from arena.models import Question
-from arena.site.qchart import ChartData, chart_data
 
 #: Bump when the drawing changes (a new forecaster version, never a silent change).
 RENDERER_REV = "chart-r1"

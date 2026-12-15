@@ -14,7 +14,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from arena.lab.artefacts import FtArtefact
+from arena.forecasters.own.artefacts import FtArtefact
 
 LINEAGE_PATH = Path("docs/lab/runs/qlora-r1.json")
 

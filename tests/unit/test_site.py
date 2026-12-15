@@ -72,7 +72,7 @@ def test_home_shows_questions_and_forecasts(tmp_path) -> None:
     import html as _html
     import re as _re
 
-    from arena.site.titles import plain_title
+    from arena.naming import plain_title
 
     assert "61%" in home and "width: 61.0%" in home and "Base rate" in home
     assert _html.escape(plain_title(q)) in home

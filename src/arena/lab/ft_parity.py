@@ -16,7 +16,7 @@ from typing import Any
 
 import numpy as np
 
-from arena.lab.ft_runtime import calibrated
+from arena.forecasters.own.ft_runtime import calibrated
 
 
 def colab_margins(scores_path: Path, variant: str = "qlora_1_5b") -> dict[str, dict[str, Any]]:

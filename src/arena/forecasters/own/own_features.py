@@ -17,7 +17,7 @@ from datetime import datetime
 from typing import Any
 
 from arena.forecasters.llm import render_context
-from arena.lab.ft_runtime import chatml
+from arena.forecasters.own.ft_runtime import chatml
 from arena.models import Question
 
 #: Any change to the wording or the blocks needs a new revision (the revision is in the version).

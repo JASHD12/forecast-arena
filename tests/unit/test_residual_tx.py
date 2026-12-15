@@ -46,7 +46,7 @@ def test_it_learns_a_constant_bias_and_the_study_builds_a_result() -> None:
     out = rx.apply(model, days, preds)
     d = ds[-1]
     y = np.asarray(days[d])
-    from arena.lab.power_profile import pinball
+    from arena.backtest.power_profile import pinball
 
     assert pinball(y, out[d]) < pinball(y, preds[d])
     assert np.all(np.diff(out[d], axis=1) >= -1e-9)

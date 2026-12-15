@@ -13,8 +13,8 @@ from datetime import datetime
 from typing import Any
 
 from arena.forecasters.llm import LLMContext
-from arena.lab.artefacts import FtArtefact
-from arena.lab.ft_runtime import Scorer, calibrated
+from arena.forecasters.own.artefacts import FtArtefact
+from arena.forecasters.own.ft_runtime import Scorer, calibrated
 from arena.llm import prompts
 from arena.llm.client import LLMError
 from arena.models import Forecast, Question, Skip

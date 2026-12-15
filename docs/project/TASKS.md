@@ -1188,7 +1188,7 @@ Part 3 is mostly subtraction and storytelling; no new technology is added. Every
 - [x] T557 · Done 2026-12-15: `SECURITY.md`, `CHANGELOG.md` (by phase), PR template with the integrity checks, bug issue form, `docs/README.md` (index by reader). Done when: files exist; `docs_lint` clean.
 - [x] T558 · Done 2026-12-15: twelve records in `docs/adr/` with an index, from DECISIONS with original dates; link test `test_adr.py`. Done when: every code and test link resolves.
 - [x] T559 · Done 2026-12-15: README 160 lines, no `<details>` (pitch, chart, generated answer sentence, problem, diagram and four decisions linked to ADRs, four-row generated results table, run it with `make demo`, code map and five files, numbers, limits, authorship); detail moved to `docs/lab/README.md`, `docs/USAGE.md`, `docs/README.de.md`, `docs/DATA.md` with links rewritten; no dated live numbers; tests badge 1800+ and a check that fails on a 20% gap. Done when: at most 200 lines; `readme_sections.py --check` clean; badge check fails on a 20% gap.
-- [ ] T560 · Dependency rule, module moves, `tests/unit/test_architecture.py`. Done when: no core-to-site and no live-to-lab import; golden hashes equal.
+- [x] T560 · Dependency rule, module moves, `tests/unit/test_architecture.py`. Done when: no core-to-site and no live-to-lab import; golden hashes equal.
 - [ ] T561 · `build_site` split into `arena/site/pages/` with `SiteContext`. Done when: `build_site` at most 60 lines; golden hashes equal.
 - [ ] T562 · Five-item menu, "All pages", sitemap, robots, canonical, descriptions. Done when: one test each; CSP test passes.
 - [ ] T563 · `arena.site.markdown` and the six engineering notes. Done when: number test passes.

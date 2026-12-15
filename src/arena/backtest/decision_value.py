@@ -15,8 +15,8 @@ from typing import Any
 
 import numpy as np
 
+from arena.backtest import power_profile as pp
 from arena.decision.value import POLICIES, SCENARIOS, Scenario, day_costs
-from arena.lab import power_profile as pp
 from arena.lab.results import LabResult
 from arena.scoring.stats import day_block_bootstrap
 

@@ -16,8 +16,8 @@ import numpy as np
 import torch
 from torch import nn
 
+from arena.backtest import power_profile as pp
 from arena.decision.value import LEVELS
-from arena.lab import power_profile as pp
 from arena.scoring.stats import day_block_bootstrap
 
 N_LEVELS = len(LEVELS)

@@ -28,12 +28,12 @@ from arena.forecasters.selfconsistency import SelfConsistency
 from arena.forecasters.vision import LLMVision, LLMVisionOnly
 from arena.llm.budget import BudgetGuard, Caps, GuardedLLM
 from arena.llm.client import LLMClient, Usage
+from arena.llm.pricing import CACHE_READ_MULT, CACHE_WRITE_MULT, price_for
 from arena.llm.spend import SpendController, SpendLLM
 from arena.llm.tracing import Tracer, TracingLLM, scope
 from arena.models import Forecast, Question, Skip
 from arena.scoring.core import brier, brier_skill, log_score
 from arena.scoring.stats import expected_calibration_error, paired_brier_difference
-from arena.site.llm_obs import CACHE_READ_MULT, CACHE_WRITE_MULT, price_for
 
 KIND = "evaluation"
 VARIANTS: dict[str, type[LLMForecaster]] = {

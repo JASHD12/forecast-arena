@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
-DEFAULT_PATH = Path(__file__).resolve().parents[3] / "lab" / "artefacts" / "llm_local_ft.json"
+DEFAULT_PATH = Path(__file__).resolve().parents[4] / "lab" / "artefacts" / "llm_local_ft.json"
 CHUNK = 1 << 20
 
 

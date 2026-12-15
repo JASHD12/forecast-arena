@@ -15,10 +15,10 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from arena.naming import plain_title
 from arena.scoring.boards import Board
 from arena.scoring.core import Record, excluded
 from arena.site.participation import participants
-from arena.site.titles import plain_title
 
 API_VERSION = "v1"
 

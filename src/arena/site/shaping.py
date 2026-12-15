@@ -20,7 +20,9 @@ from markupsafe import Markup
 
 from arena.forecasters.catalog import DISPLAY_ORDER
 from arena.ledger import Ledger, layout
+from arena.ledger.meta import official_start  # noqa: F401 (re-exported)
 from arena.models import Question, RunManifest
+from arena.naming import plain_title
 from arena.scoring.boards import COMMON_GROUP
 from arena.scoring.core import Scored, clip, excluded
 from arena.scoring.stats import calibration_bins, expected_calibration_error, murphy
@@ -30,7 +32,6 @@ from arena.site.content import (
     TEMPLATE_VERSION_NOTES,
 )
 from arena.site.qchart import ChartData, chart_data, series_svg
-from arena.site.titles import plain_title
 
 
 def library_versions() -> list[dict[str, str]]:
@@ -351,15 +352,6 @@ def json_validity_change(
     if len(vals) < 2:
         return None
     return {"before": f"{100 * vals[0]:.0f}%", "after": f"{100 * vals[-1]:.0f}%"}
-
-
-def official_start(ledger: Ledger) -> str | None:
-    """The official start date if `meta/official_start.json` exists."""
-    if not ledger.exists(layout.OFFICIAL_START_PATH):
-        return None
-    data = json.loads(ledger.read_bytes(layout.OFFICIAL_START_PATH))
-    value = data.get("official_start")
-    return str(value) if value else None
 
 
 def version_changelog(rec: Any) -> list[dict[str, Any]]:

@@ -17,10 +17,10 @@ from typing import Any
 
 from arena.agent.quant import numeric_estimate
 from arena.forecasters.llm import LLMContext
-from arena.lab import own_features as feat
-from arena.lab.ft_runtime import Scorer
-from arena.lab.own_artefact import OwnArtefact
-from arena.lab.own_reward import clip, sigmoid, stack_layer
+from arena.forecasters.own import own_features as feat
+from arena.forecasters.own.ft_runtime import Scorer
+from arena.forecasters.own.own_artefact import OwnArtefact
+from arena.forecasters.own.own_reward import clip, sigmoid, stack_layer
 from arena.llm.client import LLMError
 from arena.memory.store import TrackRecordMemory
 from arena.models import Forecast, Question, Skip

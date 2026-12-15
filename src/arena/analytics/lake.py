@@ -13,7 +13,7 @@ from pathlib import Path
 import duckdb
 
 from arena.analytics.sql import export_parquet
-from arena.lab.aws_retrain import ObjectStore
+from arena.cloud.store import ObjectStore
 
 PREFIX = "lake"
 

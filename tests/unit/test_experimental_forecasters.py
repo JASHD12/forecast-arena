@@ -1,7 +1,8 @@
 """T272: the experimental forecasters are named, coloured and kept out of the headline boards."""
 
+from arena import naming as titles
 from arena.scoring.boards import COMMON_GROUP
-from arena.site import charts, content, titles
+from arena.site import charts, content
 
 IDS = (
     "llm_local_ft",

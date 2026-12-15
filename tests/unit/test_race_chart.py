@@ -3,8 +3,8 @@
 import re
 from datetime import date, timedelta
 
+from arena.naming import FORECASTER_NAMES
 from arena.site.charts import RACE_MIN_DAYS, RACE_NARROW, RACE_WIDE, race_highlights, race_svg
-from arena.site.titles import FORECASTER_NAMES
 
 
 def _series(days: int):

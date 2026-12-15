@@ -1988,3 +1988,17 @@ Context: the owner asked for the website, README and code to read well for full-
 Decision: no feature, model or service is added. Refactors are proved byte-identical with `scripts/golden_hash.py` (SHA-256 of the ledger and the site of the offline run with a constant site URL). The blue look stays (T533).
 Alternatives: a new portfolio project (costs the owner's hours); a CSS framework (new dependency, rejected).
 Golden hash detail (T556): run manifests record `code_sha` and the day chain hashes the manifests, so `scripts/golden_hash.py` pins `code_sha` to "golden" for its own run; otherwise every commit would change the ledger hash. The offline site build (`scripts/build_e2e_site.py`) now passes the committed lab results, so `make a11y` checks the long lab page as it is published.
+
+## 2026-12-15 - T560 dependency rule: placements that differ from the plan
+
+- Context: the plan put `qchart.chart_data` in `analytics`. `arena.vision` (a live forecaster
+  input, layer 3) uses it, and `analytics` is layer 4.
+- Decision: the chart data moved to `arena/domains/chart_data.py` (layer 2). `naming` imports the
+  forecaster catalog, so it sits in layer 3. `cloud`, `nlp` and `decision` import nothing from
+  `arena` and sit in layer 0. `lab.results` (a pure pydantic schema that backtests write) and
+  `a2a.oracle` (an entry point) are named overrides in `arena/layers.py`.
+- Proof: ledger golden hash unchanged (`405f357a…`). The site hash changed only in two files,
+  `stack.html` and `chat/pack.json`, where the docs name the new file paths of `ft_runtime.py`
+  and `power_profile.py`; nothing else differs (`scripts/golden_hash.py --out` and `diff -r`).
+- Alternatives: keeping `chart_data` in the site with an exception for `vision` (rejected: the
+  point of the rule is that no live code imports the site).

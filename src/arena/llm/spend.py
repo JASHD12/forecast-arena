@@ -19,7 +19,7 @@ from typing import Any
 
 from arena.llm.budget import BudgetExhausted, estimate_input_tokens
 from arena.llm.client import LLMClient, LLMError, LLMResponse, ToolSpec, Turn, Usage
-from arena.site.llm_obs import CACHE_READ_MULT, CACHE_WRITE_MULT, price_for
+from arena.llm.pricing import CACHE_READ_MULT, CACHE_WRITE_MULT, price_for
 
 PriceFn = Callable[[str, str], "tuple[float, float] | None"]
 

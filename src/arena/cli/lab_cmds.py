@@ -1396,7 +1396,7 @@ def lab_decision_value(
     from datetime import date as _date
 
     from arena.backtest import decision_value as dv
-    from arena.lab.power_profile import load_cached_days
+    from arena.backtest.power_profile import load_cached_days
 
     days, odd = load_cached_days(cache_dir)
     if not days:
@@ -1462,7 +1462,7 @@ def lab_tsfm_run(
     from datetime import date as _date
 
     from arena.backtest import decision_value as dv
-    from arena.lab.power_profile import load_cached_days
+    from arena.backtest.power_profile import load_cached_days
     from arena.lab.tsfm import report as rp
 
     days, odd = load_cached_days(cache_dir)
@@ -1508,8 +1508,8 @@ def lab_residual_tx(obj: Ctx, cache_dir: Path, prereg: Path, out: Path) -> None:
     from datetime import date as _date
 
     from arena.backtest import decision_value as dv
+    from arena.backtest.power_profile import load_cached_days
     from arena.lab import residual_tx as rx
-    from arena.lab.power_profile import load_cached_days
 
     days, _odd = load_cached_days(cache_dir)
     if not days:
@@ -1599,8 +1599,8 @@ def lab_autoresearch(
     from datetime import date as _date
 
     from arena.backtest import decision_value as dv
+    from arena.backtest.power_profile import load_cached_days
     from arena.lab import autoresearch as ar
-    from arena.lab.power_profile import load_cached_days
     from arena.lab.tsfm import report as rp
     from arena.lab.tsfm import search as sr
 
@@ -1694,7 +1694,7 @@ def lab_tsfm_export(cache_dir: Path, weights: Path, out_dir: Path) -> None:
     import json
     from datetime import date as _date
 
-    from arena.lab.power_profile import load_cached_days
+    from arena.backtest.power_profile import load_cached_days
     from arena.lab.tsfm import export as ex
 
     days, _ = load_cached_days(cache_dir)

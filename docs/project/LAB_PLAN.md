@@ -178,7 +178,7 @@ Each task is ticked only after its "Done when" checks and `make check` pass, plu
     4. Download the `outputs.zip`.
     5. Create GitHub release `lab-qlora-r1` and attach the files.
     6. Paste the printed hashes into the issue or chat.
-  - The agent then commits `src/arena/lab/artefacts.py` with the URLs, SHA-256 values and the base-model revision.
+  - The agent then commits `src/arena/forecasters/own/artefacts.py` with the URLs, SHA-256 values and the base-model revision.
 - **T246 Evaluation of the fine-tuned model.**
   - New manual workflow `lab-eval.yml`:
     - CPU, no API key;
@@ -454,7 +454,7 @@ days up to 2026-06-30, so the live record has not shaped it.
   - `src/arena/forecasters/llm_ft.py`: `LLMLocalFT` (`forecaster_id = "llm_local_ft"`), same prompt as `llm_context`
     (`LLMContext.user_prompt` + `system`), scores with llama.cpp: tokenise the chat-templated prompt, `eval`, read the last-position logits,
     margin = logit(YES) - logit(NO) (ids checked to be single tokens), P = Platt(a, b) from the Colab validation fit, clipped to [0.01, 0.99].
-  - `src/arena/lab/artefacts.py` pins release URL, SHA-256 (refuse a mismatch: `model_missing` skip with the reason), Platt (a, b), base
+  - `src/arena/forecasters/own/artefacts.py` pins release URL, SHA-256 (refuse a mismatch: `model_missing` skip with the reason), Platt (a, b), base
     revision, adapter hash. Version string: `qwen2.5-1.5b-qlora-r1|gguf-<sha8>|platt|prompt-v1-<fingerprint>`; meta carries margin and a, b.
   - Wiring: `build_forecasters` appends it after `llm_local` when `settings.llm_local_ft` (`ARENA_LLM_LOCAL_FT=1`); shares the daily LLM
     sample; run budget raised (about 2,300-token prompts; measure first, T279).

@@ -10,9 +10,9 @@ import pytest
 from test_vision_render import CASES
 
 from arena.evals.golden import GoldenItem
+from arena.forecasters.own.own_features import TRAIN_FEATURES, Features
 from arena.lab import own_export as ex
 from arena.lab import own_replay as rp
-from arena.lab.own_features import TRAIN_FEATURES, Features
 
 Q0, CTX = CASES["power"]
 

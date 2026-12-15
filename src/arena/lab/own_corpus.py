@@ -11,7 +11,7 @@ from datetime import date
 from pathlib import Path
 
 from arena.evals.golden import GoldenItem
-from arena.lab import own_features as feat
+from arena.forecasters.own import own_features as feat
 
 
 def render_training_text(item: GoldenItem) -> str:

@@ -36,8 +36,9 @@ def test_the_rosters_of_every_flag_equal_the_snapshot() -> None:
 
 
 def test_modules_use_the_catalog_not_their_own_copies() -> None:
+    from arena import naming as titles
     from arena.ops import health
-    from arena.site import charts, content, shaping, titles
+    from arena.site import charts, content, shaping
 
     assert titles.FORECASTER_NAMES is C.FORECASTER_NAMES
     assert content.INFORMATION_SETS is C.INFORMATION_SETS

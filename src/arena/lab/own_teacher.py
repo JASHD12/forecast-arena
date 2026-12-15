@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
-from arena.lab.own_artefact import ALLOWED_LICENCES
+from arena.forecasters.own.own_artefact import ALLOWED_LICENCES
 from arena.scoring.core import Record, excluded
 
 TEACHER_MODEL_PREFIX = "claude-haiku-5-5"

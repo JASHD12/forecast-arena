@@ -6,8 +6,8 @@ import json
 from dataclasses import replace
 from pathlib import Path
 
+from arena.forecasters.own.artefacts import load_artefact
 from arena.lab import lineage
-from arena.lab.artefacts import load_artefact
 
 ROOT = Path(__file__).resolve().parents[2]
 

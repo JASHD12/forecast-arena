@@ -8,7 +8,7 @@ from arena.domains.base import AsOfStore
 from arena.domains.crypto import COINS, GRACE, CryptoDomain, add_prices, logret
 from arena.forecasters.ml_crypto import CryptoModel
 from arena.models import Resolution, Void, canonical_json
-from arena.site.titles import plain_title
+from arena.naming import plain_title
 from arena.sources.coingecko import CoinGeckoError, available_at, parse_daily
 
 B = date(2026, 11, 10)

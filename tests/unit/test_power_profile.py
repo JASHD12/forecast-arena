@@ -6,7 +6,7 @@ from datetime import UTC, date, datetime, timedelta
 
 import numpy as np
 
-from arena.lab import power_profile as pp
+from arena.backtest import power_profile as pp
 from arena.sources.smard import Point, berlin_day_hours
 
 

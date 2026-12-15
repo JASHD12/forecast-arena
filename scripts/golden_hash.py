@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import sys
 import tempfile
 from datetime import UTC, datetime
@@ -58,8 +59,11 @@ def _pin_code_sha() -> None:
     registry.code_sha = pinned  # type: ignore[attr-defined]
 
 
-def golden() -> dict[str, str]:
-    """Run the offline schedule, build the site, return the two hashes."""
+def golden(keep: Path | None = None) -> dict[str, str]:
+    """Run the offline schedule, build the site, return the two hashes.
+
+    With `keep`, the built site is copied there so two builds can be diffed.
+    """
     _pin_code_sha()
     with tempfile.TemporaryDirectory() as tmp:
         led = run_schedule(Path(tmp) / "ledger")
@@ -74,11 +78,14 @@ def golden() -> dict[str, str]:
             models_dir=ROOT / "docs/models",
             marts_dir=ROOT / "analytics/dbt/models/marts",
         )
+        if keep is not None:
+            shutil.copytree(out, keep, dirs_exist_ok=True)
         return {"ledger": tree_hash(Path(tmp) / "ledger"), "site": tree_hash(out, SKIP)}
 
 
 def main() -> int:
-    res = golden()
+    keep = Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else None
+    res = golden(keep)
     if "--json" in sys.argv:
         print(json.dumps(res))
     else:

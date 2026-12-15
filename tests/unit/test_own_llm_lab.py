@@ -8,10 +8,10 @@ from datetime import UTC, date, datetime
 import pytest
 from test_vision_render import CASES
 
+from arena.forecasters.own import own_features as feat
+from arena.forecasters.own import own_reward as rw
 from arena.lab import own_dataset as ds
-from arena.lab import own_features as feat
 from arena.lab import own_promote as pr
-from arena.lab import own_reward as rw
 from arena.lab import own_teacher as tc
 from arena.scoring.core import Record
 
@@ -174,7 +174,7 @@ class FakeScorer:
 
 
 def _artefact(**kw):
-    from arena.lab.own_artefact import OwnArtefact
+    from arena.forecasters.own.own_artefact import OwnArtefact
 
     base = dict(
         name="qwen3.5-4b-own-r1",
@@ -223,7 +223,7 @@ def test_the_artefact_pin_refuses_a_licence_off_the_allow_list(tmp_path):
     import json
     from dataclasses import asdict
 
-    from arena.lab.own_artefact import check_licence, load_own_artefact
+    from arena.forecasters.own.own_artefact import check_licence, load_own_artefact
 
     check_licence(_artefact())
     check_licence(_artefact(licence="MIT"))
@@ -238,7 +238,7 @@ def test_the_artefact_pin_refuses_a_licence_off_the_allow_list(tmp_path):
 
 
 def test_the_committed_pin_if_any_has_an_allowed_licence():
-    from arena.lab.own_artefact import DEFAULT_PATH, load_own_artefact
+    from arena.forecasters.own.own_artefact import DEFAULT_PATH, load_own_artefact
 
     art = load_own_artefact(DEFAULT_PATH)  # None until the owner has run the notebooks
     assert art is None or art.base_model.startswith("Qwen/")

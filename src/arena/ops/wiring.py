@@ -220,8 +220,8 @@ def _ft_forecaster(settings: Settings, n: int) -> Forecaster:
     """`llm_local_ft`: no API cost, so it also runs in dry runs. A missing pin, a failed or
     mismatching download or a load failure give `model_missing` skips with the reason (I6)."""
     from arena.forecasters.llm_ft import LLMLocalFT
-    from arena.lab import artefacts
-    from arena.lab.ft_runtime import LlamaScorer
+    from arena.forecasters.own import artefacts
+    from arena.forecasters.own.ft_runtime import LlamaScorer
 
     art = artefacts.load_artefact()
     if art is None:
@@ -240,10 +240,10 @@ def _own_forecaster(settings: Settings, n: int, ledger: Ledger) -> Forecaster:
     """`llm_own`: CPU only, no API cost. A missing pin, a failed or mismatching download or a load
     failure give `model_missing` skips with the reason (I6)."""
     from arena.forecasters.llm_own import LLMOwn
-    from arena.lab import artefacts
-    from arena.lab.ft_runtime import LlamaScorer
-    from arena.lab.own_artefact import load_own_artefact
-    from arena.lab.own_features import TEMPLATES, TRAIN_FEATURES
+    from arena.forecasters.own import artefacts
+    from arena.forecasters.own.ft_runtime import LlamaScorer
+    from arena.forecasters.own.own_artefact import load_own_artefact
+    from arena.forecasters.own.own_features import TEMPLATES, TRAIN_FEATURES
 
     try:
         art = load_own_artefact()

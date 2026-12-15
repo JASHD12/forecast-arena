@@ -14,9 +14,9 @@ from pathlib import Path
 from typing import Any
 
 from arena.lab.docs_assistant import DOC_PATHS, Chunk, load_chunks
+from arena.naming import DOMAIN_NAMES, FORECASTER_NAMES, plain_title
 from arena.scoring.boards import Board
 from arena.scoring.core import Record, clip, excluded
-from arena.site.titles import DOMAIN_NAMES, FORECASTER_NAMES, plain_title
 
 PACK_VERSION = 2
 MAX_BYTES = 1_500_000

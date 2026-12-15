@@ -42,6 +42,7 @@ from arena.ledger import Ledger
 from arena.ledger.verify import verify
 from arena.llm.otlp import otlp_names, write_otlp
 from arena.models import Question
+from arena.naming import FORECASTER_NAMES, domain_name, forecaster_name, plain_title
 from arena.ops.jobs import LOCK as LOCK_TIME
 from arena.ops.model_health import model_health
 from arena.ops.official import STREAK, update_official_start
@@ -136,7 +137,6 @@ from arena.site.shaping import (
     version_changelog,
 )
 from arena.site.standings import build_snapshot, render_svg
-from arena.site.titles import FORECASTER_NAMES, domain_name, forecaster_name, plain_title
 from arena.site.toc import FOLD_PAGES, TOC_PAGES, add_toc, mark_fold
 from arena.site.topics import topic
 from arena.site.typography import nowrap_dates

@@ -118,8 +118,8 @@ else:
 SFT = """# Cell 4 - stage S: SFT with a probability head. The loss is binary cross-entropy of the margin
 # logit(YES) - logit(NO) at the end of the prompt against a SOFT target (outcome, ML, optional teacher).
 import torch.nn.functional as F
-from arena.lab.own_reward import soft_target
-from arena.lab.own_features import SYSTEM_PROMPT, TEMPLATES
+from arena.forecasters.own.own_reward import soft_target
+from arena.forecasters.own.own_features import SYSTEM_PROMPT, TEMPLATES
 from arena.lab.own_teacher import OPEN_TEACHERS, teacher_probabilities
 rows = read_jsonl("sft") if (DATA / "sft.jsonl.gz").exists() else []
 PT = {}  # optional open-teacher probabilities (own_teacher.ipynb); only rows after its cutoff
@@ -166,7 +166,7 @@ else:
 RL = """# Cell 4 - stage R: RL (GRPO) with the Brier reward on the hard cases, after S works. Gate R: validation
 # Brier below the SFT model and calibration not worse, else the stage is discarded (pre-registered).
 # Check the current TRL documentation first and record the TRL version in docs/SOURCES.md.
-from arena.lab.own_reward import reward
+from arena.forecasters.own.own_reward import reward
 import re
 rows = read_jsonl("rl") if (DATA / "rl.jsonl.gz").exists() else []
 print(len(rows), "RL rows (hard cases: ML wrong or near 50%)")
@@ -200,7 +200,7 @@ TEACHER = """# Cell 4 - the open-model teacher (optional arm): Qwen3.5-9B scores
 # Output: p_teacher = sigmoid(logit(YES) - logit(NO)) per row, no text. Only rows AFTER the teacher's
 # cutoff are scored (its pre-training may hold earlier real outcomes); test rows are never read.
 import gzip, math
-from arena.lab.own_features import SYSTEM_PROMPT, TEMPLATES
+from arena.forecasters.own.own_features import SYSTEM_PROMPT, TEMPLATES
 from arena.lab.own_teacher import OPEN_TEACHERS, check_open_teacher, prompt_sha256, rows_to_label
 T = OPEN_TEACHERS["qwen3.5-9b"]
 check_open_teacher(T)

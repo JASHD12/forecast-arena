@@ -58,5 +58,6 @@
 <p>I wrote the specification and the rules, made the decisions and merged {{ authorship.pull_requests_merged }} pull requests. AI coding agents wrote the code ({{ authorship.agent_commits }} commits), one task at a time, under {{ authorship.integrity_rules }} integrity rules that tests and CI enforce: {{ authorship.tasks_done }} tasks done, {{ authorship.decisions }} decisions recorded, {{ authorship.preregistrations }} experiments pre-registered before they ran. <a href="{{ repo_url }}/blob/main/docs/HOW_THIS_WAS_BUILT.md">The full account</a>.</p></section>{% endif %}
 {% if personal %}<section class="card" aria-labelledby="r-me"><h2 id="r-me">About me</h2><div class="prose">{{ personal }}</div></section>{% endif %}
 <p class="note">The full table of skills and where each is proven is on the <a href="stack.html#skills">tech stack page</a>. Honest limits are on the <a href="methods.html">Methods</a> page; results that lose are published too.</p>
-<p><a class="btn btn-accent" href="{{ repo_url }}">Source code on GitHub</a>{% if not student %} <a class="btn btn-ghost" href="recruiters-student.html">Working-student version</a>{% endif %}</p>
+<p><a class="btn btn-accent" href="{{ repo_url }}">Source code on GitHub</a></p>
+{% if not student %}<p class="note"><a href="recruiters-student.html">Working-student version of this page</a></p>{% endif %}
 {% endblock %}

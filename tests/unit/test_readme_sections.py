@@ -94,10 +94,21 @@ def test_readme_first_screen_has_an_at_a_glance_table_and_current_facts() -> Non
     assert "LLM fine-tuning, measured honestly" in hl and "conformal price bands" in hl
 
 
-def test_first_30_lines_answer_role_result_what_i_built_and_contact() -> None:
-    """T390: a reader gets the pitch, the chart, three generated results, what was built and the
-    recruiter link in the first 30 lines."""
-    lines = (ROOT / "README.md").read_text(encoding="utf-8").splitlines()[:30]
+def test_first_screen_stays_short_and_says_how_it_was_built() -> None:
+    """T540: the part above the first <details> is one screen (at most 45 lines and 560 words),
+    and it says who wrote the code, with the generated authorship line."""
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    top = text[: text.index("<details>")]
+    assert top.count("\n") <= 45, top.count("\n")
+    assert len(top.split()) <= 560, len(top.split())
+    assert "<!-- built:start -->" in top and "docs/HOW_THIS_WAS_BUILT.md" in top
+    assert "## What I built, in detail" in text[text.index("<details>") :]
+
+
+def test_first_40_lines_answer_role_result_what_i_built_and_contact() -> None:
+    """T390, T540: a reader gets the pitch, the chart, three generated results, what was built,
+    how it was built and the recruiter link in the first 40 lines."""
+    lines = (ROOT / "README.md").read_text(encoding="utf-8").splitlines()[:40]
     head = "\n".join(lines)
     assert lines[0] == "# Forecast Arena"
     assert "forecast-arena/standings.svg" in head

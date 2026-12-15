@@ -68,3 +68,15 @@ def test_interval_coverage_counts_each_statistic_and_day_once() -> None:
     )
     assert interval_coverage(rec) == {"n": 2, "hits": 1, "share": 0.5}
     assert interval_coverage(NS(forecasts=[], questions={}, resolutions={})) is None
+
+
+def test_ghost_buttons_only_inside_the_dark_hero() -> None:
+    """`btn-ghost` is white text made for the dark hero. On a light card its contrast is
+    1.07 and the accessibility check fails, so no template may use it outside a hero."""
+    import re
+
+    templates = ROOT / "src" / "arena" / "site" / "templates"
+    for path in sorted(templates.glob("*.html")):
+        text = path.read_text(encoding="utf-8")
+        outside = re.sub(r'<section class="hero.*?</section>', "", text, flags=re.S)
+        assert "btn-ghost" not in outside, path.name

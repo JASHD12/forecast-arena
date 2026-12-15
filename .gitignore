@@ -11,6 +11,7 @@ __pycache__/
 data_cache/
 models_cache/
 _ledger/
+_ledger_report/
 backtests/
 /site/
 mlruns/

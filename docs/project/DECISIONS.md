@@ -1971,3 +1971,13 @@ Context: after stage 1 (warm paper, teal accent, plain header) the owner said th
 Decision: `style.css` returns to the pre-stage-1 file (indigo accent, navy header and hero with the gradient, navy dark theme, 14 px radius, shadows). Only the type and label parts of stage 1 stay: Source Serif 4 headings and site name, tabular figures (not in SVG text), plain-text chips and table headers, no lift on card hover. Stages 2 to 6 of `docs/project/handoff/website-redesign.md` use this blue base; its warm-paper and teal colour direction no longer applies.
 Alternatives: keep the paper palette (rejected by the owner); go fully back including system-sans headings (not asked; easy to do by removing the serif rule).
 
+
+## 2026-12-15 - Scope: experienced-hire ML / AI engineer in India and Germany (T540 to T553)
+
+Context: the owner asked for a plan to get full-time ML / AI engineer interviews at big tech in India and Germany, as soon as possible, with 15 or more hours a week of their own (plan in the PR description). The site and README were pitched at Werkstudent roles.
+Decision: the default recruiter page now leads with work experience and an ML / AI engineer role; the Werkstudent page stays as `recruiters-student.html`. No new forecaster, model or service; nothing on the live record changes (I8). The README front is cut to one screen and an authorship page says plainly that AI coding agents wrote the code, with counts from `git log`.
+Read-out: `lab/prereg/live-readout-r1.md` adds a Holm correction over the topic family on top of SPEC 10 and calls a difference "supported" only when the interval excludes zero and the Holm p is below 0.05. This is stricter than SPEC 10, not a change to it; the scoring rules are untouched.
+Performance: the T482/T485 code items (ledger index, parse cache, vectorised scoring) were not built. The data path is about 2 percent of the morning job (entry of 2026-12-05) and the new timing (`ledger-timing-r1.json`: load and score 0.88 s, site build 13.46 s) agrees. Measuring was the useful part.
+Load test: run in the agent's container (4 cores), not a GitHub runner; the card says so and `serve-load.yml` can repeat it. H-S2 (batching gives 3 times the throughput) was not met and is published as found.
+No new dependency: the load client uses the standard library; the PDF uses the existing Playwright print script.
+Alternatives: a second project (costs the hours Part D needs); more features (makes the breadth problem worse).

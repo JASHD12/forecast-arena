@@ -111,7 +111,9 @@ def test_first_screen_result_comes_from_the_model_card(tmp_path) -> None:
     assert f"Brier {ml['ml']} vs {ml['persistence']} over {bt['days']} backtest days" in page
     vp = bt["vs_persistence"]
     assert f"paired difference {vp['diff']} {vp['interval']}, excludes zero" in page
-    assert "Werkstudent AI / Machine Learning / Data Science" in page
+    assert "Werkstudent" not in page and "Jashdeep Singh · ML / AI engineer" in page  # T543
+    student = _plain((res.out_dir / "recruiters-student.html").read_text())
+    assert "Werkstudent AI / Machine Learning / Data Science" in student
     assert "Download CV" not in page and "LinkedIn" not in page  # H16 facts absent: omitted
 
 
@@ -149,3 +151,46 @@ def test_owner_facts_are_shown_only_when_valid(tmp_path) -> None:
     assert "· Berlin · 20 h/week from 2027-01-04" in page
     assert 'href="https://example.org/cv.pdf">Download CV (PDF)' in page
     assert "javascript:" not in page
+
+
+def test_experienced_page_leads_with_work_experience_and_owner_facts(tmp_path: Path) -> None:
+    """T543: the default page shows the owner's CV experience before the project, the facts an
+    experienced-hire screen asks for only when filled, and the authorship counts."""
+    import json
+
+    from arena.site.recruiters import load_experience
+
+    assert load_experience(None) is None and load_experience(tmp_path) is None
+    content = tmp_path / "c"
+    content.mkdir()
+    (content / "profile_cv.md").write_text(
+        "Engineer with three years.\n\n## Work experience\n\n"
+        "**Software Engineer, Example Co** · India · Jan 2025 – Sep 2026\n"
+        "- Built a thing.\n- Ran it.\n\n## Skills\n\n- Python\n",
+        encoding="utf-8",
+    )
+    exp = load_experience(content)
+    assert exp == {
+        "summary": "Engineer with three years.",
+        "jobs": [
+            {
+                "title": "Software Engineer, Example Co",
+                "meta": "India · Jan 2025 – Sep 2026",
+                "bullets": ["Built a thing.", "Ran it."],
+            }
+        ],
+    }
+    (content / "recruiter_facts.json").write_text(
+        json.dumps({"target_role": "Machine learning engineer", "notice_period": "[FILL IN]"})
+    )
+    clock = FixedClock(datetime(2026, 11, 13, tzinfo=UTC))
+    res = build_site(Ledger(tmp_path / "l"), tmp_path / "site", clock, content)
+    page = _plain((res.out_dir / "recruiters.html").read_text())
+    assert "Jashdeep Singh · Machine learning engineer" in page
+    assert page.index("Work experience") < page.index("Where to look, by role")
+    assert "Software Engineer, Example Co" in page and "Built a thing." in page
+    assert "Notice period" not in page  # a draft value is never shown
+    assert "How this was built" in page and "HOW_THIS_WAS_BUILT.md" in page
+    assert 'href="recruiters-student.html"' in page
+    student = _plain((res.out_dir / "recruiters-student.html").read_text())
+    assert "Work experience" not in student and "Working-student version" not in student

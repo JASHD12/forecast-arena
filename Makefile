@@ -79,3 +79,13 @@ forecast-audit-demo:  ## T321: the four-case example and the German electricity 
 
 forecast-audit-test:  ## T323: only the forecast-audit tests (offline)
 	$(PY) -m pytest tests/unit/test_forecast_audit.py tests/unit/test_forecast_audit_electricity.py tests/unit/test_forecast_audit_archive.py -q
+
+.PHONY: reproduce-report
+LEDGER_REF ?=
+reproduce-report:  ## T547: clone the public ledger, verify the chain, rebuild docs/report/ (network)
+	rm -rf _ledger_report
+	git clone --branch ledger --single-branch https://github.com/JASHD12/forecast-arena.git _ledger_report
+	@if [ -n "$(LEDGER_REF)" ]; then git -C _ledger_report checkout --quiet $(LEDGER_REF); fi
+	$(PY) -m arena.cli --ledger-dir _ledger_report ledger verify --git
+	$(PY) scripts/tech_report.py _ledger_report
+	git diff --stat -- docs/report/

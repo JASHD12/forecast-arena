@@ -182,6 +182,31 @@ def live(ledger: Path) -> str:
     )
 
 
+def serving() -> str:
+    """T549, T550: the load test and the data-path timings, copied from their result files."""
+    res = ROOT / "evals" / "results"
+    load = json.loads((res / "serve-load-r1.json").read_text(encoding="utf-8"))
+    led = json.loads((res / "ledger-timing-r1.json").read_text(encoding="utf-8"))
+    by = {(c["mode"], c["clients"]): c for c in load["cells"]}
+    one, many = by[("single", 1)], by[("batch", 1)]
+    sec = led["seconds"]
+    h = load["hypotheses"]
+    return (
+        "## Serving and data path (measurements; not the live record)\n\n"
+        "Source: `evals/results/serve-load-r1.json` (card `docs/lab/serve-load-r1.md`) and "
+        "`evals/results/ledger-timing-r1.json`.\n\n"
+        f"- One question per call, one client: p95 {one['p95_ms']} ms, "
+        f"{one['predictions_per_s']} predictions/s.\n"
+        f"- {load['batch_size']} questions per call, one client: {many['predictions_per_s']} "
+        f"predictions/s; at 4 clients batching gave {h['H-S2']['value']} times single mode "
+        f"(pre-registered at least 5: {'met' if h['H-S2']['met'] else 'not met'}).\n"
+        f"- Cold start {load['cold_start_s']} s; server memory {load['server_rss_mb']} MB.\n"
+        f"- Real ledger ({led['ledger']['files']} files): load and score "
+        f"{sec['load_and_score']} s, "
+        f"verify the chain {sec['verify_chain']} s, build the site {sec['site_build']} s."
+    )
+
+
 def block(name: str, body: str) -> str:
     return f"<!-- {name}:start -->\n{body}\n<!-- {name}:end -->"
 
@@ -203,6 +228,7 @@ def render(old: str, ledger: Path | None) -> str:
                 block("evals", evals()),
                 block("lab", lab()),
                 block("standings", standings()),
+                block("serving", serving()),
                 block("live", live_body),
             ]
         )

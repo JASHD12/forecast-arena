@@ -1,0 +1,108 @@
+{
+ "batch_size": 32,
+ "cells": [
+  {
+   "calls": 3845,
+   "calls_per_s": 384.5,
+   "clients": 1,
+   "errors": 0,
+   "mode": "single",
+   "p50_ms": 2.52,
+   "p95_ms": 3.33,
+   "p99_ms": 4.74,
+   "predictions_per_s": 384
+  },
+  {
+   "calls": 2491,
+   "calls_per_s": 249.1,
+   "clients": 4,
+   "errors": 0,
+   "mode": "single",
+   "p50_ms": 15.32,
+   "p95_ms": 21.97,
+   "p99_ms": 26.72,
+   "predictions_per_s": 249
+  },
+  {
+   "calls": 2816,
+   "calls_per_s": 281.6,
+   "clients": 16,
+   "errors": 0,
+   "mode": "single",
+   "p50_ms": 55.14,
+   "p95_ms": 76.9,
+   "p99_ms": 91.28,
+   "predictions_per_s": 282
+  },
+  {
+   "calls": 503,
+   "calls_per_s": 50.3,
+   "clients": 1,
+   "errors": 0,
+   "mode": "batch",
+   "p50_ms": 19.14,
+   "p95_ms": 25.76,
+   "p99_ms": 29.66,
+   "predictions_per_s": 1610
+  },
+  {
+   "calls": 203,
+   "calls_per_s": 20.3,
+   "clients": 4,
+   "errors": 0,
+   "mode": "batch",
+   "p50_ms": 189.0,
+   "p95_ms": 243.26,
+   "p99_ms": 306.55,
+   "predictions_per_s": 650
+  },
+  {
+   "calls": 192,
+   "calls_per_s": 19.2,
+   "clients": 16,
+   "errors": 0,
+   "mode": "batch",
+   "p50_ms": 773.95,
+   "p95_ms": 904.76,
+   "p99_ms": 964.06,
+   "predictions_per_s": 614
+  }
+ ],
+ "cold_start_s": 2.67,
+ "experiment": "serve-load-r1",
+ "hardware": {
+  "cores": 4,
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "os": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "where": "container (not a GitHub runner)"
+ },
+ "hypotheses": {
+  "H-S1": {
+   "met": true,
+   "rule": "single, 1 client: p95 < 50 ms",
+   "value": 3.33
+  },
+  "H-S2": {
+   "met": false,
+   "rule": "4 clients: batch predictions/s >= 5 x single",
+   "value": 2.6
+  },
+  "H-S3": {
+   "met": true,
+   "rule": "zero errors in every cell",
+   "value": 0
+  }
+ },
+ "label": "evaluation",
+ "measure_s": 10.0,
+ "model_ms_per_prediction": {
+  "batched_ms": 0.297,
+  "single_ms": 0.534
+ },
+ "model_version": "power-glgbq-r1-2026-10-20",
+ "questions": 6,
+ "run_at": "2026-12-15T13:34:29+00:00",
+ "server_rss_mb": 396.2,
+ "warmup_s": 2.0
+}

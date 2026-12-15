@@ -1580,6 +1580,17 @@ Official record since 2026-11-23, 9 days. Brier, 95% interval and the difference
 | base_rate | 45 | 0.2238 | [0.1816, 0.2704] | reference |
 <!-- standings:end -->
 
+<!-- serving:start -->
+## Serving and data path (measurements; not the live record)
+
+Source: `evals/results/serve-load-r1.json` (card `docs/lab/serve-load-r1.md`) and `evals/results/ledger-timing-r1.json`.
+
+- One question per call, one client: p95 3.33 ms, 384 predictions/s.
+- 32 questions per call, one client: 1610 predictions/s; at 4 clients batching gave 2.6 times single mode (pre-registered at least 5: not met).
+- Cold start 2.67 s; server memory 396.2 MB.
+- Real ledger (2527 files): load and score 0.88 s, verify the chain 1.24 s, build the site 13.46 s.
+<!-- serving:end -->
+
 <!-- live:start -->
 ## Live record (ledger commit 76d41b3 2026-12-03T12:24:29+00:00)
 

@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from arena.api.metrics import ApiMetrics, install
 from arena.ledger import Ledger
@@ -49,6 +49,12 @@ class PowerRequest(BaseModel):
     daily: list[dict[str, Any]]
     threshold: float
     comparator: Literal["gt", "lt"] = "gt"
+
+
+class PowerBatch(BaseModel):
+    """Up to 256 electricity questions answered in one call (T549, micro-batching)."""
+
+    items: list[PowerRequest] = Field(..., min_length=1, max_length=256)
 
 
 class PowerPrediction(BaseModel):
@@ -155,9 +161,8 @@ def create_app(ledger: Ledger) -> FastAPI:
     power_model: Any = None
     onnx_dir = os.environ.get("ARENA_ONNX_DIR")
 
-    @app.post("/predict/power", response_model=PowerPrediction)
-    def predict_power(req: PowerRequest) -> PowerPrediction:
-        """Probability from the exported LightGBM power model (ONNX Runtime). Research only."""
+    def _model() -> Any:
+        """The ONNX model, loaded on first use (503 when none is configured or loadable)."""
         if not onnx_dir:
             metrics.predictions.labels("no_model", "none").inc()
             raise HTTPException(status_code=503, detail="no ONNX model configured (ARENA_ONNX_DIR)")
@@ -173,14 +178,31 @@ def create_app(ledger: Ledger) -> FastAPI:
                 raise HTTPException(
                     status_code=503, detail=f"model not loadable: {exc}"[:300]
                 ) from exc
+        return power_model
+
+    @app.post("/predict/power", response_model=PowerPrediction)
+    def predict_power(req: PowerRequest) -> PowerPrediction:
+        """Probability from the exported LightGBM power model (ONNX Runtime). Research only."""
+        model = _model()
         try:
-            out = power_model.probability(
+            out = model.probability(
                 req.stat, req.daily, req.target_date, req.threshold, req.comparator
             )
         except (ValueError, KeyError) as exc:
             raise HTTPException(status_code=422, detail=str(exc)[:300]) from exc
-        metrics.predictions.labels("ok", power_model.version).inc()
+        metrics.predictions.labels("ok", model.version).inc()
         return PowerPrediction(**out)
+
+    @app.post("/predict/power/batch", response_model=list[PowerPrediction])
+    def predict_power_batch(req: PowerBatch) -> list[PowerPrediction]:
+        """Many probabilities in one call: each ONNX model runs once per statistic (T549)."""
+        model = _model()
+        try:
+            outs = model.probabilities([item.model_dump() for item in req.items])
+        except (ValueError, KeyError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)[:300]) from exc
+        metrics.predictions.labels("ok", model.version).inc(len(outs))
+        return [PowerPrediction(**o) for o in outs]
 
     _mount_oracle(app, b)
     return app

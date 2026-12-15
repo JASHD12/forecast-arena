@@ -106,14 +106,14 @@
 {% if race.days %}
 <figure class="race-card">
 {{ race_svg(race.series, all_names, race.days) }}
-<figcaption class="note">On the {{ race.n }} questions every plotted forecaster answered. Hover a point for its value. This is a picture, not a verdict: whether a gap is real is decided on the <a href="leaderboard.html">leaderboard</a> with 95% intervals.</figcaption>
+<figcaption class="note">The four headline forecasters (base rate, ML model, AI with data, AI agent), on the {{ race.n }} questions each plotted one answered. Hover a point for its value. This is a picture, not a verdict: whether a gap is real is decided on the <a href="leaderboard.html">leaderboard</a> with 95% intervals.</figcaption>
 <details class="faq"><summary>Data table</summary>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Race data"><table>
 <thead><tr><th scope="col">Day</th>{% for fid in race.fids %}<th scope="col" class="num">{{ fname(fid) }}</th>{% endfor %}</tr></thead>
 <tbody>{% for d in race.days %}{% set i = loop.index0 %}<tr><th scope="row">{{ d }}</th>{% for fid in race.fids %}<td class="num">{{ "%.3f"|format(race.series[fid][i][1]) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
 </details>
 </figure>
-{% else %}<p class="empty">The race chart starts after the first day of answers.</p>{% endif %}
+{% else %}<p class="empty">The race chart appears once at least two of the four headline forecasters have answered the same questions.</p>{% endif %}
 
 <div class="section-head"><h2>What we forecast</h2></div>
 <ul class="topics">

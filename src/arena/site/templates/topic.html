@@ -22,12 +22,12 @@
 <h2>The race</h2>
 {% if race.days %}<figure class="race-card">
 {{ race_svg(race.series, all_names, race.days) }}
-<figcaption class="note">Running average Brier score on the {{ race.n }} {{ dname(t.domain) }} questions every plotted forecaster answered ({{ scope }}).</figcaption>
+<figcaption class="note">Running average Brier score on the {{ race.n }} {{ dname(t.domain) }} questions each plotted headline forecaster answered ({{ scope }}).</figcaption>
 <details class="faq"><summary>Data table</summary>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Race data"><table>
 <thead><tr><th scope="col">Day</th>{% for fid in race.fids %}<th scope="col" class="num">{{ fname(fid) }}</th>{% endfor %}</tr></thead>
 <tbody>{% for d in race.days %}{% set i = loop.index0 %}<tr><th scope="row">{{ d }}</th>{% for fid in race.fids %}<td class="num">{{ "%.3f"|format(race.series[fid][i][1]) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></details>
-</figure>{% else %}<p class="empty">The race starts after the first day of answers.</p>{% endif %}
+</figure>{% else %}<p class="empty">The race appears once at least two of the four headline forecasters have answered the same questions.</p>{% endif %}
 
 <h2>Latest questions</h2>
 {% if t.recent %}<ul class="plain">{% for q in t.recent %}<li><a href="{{ root }}{{ qhref(q.question_id) }}">{{ plain_title(q) }}</a> <span class="muted">({{ q.batch_date }})</span></li>{% endfor %}</ul>

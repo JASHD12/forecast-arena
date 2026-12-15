@@ -21,6 +21,7 @@ from markupsafe import Markup
 from arena.forecasters.catalog import DISPLAY_ORDER
 from arena.ledger import Ledger, layout
 from arena.models import Question, RunManifest
+from arena.scoring.boards import COMMON_GROUP
 from arena.scoring.core import Scored, clip, excluded
 from arena.scoring.stats import calibration_bins, expected_calibration_error, murphy
 from arena.site.charts import reliability_svg
@@ -68,10 +69,18 @@ def live_versions(rec: Any) -> list[dict[str, str]]:
     return rows
 
 
-def race_data(scored: Sequence[Scored]) -> dict[str, Any]:
+def race_data(
+    scored: Sequence[Scored], group: Sequence[str] | None = COMMON_GROUP
+) -> dict[str, Any]:
     """Cumulative mean (clipped) Brier score per forecaster after each batch day, on the
     questions every plotted forecaster answered (a fair, like-for-like race). Display only;
-    the leaderboards with intervals come from `arena.scoring`."""
+    the leaderboards with intervals come from `arena.scoring`.
+
+    Only members of `group` are plotted (default: the headline group of the common board,
+    T555), so an experimental forecaster that joins late cannot empty the chart.
+    `group=None` plots every forecaster in `scored`."""
+    if group is not None:
+        scored = [s for s in scored if s.forecaster_id in group]
     by_q: dict[str, dict[str, Scored]] = {}
     for s in scored:
         by_q.setdefault(s.question_id, {})[s.forecaster_id] = s

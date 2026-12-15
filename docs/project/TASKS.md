@@ -1183,7 +1183,7 @@ Part 3 is mostly subtraction and storytelling; no new technology is added. Every
 ## Part 11 · README, website and code polish for big-tech reviewers (owner request 2026-12-15; plan `docs/project/handoff/readme-site-code-polish.md`)
 
 - [x] T554 · Done 2026-12-15: plan saved under `docs/project/handoff/`, DECISIONS entry, H95 to H98, `scripts/golden_hash.py` (ledger and site hash of the offline run; two seeds give the same hashes). Done when: two runs with different `PYTHONHASHSEED` print the same two hashes.
-- [ ] T555 · Race chart on the common group, home and topic pages. Done when: late-joiner test passes; the chart is drawn on the e2e home page.
+- [x] T555 · Done 2026-12-15: `race_data` plots only the headline group (`COMMON_GROUP`), home and topic pages; texts say so; late-joiner test. Done when: late-joiner test passes; the chart is drawn on the e2e home page.
 - [ ] T556 · No placeholder published; chart labels clear; no sideways scroll at 390 px; one name and number format. Done when: built-site scan test passes.
 - [ ] T557 · Front files (`SECURITY.md`, `CHANGELOG.md`, PR and issue templates) and `docs/README.md`. Done when: files exist; `docs_lint` clean.
 - [ ] T558 · About 12 decision records in `docs/adr/`. Done when: every code and test link resolves.

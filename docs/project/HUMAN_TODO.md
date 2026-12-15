@@ -519,3 +519,26 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
   - Files: `exercises/` (failing tests plus stubs, outside `make check`), guide `docs/owner/learning-path.md`. Run `pytest exercises -q` after you implement each stub; push to your own `claude/` branch or fork.
   - Optional later: a CI run of the capped search needs a standing approval line in CLAUDE.md for a new `autoresearch.yml` workflow (not built; the run was local). An LLM-proposer session (`program.md`) is yours to start; the agent never starts it.
 
+
+- [ ] H90 · Fill the new recruiter facts (shown only when filled; nothing is invented)
+  - File: `site_content/recruiter_facts.json`, keys `target_role`, `notice_period`, `locations` (for example "Bengaluru, Hyderabad, Berlin, Munich"), `work_authorisation` (per country, in your words). Also check the contact "city" text, which still names Germany only.
+  - Then read `recruiters.html` on the site and `docs/owner/cv-ml-engineer-india.md`, `cv-ml-engineer-germany.md`; correct anything not exactly true.
+
+- [ ] H91 · Settle three open questions before applying in Germany (the agent states no answer)
+  - Whether a full-time job is allowed on your current residence permit and what changing it needs: read make-it-in-germany.com and ask the international office at your university.
+  - Whether to pause or leave the M.Sc. for a full-time role.
+  - German beyond A1: English-only limits you to international teams.
+
+- [ ] H92 · Your own hands on the code (Part D of the plan)
+  - Do `exercises/core/` (ledger chain, scoring, as-of gateway; `pytest exercises/core -q`), commit under your own name.
+  - One feature alone, then ask the agent for a review: `--workers N` for `scripts/serve_load.py` with a new pre-registration (serve-load r2) (brief in `docs/owner/weekly-plan.md`).
+  - Upstream: pick one of the three candidates in `docs/upstream/scores-candidate.md` and open the issue yourself (extends H40).
+  - Fill the `[FILL IN]` parts of `docs/interview/star-stories-work.md` with real facts from Paytm Money and MAQ Software.
+
+- [ ] H93 · Applications and referrals (extends H47, H42, H48, H16)
+  - Apply to full-time ML / AI engineer and backend-ML roles, not working-student roles; log each in `docs/owner/applications.csv`.
+  - Ten referral requests a week with `docs/owner/referral-kit.md`; review the counts after four and eight weeks.
+  - Post the technical report once the read-out is in (`docs/report/`, after T545): a blog or arXiv on your account, and one LinkedIn post with the standings chart.
+
+- [ ] H94 · Optional: run the load test on a GitHub runner after the merge
+  - `gh workflow run serve-load.yml` (manual, no secret). Not covered by a standing approval line; say "run serve-load" in chat or start it yourself. The result is an artifact; the committed numbers are from the agent's container.

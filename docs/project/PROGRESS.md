@@ -96,6 +96,8 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Done log
 
+- 2026-12-15 · T540 to T553 (big-tech plan, one PR): experienced-hire recruiter page, one-screen README, authorship page, CV drafts, grouped lab, read-out pre-registered with Holm (T545 waits for 30 official days), technical report, batch endpoint and load test (H-S2 not met), DESIGN.md, owner exercises and application kit; owner items H90 to H94.
+
 - 2026-12-05 · T480 closed from real morning runs on merged main (batch sealed 02:26 UTC before the 09:30 lock; no cancelled run). T482 and T485 remainders re-measured on a real run: ledger and site work is about 2 percent of a 2208 s job, so nothing built; the 221 s local-runtime install is proposed in DECISIONS.
 
 - 2026-12-05 · Left-over tasks: T481 sysmon coverage core on in CI (72 s to 29 s on a subset, same totals), T483 decision (scoped CloudFront/Guardrail rights not safe to build blind), T483b bootstrap variable for the Lambda roles (owner applies, H74), T484 opt-in `RetryOnceLLM` (not wired live), T485 re-checked and left as proposals with reasons.

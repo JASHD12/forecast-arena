@@ -1,4 +1,8 @@
-# Forecast Arena: roadmap to win Werkstudent AI/ML/DS interviews in Germany (v2)
+# Forecast Arena: roadmap
+
+**Current plan (2026-12-15):** full-time ML / AI engineer interviews at big tech in India and Germany (experienced hire). Tasks T540 to T553 in `docs/project/TASKS.md` (Part 10), owner steps H90 to H94 in `docs/project/HUMAN_TODO.md`, the weekly routine in `docs/owner/weekly-plan.md`. The Werkstudent plan below is kept as history; its recruiter page lives on as `recruiters-student.html`.
+
+## Earlier plan (v2): roadmap to win Werkstudent AI/ML/DS interviews in Germany (v2)
 
 ## Context
 

@@ -225,6 +225,7 @@ def test_space_files_are_complete() -> None:
     torch = next(r for r in pins if r.startswith("torch=="))
     assert torch.split("==")[1] in {"2.13.0", "2.12.1", "2.11.0", "2.10.0", "2.9.1", "2.8.0"}
     assert not any(r.startswith("gradio") for r in pins), "Spaces install gradio from sdk_version"
+    assert not any(r.startswith("spaces==") for r in pins), "ZeroGPU installs its own spaces"
 
 
 def test_launch_serves_the_mcp_schema(store: Any, monkeypatch: pytest.MonkeyPatch) -> None:

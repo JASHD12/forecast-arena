@@ -1191,7 +1191,7 @@ Part 3 is mostly subtraction and storytelling; no new technology is added. Every
 - [x] T560 · Dependency rule, module moves, `tests/unit/test_architecture.py`. Done when: no core-to-site and no live-to-lab import; golden hashes equal.
 - [x] T561 · `build_site` split into `arena/site/pages/` with `SiteContext`. Done when: `build_site` at most 60 lines; golden hashes equal.
 - [x] T562 · Five-item menu, "All pages", sitemap, robots, canonical, descriptions. Done when: one test each; CSP test passes.
-- [ ] T563 · `arena.site.markdown` and the six engineering notes. Done when: number test passes.
+- [x] T563 · `arena.site.markdown` and the six engineering notes. Done when: number test passes.
 - [ ] T564 · "About me" page. Done when: budget 2,800 / 6,000 px.
 - [ ] T565 · Four role pages and the `recruiters-ml.html` stub. Done when: every row link resolves.
 - [ ] T566 · Lab index and one page per experiment. Done when: old anchors land; lab budget met.

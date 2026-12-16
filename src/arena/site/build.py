@@ -26,7 +26,17 @@ from arena.site.chatpack import build_pack, write_pack
 from arena.site.content import AI_FORECASTERS, INFORMATION_SETS, NAV  # noqa: F401
 from arena.site.forecast_audit import CHART_CLASS
 from arena.site.forecast_audit import NAMES as AUDIT_NAMES
-from arena.site.pages import hiring, home, lab, legal, operations, questions, results, tools
+from arena.site.pages import (
+    hiring,
+    home,
+    lab,
+    legal,
+    notes,
+    operations,
+    questions,
+    results,
+    tools,
+)
 from arena.site.pages.context import REPO_ROOT, START_RULE, Pages, SiteContext, SiteSettings
 from arena.site.pages.lab import lab_svgs  # noqa: F401 (re-exported)
 from arena.site.shaping import (  # noqa: F401 (re-exported for tests and callers)
@@ -46,7 +56,7 @@ from arena.site.typography import nowrap_dates
 __all__ = ["START_RULE", "SiteResult", "build_site"]
 
 # The page families, in the order their pages are collected.
-FAMILIES = (home, results, questions, operations, legal, lab, hiring, tools)
+FAMILIES = (home, results, questions, operations, notes, legal, lab, hiring, tools)
 
 
 @dataclass(frozen=True)
@@ -159,9 +169,8 @@ def _fresh_folder(out_dir: Path) -> Path:
 def _render(env: Environment, ctx: SiteContext, tmp: Path, pages: Pages) -> None:
     """Render each single page with the shared values and its own."""
     for name, (title, values) in pages.items():
-        html_text = env.get_template(name.replace("/", "_")).render(
-            {**ctx.head(name), "title": title, **values}
-        )
+        template = values.get("template") or name.replace("/", "_")
+        html_text = env.get_template(template).render({**ctx.head(name), "title": title, **values})
         if name in TOC_PAGES:
             html_text = add_toc(html_text)
         if name in FOLD_PAGES:

@@ -915,3 +915,15 @@ main p, main li, main dd, main figcaption { overflow-wrap: break-word; }
 .page-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
 .page-list a { font-weight: 700; }
 .page-list .note { display: block; }
+
+/* T563: engineering notes */
+.note-list { padding-left: 1.2rem; display: grid; gap: .8rem; }
+.note-list a { font-weight: 700; }
+.note-list .note { display: block; }
+.note-body { max-width: 44rem; }
+.note-body table { border-collapse: collapse; }
+.flow-fig { margin: 0 0 1.5rem; max-width: 22rem; }
+.note-flow { width: 100%; height: auto; display: block; }
+.flow-box { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
+.flow-text { fill: var(--fg); font-size: 14px; }
+.flow-arrow { fill: none; stroke: var(--muted); stroke-width: 1.5; }

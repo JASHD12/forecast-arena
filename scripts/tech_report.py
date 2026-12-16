@@ -184,46 +184,10 @@ byte-identical.
 """
 
 
-def _inline(text: str) -> str:
-    """Escape, then turn **bold**, `code`, [links](url) and *italics* into HTML."""
-    import html
-    import re
-
-    t = html.escape(text, quote=False)
-    t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
-    t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
-    t = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', t)
-    return re.sub(r"(?<![*\w])\*([^*]+)\*(?![*\w])", r"<em>\1</em>", t)
-
-
 def to_html(md_text: str) -> str:
-    """The report as a standalone HTML page (the subset of Markdown this script writes)."""
-    import html
-    import re
+    """The report as a standalone HTML page (converter: `arena.site.markdown`, T563)."""
+    from arena.site.markdown import body_html
 
-    body = []
-    for block in re.split(r"\n\s*\n", md_text.strip()):
-        block = block.strip()
-        if block.startswith("```"):
-            code = "\n".join(block.splitlines()[1:-1])
-            body.append(f"<pre>{html.escape(code)}</pre>")
-        elif block.startswith("#"):
-            level = len(block) - len(block.lstrip("#"))
-            body.append(f"<h{level}>{_inline(block.lstrip('#').strip())}</h{level}>")
-        elif block.startswith("|"):
-            rows = [r for r in block.splitlines() if not set(r) <= set("|- ")]
-            cells = [[_inline(c.strip()) for c in r.strip("|").split("|")] for r in rows]
-            head = "".join(f"<th>{c}</th>" for c in cells[0])
-            rest = "".join(
-                "<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in cells[1:]
-            )
-            body.append(f"<table><tr>{head}</tr>{rest}</table>")
-        elif block.startswith("- "):
-            items = re.split(r"\n(?=- )", block)
-            lis = "".join(f"<li>{_inline(' '.join(i[2:].split()))}</li>" for i in items)
-            body.append(f"<ul>{lis}</ul>")
-        else:
-            body.append(f"<p>{_inline(' '.join(block.split()))}</p>")
     style = (
         "body{font:10.5pt/1.45 Georgia,serif;max-width:46em;margin:auto;color:#111}"
         "h1{font-size:20pt}h2{font-size:14pt;margin-top:1.4em}h3{font-size:12pt}"
@@ -233,7 +197,7 @@ def to_html(md_text: str) -> str:
     )
     return (
         "<!doctype html><html lang='en'><meta charset='utf-8'><title>Forecast Arena report</title>"
-        f"<style>{style}</style><body>" + "\n".join(body) + "</body></html>"
+        f"<style>{style}</style><body>" + body_html(md_text) + "</body></html>"
     )
 
 

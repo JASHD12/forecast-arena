@@ -31,7 +31,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 arena = ["py.typed", "site/templates/*.html", "site/templates/*.xml", "site/static/*", "llm/prompts/*.md", "agent/skills/*/SKILL.md",
-         "domains/*.txt"]
+         "domains/*.txt", "site/notes/*.md"]
 
 [tool.ruff]
 line-length = 100

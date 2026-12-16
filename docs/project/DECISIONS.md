@@ -2017,3 +2017,16 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
 - Tests changed on purpose: four tests that found a page "in the navigation" now find it on
   "All pages"; the recruiter test checks "About me" only inside the main content, since it is
   now a menu item.
+
+## 2026-12-16 - T563 engineering notes
+
+- The six notes are Markdown files in `src/arena/site/notes/` with `{placeholders}`; the code in
+  `arena/site/pages/notes.py` fills them from the ledger and committed result files when the
+  site is built, and leaves a note out when a fact is missing (never half-filled). A test
+  fails on any number typed into a note, except the method constants it names (lock time,
+  SHA-256, the coin-flip Brier, the detectable gaps, power and level).
+- The Markdown converter of `scripts/tech_report.py` moved to `arena.site.markdown` (same
+  output; `tech_report.py --check` unchanged) and is shared by the report and the notes.
+- Each note has one diagram, a vertical flow of boxes drawn as SVG by code (readable at phone
+  width without a chart library). The note on serving is titled "in milliseconds" rather than
+  a fixed number, because a title cannot carry a placeholder test.

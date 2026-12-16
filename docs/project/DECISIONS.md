@@ -2196,3 +2196,18 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
 - Every third-party action is pinned to a full commit SHA with its tag in a comment (104
   uses after the shared action; the SHAs and how they were read are in `docs/SOURCES.md`). A test fails on a tag
   or branch reference. Dependabot or Renovate could bump the pins; proposed, not added.
+
+## 2026-12-16 - T574 unit tests stay flat; a generated map instead
+
+- The plan moved `tests/unit/` into folders by package, with a fallback: leave them flat
+  and write the map. The fallback is taken, for an integrity reason found before the
+  move: test paths are cited in a pre-registration (`lab/prereg/live-readout-r1.md`
+  names `tests/unit/test_readout.py`) and in a committed result file
+  (`evals/results/lab-tool-evals.json`). A pre-registered document and a result record
+  are never edited after the fact, and a move would leave them pointing at files that no
+  longer exist. About 150 other references (site pages, decision records, ADRs) would
+  also change.
+- `tests/README.md` explains the three test folders and lists every unit test file under
+  the `arena` package it imports most (`scripts/test_map.py`; shared modules such as
+  `clock` and `config` decide only when nothing else is imported). A test fails when a
+  test file is missing from the map. The collected test count is unchanged.

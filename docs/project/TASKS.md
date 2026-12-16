@@ -1202,6 +1202,6 @@ Part 3 is mostly subtraction and storytelling; no new technology is added. Every
 - [x] T571 · Strict mypy for the core, `scripts/quality_report.py`. Done when: strict mypy passes for the core.
 - [x] T572 · Wider ruff families. Done when: `ruff check` clean, no blanket ignore.
 - [x] T573 · Property-based tests for seven invariants.
-- [ ] T574 · `tests/unit/` in folders, `tests/README.md`. Done when: same collected test count.
-- [x] T575 · Composite setup action, SHA pins, dry run of `morning.yml`.
+- [x] T574 · `tests/unit/` in folders, `tests/README.md`. Done when: same collected test count. Fallback taken (DECISIONS 2026-12-16): files stay flat because a pre-registration and a result file cite their paths; `tests/README.md` has a generated map by package.
+- [ ] T575 · Composite setup action, SHA pins, dry run of `morning.yml`.
 - [ ] T576 · Explainer 28, PROGRESS, ROADMAP, PR ready.

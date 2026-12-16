@@ -413,3 +413,7 @@ paraphrase the skills these postings ask for, not their text.
   aws-actions/configure-aws-credentials v6 `789683517d297d8e6dae7a179e3ab5483a61a739` (annotated tag, peeled);
   hashicorp/setup-terraform v4 `dfe3c3f87815947d99a8997f908cb6525fc44e9e`;
   helm/kind-action v1 `ef37e7f390d99f746eb8b610417061a60e82a6cc` (annotated tag, peeled).
+
+## Web fonts (T592, read 2026-12-16)
+
+- npm registry, `npm view`: `@fontsource-variable/plus-jakarta-sans` 5.3.1 and `@fontsource-variable/dm-sans` 5.3.1, both licence `OFL-1.1`. Files used unchanged: `files/plus-jakarta-sans-latin-wght-normal.woff2` (weights 200 to 800) and `files/dm-sans-latin-wght-normal.woff2` (weights 100 to 1000), Latin unicode range as in each package's `wght.css`. Sizes and sha256 in `third_party/fonts.md`; licence texts copied from each package's `LICENSE` to `third_party/licenses/`.

@@ -1,7 +1,7 @@
 # HANDOVER 2026-12-16: restyle the Forecast Arena site in the DataPilot look (light, blue, professional)
 
 Another agent implements this. Read `AGENTS.md`, `CLAUDE.md`, `docs/project/PROGRESS.md` and this file first.
-Status: plan only, approved by the owner on 2026-12-16. Nothing below is implemented yet.
+Status: approved by the owner on 2026-12-16 and built as one task, T592 (the five tasks below were done together). Differences from the plan: the focus ring uses the accent colour (`#90a9ff` is only 2.2:1 on white), the hero glow was removed instead of whitened, and `og.png` is rendered by `tools/og/render.js`.
 
 ## Context
 

@@ -95,8 +95,8 @@ def render_svg(snap: dict[str, Any]) -> str:
         f"{board['questions']} questions over {snap['official_days']} official days; "
         "lower is better."
         f"{' Label: ' + e(board['label']) + '.' if board['label'] else ''}</desc>",
-        f'<rect width="{w}" height="{h}" rx="10" fill="#ffffff" stroke="#d5d9e2"/>',
-        f'<text x="{left}" y="26" font-size="15" font-weight="600" fill="#141a26">'
+        f'<rect width="{w}" height="{h}" rx="10" fill="#ffffff" stroke="#dfe5f0"/>',
+        f'<text x="{left}" y="26" font-size="15" font-weight="600" fill="#111e3a">'
         "Who is ahead? Brier score, lower is better</text>",
     ]
     base = next((r for r in rows if r["id"] == "base_rate"), None)
@@ -107,7 +107,7 @@ def render_svg(snap: dict[str, Any]) -> str:
             'stroke="#7b818c" stroke-dasharray="4 4"/>'
         )
         out.append(
-            f'<text x="{bx:.1f}" y="{top - 14}" font-size="11" text-anchor="middle" fill="#545e70">'
+            f'<text x="{bx:.1f}" y="{top - 14}" font-size="11" text-anchor="middle" fill="#536582">'
             "base rate</text>"
         )
     for i, r in enumerate(rows):
@@ -115,19 +115,19 @@ def render_svg(snap: dict[str, Any]) -> str:
         c = COLOURS.get(r["id"], "#34495e")
         out += [
             f'<text x="{left - 12}" y="{y + 4:.1f}" font-size="13" text-anchor="end" '
-            'fill="#141a26">'
+            'fill="#111e3a">'
             f"{e(r['name'])}</text>",
             f'<line x1="{x(r["lo"]):.1f}" y1="{y:.1f}" x2="{x(r["hi"]):.1f}" y2="{y:.1f}" '
             f'stroke="{c}" stroke-width="3"/>',
             f'<circle cx="{x(r["brier"]):.1f}" cy="{y:.1f}" r="6" fill="{c}"/>',
-            f'<text x="{w - right + 10}" y="{y + 4:.1f}" font-size="12" fill="#141a26">'
+            f'<text x="{w - right + 10}" y="{y + 4:.1f}" font-size="12" fill="#111e3a">'
             f"{r['brier']:.3f}</text>",
         ]
     foot = (
         f"{board['questions']} questions, {snap['official_days']} official days "
         f"since {snap['official_start']}"
     )
-    out.append(f'<text x="{left}" y="{h - 34}" font-size="12" fill="#545e70">{e(foot)}</text>')
+    out.append(f'<text x="{left}" y="{h - 34}" font-size="12" fill="#536582">{e(foot)}</text>')
     label = board["label"] or "interval = 95% day-block bootstrap"
     out.append(
         f'<text x="{left}" y="{h - 14}" font-size="13" font-weight="600" fill="#b45309">'

@@ -84,3 +84,22 @@ new correcting records.
 | `promote` fails ("not an ancestor") | `stable` diverged from `main` | Investigate; never force-push `stable`. |
 | LLM forecasters show `budget_exhausted` | The daily caps were reached (150000 tokens/day in the workflows: the owner's ~$1/month ceiling) | Expected behaviour (SPEC 9.4). Raise caps only deliberately, via Actions variables, and only with the owner's agreement on cost. |
 | LLM forecasters show `model_missing` | No key or model configured | H04 in docs/project/HUMAN_TODO.md. |
+
+## Hugging Face (dataset, models, Space)
+
+`hf-publish.yml` publishes from `main` only, through Trusted Publishers (GitHub OIDC, no stored
+key). The dataset republishes by itself after the jobs that change the ledger; the models and the
+Space are published by hand: Actions > hf-publish > Run workflow, `target` = `models`, `sft` or
+`space`, `dry_run` unticked. The site links to the Hub only when the variable `ARENA_HF_LINKS` is
+`1` (H104).
+
+| Symptom | Likely cause | What to do |
+|---|---|---|
+| Upload fails with `invalid_grant` | The repository's Trusted Publisher rows do not match this repository's OIDC subject | Each Hub repository needs the Custom OIDC row of H96 (claim `sub` with the numeric owner and repository ids). |
+| Space upload refused: card metadata | `short_description` over 60 characters, or the YAML header does not parse | `tests/unit/test_hf_space.py` checks both; fix `apps/hf_space/README.md`. |
+| Space `CONFIG_ERROR` | ZeroGPU accepts only torch 2.8.0 to 2.13.0 | Keep the torch pin of `apps/hf_space/requirements.txt` in that list (tested). |
+| Space `BUILD_ERROR` | A pin clashes with what the Space build installs itself (`gradio`, `spaces`) | Do not pin those two; reproduce with `uv pip compile` on the build's install line (docs/SOURCES.md). |
+| Space `RUNTIME_ERROR` at start-up | Something reached for the GPU outside a `@spaces.GPU` call | Load on the CPU at start-up; the container log (Space page, the Running badge, Container) shows the traceback; only the owner can open it. |
+| GPU tab: `ZeroGPUQuotaExceeded` | Signed-out visitors get no GPU time | Expected; signed-in Hugging Face users get a daily allowance. The tab shows the error and no number. |
+| GPU tab: `ZeroGPUTaskException` | An error inside the GPU call; Hugging Face hides its text from visitors | Read the traceback in the container log. |
+

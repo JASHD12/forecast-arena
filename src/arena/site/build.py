@@ -125,11 +125,12 @@ def build_site(  # noqa: PLR0913
     official_not_before: date | None = None,
     audit_dir: Path | None = None,
     ask_api_url: str | None = None,
+    hf_namespace: str | None = None,
 ) -> SiteResult:
     """Render every page into `out_dir` (built aside, then moved into place)."""
     settings = SiteSettings(
         content_dir, site_url, llm_token_cap, evals_dir, golden_path, models_dir,
-        dashboard_url, marts_dir, official_not_before, audit_dir, ask_api_url,
+        dashboard_url, marts_dir, official_not_before, audit_dir, ask_api_url, hf_namespace,
     )  # fmt: skip
     ctx = SiteContext.load(ledger, clock, settings)
     env = _env()

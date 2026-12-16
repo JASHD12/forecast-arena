@@ -147,7 +147,7 @@ make forecast-audit-demo
 <summary><strong>Tech stack</strong></summary>
 
 <!-- stack:start -->
-**Stack:** Python, typing, testing · SQL, DuckDB, Parquet, Polars · dbt · scikit-learn, calibration · LightGBM, Optuna, SHAP · PyTorch · Time-series models · MLOps: MLflow, Evidently, champion/challenger · Statistics · LLM APIs, prompts, structured output · and 24 more in the table below
+**Stack:** Python, typing, testing · SQL, DuckDB, Parquet, Polars · dbt · scikit-learn, calibration · LightGBM, Optuna, SHAP · PyTorch · Time-series models · MLOps: MLflow, Evidently, champion/challenger · Statistics · LLM APIs, prompts, structured output · and 25 more in the table below
 <!-- stack:end -->
 
 Airflow, kind and dbt are validated in CI; production runs on GitHub Actions.
@@ -228,6 +228,7 @@ All numbers below are **backtests**: past days replayed through the production c
 | MCP | Read-only MCP server so AI assistants can query the benchmark | `src/arena/mcp_server.py` |
 | Multi-agent systems, A2A | A committee of specialist agents that talk over the A2A protocol (official SDK, in-process transport) and a read-only A2A agent for the benchmark itself, kept separate from MCP (agent-to-tool); experimental, live outside the headline board: its pre-registered evaluation found no benefit | `src/arena/a2a`<br>`src/arena/agent/committee.py`<br>`tests/unit/test_agent_committee.py` |
 | REST and JSON APIs | FastAPI service and a static JSON API with schemas generated from pydantic models | `src/arena/api/app.py`<br>`src/arena/site/api.py` |
+| Hugging Face Hub: dataset, models, MCP Space | The public record published as a dataset rebuilt from the ledger, models with every file pinned by SHA-256, and a Gradio Space serving read-only SQL and MCP tools; publishing signs in through GitHub OIDC with no stored key | `src/arena/hub`<br>`apps/hf_space`<br>`.github/workflows/hf-publish.yml` |
 | Docker, Kubernetes, Airflow | Image built and API smoke-tested in CI; manifests applied to a kind cluster; DAGs parsed by Airflow (validated in CI, not hosted) | `Dockerfile`<br>`deploy/k8s`<br>`orchestration/airflow` |
 | CI/CD on GitHub Actions | Scheduled jobs, promotion to a stable branch after green CI, incident issues | `.github/workflows` |
 | Data integrity | Append-only ledger with a daily hash chain; anyone can verify it | `src/arena/ledger` |

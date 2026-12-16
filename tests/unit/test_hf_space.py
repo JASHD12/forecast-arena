@@ -280,3 +280,42 @@ def test_gpu_pair_reads_the_adapter_on_the_cpu(monkeypatch: pytest.MonkeyPatch) 
     app.GpuPair(cfg, four_bit=True)
     assert calls == [("base", "ns/forecast-arena-qwen2.5-1.5b-qlora", {"torch_device": "cpu"})]
     assert [d for _, d in moves] == ["cuda"], "whatever the load left on the CPU goes to cuda"
+
+
+def test_margin_pass_moves_what_is_left_on_the_cpu_before_the_forward(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Inside a ZeroGPU call the tied input embedding was still on the CPU (2026-12-16)."""
+    import contextlib
+
+    import arena.lab.finetune.format as fmt
+    import arena.lab.finetune.load as load
+
+    events: list[str] = []
+
+    class Logits(list):  # logits[0, -1] -> itself; .float() -> itself; [token] -> a number
+        def __getitem__(self, key: Any) -> Any:
+            return self if isinstance(key, tuple) else {1: 2.0, 2: 0.5}[key]
+
+        def float(self) -> Any:
+            return self
+
+    class Model:
+        def __call__(self, **kw: Any) -> Any:
+            events.append("forward")
+            return type("Out", (), {"logits": Logits()})()
+
+        def disable_adapter(self) -> Any:
+            return contextlib.nullcontext()
+
+    fake_torch = type(sys)("torch")
+    fake_torch.tensor = lambda data, device: data  # type: ignore[attr-defined]
+    fake_torch.no_grad = contextlib.nullcontext  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "torch", fake_torch)
+    monkeypatch.setattr(fmt, "prompt_text", lambda tok, system, user: user)
+    monkeypatch.setattr(load, "move_stragglers", lambda m, d: events.append(f"move {d}") or [])
+    tok = type("Tok", (), {"encode": lambda self, text, add_special_tokens: [5, 6]})()
+    pair = type("Pair", (), {"tok": tok, "model": Model(), "yes_id": 1, "no_id": 2})()
+    out = app._margin_pass(pair, "sys", "user")
+    assert events[0] == "move cuda" and events.count("forward") == 2
+    assert out == {"qlora_1_5b": 1.5, "base_1_5b": 1.5}

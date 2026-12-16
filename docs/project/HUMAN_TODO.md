@@ -581,3 +581,7 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
 - [ ] H101 · Read and approve the first-person text on the About and role pages (`recruiters.html`, `for-*.html`).
 - [ ] H102 · On GitHub (repository settings, only you can do this): About text "Live forecasting benchmark: baselines, ML and LLM agents scored daily on an append-only ledger"; website `https://jashd12.github.io/forecast-arena/`; topics `forecasting`, `llm-evaluation`, `mlops`, `machine-learning`, `python`, `github-actions`; pin the repository; upload `src/arena/site/static/og.png` as the social preview.
 - [ ] H103 · When the draft PR shows screenshots, and again after the merge: open the About page on a phone and say what still reads badly.
+- [ ] H104 · Switch on the Hugging Face links on the site (after the Space's GPU tab works, T562)
+  - Read the draft Hugging Face section of the privacy page (`src/arena/site/templates/privacy.html`, shown only when the links are on) and change it if you want; it is the agent's draft, not your notice. Name Hugging Face, Inc. as a recipient in your own notice (`site_content/privacy.md`, H05).
+  - Then set the repository variable `ARENA_HF_LINKS` = `1` (Settings, Secrets and variables, Actions, Variables). The next site build shows the links on the stack, data and privacy pages.
+

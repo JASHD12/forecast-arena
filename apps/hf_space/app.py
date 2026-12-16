@@ -535,7 +535,14 @@ def _margin_pass(pair: GpuPair, system: str, user: str) -> dict[str, float]:
     import torch
 
     from arena.lab.finetune.format import prompt_text
+    from arena.lab.finetune.load import move_stragglers
 
+    # Inside the call, on the real GPU: ZeroGPU left the 4-bit model's input embedding (tied to
+    # the output layer) on the CPU here although it reported "cuda" at start-up (2026-12-16).
+    # Moving it changes no number; each call runs in its own process, so it moves every call.
+    moved = move_stragglers(pair.model, "cuda")
+    if moved:
+        sys.stderr.write(f"moved to cuda in the GPU call: {', '.join(moved)}\n")
     ids = pair.tok.encode(prompt_text(pair.tok, system, user), add_special_tokens=False)
     x = torch.tensor([ids], device="cuda")
     out: dict[str, float] = {}

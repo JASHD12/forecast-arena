@@ -214,7 +214,7 @@ def lab_prompt_final(
 @click.option("--out", type=click.Path(path_type=Path), required=True, help="Output folder.")
 @click.option("--dry-run", is_flag=True, help="FakeLLM only: no network, nothing kept.")
 @click.pass_obj
-def lab_improve_loop(
+def lab_improve_loop(  # noqa: PLR0913
     obj: Ctx,
     round_id: str,
     train: Path,

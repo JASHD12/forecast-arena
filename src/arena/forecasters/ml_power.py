@@ -211,7 +211,7 @@ def fit_quantiles(
     return out
 
 
-def train(
+def train(  # noqa: PLR0913
     domain: PowerDomain,
     train_end: date,
     *,

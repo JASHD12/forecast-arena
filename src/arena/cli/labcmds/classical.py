@@ -175,7 +175,7 @@ def lab_explain(obj: Ctx, cut: str, day: str, out: Path) -> None:
     help="Per-day data for the browser demo.",
 )
 @click.pass_obj
-def lab_decision_value(
+def lab_decision_value(  # noqa: PLR0913
     obj: Ctx,
     cache_dir: Path,
     val_first: str,

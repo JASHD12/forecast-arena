@@ -116,7 +116,7 @@ BACKENDS: dict[str, ServingBackend] = {
 class ServingServer:
     """`with ServingServer("llamacpp", model_path) as s:` gives `s.base_url` for the client."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         backend: str,
         model: str,

@@ -14,7 +14,7 @@ FILES = sorted(WF.glob("*.yml"))
 MAPPING_KEYS = ("env", "with", "permissions", "concurrency", "outputs", "defaults")
 
 
-def _problems(doc: object) -> list[str]:
+def _problems(doc: object) -> list[str]:  # noqa: C901
     out: list[str] = []
     if not isinstance(doc, dict):
         return ["workflow is not a mapping"]

@@ -215,7 +215,7 @@ def eval_ml_probs(obj: Ctx, golden: Path, out: Path) -> None:
 @click.option("--max-tokens", type=int, default=60_000, help="Hard token cap for this run.")
 @click.option("--out", "out_dir", type=click.Path(path_type=Path), default=Path("evals/results"))
 @click.pass_obj
-def eval_run(
+def eval_run(  # noqa: C901, PLR0913
     obj: Ctx,
     golden: Path,
     variants: tuple[str, ...],

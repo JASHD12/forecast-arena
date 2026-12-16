@@ -323,7 +323,7 @@ class RoundResult:
     stop_reason: str
 
 
-def run_round(
+def run_round(  # noqa: PLR0913
     *,
     evaluate: Evaluator,
     review: Reviewer,

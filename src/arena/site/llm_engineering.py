@@ -94,7 +94,7 @@ def _pct(x: float) -> str:
     return f"{x:.1f}%"
 
 
-def _rows(res: Path, cost: dict[str, float]) -> list[dict[str, Any]]:
+def _rows(res: Path, cost: dict[str, float]) -> list[dict[str, Any]]:  # noqa: C901
     q, dpo, ds = (
         _load(res, "lab-qlora-r1.json"),
         _load(res, "lab-dpo-r1.json"),

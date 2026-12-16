@@ -161,7 +161,7 @@ def _fit(x: list[list[float]], y: list[int], max_iter: int) -> HistGradientBoost
     ).fit(np.asarray(x), np.asarray(y))
 
 
-def train(
+def train(  # noqa: PLR0913
     domain: AttentionDomain,
     first_ref: date,
     last_ref: date,

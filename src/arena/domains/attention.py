@@ -267,7 +267,7 @@ class AttentionDomain:
         chosen += rng.sample(low, min(PER_BAND, len(low)))
         return sorted(chosen, key=lambda c: c.rank)
 
-    def _question(
+    def _question(  # noqa: PLR0913
         self,
         project: str,
         c: Candidate,

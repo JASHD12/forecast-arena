@@ -83,7 +83,7 @@ def parse_human_done(text: str) -> set[str]:
     return done
 
 
-def main() -> int:
+def main() -> int:  # noqa: C901
     tasks_path = ROOT / "docs/project/TASKS.md"
     human_path = ROOT / "docs/project/HUMAN_TODO.md"
     if not tasks_path.exists():

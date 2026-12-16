@@ -110,7 +110,7 @@ def plain_ids(text: str) -> str:
     return text
 
 
-def build_site(
+def build_site(  # noqa: PLR0913
     ledger: Ledger,
     out_dir: Path,
     clock: Clock,

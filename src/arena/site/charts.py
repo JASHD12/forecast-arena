@@ -98,7 +98,7 @@ def _day_ticks(days: Sequence[str], limit: int) -> list[str]:
     return [days[round(i * step)] for i in range(limit)]
 
 
-def _race_one(
+def _race_one(  # noqa: C901
     series: dict[str, list[tuple[str, float]]],
     names: dict[str, str],
     days: Sequence[str],

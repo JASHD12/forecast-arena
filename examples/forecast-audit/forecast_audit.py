@@ -334,7 +334,7 @@ def _bootstrap(diff_by_day: dict[date, float], block: int) -> dict[str, Any]:
     }
 
 
-def audit(
+def audit(  # noqa: C901, PLR0913, PLR0915
     cases: dict[str, dict[str, Any]],
     preds: dict[tuple[str, str], dict[str, Any]],
     candidate: str,
@@ -672,7 +672,7 @@ def write_outputs(
 # ---- command line --------------------------------------------------------------------------------
 
 
-def run(
+def run(  # noqa: PLR0913
     cases_path: Path,
     predictions_path: Path,
     candidate: str,

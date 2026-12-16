@@ -72,7 +72,7 @@ def margin(model: Any, batch: dict[str, torch.Tensor], yes_id: int, no_id: int) 
     return logits[:, yes_id] - logits[:, no_id]
 
 
-def train(
+def train(  # noqa: PLR0913
     model: Any,
     data: Sequence[Encoded],
     cfg: TrainConfig,

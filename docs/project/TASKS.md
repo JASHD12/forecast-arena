@@ -1198,7 +1198,7 @@ Part 3 is mostly subtraction and storytelling; no new technology is added. Every
 - [x] T567 · Home and long pages; `tools/a11y/budget.js`. Done when: budgets met inside `make a11y`.
 - [x] T568 · Chart style, opening sentences, print stylesheet, screenshots.
 - [x] T569 · `cli/lab_cmds.py` split by area. Done when: command-tree snapshot equal.
-- [ ] T570 · Long functions; ruff `C901`, `PLR0915`, `PLR0913` with a named list. Done when: golden hashes equal.
+- [x] T570 · Long functions; ruff `C901`, `PLR0915`, `PLR0913` with a named list. Done when: golden hashes equal.
 - [ ] T571 · Strict mypy for the core, `scripts/quality_report.py`. Done when: strict mypy passes for the core.
 - [ ] T572 · Wider ruff families. Done when: `ruff check` clean, no blanket ignore.
 - [ ] T573 · Property-based tests for seven invariants.

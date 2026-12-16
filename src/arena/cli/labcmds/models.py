@@ -79,7 +79,7 @@ def dataset_build(obj: Ctx, out: Path, max_train_rows: int, seed: int, card: Pat
 )
 @click.option("--augment-seed", type=int, default=0, show_default=True)
 @click.pass_obj
-def lab_own_dataset(
+def lab_own_dataset(  # noqa: PLR0913
     obj: Ctx,
     out: Path,
     power_first: str,

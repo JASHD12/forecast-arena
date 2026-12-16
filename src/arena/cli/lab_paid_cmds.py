@@ -190,7 +190,7 @@ def lab_judge_run(
     "--out", type=click.Path(path_type=Path), default=Path("evals/results/lab-judge-llm.json")
 )
 @click.pass_obj
-def lab_judge_compare(
+def lab_judge_compare(  # noqa: PLR0913
     obj: Ctx,
     scores_a: Path,
     scores_b: Path,
@@ -674,7 +674,7 @@ def lab_sentiment_labels_run(obj: Ctx, model_dir: Path, max_tokens: int, model: 
 @click.option("--timeout-min", type=click.IntRange(1, 600), default=60, show_default=True)
 @click.option("--out", type=click.Path(path_type=Path), default=Path("ergo-batch-smoke.json"))
 @click.option("--job-name", default="")
-def lab_ergo_batch(
+def lab_ergo_batch(  # noqa: PLR0913
     bucket: str,
     role_arn: str,
     model_id: str,

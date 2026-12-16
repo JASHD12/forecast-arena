@@ -35,7 +35,7 @@ def series_svg(cd: ChartData) -> Markup:
     return Markup(f"{wide}{_series_one(cd, *NARROW, 'narrow')}") if wide else Markup("")
 
 
-def _series_one(cd: ChartData, W: int, H: int, PAD: tuple[int, int, int, int], sfx: str) -> Markup:
+def _series_one(cd: ChartData, W: int, H: int, PAD: tuple[int, int, int, int], sfx: str) -> Markup:  # noqa: C901
     """A small line chart; days on x (target day last when observed), values on y."""
     days = sorted({d for _, pts in cd.series for d, _ in pts})
     if cd.observed is not None and cd.target_day not in days:

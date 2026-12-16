@@ -79,7 +79,7 @@ def urllib_transport(req: HttpRequest) -> HttpResponse:
 class HttpClient:
     """GET with retries. One instance per job; carries the User-Agent from settings."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         user_agent: str,
         *,

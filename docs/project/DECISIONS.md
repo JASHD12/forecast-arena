@@ -2115,3 +2115,24 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
   (129 commands and groups, every parameter with its type, default and help) in
   `tests/fixtures/cli_tree_snapshot.json`; the snapshot was recorded before the split and is
   equal after it.
+
+## 2026-12-16 - T570 long functions and size limits
+
+- Steps extracted, behaviour unchanged: `ops/jobs.morning` (120 lines) into a deadline
+  check, `_prepare_forecasters`, `_forecast_batch` and `_write_traces_and_snapshots`;
+  `ops/weekly.weekly` (189) into `_decide` per domain, `_fit_candidates`,
+  `_record_candidates`, `_refit_and_promote`, `_power_diagnostics` and `_write_summary`;
+  `ops/health.run_checks` (157) into one `_check_*` function per check, in the same order;
+  `evals.run.run` into `_variant` and `_row`; `api/app.create_app` (140) into two routers
+  (`_record_router`, `_predict_router`). Proof: `scripts/golden_hash.py` prints the same
+  ledger and site hashes before and after, and the OpenAPI document of the API is
+  byte-equal. The clock is read in the same order as before (tests use ticking clocks).
+- Ruff now enforces C901 (complexity 12), PLR0913 (8 arguments) and PLR0915 (60
+  statements). The 56 existing offenders (mostly parameter-heavy CLI and lab functions)
+  carry an inline `# noqa` on the `def` line and are named in
+  `[tool.arena].complexity_exceptions` in `pyproject.toml`;
+  `tests/unit/test_complexity_list.py` keeps the two equal and caps the list at 56, and
+  RUF100 flags a noqa that is no longer needed. Rejected: per-file ignores (they would
+  hide every function in a file) and a higher limit (it would hide the worst ones).
+- `evals.run.run` keeps its 12 keyword options (it is the eval harness's entry point,
+  called from `arena llm eval`, the paid lab runs and the improve loop); it is on the list.

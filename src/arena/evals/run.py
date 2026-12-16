@@ -191,7 +191,7 @@ def sample_per_topic(
     return sorted(out, key=lambda i: i.question.question_id)
 
 
-def run(
+def run(  # noqa: PLR0913
     items: Sequence[GoldenItem],
     clients: Mapping[str, LLMClient],
     clock: Clock,
@@ -234,47 +234,7 @@ def run(
                 attempts=int(getattr(client, "max_attempts", 1)),
             )
         traced = TracingLLM(guarded, tracer, clock)
-        f: Any
-        if name in AGENT_VARIANTS:
-            from arena.agent.quant import AgentAnalyst, AgentQuant, AgentSkills
-            from arena.agent.vision import AgentVision
-
-            peers: dict[str, Any] = {"base_rate": GoldenBaseRate(items)}
-            if ml_probs is not None:
-                peers["ml"] = ReplayML(ml_probs)
-            cls = {
-                "agent": AgentForecaster,
-                "agent_quant": AgentQuant,
-                "agent_analyst": AgentAnalyst,
-                "agent_skills": AgentSkills,
-                "agent_vision": AgentVision,
-            }
-            if name == "agent_committee":
-                # The committee never sees `ml`. The replay has no news backend and no retriever, so
-                # its news-scout answers "no evidence available" and the historian gives the base
-                # rate only (stated in lab/prereg/agent-committee.md and on the card).
-                from arena.agent.committee import AgentCommittee
-
-                f = AgentCommittee(traced, peers={"base_rate": peers["base_rate"]})
-            elif name == "agent_memory":
-                # Walk-forward (lab/prereg/agent-memory-r1.md): the memory starts with the
-                # outcomes of the golden questions outside the sample and gains each item of the
-                # sample, with the arm's own answer, as it is scored. Recall only returns
-                # cases whose answer arrived before the forecast time of the question asked.
-                from arena.agent.memory import AgentMemory
-
-                f = AgentMemory(traced, peers=peers, memory=memory_from_history(history))
-            else:
-                kind: type[AgentForecaster] = cls[name]
-                if name == AGENT_VARIANT and agent_prompts:
-                    kind = type(
-                        "AgentPrompted",
-                        (AgentForecaster,),
-                        {"prompt_versions": {**AgentForecaster.prompt_versions, **agent_prompts}},
-                    )
-                f = kind(traced, peers=peers)
-        else:
-            f = VARIANTS[name](traced)
+        f = _variant(name, traced, items, ml_probs, history, agent_prompts)
         f.max_output_tokens = caps.max_output_tokens
         versions[name] = f.version()
         order = (
@@ -290,37 +250,7 @@ def run(
                 f.memory.add(case_of(it, r.probability if isinstance(r, Forecast) else None))
             if trace_sink is not None and qid in getattr(f, "traces", {}):
                 trace_sink.setdefault(name, {})[qid] = f.traces[qid]
-            loaded = skills_loaded(getattr(f, "traces", {}).get(qid))
-            rows.append(
-                {
-                    "variant": name,
-                    "question_id": it.question.question_id,
-                    "day": it.question.batch_date.isoformat(),
-                    "outcome": it.outcome,
-                    "probability": r.probability if isinstance(r, Forecast) else None,
-                    "skip": None if isinstance(r, Forecast) else r.reason_code,
-                    # why a call failed (provider error text), so a result file names its cause
-                    "detail": None if isinstance(r, Forecast) else str(r.detail)[:300],
-                    # names only, no tool text: which skills the model loaded (H-S3, T400)
-                    **(
-                        {"skills_loaded": loaded}
-                        if "load_skill" in {t.name for t in getattr(f, "tools", ())}
-                        else {}
-                    ),
-                    # T420: how many times the model recalled its memory (H-M3 attribution rule)
-                    **(
-                        {"recalls": memory_recalls(getattr(f, "traces", {}).get(qid))}
-                        if "recall_memory" in {t.name for t in getattr(f, "tools", ())}
-                        else {}
-                    ),
-                    # T414: how many charts the model asked for (H-V attribution rule)
-                    **(
-                        {"charts": charts_requested(getattr(f, "traces", {}).get(qid))}
-                        if "get_chart" in {t.name for t in getattr(f, "tools", ())}
-                        else {}
-                    ),
-                }
-            )
+            rows.append(_row(name, it, r, f))
     started = clock.now()
     return {
         "kind": KIND,
@@ -335,6 +265,78 @@ def run(
         "paired": paired(rows, list(clients)),
         "paired_by_topic": paired_by_topic(rows, list(clients)),
         "rows": rows,
+    }
+
+
+def _variant(
+    name: str,
+    traced: LLMClient,
+    items: Sequence[GoldenItem],
+    ml_probs: Mapping[str, float] | None,
+    history: Sequence[GoldenItem],
+    agent_prompts: Mapping[str, str] | None,
+) -> Any:
+    """The forecaster for one eval variant, built over the traced, capped client."""
+    if name not in AGENT_VARIANTS:
+        return VARIANTS[name](traced)
+    from arena.agent.quant import AgentAnalyst, AgentQuant, AgentSkills
+    from arena.agent.vision import AgentVision
+
+    peers: dict[str, Any] = {"base_rate": GoldenBaseRate(items)}
+    if ml_probs is not None:
+        peers["ml"] = ReplayML(ml_probs)
+    cls = {
+        "agent": AgentForecaster,
+        "agent_quant": AgentQuant,
+        "agent_analyst": AgentAnalyst,
+        "agent_skills": AgentSkills,
+        "agent_vision": AgentVision,
+    }
+    if name == "agent_committee":
+        # The committee never sees `ml`. The replay has no news backend and no retriever, so
+        # its news-scout answers "no evidence available" and the historian gives the base
+        # rate only (stated in lab/prereg/agent-committee.md and on the card).
+        from arena.agent.committee import AgentCommittee
+
+        return AgentCommittee(traced, peers={"base_rate": peers["base_rate"]})
+    if name == "agent_memory":
+        # Walk-forward (lab/prereg/agent-memory-r1.md): the memory starts with the
+        # outcomes of the golden questions outside the sample and gains each item of the
+        # sample, with the arm's own answer, as it is scored. Recall only returns
+        # cases whose answer arrived before the forecast time of the question asked.
+        from arena.agent.memory import AgentMemory
+
+        return AgentMemory(traced, peers=peers, memory=memory_from_history(history))
+    kind: type[AgentForecaster] = cls[name]
+    if name == AGENT_VARIANT and agent_prompts:
+        kind = type(
+            "AgentPrompted",
+            (AgentForecaster,),
+            {"prompt_versions": {**AgentForecaster.prompt_versions, **agent_prompts}},
+        )
+    return kind(traced, peers=peers)
+
+
+def _row(name: str, it: GoldenItem, r: Any, f: Any) -> dict[str, Any]:
+    """One result row: the answer or the skip, plus the tool counts the variant has."""
+    qid = it.question.question_id
+    trace = getattr(f, "traces", {}).get(qid)
+    tools = {t.name for t in getattr(f, "tools", ())}
+    return {
+        "variant": name,
+        "question_id": qid,
+        "day": it.question.batch_date.isoformat(),
+        "outcome": it.outcome,
+        "probability": r.probability if isinstance(r, Forecast) else None,
+        "skip": None if isinstance(r, Forecast) else r.reason_code,
+        # why a call failed (provider error text), so a result file names its cause
+        "detail": None if isinstance(r, Forecast) else str(r.detail)[:300],
+        # names only, no tool text: which skills the model loaded (H-S3, T400)
+        **({"skills_loaded": skills_loaded(trace)} if "load_skill" in tools else {}),
+        # T420: how many times the model recalled its memory (H-M3 attribution rule)
+        **({"recalls": memory_recalls(trace)} if "recall_memory" in tools else {}),
+        # T414: how many charts the model asked for (H-V attribution rule)
+        **({"charts": charts_requested(trace)} if "get_chart" in tools else {}),
     }
 
 

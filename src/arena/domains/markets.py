@@ -183,7 +183,7 @@ class MarketsDomain:
             )
         return out
 
-    def _q(
+    def _q(  # noqa: PLR0913
         self,
         template: str,
         pair: str,

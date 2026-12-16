@@ -76,7 +76,7 @@ def agreement(runs: Sequence[Mapping[str, float]], tol: float = AGREE_TOL) -> di
     }
 
 
-def build(
+def build(  # noqa: PLR0913
     *,
     backend: str,
     model: str,

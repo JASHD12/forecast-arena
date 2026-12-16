@@ -68,7 +68,7 @@ def row_of(item: GoldenItem, p_ml: float, features: feat.Features) -> dict[str, 
     }
 
 
-def build_export(
+def build_export(  # noqa: PLR0913
     history: Sequence[GoldenItem],
     frozen_test: Sequence[GoldenItem],
     p_ml: Mapping[str, float],

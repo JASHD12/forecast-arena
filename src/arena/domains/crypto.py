@@ -200,7 +200,7 @@ class CryptoDomain:
             )
         return out
 
-    def _q(
+    def _q(  # noqa: PLR0913
         self,
         coin: str,
         name: str,

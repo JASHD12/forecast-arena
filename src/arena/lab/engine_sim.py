@@ -151,7 +151,7 @@ class _Seq:
     blocks: list[int] = field(default_factory=list)
 
 
-def simulate(
+def simulate(  # noqa: C901, PLR0915
     requests: Sequence[Request],
     *,
     policy: str = "none",

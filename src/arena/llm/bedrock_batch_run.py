@@ -118,7 +118,7 @@ def read_output(s3: _S3, *, bucket: str, prefix: str) -> list[str]:
         token = str(page["NextContinuationToken"])
 
 
-def run(
+def run(  # noqa: PLR0913
     bedrock: _Bedrock,
     s3: _S3,
     *,

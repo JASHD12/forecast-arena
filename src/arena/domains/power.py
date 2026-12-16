@@ -325,7 +325,7 @@ class PowerDomain:
             )
         ]
 
-    def _question(
+    def _question(  # noqa: PLR0913
         self,
         batch_date: date,
         target: date,

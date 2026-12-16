@@ -464,7 +464,7 @@ class WeatherDomain:
                 )
         return out
 
-    def _duel_q(
+    def _duel_q(  # noqa: PLR0913
         self,
         batch_date: date,
         target: date,
@@ -510,7 +510,7 @@ class WeatherDomain:
             tags=["weather", "duel"],
         )
 
-    def _q(
+    def _q(  # noqa: PLR0913
         self,
         batch_date: date,
         target: date,

@@ -207,7 +207,7 @@ def lab_aws_cost(obj: Ctx, cap_usd: float, out: Path | None) -> None:
 @click.option("--option", "options", multiple=True, help="Backend option as key=value.")
 @click.option("--startup-timeout", type=float, default=1800.0, show_default=True)
 @click.option("--out", type=click.Path(path_type=Path), required=True)
-def lab_serve_bench(
+def lab_serve_bench(  # noqa: PLR0913
     backend: str,
     model: str,
     served_name: str | None,

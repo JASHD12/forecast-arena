@@ -46,7 +46,7 @@ class AgentForecaster:
     #: Files that use another version than `prompt_version` (experimental variants only).
     prompt_versions: dict[str, str] = {}  # noqa: RUF012 - read-only class default
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         client: LLMClient | None,
         *,

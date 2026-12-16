@@ -58,7 +58,7 @@ def _topic(qid: str) -> str:
     return qid.split("-")[0]
 
 
-def build(
+def build(  # noqa: C901
     runs: Mapping[str, Mapping[str, Any]],
     ml_docs: Mapping[str, Mapping[str, Any]],
     *,

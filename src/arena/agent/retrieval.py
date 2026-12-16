@@ -222,7 +222,7 @@ class PastQuestions:
             and (domain is None or p.domain == domain)
         ]
 
-    def search_hybrid(
+    def search_hybrid(  # noqa: PLR0913
         self,
         text: str,
         asof: datetime,

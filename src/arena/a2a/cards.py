@@ -74,7 +74,7 @@ def build_card(spec: AgentSpec, url: str) -> pb.AgentCard:
     )
 
 
-def validate_card(card: pb.AgentCard) -> list[str]:
+def validate_card(card: pb.AgentCard) -> list[str]:  # noqa: C901
     """Problems with a card (empty when it is acceptable for this project).
 
     Includes the SDK's own check of the fields the protocol marks REQUIRED (read from the protobuf

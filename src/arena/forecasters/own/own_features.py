@@ -137,7 +137,7 @@ def memory_block(card: Mapping[str, Any] | None, similar: Sequence[Mapping[str, 
     return "\n".join(out)
 
 
-def build_prompt(
+def build_prompt(  # noqa: PLR0913
     q: Question,
     ctx: Mapping[str, Any],
     asof: datetime,

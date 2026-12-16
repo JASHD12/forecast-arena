@@ -24,7 +24,7 @@ def _num(x: Any) -> bool:
     return isinstance(x, int | float) and not isinstance(x, bool) and x == x  # not NaN
 
 
-def check_context(domain: str, ctx: Mapping[str, Any], batch_date: date) -> list[str]:
+def check_context(domain: str, ctx: Mapping[str, Any], batch_date: date) -> list[str]:  # noqa: C901
     """Violated expectations of one stored context (empty list: all met)."""
     bad: list[str] = []
     if ctx.get("domain") != domain:

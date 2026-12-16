@@ -248,3 +248,32 @@ def test_launch_serves_the_mcp_schema(store: Any, monkeypatch: pytest.MonkeyPatc
         assert smoke_space.check(demo.local_url.rstrip("/")) == []
     finally:
         demo.close()
+
+
+def test_gpu_pair_reads_the_adapter_on_the_cpu(monkeypatch: pytest.MonkeyPatch) -> None:
+    """ZeroGPU has no GPU at start-up: PEFT must not load the adapter onto "cuda" there."""
+    import arena.lab.finetune.format as fmt
+    import arena.lab.finetune.load as load
+
+    calls: list[tuple[Any, str, dict[str, Any]]] = []
+
+    class FakePeft:
+        @staticmethod
+        def from_pretrained(base: Any, repo: str, **kwargs: Any) -> Any:
+            calls.append((base, repo, kwargs))
+            return type("M", (), {"eval": lambda self: None})()
+
+    class FakeTok:
+        @staticmethod
+        def from_pretrained(*a: Any, **k: Any) -> Any:
+            return object()
+
+    monkeypatch.setitem(sys.modules, "peft", type(sys)("peft"))
+    monkeypatch.setattr(sys.modules["peft"], "PeftModel", FakePeft, raising=False)
+    monkeypatch.setitem(sys.modules, "transformers", type(sys)("transformers"))
+    monkeypatch.setattr(sys.modules["transformers"], "AutoTokenizer", FakeTok, raising=False)
+    monkeypatch.setattr(load, "load_base", lambda *a, **k: "base")
+    monkeypatch.setattr(fmt, "answer_token_ids", lambda tok: (1, 2))
+    cfg = {"namespace": "ns", "base_model": "b", "base_revision": "r"}
+    app.GpuPair(cfg, four_bit=True)
+    assert calls == [("base", "ns/forecast-arena-qwen2.5-1.5b-qlora", {"torch_device": "cpu"})]

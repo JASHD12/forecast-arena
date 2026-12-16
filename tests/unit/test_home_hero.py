@@ -43,7 +43,10 @@ def test_recruiter_page_is_honest_and_computed(tmp_path) -> None:
     out = _site(tmp_path)
     page = (out / "recruiters.html").read_text()
     hero = page.split('<section class="hero recruiter-hero">', 1)[1].split("</section>", 1)[0]
-    assert "Open to relocating anywhere in Germany" in hero
+    # owner request 2026-12-16 (T593): neither phrase appears on either About-me page
+    for name in ("recruiters.html", "recruiters-student.html"):
+        text = (out / name).read_text()
+        assert "relocating anywhere" not in text and "M.Sc. Data Science student" not in text
     assert "This is the working-student version" not in hero
     assert "AI-assisted development" not in hero and "Languages:" not in hero
     assert "by one person" not in page

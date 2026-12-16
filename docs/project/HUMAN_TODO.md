@@ -554,9 +554,11 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
     > 11. Committing a workflow that passes the repository secret `ARENA_HF_INFERENCE_TOKEN` to router.huggingface.co to evaluate open-weights models, and starting `hf-open-eval.yml` with `gh workflow run`, inside the US$2 monthly Hugging Face credit with automatic recharge off.
   - Write one privacy sentence for the site: the Space is hosted by Hugging Face and reached only by clicking a link; Hugging Face's privacy policy applies there.
 
-- [ ] H96 · Create the Hugging Face repositories and connect them without a stored key (about 20 minutes)
+- [x] H96 · Create the Hugging Face repositories and connect them without a stored key (about 20 minutes)
   - Create, public and empty: datasets `forecast-arena` and `forecast-arena-sft`; models `forecast-arena-qwen2.5-1.5b-qlora`, `forecast-arena-qwen2.5-1.5b-qlora-gguf`, `forecast-arena-tsfm`; Space `forecast-arena` (SDK Gradio, hardware ZeroGPU).
-  - In each one: Settings, Trusted Publishers, add GitHub Actions with repository `jashd12/forecast-arena`, branch `main`, workflow `hf-publish.yml`.
+  - In each one: Settings, Trusted Publishers, add GitHub Actions with repository `JASHD12/forecast-arena` (capitals, as GitHub reports the owner), branch `main`, workflow `hf-publish.yml`, Read-only unticked.
+  - **And** in each one a **Custom OIDC** row: issuer `https://token.actions.githubusercontent.com`, claim `sub` = `repo:JASHD12@77898132/forecast-arena@1455059307:ref:refs/heads/main`. This repository's GitHub tokens carry the account and repository ids inside `sub`, and the GitHub Actions row alone was refused (`invalid_grant`, 2026-12-16); the Custom OIDC row is what lets the publish in.
+  **Done 2026-12-16 (owner, in chat):** six repositories public, both rows in each, variable set, ZeroGPU chosen. First publishes the same day: dataset, fine-tuning set, three models.
   - Repository variable `ARENA_HF_NAMESPACE` = `Jash700`. Later, once you have seen the Space and the privacy sentence is in: `ARENA_HF_LINKS` = `1`.
   - Merge the pull request that carries Part 11 into `main` (workflows start only from `main`, and the Trusted Publisher rows name branch `main`). Then tick this item; the agent runs `hf-publish.yml` itself (approval 10): a dry run of each target first, then `dataset`, `sft`, `models`, `space` for real, each checked by `scripts/smoke_hub.py` or `scripts/smoke_space.py`.
   - In the Space's settings choose the hardware **ZeroGPU** (it cannot be set from the README). If 4-bit loading fails there, the Space shows the error; the agent then follows trap 5 of the brief.

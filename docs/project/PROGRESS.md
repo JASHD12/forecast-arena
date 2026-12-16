@@ -100,6 +100,7 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Done log
 
+- 2026-12-16 · T557, T559 (Hugging Face, live): the record, the fine-tuning set and three models published keylessly from `main` (Custom OIDC publisher rows; DECISIONS); T562 waits on a 60-character Space description fix.
 - 2026-12-16 · T569 to T591 (README, site and code polish, one PR): golden hashes, race chart on the headline group, front files and 12 ADRs, README in the open, layer rule, `build_site` split, five-item menu and SEO basics, six notes, About and four role pages, lab index, page budgets in `make a11y`, chart style and colour-vision check, CLI split, size limits, strict core types, quality report, wider lint, invariant properties, test map, shared setup action and SHA pins.
 - 2026-12-16 · T554 to T556, T558, T560, T561, T564 (Hugging Face, offline): status ids, ground rules, dataset builder, model folders and cards, Space core and app with MCP, open-weights prereg and dry run; workflows for T557, T559, T562, T565 committed, blocked on H96 and H97.
 - 2026-12-15 · T540 to T553 (big-tech plan, one PR): experienced-hire recruiter page, one-screen README, authorship page, CV drafts, grouped lab, read-out pre-registered with Holm (T545 waits for 30 official days), technical report, batch endpoint and load test (H-S2 not met), DESIGN.md, owner exercises and application kit; owner items H90 to H94.

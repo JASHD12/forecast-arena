@@ -2303,3 +2303,10 @@ Context: merging `main` (the Hugging Face part) into the polish branch brought c
 Decision: `arena.hub` sits in layer 6 with the entry points (it reuses the site's tables and the MCP server's SQL check) and now imports the moved modules from their new homes (`ledger.meta`, `naming`, `forecasters.own.ft_runtime`); its deliberate patterns (DuckDB SQL built from fixed table names, `git` subprocesses, a catch-all around model calls that records the error) get inline `noqa`; `hf-publish.yml` keeps its own pinned setup step like the other workflows that can check out `stable`; the `space` CI job and `hf-open-eval.yml` use the shared setup action. `scripts/status.py:main` left the complexity list because the Hugging Face part split it.
 Alternatives: leaving `hub` outside the layer table (rejected: the architecture test requires every package to have a layer).
 Made by: agent
+
+## 2026-12-16 - Trusted Publishers: a Custom OIDC row next to the GitHub Actions row
+
+Context: the first real publish was refused (`invalid_grant`) although the GitHub Actions publisher row named this repository, `main` and `hf-publish.yml`. This repository's GitHub OIDC tokens carry the owner and repository ids inside `sub` (`repo:JASHD12@77898132/forecast-arena@1455059307:ref:refs/heads/main`); the Hub's preset did not match them, in either letter case of the owner.
+Decision: the owner adds, in each Hub repository, a Custom OIDC row with issuer `https://token.actions.githubusercontent.com` and claim `sub` equal to that string. It pins the repository by its numeric ids and the branch to `main`, so it is no wider than the preset row. The GitHub Actions row stays in place.
+Alternatives: switching the repository's OIDC subject back to GitHub's default (a repository setting, the owner's, and the AWS roles may depend on the current form); a stored write token (rejected in SPEC 17.z).
+

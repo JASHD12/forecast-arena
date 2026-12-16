@@ -10,6 +10,7 @@ from arena.lab.results import load_lab_results
 from arena.site.cards_page import headline_backtest
 from arena.site.industry import mirror_rows
 from arena.site.pages.context import REPO_ROOT, Pages, SiteContext
+from arena.site.pages.data import AboutCounts, AboutData
 from arena.site.pages.notes import flow_svg, serving_facts
 from arena.site.pages.roles import ROLES, role_cards_all
 from arena.site.recruiters import (
@@ -85,28 +86,29 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
     backtest = headline_backtest(ctx.settings.models_dir)
     counts = {"questions": len(rec.questions), "forecasts": len(rec.forecasts)}
     forecasters = len({f.forecaster_id for f in rec.forecasts})
-    recruiters = {
-        "personal": ctx.read_content("recruiters.md"),
-        "value": ctx.value_page,
-        "mirror": mirror_rows(),
-        "facts": load_facts(ctx.content),
-        "experience": load_experience(ctx.content),
-        "default_role": DEFAULT_ROLE,
-        "authorship": authorship(),
-        "audit": ctx.audit_case,
-        "role_cards": role_cards_all(ctx),
-        "hero": hero_result(backtest),
-        "backtest": backtest,
-        "json_change": json_validity_change(eval_runs(evals_dir)),
-        "tiles": proof_tiles(ctx),
-        "system": flow_svg(SYSTEM_STEPS, "How Forecast Arena works", "me-flow"),
-        "role_pages": ROLE_PAGES,
-        "k": {
-            **counts,
-            "forecasters": forecasters,
-            "days": len({q.batch_date for q in rec.questions.values()}),
-        },
-    }
+    recruiters = AboutData(
+        personal=ctx.read_content("recruiters.md"),
+        value=ctx.value_page,
+        mirror=mirror_rows(),
+        facts=load_facts(ctx.content),
+        experience=load_experience(ctx.content),
+        default_role=DEFAULT_ROLE,
+        authorship=authorship(),
+        audit=ctx.audit_case,
+        role_cards=role_cards_all(ctx),
+        hero=hero_result(backtest),
+        backtest=backtest,
+        json_change=json_validity_change(eval_runs(evals_dir)),
+        tiles=proof_tiles(ctx),
+        system=flow_svg(SYSTEM_STEPS, "How Forecast Arena works", "me-flow"),
+        role_pages=ROLE_PAGES,
+        k=AboutCounts(
+            questions=counts["questions"],
+            forecasts=counts["forecasts"],
+            forecasters=forecasters,
+            days=len({q.batch_date for q in rec.questions.values()}),
+        ),
+    )
     out: Pages = {
         "de.html": (
             "Auf Deutsch",

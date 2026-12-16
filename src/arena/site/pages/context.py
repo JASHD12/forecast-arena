@@ -6,7 +6,7 @@ part and the rehearsal days. Page modules only read from it.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -42,7 +42,8 @@ START_RULE = (
     "towards headline scores."
 )
 
-Pages = dict[str, tuple[str, dict[str, Any]]]
+# The values of a page: a typed dict for the main pages (pages/data.py), plain elsewhere.
+Pages = dict[str, tuple[str, Mapping[str, Any]]]
 T = TypeVar("T")
 
 

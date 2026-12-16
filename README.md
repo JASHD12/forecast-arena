@@ -131,6 +131,10 @@ the design document: [`docs/DESIGN.md`](docs/DESIGN.md).
 **At a glance:** 1800+ passing tests, 87% coverage · 34 workflows · 50 lab evaluations · 27 explainers · 12 decision records · official record since 2026-11-23
 <!-- glance:end -->
 
+<!-- engineering:start -->
+**Engineering in numbers:** 50,606 lines of Python in 316 modules · 1,544 test functions (1800+ passing), 87% coverage · strict mypy on 8 core packages · ruff rule families B, C90, DTZ, E, F, I, PLR, RUF, UP, W · 53 functions over 60 lines, the longest 216 · 56 named size-limit exceptions, a list that can only shrink · measured by [`scripts/quality_report.py`](scripts/quality_report.py)
+<!-- engineering:end -->
+
 ## Limits and what I would do next
 
 - With few official days almost every live comparison is "too early to tell"; the read-out

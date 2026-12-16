@@ -540,6 +540,22 @@ def built() -> str:
     )
 
 
+def engineering() -> str:
+    """Engineering in numbers, from docs/data/quality.json (T571; I5)."""
+    q = json.loads((ROOT / "docs" / "data" / "quality.json").read_text(encoding="utf-8"))
+    longest = q["longest_function"]
+    return (
+        f"**Engineering in numbers:** {q['source_lines']:,} lines of Python in "
+        f"{q['source_files']} modules · {q['test_functions']:,} test functions "
+        f"({q['tests_badge']}), {q['coverage_badge']} coverage · strict mypy on "
+        f"{len(q['mypy_strict_modules'])} core packages · ruff rule families "
+        f"{', '.join(q['ruff_families'])} · {q['functions_over_60_lines']} functions over 60 "
+        f"lines, the longest {longest['lines']} · {q['size_exceptions']} named size-limit "
+        "exceptions, a list that can only shrink · measured by "
+        "[`scripts/quality_report.py`](scripts/quality_report.py)"
+    )
+
+
 def skills() -> str:
     rows = ["| Skill | In this project | Code |", "|---|---|---|"]
     for skill, what, _, paths in PROOFS:
@@ -602,7 +618,7 @@ def results_table() -> str:
 
 #: Which generated blocks live in which file (T559: the README is short; detail is in docs/).
 TARGETS: dict[str, tuple[str, ...]] = {
-    "README.md": ("answer", "resultstable", "built", "contact", "glance"),
+    "README.md": ("answer", "resultstable", "built", "contact", "glance", "engineering"),
     "docs/lab/README.md": (
         "headline",
         "top",
@@ -623,6 +639,7 @@ def blocks() -> dict[str, str]:
         "resultstable": results_table(),
         "top": top(),
         "glance": glance(),
+        "engineering": engineering(),
         "built": built(),
         "contact": contact(),
         "headline": headline(),

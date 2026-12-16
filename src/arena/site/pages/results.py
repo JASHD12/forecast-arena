@@ -13,6 +13,7 @@ from arena.site.cards_page import challenger_backtests, load_cards
 from arena.site.forecast_audit import lineage
 from arena.site.matrices import MIN_N, head_to_head, heatmap
 from arena.site.pages.context import Pages, SiteContext
+from arena.site.pages.data import LeaderboardData
 from arena.site.shaping import calibration_panels, drift_badge, experimental_live, model_timeline
 
 
@@ -42,22 +43,22 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
     out: Pages = {
         "leaderboard.html": (
             "Leaderboard",
-            {
-                "headline": ctx.headline,
-                "rehearsal": ctx.rehearsal_boards,
-                "official_days": ctx.off_days,
-                "too_early": TOO_EARLY,
-                "min_days": MIN_DAYS,
-                "min_common": MIN_COMMON,
-                "readout_from": readout_from(
+            LeaderboardData(
+                headline=ctx.headline,
+                rehearsal=ctx.rehearsal_boards,
+                official_days=ctx.off_days,
+                too_early=TOO_EARLY,
+                min_days=MIN_DAYS,
+                min_common=MIN_COMMON,
+                readout_from=readout_from(
                     [q.batch_date for q in ctx.rec.questions.values()], ctx.start_s
                 ),
-                "heat": heatmap(view, mfids, ctx.domains),
-                "h2h": head_to_head(view, mfids),
-                "matrix_scope": ctx.scope,
-                "min_n": MIN_N,
-                "experimental": experimental_live(ctx.rec, FORECASTER_NAMES),
-            },
+                heat=heatmap(view, mfids, ctx.domains),
+                h2h=head_to_head(view, mfids),
+                matrix_scope=ctx.scope,
+                min_n=MIN_N,
+                experimental=experimental_live(ctx.rec, FORECASTER_NAMES),
+            ),
         ),
         "calibration.html": (
             "Calibration",

@@ -2136,3 +2136,20 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
   hide every function in a file) and a higher limit (it would hide the worst ones).
 - `evals.run.run` keeps its 12 keyword options (it is the eval harness's entry point,
   called from `arena llm eval`, the paid lab runs and the improve loop); it is on the list.
+
+## 2026-12-16 - T571 strict core types, typed page data, quality report
+
+- The core packages (`models`, `clock`, `config`, `ledger`, `scoring`, `sources`,
+  `domains`, `analytics`) are checked with every `--strict` flag through one
+  `[[tool.mypy.overrides]]` block; only one finding needed a fix (`scoring/stats._clip`
+  returned numpy's `Any`). mypy has no per-module `strict = true`, so the flags are listed.
+- The home, leaderboard and About pages build `TypedDict` values (`site/pages/data.py`);
+  `Pages` now holds `Mapping[str, Any]` so a typed dict and a plain one both fit. The
+  site hash is unchanged by this step.
+- `scripts/quality_report.py` measures the code statically (no test run) and writes
+  `docs/data/quality.json`; the README block "Engineering in numbers" and a new row on the
+  software engineer page read it. Its `--check` is exact for the lists and allows 5% drift
+  on counts: an exact check would fail on every commit that adds a line. A count that
+  moved more than 5%, or would overstate by more, fails `tests/unit/test_quality_report.py`.
+  "Test functions" (1,544) is reported next to the passing-test badge (1800+) because
+  parametrised tests make the two differ; neither is presented as the other.

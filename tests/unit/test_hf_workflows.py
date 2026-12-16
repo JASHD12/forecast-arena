@@ -126,7 +126,16 @@ def test_space_folder_holds_app_package_and_config(tmp_path: Path) -> None:
     assert (out / "arena" / "site" / "templates" / "base.html").is_file()
     assert not list(out.rglob("__pycache__"))
     assert cfg["base_revision"] == "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
-    assert json.loads((out / "space_config.json").read_text())["namespace"] == "Jash700"
+    written = json.loads((out / "space_config.json").read_text())
+    assert written["namespace"] == "Jash700"
+    # fp16 on the Space; no calibration until its own run is recorded (brief trap 5)
+    adapter = next(
+        e
+        for e in json.loads((ROOT / "hub" / "manifest.json").read_text())["repos"]
+        if e["card"] == "adapter"
+    )
+    assert written["runtime"] == "fp16"
+    assert written["calibration"] == adapter.get("space_calibration")
 
 
 def _entry(path: str, data: bytes, lfs: bool) -> Any:

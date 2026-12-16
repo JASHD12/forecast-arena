@@ -584,4 +584,8 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
 - [ ] H104 · Switch on the Hugging Face links on the site (after the Space's GPU tab works, T562)
   - Read the draft Hugging Face section of the privacy page (`src/arena/site/templates/privacy.html`, shown only when the links are on) and change it if you want; it is the agent's draft, not your notice. Name Hugging Face, Inc. as a recipient in your own notice (`site_content/privacy.md`, H05).
   - Then set the repository variable `ARENA_HF_LINKS` = `1` (Settings, Secrets and variables, Actions, Variables). The next site build shows the links on the stack, data and privacy pages.
+- [ ] H105 · Run the Space's one-time calibration, signed in (T562, brief trap 5)
+  - Why: the 4-bit model fails inside ZeroGPU's GPU calls, so the Space runs the model in fp16, and fp16 needs Platt maps of its own, fitted on the 552 validation rows (never on test rows). A signed-out visitor has no GPU allowance, so only you can start it. It uses about two minutes of your daily ZeroGPU allowance (PRO: 40 minutes).
+  - After the agent says the new Space version is running: sign in to Hugging Face, open https://huggingface.co/spaces/Jash700/forecast-arena, tab **Fine-tuned model on a GPU**, open **One-time calibration of this runtime (owner)**, click **Score the validation rows and fit the maps**, and wait (about one to three minutes).
+  - Download the file `hf-space-calib-r1.json` it offers and attach it in the chat (or paste its contents). If it shows an error instead, copy the error and the container log (green **Running** badge, Logs, Container).
 

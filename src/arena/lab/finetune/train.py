@@ -10,9 +10,9 @@ from dataclasses import dataclass
 from typing import Any
 
 import torch
-from sklearn.linear_model import LogisticRegression
 
 from arena.lab.finetune.format import Encoded
+from arena.lab.finetune.platt import fit_platt as fit_platt  # the one fit (Space too)
 
 
 @dataclass(frozen=True)
@@ -176,15 +176,6 @@ def margins(
 def sigmoid(x: float) -> float:
     """Numerically safe logistic function."""
     return 1 / (1 + math.exp(-x)) if x >= 0 else math.exp(x) / (1 + math.exp(x))
-
-
-def fit_platt(margins_val: Sequence[float], outcomes: Sequence[float]) -> tuple[float, float]:
-    """Platt map P = sigmoid(a * margin + b), fitted on validation data only."""
-    if len(set(outcomes)) < 2:
-        raise ValueError("calibration needs both outcomes")
-    clf = LogisticRegression(C=1e6, max_iter=1000)
-    clf.fit([[m] for m in margins_val], list(outcomes))
-    return float(clf.coef_[0][0]), float(clf.intercept_[0])
 
 
 def apply_platt(margin_value: float, a: float, b: float) -> float:

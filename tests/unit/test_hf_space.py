@@ -46,13 +46,27 @@ def _fake_margin(text: str, arm: str) -> float:
 
 class FakePair:
     def __init__(self, fail: bool = False) -> None:
-        self.fail, self.calls = fail, 0
+        self.fail, self.calls, self.seen = fail, 0, []
 
     def margins(self, system: str, user: str) -> dict[str, float]:
         self.calls += 1
+        self.seen.append(user)
         if self.fail:
             raise RuntimeError("ZeroGPU quota used up")
         return {arm: _fake_margin(user, arm) for arm in MAPS}
+
+    def margins_many(self, items: list[tuple[str, str]]) -> dict[str, Any]:
+        self.calls += 1
+        if self.fail:
+            raise RuntimeError("ZeroGPU quota used up")
+        self.seen.extend(user for _, user in items)
+        return {
+            "margins": [{arm: _fake_margin(u, arm) for arm in MAPS} for _, u in items],
+            "device": "fake GPU",
+        }
+
+    def environment(self) -> dict[str, Any]:
+        return {"dtype": "float16", "torch": "fake"}
 
 
 @pytest.fixture(scope="module")
@@ -69,6 +83,10 @@ def store(tmp_path_factory: pytest.TempPathFactory) -> Any:
     rows = []
     for split in ("test_oct", "test_nov"):
         shutil.copy(ROOT / "lab" / "data" / "forecast-sft" / f"{split}.jsonl.gz", sft / "data")
+    shutil.copy(
+        ROOT / "lab" / "data" / "forecast-sft" / "val.jsonl.gz",
+        sft / "data" / "validation.jsonl.gz",
+    )
     from arena.hub.replay import load_rows
 
     rows = load_rows(sft)
@@ -92,7 +110,9 @@ CFG = {
     "site_url": "https://example.invalid/fa/",
     "code_commit": "abc",
     "parity": None,
+    "runtime": "nf4",  # the recorded run's runtime: maps read back from the record
 }
+FP16 = {**CFG, "runtime": "fp16", "calibration": None}
 
 
 def test_mcp_schema_lists_exactly_the_five_tools(
@@ -319,3 +339,76 @@ def test_margin_pass_moves_what_is_left_on_the_cpu_before_the_forward(
     out = app._margin_pass(pair, "sys", "user")
     assert events[0] == "move cuda" and events.count("forward") == 2
     assert out == {"qlora_1_5b": 1.5, "base_1_5b": 1.5}
+    events.clear()
+    fake_torch.cuda = type("Cuda", (), {"get_device_name": staticmethod(lambda i: "G")})  # type: ignore[attr-defined]
+    many = app._many_pass(pair, [("sys", "a"), ("sys", "b")])
+    assert events[0] == "move cuda" and events.count("move cuda") == 1
+    assert many == {"margins": [out, out], "device": "G"}
+
+
+def test_fp16_replay_refuses_until_its_own_calibration_exists(store: Any) -> None:
+    """Brief trap 5: the 4-bit map is never reused, and no test row is scored before the fit."""
+    row = store.rows()[0]
+    pair = FakePair()
+    with pytest.raises(gr.Error, match="No calibration for the fp16 runtime"):
+        app.make_replay(store, pair, FP16)(row.id, row.user)
+    assert pair.calls == 0, "no test row may reach the model before the calibration"
+    own = {"base_1_5b": [0.3, 0.1], "qlora_1_5b": [1.1, -0.4]}
+    cfg = {**FP16, "calibration": {"runtime": "fp16", "maps": own}}
+    out = app.make_replay(store, pair, cfg)(row.id, row.user)
+    for arm, (a, b) in own.items():
+        got = out["arms"][arm]
+        assert got["probability"] == round(min(0.99, max(0.01, _sig(a * got["margin"] + b))), 4)
+    wrong = {**FP16, "calibration": {"runtime": "nf4", "maps": own}}
+    with pytest.raises(gr.Error):
+        app.make_replay(store, pair, wrong)(row.id, row.user)
+
+
+def test_calibration_scores_only_validation_rows_and_records_everything(
+    store: Any, tmp_path: Path
+) -> None:
+    from arena.lab.finetune.platt import fit_platt
+
+    pair = FakePair()
+    run = app.make_calibration(
+        store, pair, FP16, now=lambda: "2026-12-17T00:00:00+00:00", out_dir=tmp_path
+    )
+    summary, path = run()
+    val = store.val_rows()
+    assert len(val) == 552 and {r.split for r in val} == {"val"}
+    assert pair.calls == 4, "552 rows in chunks of 138"
+    assert pair.seen == [r.user for r in val], "every validation row once, no test row"
+    record = json.loads(Path(path).read_text())
+    assert record["run"] == "hf-space-calib-r1" and record["runtime"] == "fp16"
+    assert record["n_rows"] == 552 and len(record["rows"]) == 552
+    assert record["environment"]["devices"] == ["fake GPU"]
+    manifest = json.loads((ROOT / "hub" / "manifest.json").read_text())
+    pinned = next(
+        f["sha256_gunzip"]
+        for e in manifest["repos"]
+        if e["card"] == "sft"
+        for f in e["files"]
+        if f["split"] == "validation"
+    )
+    assert record["validation_sha256_gunzip"] == pinned
+    outcomes = [r.outcome for r in val]
+    for arm in MAPS:
+        a, b = fit_platt([_fake_margin(r.user, arm) for r in val], outcomes)
+        assert record["maps"][arm] == [round(a, 6), round(b, 6)] == summary["maps"][arm]
+
+
+def test_a_failed_calibration_call_records_nothing(store: Any, tmp_path: Path) -> None:
+    with pytest.raises(gr.Error, match="nothing was recorded"):
+        app.make_calibration(store, FakePair(fail=True), FP16, out_dir=tmp_path)()
+    assert not list(tmp_path.iterdir())
+
+
+def test_the_calibration_button_shows_only_while_the_runtime_has_no_maps(store: Any) -> None:
+    def buttons(cfg: dict[str, Any]) -> list[str]:
+        demo = app.build_demo(store, FakePair(), cfg)
+        return [b.value for b in demo.blocks.values() if isinstance(b, gr.Button)]
+
+    label = "Score the validation rows and fit the maps"
+    assert label in buttons(FP16)
+    done = {**FP16, "calibration": {"runtime": "fp16", "maps": MAPS}}
+    assert label not in buttons(done) and label not in buttons(CFG)

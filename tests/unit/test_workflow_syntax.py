@@ -96,7 +96,16 @@ def test_t481_pip_is_cached_where_dependencies_are_installed() -> None:
 
 
 ACTION = WF.parent / "actions" / "setup-arena" / "action.yml"
-STABLE_RUN = {"evening", "morning", "players", "resolve", "weekly", "workflow-evidence"}
+# Workflows that can check out `stable`; hf-publish does so when it follows a scheduled run.
+STABLE_RUN = {
+    "evening",
+    "hf-publish",
+    "morning",
+    "players",
+    "resolve",
+    "weekly",
+    "workflow-evidence",
+}
 PINNED = re.compile(r"^[\w.-]+/[\w./-]+@[0-9a-f]{40}$")
 
 

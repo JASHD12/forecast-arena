@@ -1982,6 +1982,78 @@ Load test: run in the agent's container (4 cores), not a GitHub runner; the card
 No new dependency: the load client uses the standard library; the PDF uses the existing Playwright print script.
 Alternatives: a second project (costs the hours Part D needs); more features (makes the breadth problem worse).
 
+## 2026-12-16 - Hugging Face: a handover is written, nothing is built (Part 11, T554 to T568)
+
+Context: the owner has a Hugging Face PRO account and asked for a plan to use it to raise the project's hiring impact for full-time AI / ML roles in India and Germany and to make it usable by live visitors, written so that another agent implements it and merged with the plan of 2026-12-15. The request said not to implement it.
+Decision: one brief, `docs/project/handoff/huggingface.md`, plus backlog lines (Part 11) and owner steps H95 to H99. Proposed scope: the public record as a Hub dataset, the QLoRA adapter, its GGUF build, the own transformer and the fine-tuning set as Hub repositories, one Gradio Space on ZeroGPU with an MCP endpoint, an open-weights arm and the GPU serving arms inside the US$2 monthly credit that PRO includes. Publishing uses Hugging Face Trusted Publishers (GitHub OIDC), so no write token is stored. The Hub holds a copy; the git `ledger` branch stays the source of truth (I2).
+Left to the owner in H95: the dataset licence, the publish list, and two new approval lines in `CLAUDE.md`. Until then only T554 (the status script reads three-digit owner ids) is ready. `CLAUDE.md` forbids pushes to any other repository, and a Hub repository is one, so no publishing workflow is committed before those lines exist.
+Sources: the Hugging Face pages named in section 2 of the brief were read on 2026-12-16. They are not in `docs/SOURCES.md` yet; T555 re-reads them and records them before any code depends on them.
+Alternatives: a Docker Space for the REST API or the Streamlit dashboard (ZeroGPU needs the Gradio SDK, and a second app is breadth without a new result); sign-in and player submissions through Hugging Face (personal data, H15 open); a stored write token (a long-lived secret where a keyless path exists); Inference Endpoints (an always-on cost); publishing the distilled student (H62 open). Each is listed in the brief as out of scope.
+Made by: agent (plan), owner (request and approval of the plan)
+
+## 2026-12-16 - Hugging Face ground rules (T555)
+
+Context: the owner answered H95 in chat (licence CC BY 4.0, the full publish list, both approval lines). The brief `docs/project/handoff/huggingface.md` is now being built.
+Decision: SPEC 17.z states the rules. Publishing installs `requirements/hub.txt` (the existing `huggingface-hub==1.33.0` pin and its dependencies, copied from `requirements/rag.txt`; no new package) with pip, not the piped install script the Hugging Face page shows. Two settings: `ARENA_HF_NAMESPACE` (validated as a plain name; empty reads as unset) and `ARENA_HF_LINKS` (flag, empty reads as off). ZeroGPU cannot be chosen in the Space README (the config reference has no such value), so the owner selects it once in the Space settings (H96). Redistribution of measured values is decided per domain in code from the SOURCES rows: power, weather and markets kept; crypto and attention left empty.
+Alternatives: a stored write token (a long-lived secret where a keyless path exists); `huggingface-hub` 2.x (fastembed needs below 2, and 1.33.0 already has the OIDC exchange).
+Made by: agent, within the owner's H95 decisions
+
+## 2026-12-16 - Model repositories: licences and what each card says (T558)
+
+- **Context.** Four Hub repositories come from lab files (`hub/manifest.json`): the QLoRA adapter,
+  its GGUF build, the own transformer and the fine-tuning set.
+- **Decision.** The adapter and GGUF carry `apache-2.0`, the licence of their base model
+  Qwen2.5-1.5B-Instruct (read from the Hub API at the pinned revision); the own transformer and the
+  fine-tuning set carry CC BY 4.0 like the record (H95). Every file is checked against a SHA-256 pin
+  before it is copied; `.jsonl.gz` files are pinned on their decompressed content because that is
+  what `lab/data/forecast-sft/manifest.json` records. Each card shows only the Platt map of its own
+  runtime (4-bit adapter map on the adapter, GGUF map on the GGUF). The tsfm weights are re-saved as
+  safetensors and read back; the weights hash must equal the one in the result file. A deny list
+  (`distill`, `dpo`, `lora_0_5b`) refuses any entry or source naming those artefacts.
+- **Alternatives.** MIT for everything (the code licence; but the weights derive from an Apache base
+  and the data rows from CC BY sources); publishing the `.pt` file (pickle format; safetensors is
+  the Hub's safe default).
+
+## 2026-12-16 - The Space has its own pins and carries a copy of the package (T561)
+
+- **Context.** `gradio[mcp]==6.33.1` (the current release) requires `pydantic<=2.12.5` and
+  `mcp<2`; the project pins `pydantic==2.13.5` (`pyproject.toml` asks for `>=2.13`) and
+  `mcp==2.3.0`. The recorded QLoRA run used `transformers==4.57.6`, which requires
+  `huggingface-hub<1.0`; Gradio 6 requires `huggingface-hub>=1.16`.
+- **Decision.** Two new pin files, compiled with uv: `requirements/space.txt` (Gradio with its MCP
+  extra and the arena runtime, CPU only; installed by the new CI job `space`) and
+  `apps/hf_space/requirements.txt` (the same plus `spaces==0.53.0`, `torch==2.15.0` (the
+  project's version, CUDA wheel), `transformers==5.22.2` (the project's `requirements/ts.txt`
+  pin), `peft==0.22.0`, `bitsandbytes==0.50.2`, `accelerate==1.15.0` (the Colab run's)). The Space
+  gets a copy of `src/arena` at one commit from the deploy step (T562) instead of a pip install,
+  because pip would enforce the package's own `pydantic>=2.13`. The package code runs under
+  pydantic 2.12.5: the CI job runs the Space core and dataset tests with those pins. The newer
+  transformers may move the margins slightly against the recorded run; that is exactly what the
+  pre-registered parity check of T563 measures, and the Space shows "not yet checked" until then.
+- **Also.** UI events are `api_visibility="private"`; only the five read-only tools are API and
+  MCP endpoints (`gr.api`). The GPU replay is not a tool. Gradio analytics are off; the app logs
+  no input. Each arm's Platt map is read back from the recorded validation scores, never fitted.
+- **Alternatives.** Lowering the project's pydantic pin (touches every job for one app); the
+  Gradio app without MCP (drops the requirement); transformers 4.57.6 with an older Gradio (older
+  Gradio has no `mcp_server`, or the same hub conflict).
+
+## 2026-12-16 - Open-weights arm: rule-picked models, same questions as the Claude comparator (T564)
+
+- **Context.** T564 asks for open models picked by a written rule, a separate Hugging Face limit,
+  and a dry run before any paid call.
+- **Decision.** The rule of `lab/prereg/hf-open-r1.md` was applied once to the public router list
+  and the Hub model API; it picked DeepSeek-V4.1-Flash (relace), Qwen3-235B-A22B-Instruct-2507
+  (deepinfra) and GLM-4.7-Flash (cloudflare), pinned in `arena.hub.open_eval.MODELS` with their Hub
+  commit and price; a test re-applies the rule to the saved snapshot. The questions are read from
+  the two Haiku result files (pinned by SHA-256) because today's sampler no longer reproduces the
+  weather sample of 2026-11-29. Spend: one `SpendController` with a US$0.80 cap and price rows for
+  the pinned `model:provider` routes only; `hf-*.json` results have their own monthly limit (the
+  US$2 PRO credit, `check_hf_budget`) and never enter the US$6.50 lab sum (`lab-*.json`). New
+  setting `ARENA_HF_INFERENCE_TOKEN`; `OpenAICompatibleLLM` gained `extra_body` for documented
+  provider fields (only DeepSeek's `reasoning_effort: none` is used).
+- **Alternatives.** The router's `:cheapest` policy (provider could change mid-run); one model only
+  (less to learn for the same cap); a fresh sample (no paired comparison with the existing Haiku
+  answers, which would have to be bought again).
 ## 2026-12-15 - README, website and code polish (T569 to T591)
 
 Context: the owner asked for the website, README and code to read well for full-time ML / AI, data science and software roles at large firms in India and Germany; plan `docs/project/handoff/readme-site-code-polish.md`.
@@ -2224,4 +2296,10 @@ Golden hash detail (T571): run manifests record `code_sha` and the day chain has
 Context: the Hugging Face part (PR 116) and the polish part (PR 115) were planned on the same day and both took the next free ids, T554 onward and H95 onward. PR 116 merged into `main` first.
 Decision: the polish part moves to Part 12, T569 to T591 and owner items H100 to H103 (old id + 15 for tasks, + 5 for owner items), in every tracker file, code comment and document of the branch. Commit messages keep the old numbers, since history is not rewritten; the mapping is in the Part 12 header of `TASKS.md`.
 Alternatives: renumbering the merged Hugging Face part (rejected: it is on `main`, and its owner items are already answered); keeping duplicate ids (rejected: `scripts/status.py` would mix the two parts).
+Made by: agent
+
+## 2026-12-16 - The Hugging Face code under the polish rules after the merge
+Context: merging `main` (the Hugging Face part) into the polish branch brought code written before the layer rule, the wider lint and the SHA pins existed.
+Decision: `arena.hub` sits in layer 6 with the entry points (it reuses the site's tables and the MCP server's SQL check) and now imports the moved modules from their new homes (`ledger.meta`, `naming`, `forecasters.own.ft_runtime`); its deliberate patterns (DuckDB SQL built from fixed table names, `git` subprocesses, a catch-all around model calls that records the error) get inline `noqa`; `hf-publish.yml` keeps its own pinned setup step like the other workflows that can check out `stable`; the `space` CI job and `hf-open-eval.yml` use the shared setup action. `scripts/status.py:main` left the complexity list because the Hugging Face part split it.
+Alternatives: leaving `hub` outside the layer table (rejected: the architecture test requires every package to have a layer).
 Made by: agent

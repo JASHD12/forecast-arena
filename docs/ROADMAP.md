@@ -4,6 +4,8 @@
 
 **Current plan (2026-12-15):** full-time ML / AI engineer interviews at big tech in India and Germany (experienced hire). Tasks T540 to T553 in `docs/project/TASKS.md` (Part 10), owner steps H90 to H94 in `docs/project/HUMAN_TODO.md`, the weekly routine in `docs/owner/weekly-plan.md`. The Werkstudent plan below is kept as history; its recruiter page lives on as `recruiters-student.html`.
 
+**Added 2026-12-16 (handover, not built):** Hugging Face as Part 11: the record as a dataset, the project's own models and one live Space on the owner's PRO account, at no cost beyond PRO. Tasks T554 to T568, owner steps H95 to H99, brief `docs/project/handoff/huggingface.md`. Nothing starts before the owner ticks H95.
+
 ## Earlier plan (v2): roadmap to win Werkstudent AI/ML/DS interviews in Germany (v2)
 
 ## Context

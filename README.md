@@ -128,11 +128,11 @@ More (Docker, the REST API, MCP and A2A access): [`docs/USAGE.md`](docs/USAGE.md
 the design document: [`docs/DESIGN.md`](docs/DESIGN.md).
 
 <!-- glance:start -->
-**At a glance:** 1800+ passing tests, 87% coverage · 34 workflows · 50 lab evaluations · 28 explainers · 12 decision records · official record since 2026-11-23
+**At a glance:** 1800+ passing tests, 87% coverage · 36 workflows · 50 lab evaluations · 28 explainers · 12 decision records · official record since 2026-11-23
 <!-- glance:end -->
 
 <!-- engineering:start -->
-**Engineering in numbers:** 50,642 lines of Python in 316 modules · 1,547 test functions (1800+ passing), 87% coverage · strict mypy on 8 core packages · ruff rule families B, BLE, C4, C90, DTZ, E, F, I, PERF, PIE, PLR, PT, PTH, RET, RUF, S, SIM, T20, UP, W · 54 functions over 60 lines, the longest 216 · 56 named size-limit exceptions, a list that can only shrink · measured by [`scripts/quality_report.py`](scripts/quality_report.py)
+**Engineering in numbers:** 52,737 lines of Python in 325 modules · 1,631 test functions (1800+ passing), 87% coverage · strict mypy on 8 core packages · ruff rule families B, BLE, C4, C90, DTZ, E, F, I, PERF, PIE, PLR, PT, PTH, RET, RUF, S, SIM, T20, UP, W · 61 functions over 60 lines, the longest 216 · 55 named size-limit exceptions, a list that can only shrink · measured by [`scripts/quality_report.py`](scripts/quality_report.py)
 <!-- engineering:end -->
 
 ## Limits and what I would do next

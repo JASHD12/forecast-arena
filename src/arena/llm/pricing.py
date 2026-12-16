@@ -20,6 +20,12 @@ PRICES: dict[str, tuple[float, float]] = {
     # list price; a geo profile can carry a surcharge and the Bedrock price page was not read, so
     # the cost shown is a lower bound until the AWS bill is compared (docs/SOURCES.md).
     "eu.anthropic.claude-haiku-5-5": (0.10, 0.50),
+    # T564: open-weights arm through Hugging Face Inference Providers, one pinned provider each
+    # (`GET https://router.huggingface.co/v1/models`, read 2026-12-16; provider prices without
+    # markup; docs/SOURCES.md). Evaluation only, never a live forecaster.
+    "deepseek-ai/DeepSeek-V4.1-Flash:relace": (0.15, 0.20),
+    "Qwen/Qwen3-235B-A22B-Instruct-2507:deepinfra": (0.09, 0.55),
+    "zai-org/GLM-4.7-Flash:cloudflare": (0.0605, 0.40),
 }
 PRICE_SOURCE = "Anthropic list prices for Claude Haiku 5.5 as of 2026-11-03 (docs/SOURCES.md)"
 #: T190: prompt-cache reads and 5-minute cache writes, as multiples of the input price

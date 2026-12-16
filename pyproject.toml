@@ -86,7 +86,6 @@ complexity_exceptions = [
   "examples/forecast-audit/forecast_audit.py:audit:PLR0913",
   "examples/forecast-audit/forecast_audit.py:audit:PLR0915",
   "examples/forecast-audit/forecast_audit.py:run:PLR0913",
-  "scripts/status.py:main:C901",
   "src/arena/a2a/cards.py:validate_card:C901",
   "src/arena/agent/forecaster.py:__init__:PLR0913",
   "src/arena/agent/retrieval.py:search_hybrid:PLR0913",

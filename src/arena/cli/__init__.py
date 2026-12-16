@@ -175,6 +175,11 @@ def eval_group() -> None:
     """LLM evaluation on a frozen golden set (T124; never part of the live record)."""
 
 
+@main.group()
+def hub() -> None:
+    """Hugging Face copies of the record, the lab models and the Space (SPEC 17.z)."""
+
+
 @main.command("api")
 @click.option("--host", default="127.0.0.1", show_default=True)
 @click.option("--port", default=8000, show_default=True, type=int)
@@ -200,6 +205,7 @@ def mcp_command(obj: Ctx) -> None:
 # Command modules register themselves on the groups above (T187: split by purpose).
 from arena.cli import (  # noqa: E402,F401
     a2a_cmds,
+    hub_cmds,
     jobs,
     lab_ft,
     lab_langsmith,

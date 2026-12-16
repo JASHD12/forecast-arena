@@ -23,8 +23,9 @@ LAYERS: tuple[tuple[str, ...], ...] = (
     ("evals", "backtest", "analytics", "ops"),
     # 5: experiments
     ("lab",),
-    # 6: entry points and the website
-    ("site", "api", "cli", "mcp_server"),
+    # 6: entry points, the website and the Hugging Face copy (it reuses the site's tables and
+    # the MCP server's read-only SQL check)
+    ("site", "api", "cli", "mcp_server", "hub"),
 )
 
 # Modules that sit in another layer than their package, with the reason.

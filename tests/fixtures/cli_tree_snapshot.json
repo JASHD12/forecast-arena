@@ -840,6 +840,243 @@
   ],
   "short_help": null
  },
+ "arena hub": {
+  "group": true,
+  "help": "Hugging Face copies of the record, the lab models and the Space (SPEC 17.z).",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena hub build-dataset": {
+  "group": false,
+  "help": "Build the dataset folder (tables, standings, estimates, MANIFEST, card) from the ledger.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Folder to write.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": true,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "evals/results",
+    "help": "Lab results (for the estimate gate).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "results_dir",
+    "opts": [
+     "--results-dir"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": null,
+    "help": "Commit of this repository (recorded).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "code_commit",
+    "opts": [
+     "--code-commit"
+    ],
+    "required": false,
+    "type": "text"
+   }
+  ],
+  "short_help": null
+ },
+ "arena hub build-model": {
+  "group": false,
+  "help": "Build the folder of one model or lab-dataset repository (files checked against pins).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "A repository named in hub/manifest.json.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "name",
+    "opts": [
+     "--repo"
+    ],
+    "required": true,
+    "type": "text"
+   },
+   {
+    "default": "release-assets",
+    "help": "Folder holding the downloaded release assets the manifest names.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "assets",
+    "opts": [
+     "--assets"
+    ],
+    "required": false,
+    "type": "directory(exists=False, dir_okay=True, file_okay=False)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Folder to write.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": true,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": null,
+    "help": "Commit of this repository (recorded).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "code_commit",
+    "opts": [
+     "--code-commit"
+    ],
+    "required": false,
+    "type": "text"
+   }
+  ],
+  "short_help": null
+ },
+ "arena hub check-card": {
+  "group": false,
+  "help": "Fail if README.md differs from the card generated now (dataset or model folder).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "folder",
+    "opts": [
+     "folder"
+    ],
+    "required": true,
+    "type": "directory(exists=True, dir_okay=True, file_okay=False)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena hub check-extension": {
+  "group": false,
+  "help": "Fail unless the new copy only extends the published one (I2); say whether it changed.",
+  "hidden": false,
+  "params": [
+   {
+    "default": null,
+    "help": "MANIFEST.json now on the Hub (absent or empty: nothing published yet).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "published",
+    "opts": [
+     "--published"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "new_path",
+    "opts": [
+     "--new"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": null,
+    "help": "Append `changed=true|false` here (the step output file of GitHub Actions).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "github_output",
+    "opts": [
+     "--github-output"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena hub list-models": {
+  "group": false,
+  "help": "Print the repository names of hub/manifest.json, one per line (for the workflow).",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena hub open-eval": {
+  "group": false,
+  "help": "Run the pre-registered open-weights arm (hf-open-r1) through Inference Providers.",
+  "hidden": false,
+  "params": [
+   {
+    "default": [
+     "power-2026-11a.jsonl",
+     "replay-weather-attention-2026-11-25.jsonl"
+    ],
+    "help": null,
+    "kind": "Option",
+    "multiple": true,
+    "name": "goldens",
+    "opts": [
+     "--golden"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": 0.8,
+    "help": "Hard USD cap.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "max_usd",
+    "opts": [
+     "--max-usd"
+    ],
+    "required": false,
+    "type": "float"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Canned answers through the real client (no network).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "fake",
+    "opts": [
+     "--fake"
+    ],
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "default": "evals/results",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out_dir",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "directory(exists=False, dir_okay=True, file_okay=False)"
+   }
+  ],
+  "short_help": null
+ },
  "arena lab": {
   "group": true,
   "help": "The experiments lab (SPEC 17): datasets and evaluation-only experiments.",

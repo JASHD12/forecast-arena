@@ -65,7 +65,7 @@ def _question_row(rec: Record, qid: str) -> dict[str, Any]:
 
 
 def leaderboard_rows(rec: Record, domain: str | None = None) -> list[dict[str, Any]]:
-    """The rows of the `leaderboard` tool (also written into the Hugging Face copy, T560)."""
+    """The rows of the `leaderboard` tool (also written into the Hugging Face copy, T583)."""
     scored = [s for s in rec.scored if domain is None or s.domain == domain]
     return [
         {

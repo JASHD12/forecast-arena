@@ -1,4 +1,4 @@
-# T561: the Space's CPU pins (gradio[mcp] and the arena runtime), for the CI job `space`.
+# T584: the Space's CPU pins (gradio[mcp] and the arena runtime), for the CI job `space`.
 # Separate from requirements/lock.txt: gradio[mcp] 6.33.1 needs pydantic<=2.12.5. Compiled with uv.
 annotated-doc==0.0.7
 annotated-types==0.8.0

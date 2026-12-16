@@ -266,7 +266,7 @@ jobs:
           .venv/bin/python -m pytest tests/unit/test_vectorstore.py -q
 
   space:
-    # T561: the Hugging Face Space app (apps/hf_space) on its own CPU pins, with a fake model:
+    # T584: the Hugging Face Space app (apps/hf_space) on its own CPU pins, with a fake model:
     # no torch, no GPU, no network beyond pip. gradio[mcp] needs pydantic<=2.12.5, so this job
     # does not share the project lock (DECISIONS 2026-12-16).
     runs-on: ubuntu-latest

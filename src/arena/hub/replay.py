@@ -1,4 +1,4 @@
-"""Replay of a frozen test question through the fine-tuned model (T560; Space tab 2).
+"""Replay of a frozen test question through the fine-tuned model (T583; Space tab 2).
 
 The Space shows one row of the fine-tuning set's test splits, runs the base model and the QLoRA
 adapter on its prompt (one YES/NO logit pass each, through any `Scorer`), maps each margin with

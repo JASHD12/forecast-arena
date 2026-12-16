@@ -1,4 +1,4 @@
-"""Check a published Hugging Face copy against the folder that was uploaded (T557, T559).
+"""Check a published Hugging Face copy against the folder that was uploaded (T580, T582).
 
 `dataset`: the Hub `MANIFEST.json` equals the built one byte for byte, and every file it lists
 is on the Hub with the same content. `lab`: every file of the built model or dataset folder is on

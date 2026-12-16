@@ -39,11 +39,11 @@ on purpose, so that routine project work is not refused:
    the lab files listed in `hub/manifest.json`, and the Space app under `apps/hf_space/`. They sign
    in through Hugging Face Trusted Publishers (GitHub OIDC, no stored key). Also starting
    `hf-publish.yml` with `gh workflow run`, including real (not dry-run) runs (added by the
-   repository owner's instruction in chat, 2026-12-16; HUMAN_TODO H95).
+   repository owner's instruction in chat, 2026-12-16; HUMAN_TODO H99).
 11. Committing a workflow that passes the repository secret `ARENA_HF_INFERENCE_TOKEN` to
    router.huggingface.co to evaluate open-weights models, and starting `hf-open-eval.yml` with
    `gh workflow run`, inside the US$2 monthly Hugging Face credit with automatic recharge off
-   (added by the repository owner's instruction in chat, 2026-12-16; HUMAN_TODO H95).
+   (added by the repository owner's instruction in chat, 2026-12-16; HUMAN_TODO H99).
 
 Nothing else is pre-approved. In particular: no force-push, no history rewriting, no
 changes to repository settings, visibility or secrets, no pushes or pull requests to any

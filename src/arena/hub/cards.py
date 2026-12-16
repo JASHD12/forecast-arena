@@ -1,4 +1,4 @@
-"""Cards (README.md with YAML metadata) for the Hugging Face copies (T556, T558).
+"""Cards (README.md with YAML metadata) for the Hugging Face copies (T579, T581).
 
 Every number comes from the MANIFEST, the standings files or a lab result file (I5); a card is
 regenerated and compared by `arena hub check-card`, never edited by hand.
@@ -248,7 +248,7 @@ def numbers_section(card: str) -> str:
     return card[a + len(NUMBERS_START) : b]
 
 
-# ----- model and lab-dataset repositories (T558) ---------------------------------------------
+# ----- model and lab-dataset repositories (T581) ---------------------------------------------
 
 GITHUB_BLOB = f"{DEFAULT_REPO_URL}/blob/main/"
 SPLITS = ["test_oct", "test_nov", "test_all"]

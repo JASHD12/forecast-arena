@@ -1,4 +1,4 @@
-"""T564: the open-weights arm is fixed before any call, capped, and kept off the lab budget."""
+"""T587: the open-weights arm is fixed before any call, capped, and kept off the lab budget."""
 
 from __future__ import annotations
 

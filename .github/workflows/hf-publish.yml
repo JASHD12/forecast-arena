@@ -1,11 +1,11 @@
 name: hf-publish
 
-# T557, T559, T562 (SPEC 17.z; CLAUDE.md approval 10): copy the public record, the lab files of
+# T580, T582, T585 (SPEC 17.z; CLAUDE.md approval 10): copy the public record, the lab files of
 # hub/manifest.json and the Space app to the Hugging Face repositories of the namespace in the
 # repository variable ARENA_HF_NAMESPACE. Keyless: each upload step sets HF_OIDC_RESOURCE and the
 # `hf` CLI exchanges this job's GitHub OIDC token for a 60-minute token that can write to that one
 # repository (Hugging Face Trusted Publishers; one publisher row per repository names this file and
-# branch main, HUMAN_TODO H96). No secret is used. Does nothing until the variable is set.
+# branch main, HUMAN_TODO H100). No secret is used. Does nothing until the variable is set.
 #
 # dataset: after morning, evening and resolve succeed (most evening runs write nothing: the first
 #   step stops before any install when the ledger head equals the Hub copy), and by dispatch.
@@ -56,7 +56,7 @@ jobs:
           case "$code" in
             200) published=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("ledger_commit") or "")' "$RUNNER_TEMP/published.json") ;;
             404) : > "$RUNNER_TEMP/published.json" ;;  # the repository is empty: nothing published yet
-            *) echo "::error::the Hub answered ${code} for MANIFEST.json (repository missing or private? H96); not publishing over an unknown copy"; exit 1 ;;
+            *) echo "::error::the Hub answered ${code} for MANIFEST.json (repository missing or private? H100); not publishing over an unknown copy"; exit 1 ;;
           esac
           echo "ledger head ${head}; Hub copy ${published:-none}"
           if [ -n "$head" ] && [ "$head" = "$published" ]; then
@@ -132,7 +132,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   lab:
-    # T559: the fine-tuning set (target sft) or the model repositories (target models)
+    # T582: the fine-tuning set (target sft) or the model repositories (target models)
     if: ${{ vars.ARENA_HF_NAMESPACE != '' && github.event_name == 'workflow_dispatch' && (inputs.target == 'sft' || inputs.target == 'models') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -195,7 +195,7 @@ jobs:
           { echo "## Hugging Face ${TARGET} (dry run: nothing uploaded)"; echo '```'; cat hub-out/list.txt; cat hub-out/*/PROVENANCE.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
   space:
-    # T562: the Space app with a copy of the package at this commit (a deployment copy: the old
+    # T585: the Space app with a copy of the package at this commit (a deployment copy: the old
     # package files are replaced, which is the only place this workflow deletes anything)
     if: ${{ vars.ARENA_HF_NAMESPACE != '' && github.event_name == 'workflow_dispatch' && inputs.target == 'space' }}
     runs-on: ubuntu-latest

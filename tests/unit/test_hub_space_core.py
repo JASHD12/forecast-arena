@@ -1,4 +1,4 @@
-"""T560: the Space's core answers what the MCP server answers, from the Hub copy alone."""
+"""T583: the Space's core answers what the MCP server answers, from the Hub copy alone."""
 
 from __future__ import annotations
 

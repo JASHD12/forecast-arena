@@ -1,4 +1,4 @@
-# T555: the Hugging Face Hub client for publishing (`hf upload`, keyless through Trusted
+# T578: the Hugging Face Hub client for publishing (`hf upload`, keyless through Trusted
 # Publishers) and for the hub stats script. Same pins as requirements/rag.txt (held below 2 so
 # that fastembed fits beside it); 1.33.0 is newer than 1.19.0, the first release with the
 # GitHub OIDC exchange (docs/SOURCES.md, 2026-12-16).

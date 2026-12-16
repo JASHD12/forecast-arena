@@ -42,14 +42,14 @@ class Settings(BaseModel):
     #: T469: HTTPS endpoint of the opt-in Ask API (POST /ask). The site shows the opt-in box only
     #: when this is set, which the owner does only after H68 and H69 (EU model, privacy notice).
     ask_api_url: str | None = None
-    #: T555: Hugging Face namespace (user or organisation) of the dataset, model and Space
+    #: T578: Hugging Face namespace (user or organisation) of the dataset, model and Space
     #: repositories (SPEC 17.z). Unset: nothing points to the Hub.
     hf_namespace: str | None = None
-    #: T567: show plain links to the Hugging Face Space, dataset and models on the site. Off until
-    #: the owner has seen the Space and the privacy page names it (H96).
+    #: T590: show plain links to the Hugging Face Space, dataset and models on the site. Off until
+    #: the owner has seen the Space and the privacy page names it (H100).
     hf_links: bool = False
-    #: T564: fine-grained Hugging Face token ("Make calls to Inference Providers" only), used by
-    #: `arena hub open-eval` inside `hf-open-eval.yml` and nowhere else (H97).
+    #: T587: fine-grained Hugging Face token ("Make calls to Inference Providers" only), used by
+    #: `arena hub open-eval` inside `hf-open-eval.yml` and nowhere else (H101).
     hf_inference_token: SecretStr | None = None
     ledger_dir: Path = Path("_ledger")
     ledger_remote: str | None = Field(None, description="Git remote of the ledger branch")

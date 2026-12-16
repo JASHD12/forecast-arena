@@ -2,8 +2,8 @@
 
 Experiment id: `hf-open-r1`. Registered 2026-12-16, **before any call to these models**.
 Evaluation only (SPEC 17): nothing here changes a live forecaster, prompt, threshold or version (I4, I8). It runs only in the manually started workflow
-`hf-open-eval.yml` (T565), with the repository secret `ARENA_HF_INFERENCE_TOKEN` sent to `router.huggingface.co` only, under a hard cap of **US$0.80**,
-paid from the US$2 monthly compute credit of the owner's Hugging Face PRO plan with automatic recharge off (H97; `CLAUDE.md` approval 11). The cost is
+`hf-open-eval.yml` (T588), with the repository secret `ARENA_HF_INFERENCE_TOKEN` sent to `router.huggingface.co` only, under a hard cap of **US$0.80**,
+paid from the US$2 monthly compute credit of the owner's Hugging Face PRO plan with automatic recharge off (H101; `CLAUDE.md` approval 11). The cost is
 counted against that credit (`hf-*.json` results, `arena.hub.open_eval.check_hf_budget`), not against the US$6.50 lab limit.
 
 ## Why

@@ -70,7 +70,7 @@ def test_clock_normalises_to_utc_and_refuses_naive() -> None:
 
 
 def test_hub_settings_empty_values_read_as_unset() -> None:
-    """T555: unset Actions variables arrive as empty strings."""
+    """T578: unset Actions variables arrive as empty strings."""
     from arena.config import Settings
 
     s = Settings.from_env({"ARENA_HF_NAMESPACE": "", "ARENA_HF_LINKS": ""})

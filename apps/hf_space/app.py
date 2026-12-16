@@ -1,4 +1,4 @@
-"""Forecast Arena on Hugging Face Spaces (T561; SPEC 17.z item 4).
+"""Forecast Arena on Hugging Face Spaces (T584; SPEC 17.z item 4).
 
 Four tabs and five read-only MCP tools over the Hugging Face copy of the record, plus a replay
 of frozen test questions through the fine-tuned model on a ZeroGPU GPU. The Space writes

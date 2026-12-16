@@ -1,4 +1,4 @@
-"""T554: `scripts/status.py` reads owner ids with two or three digits."""
+"""T577: `scripts/status.py` reads owner ids with two or three digits."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ spec.loader.exec_module(status)
 TASKS = """
 - [x] T001 · done first
 - [ ] T002 · needs a three-digit owner item (deps: T001; needs: H100). Done when: x
-- [ ] T003 · needs a two-digit owner item (deps: -; needs: H95). Done when: x
+- [ ] T003 · needs a two-digit owner item (deps: -; needs: H99). Done when: x
 - [ ] T004 · after T002 (deps: T002). Done when: x
 """
 
@@ -29,20 +29,20 @@ def _summary(human: str) -> dict[str, str]:
 
 
 def test_ticked_three_digit_item_unblocks_its_task() -> None:
-    before = _summary("- [ ] H100 · open\n- [ ] H95 · open\n")
+    before = _summary("- [ ] H100 · open\n- [ ] H99 · open\n")
     assert before["READY"] == "0"
-    assert before["NEEDS_HUMAN"] == "H100,H95"
-    after = _summary("- [x] H100 · ticked\n- [ ] H95 · open\n")
+    assert before["NEEDS_HUMAN"] == "H100,H99"
+    after = _summary("- [x] H100 · ticked\n- [ ] H99 · open\n")
     assert after["READY"] == "1"
     assert after["NEXT_TASK"].startswith("T002 ·")
-    assert after["NEEDS_HUMAN"] == "H95"
-    # T002 and T004 are now reachable by the agent; T003 still waits on H95
+    assert after["NEEDS_HUMAN"] == "H99"
+    # T002 and T004 are now reachable by the agent; T003 still waits on H99
     assert after["OPEN_AGENT_TASKS"] == "2"
 
 
 def test_two_digit_items_still_parse() -> None:
-    text = "- [x] H95 · a\n- [X] H07 · b\n- [ ] H08 · c\n"
-    assert status.parse_human_done(text) == {"H95", "H07"}
+    text = "- [x] H99 · a\n- [X] H07 · b\n- [ ] H08 · c\n"
+    assert status.parse_human_done(text) == {"H99", "H07"}
 
 
 def test_four_digit_ids_are_not_owner_items() -> None:

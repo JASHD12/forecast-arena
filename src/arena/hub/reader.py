@@ -1,4 +1,4 @@
-"""The Hugging Face copy of the record, read back (T560; SPEC 17.z item 4).
+"""The Hugging Face copy of the record, read back (T583; SPEC 17.z item 4).
 
 `HubBenchmark` answers the same four read-only questions as `arena.mcp_server.Benchmark`, but
 from a built dataset folder instead of a ledger checkout, so the Space needs no git and no

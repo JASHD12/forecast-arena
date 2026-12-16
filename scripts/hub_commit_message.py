@@ -1,4 +1,4 @@
-"""Commit message of a dataset upload: the ledger commit and the rows added per table (T557).
+"""Commit message of a dataset upload: the ledger commit and the rows added per table (T580).
 
 Usage: python3 -I scripts/hub_commit_message.py NEW_MANIFEST PUBLISHED_MANIFEST
 (the published file may be empty: nothing published yet). Standard library only.

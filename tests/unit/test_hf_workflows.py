@@ -1,4 +1,4 @@
-"""T557, T559, T562, T565: the Hugging Face workflows keep to their approvals (CLAUDE.md 10, 11)."""
+"""T580, T582, T585, T588: the Hugging Face workflows keep to their approvals (CLAUDE.md 10, 11)."""
 
 from __future__ import annotations
 

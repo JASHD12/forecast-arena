@@ -1,4 +1,4 @@
-"""Check the running Space (T562): it answers, shows the notices, its MCP schema lists exactly
+"""Check the running Space (T585): it answers, shows the notices, its MCP schema lists exactly
 the five read-only tools, and one SQL call returns rows. Standard library only.
 
 Usage: python3 -I scripts/smoke_space.py --namespace NS [--wait SECONDS]

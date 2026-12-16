@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "note": "T558: what each Hugging Face repository holds and where every file comes from (SPEC 17.z). Every file is checked against its SHA-256 before it is copied (L4); `sha256_gunzip` pins the decompressed content of a .gz file.",
+ "note": "T581: what each Hugging Face repository holds and where every file comes from (SPEC 17.z). Every file is checked against its SHA-256 before it is copied (L4); `sha256_gunzip` pins the decompressed content of a .gz file.",
  "repos": [
   {
    "name": "forecast-arena-qwen2.5-1.5b-qlora",

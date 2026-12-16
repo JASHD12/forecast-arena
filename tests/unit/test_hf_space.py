@@ -1,4 +1,4 @@
-"""T561: the Space app with a local copy and a fake model (CI job `space`; no torch, no network)."""
+"""T584: the Space app with a local copy and a fake model (CI job `space`; no torch, no network)."""
 
 from __future__ import annotations
 

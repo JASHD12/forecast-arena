@@ -1,4 +1,4 @@
-"""Build the Hugging Face dataset folder from a verified ledger checkout (T556, SPEC 17.z).
+"""Build the Hugging Face dataset folder from a verified ledger checkout (T579, SPEC 17.z).
 
 Everything is computed by the code the site uses: the four tables through `analytics.sql`, the
 standings through `site.api.build_api` and `scoring.boards`, the estimates through the chat pack.
@@ -189,7 +189,7 @@ def build_dataset(
         {"label": ESTIMATE_LABEL, "gate": gate, "estimates": estimates},
     )
 
-    # ----- what the Space's read-only tools answer (T560): the MCP server's own rows ----------
+    # ----- what the Space's read-only tools answer (T583): the MCP server's own rows ----------
     qs = sorted(rec.questions.values(), key=lambda q: (q.batch_date, q.question_id), reverse=True)
     _dump(
         tmp / "derived" / "questions.json",

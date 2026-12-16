@@ -1,4 +1,4 @@
-"""T558: model and lab-dataset folders for the Hugging Face copies, built from pinned files."""
+"""T581: model and lab-dataset folders for the Hugging Face copies, built from pinned files."""
 
 from __future__ import annotations
 

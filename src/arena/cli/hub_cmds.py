@@ -1,4 +1,4 @@
-"""`arena hub ...`: build and check the Hugging Face copies (T556, T558; SPEC 17.z).
+"""`arena hub ...`: build and check the Hugging Face copies (T579, T581; SPEC 17.z).
 
 These commands only build and compare folders. Uploading happens in `hf-publish.yml` with the
 `hf` CLI and a Trusted Publisher token; nothing here talks to the network.

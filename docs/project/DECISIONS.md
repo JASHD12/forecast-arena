@@ -1982,29 +1982,29 @@ Load test: run in the agent's container (4 cores), not a GitHub runner; the card
 No new dependency: the load client uses the standard library; the PDF uses the existing Playwright print script.
 Alternatives: a second project (costs the hours Part D needs); more features (makes the breadth problem worse).
 
-## 2026-12-16 - Hugging Face: a handover is written, nothing is built (Part 11, T554 to T568)
+## 2026-12-16 - Hugging Face: a handover is written, nothing is built (Part 12, T577 to T591)
 
 Context: the owner has a Hugging Face PRO account and asked for a plan to use it to raise the project's hiring impact for full-time AI / ML roles in India and Germany and to make it usable by live visitors, written so that another agent implements it and merged with the plan of 2026-12-15. The request said not to implement it.
-Decision: one brief, `docs/project/handoff/huggingface.md`, plus backlog lines (Part 11) and owner steps H95 to H99. Proposed scope: the public record as a Hub dataset, the QLoRA adapter, its GGUF build, the own transformer and the fine-tuning set as Hub repositories, one Gradio Space on ZeroGPU with an MCP endpoint, an open-weights arm and the GPU serving arms inside the US$2 monthly credit that PRO includes. Publishing uses Hugging Face Trusted Publishers (GitHub OIDC), so no write token is stored. The Hub holds a copy; the git `ledger` branch stays the source of truth (I2).
-Left to the owner in H95: the dataset licence, the publish list, and two new approval lines in `CLAUDE.md`. Until then only T554 (the status script reads three-digit owner ids) is ready. `CLAUDE.md` forbids pushes to any other repository, and a Hub repository is one, so no publishing workflow is committed before those lines exist.
-Sources: the Hugging Face pages named in section 2 of the brief were read on 2026-12-16. They are not in `docs/SOURCES.md` yet; T555 re-reads them and records them before any code depends on them.
+Decision: one brief, `docs/project/handoff/huggingface.md`, plus backlog lines (Part 12) and owner steps H99 to H103. Proposed scope: the public record as a Hub dataset, the QLoRA adapter, its GGUF build, the own transformer and the fine-tuning set as Hub repositories, one Gradio Space on ZeroGPU with an MCP endpoint, an open-weights arm and the GPU serving arms inside the US$2 monthly credit that PRO includes. Publishing uses Hugging Face Trusted Publishers (GitHub OIDC), so no write token is stored. The Hub holds a copy; the git `ledger` branch stays the source of truth (I2).
+Left to the owner in H99: the dataset licence, the publish list, and two new approval lines in `CLAUDE.md`. Until then only T577 (the status script reads three-digit owner ids) is ready. `CLAUDE.md` forbids pushes to any other repository, and a Hub repository is one, so no publishing workflow is committed before those lines exist.
+Sources: the Hugging Face pages named in section 2 of the brief were read on 2026-12-16. They are not in `docs/SOURCES.md` yet; T578 re-reads them and records them before any code depends on them.
 Alternatives: a Docker Space for the REST API or the Streamlit dashboard (ZeroGPU needs the Gradio SDK, and a second app is breadth without a new result); sign-in and player submissions through Hugging Face (personal data, H15 open); a stored write token (a long-lived secret where a keyless path exists); Inference Endpoints (an always-on cost); publishing the distilled student (H62 open). Each is listed in the brief as out of scope.
 Made by: agent (plan), owner (request and approval of the plan)
 
-## 2026-12-16 - Hugging Face ground rules (T555)
+## 2026-12-16 - Hugging Face ground rules (T578)
 
-Context: the owner answered H95 in chat (licence CC BY 4.0, the full publish list, both approval lines). The brief `docs/project/handoff/huggingface.md` is now being built.
-Decision: SPEC 17.z states the rules. Publishing installs `requirements/hub.txt` (the existing `huggingface-hub==1.33.0` pin and its dependencies, copied from `requirements/rag.txt`; no new package) with pip, not the piped install script the Hugging Face page shows. Two settings: `ARENA_HF_NAMESPACE` (validated as a plain name; empty reads as unset) and `ARENA_HF_LINKS` (flag, empty reads as off). ZeroGPU cannot be chosen in the Space README (the config reference has no such value), so the owner selects it once in the Space settings (H96). Redistribution of measured values is decided per domain in code from the SOURCES rows: power, weather and markets kept; crypto and attention left empty.
+Context: the owner answered H99 in chat (licence CC BY 4.0, the full publish list, both approval lines). The brief `docs/project/handoff/huggingface.md` is now being built.
+Decision: SPEC 17.z states the rules. Publishing installs `requirements/hub.txt` (the existing `huggingface-hub==1.33.0` pin and its dependencies, copied from `requirements/rag.txt`; no new package) with pip, not the piped install script the Hugging Face page shows. Two settings: `ARENA_HF_NAMESPACE` (validated as a plain name; empty reads as unset) and `ARENA_HF_LINKS` (flag, empty reads as off). ZeroGPU cannot be chosen in the Space README (the config reference has no such value), so the owner selects it once in the Space settings (H100). Redistribution of measured values is decided per domain in code from the SOURCES rows: power, weather and markets kept; crypto and attention left empty.
 Alternatives: a stored write token (a long-lived secret where a keyless path exists); `huggingface-hub` 2.x (fastembed needs below 2, and 1.33.0 already has the OIDC exchange).
-Made by: agent, within the owner's H95 decisions
+Made by: agent, within the owner's H99 decisions
 
-## 2026-12-16 - Model repositories: licences and what each card says (T558)
+## 2026-12-16 - Model repositories: licences and what each card says (T581)
 
 - **Context.** Four Hub repositories come from lab files (`hub/manifest.json`): the QLoRA adapter,
   its GGUF build, the own transformer and the fine-tuning set.
 - **Decision.** The adapter and GGUF carry `apache-2.0`, the licence of their base model
   Qwen2.5-1.5B-Instruct (read from the Hub API at the pinned revision); the own transformer and the
-  fine-tuning set carry CC BY 4.0 like the record (H95). Every file is checked against a SHA-256 pin
+  fine-tuning set carry CC BY 4.0 like the record (H99). Every file is checked against a SHA-256 pin
   before it is copied; `.jsonl.gz` files are pinned on their decompressed content because that is
   what `lab/data/forecast-sft/manifest.json` records. Each card shows only the Platt map of its own
   runtime (4-bit adapter map on the adapter, GGUF map on the GGUF). The tsfm weights are re-saved as
@@ -2014,7 +2014,7 @@ Made by: agent, within the owner's H95 decisions
   and the data rows from CC BY sources); publishing the `.pt` file (pickle format; safetensors is
   the Hub's safe default).
 
-## 2026-12-16 - The Space has its own pins and carries a copy of the package (T561)
+## 2026-12-16 - The Space has its own pins and carries a copy of the package (T584)
 
 - **Context.** `gradio[mcp]==6.33.1` (the current release) requires `pydantic<=2.12.5` and
   `mcp<2`; the project pins `pydantic==2.13.5` (`pyproject.toml` asks for `>=2.13`) and
@@ -2025,11 +2025,11 @@ Made by: agent, within the owner's H95 decisions
   `apps/hf_space/requirements.txt` (the same plus `spaces==0.53.0`, `torch==2.15.0` (the
   project's version, CUDA wheel), `transformers==5.22.2` (the project's `requirements/ts.txt`
   pin), `peft==0.22.0`, `bitsandbytes==0.50.2`, `accelerate==1.15.0` (the Colab run's)). The Space
-  gets a copy of `src/arena` at one commit from the deploy step (T562) instead of a pip install,
+  gets a copy of `src/arena` at one commit from the deploy step (T585) instead of a pip install,
   because pip would enforce the package's own `pydantic>=2.13`. The package code runs under
   pydantic 2.12.5: the CI job runs the Space core and dataset tests with those pins. The newer
   transformers may move the margins slightly against the recorded run; that is exactly what the
-  pre-registered parity check of T563 measures, and the Space shows "not yet checked" until then.
+  pre-registered parity check of T586 measures, and the Space shows "not yet checked" until then.
 - **Also.** UI events are `api_visibility="private"`; only the five read-only tools are API and
   MCP endpoints (`gr.api`). The GPU replay is not a tool. Gradio analytics are off; the app logs
   no input. Each arm's Platt map is read back from the recorded validation scores, never fitted.
@@ -2037,9 +2037,9 @@ Made by: agent, within the owner's H95 decisions
   Gradio app without MCP (drops the requirement); transformers 4.57.6 with an older Gradio (older
   Gradio has no `mcp_server`, or the same hub conflict).
 
-## 2026-12-16 - Open-weights arm: rule-picked models, same questions as the Claude comparator (T564)
+## 2026-12-16 - Open-weights arm: rule-picked models, same questions as the Claude comparator (T587)
 
-- **Context.** T564 asks for open models picked by a written rule, a separate Hugging Face limit,
+- **Context.** T587 asks for open models picked by a written rule, a separate Hugging Face limit,
   and a dry run before any paid call.
 - **Decision.** The rule of `lab/prereg/hf-open-r1.md` was applied once to the public router list
   and the Hub model API; it picked DeepSeek-V4.1-Flash (relace), Qwen3-235B-A22B-Instruct-2507
@@ -2054,3 +2054,9 @@ Made by: agent, within the owner's H95 decisions
 - **Alternatives.** The router's `:cheapest` policy (provider could change mid-run); one model only
   (less to learn for the same cap); a fresh sample (no paired comparison with the existing Haiku
   answers, which would have to be bought again).
+
+## 2026-12-16 - Hugging Face work renumbered to Part 12 (T577 to T591, H99 to H103)
+
+Context: two pull requests written in parallel claimed the same ids: the site and code polish (Part 11, T554 to T576, H95 to H98, explainer 28) and the Hugging Face work (Part 11, T554 to T568, H95 to H99, explainer 28 planned). Each merged cleanly alone; the second would have given two meanings to one id.
+Decision: the polish work keeps its numbers (it was further along); the Hugging Face work moves to Part 12 with a fixed shift: T554 to T568 become T577 to T591, H95 to H99 become H99 to H103, its explainer becomes 29. Only ids, part names and the explainer file name changed, in the files this work added or edited; the meaning of every task and owner item is unchanged, and H99 keeps the owner's answer given in chat for the old H95. The approval lines 10 and 11 in `CLAUDE.md` now cite H99.
+Alternatives: renumbering the polish work (more ids, owned by another session); keeping both and relying on part names (the status script and every cross-reference key on the bare id).

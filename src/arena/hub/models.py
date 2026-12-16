@@ -1,4 +1,4 @@
-"""Build the folder of one Hugging Face model or lab-dataset repository (T558, SPEC 17.z).
+"""Build the folder of one Hugging Face model or lab-dataset repository (T581, SPEC 17.z).
 
 `hub/manifest.json` names every file, where it comes from and its SHA-256 pin (L4). A file whose
 hash differs is refused, never replaced; a source on the deny list (the distilled student and its

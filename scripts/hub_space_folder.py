@@ -1,4 +1,4 @@
-"""Assemble the Space folder for upload (T562): the app, its README and pins, a copy of the
+"""Assemble the Space folder for upload (T585): the app, its README and pins, a copy of the
 `arena` package at this commit, and `space_config.json`. Standard library only.
 
 The package is copied rather than pip-installed because the Space's Gradio needs an older
@@ -17,7 +17,7 @@ SPACE_FILES = ("app.py", "README.md", "requirements.txt")
 
 
 def parity_verdict(root: Path) -> str | None:
-    """The sentence the Space shows next to the GPU number, from the T563 result when it exists."""
+    """The sentence the Space shows next to the GPU number, from the T586 result when it exists."""
     path = root / "evals" / "results" / "hf-space-r1.json"
     if not path.is_file():
         return None

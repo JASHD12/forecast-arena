@@ -1,4 +1,4 @@
-"""Open-weights arm through Hugging Face Inference Providers (T564; prereg hf-open-r1).
+"""Open-weights arm through Hugging Face Inference Providers (T587; prereg hf-open-r1).
 
 Three open-licence models, picked on 2026-12-16 by the written rule of the pre-registration from
 the public model list of the router, answer the `llm_context` prompt on exactly the questions the
@@ -24,11 +24,11 @@ from arena.hub import HubError
 
 ROUTER = "https://router.huggingface.co/v1"
 PREREG = "lab/prereg/hf-open-r1.md"
-#: The PRO plan's monthly compute credit; automatic recharge stays off (H97).
+#: The PRO plan's monthly compute credit; automatic recharge stays off (H101).
 HF_MONTHLY_CREDIT_USD = 2.00
-#: Hard cap of one open-weights run (T565).
+#: Hard cap of one open-weights run (T588).
 OPEN_CAP_USD = 0.80
-#: Highest cost of the GPU serving jobs of T566 (three jobs of 45 minutes on t4-small).
+#: Highest cost of the GPU serving jobs of T589 (three jobs of 45 minutes on t4-small).
 SERVE_CAP_USD = 0.90
 OUT_TOKENS = 4096
 

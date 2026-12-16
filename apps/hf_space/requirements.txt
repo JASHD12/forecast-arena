@@ -1,4 +1,4 @@
-# T561: exact pins for the Space (Python 3.12, ZeroGPU). The Space installs gradio itself from
+# T584: exact pins for the Space (Python 3.12, ZeroGPU). The Space installs gradio itself from
 # sdk_version in README.md (6.33.1, with its mcp extra pinned here); the arena package is copied in
 # by the deploy step at one commit (DECISIONS 2026-12-16, pin conflicts). Compiled with uv.
 accelerate==1.15.0

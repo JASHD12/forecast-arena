@@ -5,9 +5,13 @@ adapter on its prompt (one YES/NO logit pass each, through any `Scorer`), maps e
 that arm's Platt map, and puts the result next to the score recorded for that row in the
 `lab-qlora-r1` run and the outcome.
 
-The Platt maps are read back from the recorded validation scores (`p = sigmoid(a * margin + b)`
-holds exactly on every unclipped row), never fitted on test rows. A model call that fails is
-returned as an error with no number (I6). Nothing here is a forecast of record (I1, I4).
+A Platt map belongs to the runtime it was fitted on (brief trap 5). On the recorded runtime (4-bit
+NF4 base, `nf4`) the maps are read back from the recorded validation scores (`p = sigmoid(a *
+margin + b)` holds exactly on every unclipped row). On any other runtime (the Space runs `fp16`)
+the maps come from one calibration run on the 552 validation rows on that runtime, recorded before
+any test row is scored; until it exists the replay refuses. No map is ever fitted on test rows.
+A model call that fails is returned as an error with no number (I6). Nothing here is a forecast
+of record (I1, I4).
 """
 
 from __future__ import annotations
@@ -15,7 +19,7 @@ from __future__ import annotations
 import gzip
 import json
 import math
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -28,6 +32,9 @@ LABEL = (
 )
 ARMS = ("base_1_5b", "qlora_1_5b")
 TEST_SPLITS = ("test_oct", "test_nov")
+VALIDATION_FILE = "validation"  # data/validation.jsonl.gz of the fine-tuning set on the Hub
+RECORDED_RUNTIME = "nf4"
+CALIBRATION_RUN = "hf-space-calib-r1"
 
 
 @dataclass(frozen=True)
@@ -101,6 +108,65 @@ def platt_from_scores(
     if worst > tol:
         raise ValueError(f"recorded scores of {variant!r} are not one Platt map (off by {worst})")
     return a, b
+
+
+class NotCalibrated(RuntimeError):
+    """This runtime has no Platt map of its own yet."""
+
+
+def runtime_maps(
+    runtime: str, scores: Iterable[Mapping[str, Any]], calibration: Mapping[str, Any] | None
+) -> dict[str, tuple[float, float]]:
+    """The Platt map of each arm for `runtime`: read back from the record on the recorded runtime,
+    else the map of that runtime's own calibration run (never the recorded runtime's map)."""
+    if runtime == RECORDED_RUNTIME:
+        return {arm: platt_from_scores(scores, arm) for arm in ARMS}
+    if not calibration or calibration.get("runtime") != runtime:
+        raise NotCalibrated(
+            f"No calibration for the {runtime} runtime yet: its Platt maps are fitted once on the "
+            "552 validation rows on this runtime, and recorded, before any test row is scored. "
+            "The map of the recorded 4-bit run does not apply here."
+        )
+    maps = calibration["maps"]
+    return {arm: (float(maps[arm][0]), float(maps[arm][1])) for arm in ARMS}
+
+
+def calibration_record(
+    rows: Sequence[Row],
+    margins: Sequence[Mapping[str, float]],
+    fit: Callable[[Sequence[float], Sequence[float]], tuple[float, float]],
+    meta: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Fit each arm's Platt map on validation rows only and return the full record of the run.
+
+    Refuses a test row, a margin that is not a number, or a margin list of the wrong length: the
+    record is either complete or not written."""
+    if not rows or len(rows) != len(margins):
+        raise ValueError("one margin pair per validation row is needed")
+    for row, got in zip(rows, margins, strict=True):
+        if row.split != "val":
+            raise ValueError(f"{row.id} is a {row.split} row; maps are fitted on validation only")
+        if not all(math.isfinite(float(got[arm])) for arm in ARMS):
+            raise ValueError(f"{row.id}: a margin is not a number")
+    outcomes = [row.outcome for row in rows]
+    maps = {
+        arm: [round(v, 6) for v in fit([float(m[arm]) for m in margins], outcomes)] for arm in ARMS
+    }
+    return {
+        "schema": 1,
+        "run": CALIBRATION_RUN,
+        "what": (
+            "Platt maps of the base model and the QLoRA adapter fitted on the validation rows on "
+            "the Space's own runtime (brief trap 5), before any test row was scored there."
+        ),
+        **dict(meta),
+        "n_rows": len(rows),
+        "maps": maps,
+        "rows": [
+            {"id": row.id, "outcome": row.outcome, **{arm: float(m[arm]) for arm in ARMS}}
+            for row, m in zip(rows, margins, strict=True)
+        ],
+    }
 
 
 def recorded(scores: Iterable[Mapping[str, Any]]) -> dict[tuple[str, str], dict[str, Any]]:

@@ -17,11 +17,14 @@ from arena.hub.dataset import build_dataset
 from arena.hub.reader import EstimateRefused, HubBenchmark
 from arena.hub.replay import (
     LABEL,
+    NotCalibrated,
     Row,
+    calibration_record,
     load_rows,
     platt_from_scores,
     recorded,
     replay,
+    runtime_maps,
 )
 from arena.ledger import Ledger
 from arena.mcp_server import Benchmark, SqlRefused
@@ -276,3 +279,51 @@ def test_rows_load_from_the_hub_layout(tmp_path: Path) -> None:
     with gzip.open(tmp_path / "data" / "test_oct.jsonl.gz", "rt") as fh:
         first = json.loads(fh.readline())
     assert rows[0].id == first["id"] and rows[0].user == first["user"]
+
+
+def _val_row(i: int, outcome: int, split: str = "val") -> Row:
+    return Row(f"q{i}", split, "2026-07-01", "t", "sys", f"user {i}", outcome, 0.5)
+
+
+def test_a_map_belongs_to_its_runtime() -> None:
+    """Brief trap 5: the recorded runtime reads its maps back; any other needs its own run."""
+    scores = [
+        {"id": f"v{i}", "split": "val", "variant": arm, "margin": m, "p": 1 / (1 + math.exp(-m))}
+        for arm in ("base_1_5b", "qlora_1_5b")
+        for i, m in enumerate((-1.0, 1.0))
+    ]
+    assert runtime_maps("nf4", scores, None)["qlora_1_5b"] == pytest.approx((1.0, 0.0))
+    with pytest.raises(NotCalibrated):
+        runtime_maps("fp16", scores, None)
+    with pytest.raises(NotCalibrated):  # a map of another runtime is refused
+        runtime_maps("fp16", scores, {"runtime": "nf4", "maps": {}})
+    own = {"runtime": "fp16", "maps": {"base_1_5b": [1, 2], "qlora_1_5b": [3, 4]}}
+    assert runtime_maps("fp16", scores, own) == {"base_1_5b": (1.0, 2.0), "qlora_1_5b": (3.0, 4.0)}
+
+
+def test_calibration_record_is_fitted_on_validation_rows_only() -> None:
+    rows = [_val_row(i, i % 2) for i in range(6)]
+    margins = [{"base_1_5b": float(i), "qlora_1_5b": float(-i)} for i in range(6)]
+    seen: list[list[float]] = []
+
+    def fit(m: Any, y: Any) -> tuple[float, float]:
+        seen.append(list(m))
+        assert list(y) == [r.outcome for r in rows]
+        return (0.1234567, -2.0)
+
+    rec = calibration_record(rows, margins, fit, {"runtime": "fp16"})
+    assert rec["maps"] == {"base_1_5b": [0.123457, -2.0], "qlora_1_5b": [0.123457, -2.0]}
+    assert seen == [[float(i) for i in range(6)], [float(-i) for i in range(6)]]
+    assert rec["n_rows"] == 6 and rec["rows"][1] == {
+        "id": "q1",
+        "outcome": 1,
+        "base_1_5b": 1.0,
+        "qlora_1_5b": -1.0,
+    }
+    with pytest.raises(ValueError, match="validation only"):
+        calibration_record([*rows[:5], _val_row(9, 1, "test_oct")], margins, fit, {})
+    bad = [*margins[:5], {"base_1_5b": math.nan, "qlora_1_5b": 0.0}]
+    with pytest.raises(ValueError, match="not a number"):
+        calibration_record(rows, bad, fit, {})
+    with pytest.raises(ValueError, match="one margin pair"):
+        calibration_record(rows, margins[:5], fit, {})

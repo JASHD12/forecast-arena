@@ -102,4 +102,5 @@ Space are published by hand: Actions > hf-publish > Run workflow, `target` = `mo
 | Space `RUNTIME_ERROR` at start-up | Something reached for the GPU outside a `@spaces.GPU` call | Load on the CPU at start-up; the container log (Space page, the Running badge, Container) shows the traceback; only the owner can open it. |
 | GPU tab: `ZeroGPUQuotaExceeded` | Signed-out visitors get no GPU time | Expected; signed-in Hugging Face users get a daily allowance. The tab shows the error and no number. |
 | GPU tab: `ZeroGPUTaskException` | An error inside the GPU call; Hugging Face hides its text from visitors | Read the traceback in the container log. |
+| GPU tab: "No calibration for the fp16 runtime yet" | The Space runs fp16 and its own Platt maps are not recorded yet (brief trap 5) | The owner runs the one-time calibration in the GPU tab, signed in (H105); commit the downloaded record as `evals/results/hf-space-calib-r1.json` and its maps under `space_calibration` in `hub/manifest.json`; then run `hf-publish.yml` with target `space`. |
 

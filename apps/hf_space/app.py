@@ -17,6 +17,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -29,12 +30,16 @@ from arena.hub.reader import EstimateRefused, HubBenchmark
 from arena.hub.replay import (
     ARMS,
     LABEL,
+    RECORDED_RUNTIME,
+    VALIDATION_FILE,
+    NotCalibrated,
     Row,
+    calibration_record,
     load_rows,
     load_scores,
-    platt_from_scores,
     recorded,
     replay,
+    runtime_maps,
 )
 from arena.mcp_server import SqlRefused
 
@@ -42,6 +47,9 @@ HERE = Path(__file__).resolve().parent
 CONFIG_FILE = HERE / "space_config.json"
 REFRESH_SECONDS = 600
 GPU_SECONDS = 30
+CALIBRATION_GPU_SECONDS = 120  # one GPU call per chunk of validation rows
+CALIBRATION_CHUNK = 138  # 552 validation rows in four calls
+SPACE_RUNTIME = "fp16"  # 4-bit NF4 failed inside ZeroGPU calls (brief trap 5, 2026-12-16)
 TOOLS = ("list_questions", "get_question", "leaderboard", "run_sql", "estimate_probability")
 SQL_EXAMPLES = (
     "SELECT forecaster_id, count(*) AS forecasts FROM forecasts "
@@ -54,7 +62,8 @@ NOT_CHECKED = "Not yet checked against the recorded run (pre-registered check hf
 
 
 def config() -> dict[str, Any]:
-    """Settings written by the deploy step (namespace, code commit, site URL, parity verdict)."""
+    """Settings written by the deploy step (namespace, code commit, site URL, parity verdict, the
+    model runtime and, once recorded, that runtime's calibration)."""
     data: dict[str, Any] = {
         "namespace": os.environ.get("ARENA_HF_NAMESPACE", ""),
         "site_url": "https://jashd12.github.io/forecast-arena/",
@@ -62,6 +71,8 @@ def config() -> dict[str, Any]:
         "parity": None,
         "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
         "base_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "runtime": SPACE_RUNTIME,
+        "calibration": None,
     }
     if CONFIG_FILE.is_file():
         data.update(json.loads(CONFIG_FILE.read_text(encoding="utf-8")))
@@ -110,7 +121,8 @@ class Source(Protocol):
         """A folder with the newest copy."""
 
     def sft(self) -> Path:
-        """A folder with `data/test_oct.jsonl.gz` and `data/test_nov.jsonl.gz`."""
+        """A folder with `data/test_oct.jsonl.gz`, `data/test_nov.jsonl.gz` and
+        `data/validation.jsonl.gz`."""
 
     def scores(self) -> Path:
         """`scores_qlora_1_5b.jsonl` of the adapter repository."""
@@ -166,7 +178,7 @@ class HubSource:
             snapshot_download(
                 self._repo("forecast-arena-sft"),
                 repo_type="dataset",
-                allow_patterns=["data/test_*.jsonl.gz"],
+                allow_patterns=["data/test_*.jsonl.gz", f"data/{VALIDATION_FILE}.jsonl.gz"],
             )
         )
 
@@ -190,6 +202,7 @@ class Store:
     _bench: HubBenchmark | None = None
     _checked: float = -1e18
     _rows: list[Row] = field(default_factory=list)
+    _val_rows: list[Row] = field(default_factory=list)
     _scores: list[dict[str, Any]] = field(default_factory=list)
 
     def bench(self) -> HubBenchmark:
@@ -211,6 +224,20 @@ class Store:
             self._rows = load_rows(self.source.sft())
         return self._rows
 
+    def val_rows(self) -> list[Row]:
+        if not self._val_rows:
+            self._val_rows = load_rows(self.source.sft(), (VALIDATION_FILE,))
+        return self._val_rows
+
+    def validation_sha256(self) -> str:
+        """SHA-256 of the decompressed validation file (the manifest pins the same digest)."""
+        import gzip
+        import hashlib
+
+        path = self.source.sft() / "data" / f"{VALIDATION_FILE}.jsonl.gz"
+        with gzip.open(path, "rb") as fh:
+            return hashlib.sha256(fh.read()).hexdigest()
+
     def scores(self) -> list[dict[str, Any]]:
         if not self._scores:
             self._scores = load_scores(self.source.scores())
@@ -224,6 +251,14 @@ class PairScorer(Protocol):
     """Margins logit(YES) - logit(NO) of both arms for one prompt, in one GPU call."""
 
     def margins(self, system: str, user: str) -> dict[str, float]: ...
+
+    def margins_many(self, items: list[tuple[str, str]]) -> dict[str, Any]:
+        """Both arms for many prompts in one GPU call: `{"margins": [...], "device": name}`."""
+        ...
+
+    def environment(self) -> dict[str, Any]:
+        """Library versions and dtype of the loaded model."""
+        ...
 
 
 class ArmScorer:
@@ -382,7 +417,10 @@ def make_replay(
         if row_id not in rows:
             raise gr.Error("pick a test question first")
         scores = store.scores()
-        maps = {arm: platt_from_scores(scores, arm) for arm in ARMS}
+        try:
+            maps = runtime_maps(cfg.get("runtime", SPACE_RUNTIME), scores, cfg.get("calibration"))
+        except NotCalibrated as exc:
+            raise gr.Error(str(exc)) from exc
         cache: dict[tuple[str, str], Any] = {}
         scorers = {arm: ArmScorer(gpu, arm, cache) for arm in ARMS}
         out = replay(rows[row_id], scorers, maps, recorded(scores), user=user_text or None)
@@ -392,7 +430,90 @@ def make_replay(
     return run
 
 
+def make_calibration(
+    store: Store,
+    gpu: PairScorer,
+    cfg: dict[str, Any],
+    now: Callable[[], str] | None = None,
+    out_dir: Path | None = None,
+) -> Callable[[], tuple[dict[str, Any], str]]:
+    """The one calibration run of this runtime (brief trap 5): both arms on every validation row,
+    a Platt map per arm, and the full record as a file to download and commit. It scores no test
+    row; a failed GPU call fails the whole run, so a record is complete or absent."""
+    from arena.lab.finetune.platt import fit_platt
+
+    def stamp() -> str:
+        if now is not None:
+            return now()
+        from datetime import UTC, datetime
+
+        return datetime.now(UTC).isoformat(timespec="seconds")
+
+    def run() -> tuple[dict[str, Any], str]:
+        rows = store.val_rows()
+        started = stamp()
+        margins: list[dict[str, float]] = []
+        devices: set[str] = set()
+        for i in range(0, len(rows), CALIBRATION_CHUNK):
+            chunk = rows[i : i + CALIBRATION_CHUNK]
+            try:
+                got = gpu.margins_many([(r.system, r.user) for r in chunk])
+            except Exception as exc:
+                raise gr.Error(
+                    f"calibration stopped at row {i + 1} of {len(rows)} ({type(exc).__name__}: "
+                    f"{exc}); nothing was recorded, run it again"
+                ) from exc
+            margins.extend(got["margins"])
+            devices.add(str(got["device"]))
+        meta = {
+            "runtime": cfg.get("runtime", SPACE_RUNTIME),
+            "code_commit": cfg.get("code_commit"),
+            "base_model": cfg.get("base_model"),
+            "base_revision": cfg.get("base_revision"),
+            "adapter_repo": f"{cfg.get('namespace')}/forecast-arena-qwen2.5-1.5b-qlora",
+            "validation_sha256_gunzip": store.validation_sha256(),
+            "environment": {**gpu.environment(), "devices": sorted(devices)},
+            "started_at": started,
+            "finished_at": stamp(),
+        }
+        try:
+            record = calibration_record(rows, margins, fit_platt, meta)
+        except ValueError as exc:
+            raise gr.Error(f"calibration refused: {exc}; nothing was recorded") from exc
+        # Gradio serves files from the system temp directory
+        folder = out_dir or Path(tempfile.mkdtemp(prefix="calibration-"))
+        path = folder / f"{record['run']}.json"
+        path.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        summary = {k: record[k] for k in ("run", "runtime", "n_rows", "maps", "finished_at")}
+        return summary, str(path)
+
+    return run
+
+
 # ----- the app ---------------------------------------------------------------------------------
+
+
+def _calibration_panel(
+    store: Store, gpu: PairScorer, cfg: dict[str, Any], private: dict[str, Any]
+) -> None:
+    """The one-time calibration run, shown only while this runtime has no maps of its own."""
+    runtime = cfg.get("runtime", SPACE_RUNTIME)
+    if runtime != RECORDED_RUNTIME and not cfg.get("calibration"):
+        with gr.Accordion("One-time calibration of this runtime (owner)", open=False):
+            gr.Markdown(
+                f"This Space runs the model in {runtime}, not in the 4-bit form of the "
+                "recorded run, so the recorded Platt maps do not apply and the replay "
+                "above refuses until this runtime has its own. This run scores the 552 "
+                "validation rows with both arms (four GPU calls of up to "
+                f"{CALIBRATION_GPU_SECONDS} s; sign in first), fits one map per arm and "
+                "gives the full record as a file. It scores no test row."
+            )
+            calibrate = gr.Button("Score the validation rows and fit the maps")
+            cal_summary = gr.JSON(label="Maps")
+            cal_file = gr.File(label="Record (download and send it to the maintainer)")
+            calibrate.click(
+                make_calibration(store, gpu, cfg), None, [cal_summary, cal_file], **private
+            )
 
 
 def build_demo(store: Store, gpu: PairScorer, cfg: dict[str, Any] | None = None) -> gr.Blocks:
@@ -442,6 +563,7 @@ def build_demo(store: Store, gpu: PairScorer, cfg: dict[str, Any] | None = None)
                 **private,
             )
             go.click(run_replay, [pick, prompt], result, **private)
+            _calibration_panel(store, gpu, cfg, private)
 
         with gr.Tab("Ask the record"):
             gr.Markdown("Read-only SQL over `questions`, `forecasts`, `resolutions`, `skips`.")
@@ -500,8 +622,9 @@ def build_demo(store: Store, gpu: PairScorer, cfg: dict[str, Any] | None = None)
 
 
 class GpuPair:
-    """Qwen2.5-1.5B-Instruct loaded as the recorded run loaded it (4-bit NF4), with the QLoRA
-    adapter switched on and off. Heavy imports stay inside; nothing here runs in CI."""
+    """Qwen2.5-1.5B-Instruct with the QLoRA adapter switched on and off, in fp16 (the Space's
+    runtime) or 4-bit NF4 (the recorded run's). Heavy imports stay inside; nothing here runs in
+    CI."""
 
     def __init__(self, cfg: dict[str, Any], four_bit: bool = True) -> None:
         from peft import PeftModel
@@ -526,15 +649,43 @@ class GpuPair:
         sys.stderr.write(f"moved to cuda at start-up: {', '.join(moved) or 'nothing'}\n")
         self.model.eval()
         self.yes_id, self.no_id = answer_token_ids(self.tok)
+        self.four_bit = four_bit
 
     def margins(self, system: str, user: str) -> dict[str, float]:
         return _gpu_margins(self, system, user)
 
+    def margins_many(self, items: list[tuple[str, str]]) -> dict[str, Any]:
+        return _gpu_margins_many(self, items)
+
+    def environment(self) -> dict[str, Any]:
+        import peft
+        import torch
+        import transformers
+
+        return {
+            "dtype": "nf4" if self.four_bit else "float16",
+            "torch": torch.__version__,
+            "transformers": transformers.__version__,
+            "peft": peft.__version__,
+        }
+
 
 def _margin_pass(pair: GpuPair, system: str, user: str) -> dict[str, float]:
+    _on_gpu(pair)
+    return _margins_of(pair, system, user)
+
+
+def _many_pass(pair: GpuPair, items: list[tuple[str, str]]) -> dict[str, Any]:
     import torch
 
-    from arena.lab.finetune.format import prompt_text
+    _on_gpu(pair)
+    return {
+        "margins": [_margins_of(pair, system, user) for system, user in items],
+        "device": torch.cuda.get_device_name(0),
+    }
+
+
+def _on_gpu(pair: GpuPair) -> None:
     from arena.lab.finetune.load import move_stragglers
 
     # Inside the call, on the real GPU: ZeroGPU left the 4-bit model's input embedding (tied to
@@ -543,6 +694,13 @@ def _margin_pass(pair: GpuPair, system: str, user: str) -> dict[str, float]:
     moved = move_stragglers(pair.model, "cuda")
     if moved:
         sys.stderr.write(f"moved to cuda in the GPU call: {', '.join(moved)}\n")
+
+
+def _margins_of(pair: GpuPair, system: str, user: str) -> dict[str, float]:
+    import torch
+
+    from arena.lab.finetune.format import prompt_text
+
     ids = pair.tok.encode(prompt_text(pair.tok, system, user), add_special_tokens=False)
     x = torch.tensor([ids], device="cuda")
     out: dict[str, float] = {}
@@ -559,8 +717,10 @@ try:  # ZeroGPU: the decorator asks for a GPU for at most GPU_SECONDS per call
     import spaces
 
     _gpu_margins = spaces.GPU(duration=GPU_SECONDS)(_margin_pass)
+    _gpu_margins_many = spaces.GPU(duration=CALIBRATION_GPU_SECONDS)(_many_pass)
 except ImportError:  # local runs and CI
     _gpu_margins = _margin_pass
+    _gpu_margins_many = _many_pass
 
 
 def main() -> None:
@@ -568,7 +728,7 @@ def main() -> None:
     cfg = config()
     if not cfg.get("namespace"):
         raise SystemExit("no namespace: space_config.json or ARENA_HF_NAMESPACE")
-    four_bit = os.environ.get("ARENA_SPACE_FOUR_BIT", "1") == "1"
+    four_bit = cfg.get("runtime", SPACE_RUNTIME) == RECORDED_RUNTIME
     demo = build_demo(Store(HubSource(cfg["namespace"])), GpuPair(cfg, four_bit), cfg)
     demo.launch(mcp_server=True)
 

@@ -2310,3 +2310,9 @@ Context: the first real publish was refused (`invalid_grant`) although the GitHu
 Decision: the owner adds, in each Hub repository, a Custom OIDC row with issuer `https://token.actions.githubusercontent.com` and claim `sub` equal to that string. It pins the repository by its numeric ids and the branch to `main`, so it is no wider than the preset row. The GitHub Actions row stays in place.
 Alternatives: switching the repository's OIDC subject back to GitHub's default (a repository setting, the owner's, and the AWS roles may depend on the current form); a stored write token (rejected in SPEC 17.z).
 
+## 2026-12-16 - The Space runs torch 2.13.0, not the project's 2.15.0
+
+Context: the first deployed Space stopped in `CONFIG_ERROR`: ZeroGPU accepts only torch 2.8.0 to 2.13.0 (SOURCES). The T561 entry had pinned the project's 2.15.0.
+Decision: `apps/hf_space/requirements.txt` is recompiled with uv for Python 3.12 on x86_64 Linux with `torch==2.13.0`; torch's CUDA packages and triton follow it down, every other pin is unchanged (`gradio-client` stays out, the Space installs Gradio itself). A test keeps the torch pin inside the ZeroGPU list. Another torch version is one more difference from the recorded Colab run, which the pre-registered parity check of T563 measures; the Space keeps showing "not yet checked" until then.
+Alternatives: CPU hardware (no GPU replay); paid GPU hardware (spending, not approved).
+

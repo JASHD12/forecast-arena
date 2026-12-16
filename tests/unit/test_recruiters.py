@@ -196,3 +196,22 @@ def test_experienced_page_leads_with_work_experience_and_owner_facts(tmp_path: P
     assert 'href="recruiters-student.html"' in page
     student = _plain((res.out_dir / "recruiters-student.html").read_text())
     assert "Work experience" not in student and "Working-student version" not in student
+
+
+def test_about_me_first_screen_has_contact_tiles_and_a_diagram(tmp_path) -> None:
+    """T564: name, role, the CV sentence, contact and code buttons, three generated tiles and a
+    system diagram, all inside the hero; the contact button comes before the tiles."""
+    clock = FixedClock(datetime(2026, 11, 13, tzinfo=UTC))
+    res = build_site(
+        Ledger(tmp_path / "l"),
+        tmp_path / "site",
+        clock,
+        ROOT / "site_content",
+        evals_dir=ROOT / "evals" / "results",
+    )
+    page = (res.out_dir / "recruiters.html").read_text()
+    hero = page.split('<section class="hero recruiter-hero">', 1)[1].split("</section>", 1)[0]
+    assert "ML / AI engineer" in hero and "three years" in hero
+    assert hero.index("Contact by email") < hero.index('class="me-tiles"')
+    assert hero.count('<li><a href="') == 3 and 'class="me-flow"' in hero
+    assert 'href="https://github.com/' in hero

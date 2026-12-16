@@ -78,12 +78,12 @@ NOTES: tuple[Note, ...] = (
 )
 
 
-def flow_svg(steps: tuple[str, ...], label: str) -> Markup:
+def flow_svg(steps: tuple[str, ...], label: str, css: str = "note-flow") -> Markup:
     """A vertical flow of boxes joined by arrows, readable at phone width."""
     box_h, gap, width = 40, 22, 300
     height = len(steps) * box_h + (len(steps) - 1) * gap + 4
     parts = [
-        f'<svg class="note-flow" viewBox="0 0 {width} {height}" role="img" '
+        f'<svg class="{css}" viewBox="0 0 {width} {height}" role="img" '
         f'aria-label="{html.escape(label)}: {html.escape(", then ".join(steps))}">'
     ]
     for i, step in enumerate(steps):
@@ -172,7 +172,8 @@ def _days(ctx: SiteContext) -> dict[str, str]:
     }
 
 
-def _serving(ctx: SiteContext) -> dict[str, str]:
+def serving_facts(ctx: SiteContext) -> dict[str, str]:
+    """The load-test numbers of `serve-load-r1.json`, as text (empty when the file is missing)."""
     d = _json("serve-load-r1.json")
     if not d:
         return {}
@@ -215,7 +216,7 @@ FACTS: dict[str, Callable[[SiteContext], dict[str, str]]] = {
     "no-look-ahead": _record,
     "the-eval-that-caught-a-bug": _eval,
     "how-many-days": _days,
-    "serving": _serving,
+    "serving": serving_facts,
     "agent-budget": _budget,
 }
 

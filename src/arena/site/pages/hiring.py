@@ -10,6 +10,7 @@ from arena.lab.results import load_lab_results
 from arena.site.cards_page import headline_backtest
 from arena.site.industry import mirror_rows
 from arena.site.pages.context import REPO_ROOT, Pages, SiteContext
+from arena.site.pages.notes import flow_svg, serving_facts
 from arena.site.recruiters import (
     DEFAULT_ROLE,
     ROLE_PATHS,
@@ -32,6 +33,53 @@ def authorship() -> dict[str, Any] | None:
     except (OSError, ValueError):
         return None
     return data if isinstance(data, dict) else None
+
+
+SYSTEM_STEPS = (
+    "Public data, as of the morning",
+    "Questions about tomorrow",
+    "Forecasters answer before the lock",
+    "Append-only, hash-chained ledger",
+    "Answers, scores and this site",
+)
+
+#: The role pages (T565) linked from the About-me page, once they are built.
+ROLE_PAGES: tuple[tuple[str, str, str], ...] = ()
+
+
+def proof_tiles(ctx: SiteContext) -> list[dict[str, str]]:
+    """Three numbers for the first screen, each computed from a file or the ledger (I5)."""
+    tiles = [
+        {
+            "n": f"{len(ctx.rec.forecasts):,}",
+            "l": "forecasts locked before the answer",
+            "href": "leaderboard.html",
+        }
+    ]
+    change = json_validity_change(eval_runs(ctx.settings.evals_dir))
+    if change:
+        tiles.append(
+            {
+                "n": f"{change['before']} → {change['after']}",
+                "l": "valid JSON after an eval fix",
+                "href": "notes/the-eval-that-caught-a-bug.html",
+            }
+        )
+    serving = serving_facts(ctx)
+    if serving:
+        tiles.append(
+            {
+                "n": f"{serving['p95_single']} ms",
+                "l": "p95 latency of the model API",
+                "href": "notes/serving.html",
+            }
+        )
+    hero = hero_result(headline_backtest(ctx.settings.models_dir))
+    if len(tiles) < 3 and hero:
+        tiles.append(
+            {"n": hero["diff"], "l": "Brier gain over persistence", "href": "backtests.html"}
+        )
+    return tiles[:3]
 
 
 def _role_cards(ctx: SiteContext) -> list[Any]:
@@ -66,6 +114,9 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
         "hero": hero_result(backtest),
         "backtest": backtest,
         "json_change": json_validity_change(eval_runs(evals_dir)),
+        "tiles": proof_tiles(ctx),
+        "system": flow_svg(SYSTEM_STEPS, "How Forecast Arena works", "me-flow"),
+        "role_pages": ROLE_PAGES,
         "k": {
             **counts,
             "forecasters": forecasters,

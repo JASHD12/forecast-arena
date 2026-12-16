@@ -314,11 +314,19 @@ def test_margin_pass_moves_what_is_left_on_the_cpu_before_the_forward(
     events: list[str] = []
 
     class Logits(list):  # logits[0, -1] -> itself; .float() -> itself; [token] -> a number
+        top = 2.0
+
         def __getitem__(self, key: Any) -> Any:
             return self if isinstance(key, tuple) else {1: 2.0, 2: 0.5}[key]
 
         def float(self) -> Any:
             return self
+
+        def abs(self) -> Any:
+            return self
+
+        def max(self) -> float:
+            return self.top
 
     class Model:
         def __call__(self, **kw: Any) -> Any:
@@ -336,14 +344,33 @@ def test_margin_pass_moves_what_is_left_on_the_cpu_before_the_forward(
     monkeypatch.setattr(load, "move_stragglers", lambda m, d: events.append(f"move {d}") or [])
     tok = type("Tok", (), {"encode": lambda self, text, add_special_tokens: [5, 6]})()
     pair = type("Pair", (), {"tok": tok, "model": Model(), "yes_id": 1, "no_id": 2})()
-    out = app._margin_pass(pair, "sys", "user")
+    monkeypatch.setattr(app, "_PAIR", pair)
+    out = app._margin_pass("sys", "user")
     assert events[0] == "move cuda" and events.count("forward") == 2
     assert out == {"qlora_1_5b": 1.5, "base_1_5b": 1.5}
     events.clear()
     fake_torch.cuda = type("Cuda", (), {"get_device_name": staticmethod(lambda i: "G")})  # type: ignore[attr-defined]
-    many = app._many_pass(pair, [("sys", "a"), ("sys", "b")])
+    many = app._many_pass([("sys", "a"), ("sys", "b")])
     assert events[0] == "move cuda" and events.count("move cuda") == 1
     assert many == {"margins": [out, out], "device": "G"}
+    Logits.top = 0.0  # zero weights: an error, never a margin of 0 (the run of 2026-12-16)
+    with pytest.raises(RuntimeError, match="all-zero logits"):
+        app._margin_pass("sys", "user")
+    monkeypatch.setattr(app, "_PAIR", None)
+    with pytest.raises(RuntimeError, match="not loaded"):
+        app._margin_pass("sys", "user")
+
+
+def test_gpu_functions_take_no_model_argument() -> None:
+    """ZeroGPU pickles a call's arguments into its worker: a model passed that way arrives as
+    zero-filled CPU copies (spaces 0.52.1). The GPU functions take strings only."""
+    import inspect
+
+    assert list(inspect.signature(app._margin_pass).parameters) == ["system", "user"]
+    assert list(inspect.signature(app._many_pass).parameters) == ["items"]
+    src = inspect.getsource(app.GpuPair)
+    assert "_gpu_margins(system, user)" in src and "_gpu_margins_many(items)" in src
+    assert app.SPACE_RUNTIME == "nf4", "the Space runs the recorded run's runtime"
 
 
 def test_fp16_replay_refuses_until_its_own_calibration_exists(store: Any) -> None:

@@ -23,6 +23,7 @@ from arena.hub import HubError, policy
 from arena.ledger import Ledger
 from arena.ledger.seal import day_seals
 from arena.ledger.verify import verify
+from arena.mcp_server import _question_row, leaderboard_rows
 from arena.scoring.boards import Board, all_boards, official, settling_rule
 from arena.scoring.core import load
 from arena.site.api import build_api
@@ -186,6 +187,26 @@ def build_dataset(
     _dump(
         tmp / "derived" / "estimates.json",
         {"label": ESTIMATE_LABEL, "gate": gate, "estimates": estimates},
+    )
+
+    # ----- what the Space's read-only tools answer (T560): the MCP server's own rows ----------
+    qs = sorted(rec.questions.values(), key=lambda q: (q.batch_date, q.question_id), reverse=True)
+    _dump(
+        tmp / "derived" / "questions.json",
+        [
+            {
+                **_question_row(rec, q.question_id),
+                "text": q.text,
+                "resolution_rule": q.resolution_rule,
+                "source": q.resolution_source,
+            }
+            for q in qs
+        ],
+    )
+    domains = sorted({q.domain for q in qs})
+    _dump(
+        tmp / "derived" / "leaderboards.json",
+        {"all": leaderboard_rows(rec)} | {d: leaderboard_rows(rec, d) for d in domains},
     )
 
     # ----- forecasters -----------------------------------------------------------------------

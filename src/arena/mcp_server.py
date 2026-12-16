@@ -64,6 +64,32 @@ def _question_row(rec: Record, qid: str) -> dict[str, Any]:
     }
 
 
+def leaderboard_rows(rec: Record, domain: str | None = None) -> list[dict[str, Any]]:
+    """The rows of the `leaderboard` tool (also written into the Hugging Face copy, T560)."""
+    scored = [s for s in rec.scored if domain is None or s.domain == domain]
+    return [
+        {
+            "forecaster": r.forecaster_id,
+            "name": forecaster_name(r.forecaster_id),
+            "n": r.n,
+            "brier": r.brier,
+            "log_score": r.log,
+            "skill_vs_base_rate": r.skill,
+        }
+        for r in leaderboard(scored)
+    ]
+
+
+def leaderboard_payload(domain: str | None, rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """The `leaderboard` tool's answer around precomputed rows."""
+    return {
+        "domain": domain_name(domain) if domain else "all topics",
+        "note": "All scored questions, rehearsal included; the site's headline boards "
+        "use the official record only and say 'too early to tell' below 30 days.",
+        "rows": rows,
+    }
+
+
 class Benchmark:
     """The read-only queries behind the tools (plain Python, testable without MCP)."""
 
@@ -124,24 +150,7 @@ class Benchmark:
 
     def leaderboard(self, domain: str | None = None) -> dict[str, Any]:
         """Brier, log score and skill against base_rate on every scored question."""
-        scored = [s for s in self.rec.scored if domain is None or s.domain == domain]
-        rows = [
-            {
-                "forecaster": r.forecaster_id,
-                "name": forecaster_name(r.forecaster_id),
-                "n": r.n,
-                "brier": r.brier,
-                "log_score": r.log,
-                "skill_vs_base_rate": r.skill,
-            }
-            for r in leaderboard(scored)
-        ]
-        return {
-            "domain": domain_name(domain) if domain else "all topics",
-            "note": "All scored questions, rehearsal included; the site's headline boards "
-            "use the official record only and say 'too early to tell' below 30 days.",
-            "rows": rows,
-        }
+        return leaderboard_payload(domain, leaderboard_rows(self.rec, domain))
 
     def run_sql(self, query: str) -> dict[str, Any]:
         """Run one read-only query; at most MAX_ROWS rows."""

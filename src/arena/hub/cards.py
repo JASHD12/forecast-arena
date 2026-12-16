@@ -187,6 +187,9 @@ differences need the day-block bootstrap of the project's scoring code; they are
   calibration gate is open, each with the label "{_estimate_label()}".
 - `derived/forecasters.json`: who each forecaster is (baseline, ML, LLM, agent; experimental or
   retired).
+- `derived/questions.json`, `derived/leaderboards.json`: what the project's read-only MCP tools
+  answer (status, plain title, rule and source of each question; scores on every scored question,
+  rehearsal included, per topic), so the Space reads them instead of scoring again.
 - `MANIFEST.json`: the {commit_line}, the chain hash of the last sealed day
   (`{manifest.get("chain_sha256") or "none"}`), row counts, and the SHA-256 of every file.
 

@@ -913,38 +913,51 @@
     }).catch(() => { note.textContent = 'Tier 2 failed; the answer above stands.'; });
   }
 
-  function init(pack: Pack): void {
+  // The pack (several hundred KB) loads on first use, not with the page (T567): focus on the
+  // box, an example or a question starts it, and the greeting comes just before the first answer.
+  function init(load: () => Promise<Pack>): void {
     const log = document.getElementById('ask-log');
     const form = document.getElementById('ask-form');
     const input = document.getElementById('ask-input') as HTMLInputElement | null;
     const ex = document.getElementById('ask-examples');
     if (!log || !form || !input) return;
+    let greeted = false;
     const ask = (text: string): void => {
-      const u = el('div', 'ask-msg user', text);
-      log.appendChild(u);
-      const reply = answer(text, pack);
-      const box = render(log, reply);
-      if (rephraser && reply.tier >= 0) addTier2(log, box, reply);
+      ready().then((pack) => {
+        if (!greeted) {
+          greeted = true;
+          render(log, { tier: -1, kind: 'decline', text: pack.disclaimer, why: 'Ready.', sources: [] });
+        }
+        const u = el('div', 'ask-msg user', text);
+        log.appendChild(u);
+        const reply = answer(text, pack);
+        const box = render(log, reply);
+        if (rephraser && reply.tier >= 0) addTier2(log, box, reply);
+      }).catch(() => {
+        log.textContent = 'The chat data could not be loaded. The other pages of this site have the same information.';
+      });
     };
     form.addEventListener('submit', (e: Event) => {
       e.preventDefault();
       const v = input.value.trim();
       if (v) { ask(v); input.value = ''; }
     });
-    const first = pack.questions.filter((q) => q.state === 'open')[0];
-    const examples = ['Who is winning the leaderboard?', 'What is the official status?', 'How is the Brier score computed?'];
-    if (first) examples.unshift('What was forecast for: ' + first.title + '?');
-    if (ex) {
-      examples.forEach((t) => {
-        const b = el('button', undefined, t);
-        b.type = 'button';
-        b.addEventListener('click', () => ask(t));
-        ex.appendChild(b);
-      });
-    }
-    render(log, {
-      tier: -1, kind: 'decline', text: pack.disclaimer, why: 'Ready.', sources: [],
-    });
+    form.addEventListener('focusin', () => { ready().catch(() => undefined); });
+    const add = (t: string, front: boolean): void => {
+      if (!ex) return;
+      const b = el('button', undefined, t);
+      b.type = 'button';
+      b.addEventListener('click', () => ask(t));
+      if (front) ex.insertBefore(b, ex.firstChild); else ex.appendChild(b);
+    };
+    ['Who is winning the leaderboard?', 'What is the official status?', 'How is the Brier score computed?']
+      .forEach((t) => { add(t, false); });
+    let first = false;
+    const more = (pack: Pack): void => {
+      const q = pack.questions.filter((x) => x.state === 'open')[0];
+      if (q && !first) { first = true; add('What was forecast for: ' + q.title + '?', true); }
+    };
+    function ready(): Promise<Pack> { return load().then((p) => { more(p); return p; }); }
   }
 
   if (typeof module !== 'undefined' && module && typeof document === 'undefined') {
@@ -955,12 +968,12 @@
   (window as unknown as { ArenaChat: { setRephraser: (r: Rephraser | null) => void } }).ArenaChat = {
     setRephraser: (r: Rephraser | null) => { rephraser = r; },
   };
-  const start = (): void => {
-    fetch('chat/pack.json').then((r) => r.json()).then((p: Pack) => { init(p); }).catch(() => {
-      const log = document.getElementById('ask-log');
-      if (log) log.textContent = 'The chat data could not be loaded. The other pages of this site have the same information.';
-    });
+  let pack: Promise<Pack> | null = null;
+  const load = (): Promise<Pack> => {
+    if (!pack) pack = fetch('chat/pack.json').then((r) => r.json() as Promise<Pack>);
+    return pack;
   };
+  const start = (): void => { init(load); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();

@@ -76,7 +76,7 @@ def reliability_svg(name: str, bins: Sequence[Bin]) -> Markup:
 #: dataviz palette script (light and dark); the base rate is the neutral reference line.
 SERIES_SLOTS = _CATALOG_SLOTS
 RACE_MIN_DAYS = 7  # a line chart over fewer days is noise, not a race
-RACE_WIDE = (700, 300, (16, 220, 34, 44))  # viewBox width, height, pad (top, right, bottom, left)
+RACE_WIDE = (700, 230, (16, 220, 34, 44))  # viewBox width, height, pad (top, right, bottom, left)
 RACE_NARROW = (360, 300, (16, 12, 34, 40))  # phones: text in viewBox units stays readable
 AI_FORECASTERS = RACE_AI
 RACE_LABEL_CHARS = 20  # longest name drawn next to a line (the legend has the full name)

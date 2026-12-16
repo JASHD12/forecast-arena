@@ -143,3 +143,15 @@ def test_card_renders_gate_rows_without_a_pair_label() -> None:
     text = card_markdown(r)
     assert "iteration 1: invalid_proposal" in text
     assert "iteration 2 (v10): rejected" in text and "not enough." in text
+
+
+def test_index_line_says_what_the_interval_says() -> None:
+    """T566: the lab index states the first paired comparison in words."""
+    from arena.site.pages.lab import first_comparison
+
+    base = {"a": "x", "b": "y", "diff": -0.02, "n": 50}
+    assert first_comparison([{**base, "lo": -0.03, "hi": -0.01}])[1] == "better"
+    assert first_comparison([{**base, "diff": 0.02, "lo": 0.01, "hi": 0.03}])[1] == "worse"
+    line, verdict = first_comparison([{"status": "invalid"}, {**base, "lo": -0.03, "hi": 0.01}])
+    assert verdict == "no clear difference" and "x against y" in line and "50 questions" in line
+    assert first_comparison([{"split": "v", "status": "invalid_proposal"}]) is None

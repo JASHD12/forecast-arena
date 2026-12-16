@@ -20,7 +20,9 @@ def _site(tmp_path):
 
 def test_paired_cards_sit_in_a_duo_row(tmp_path) -> None:
     out = _site(tmp_path)
-    assert 'class="duo"' in (out / "index.html").read_text()
+    # the home page has no duo since T567: its agent and play cards became one line each
+    home = (out / "index.html").read_text()
+    assert '<a href="play.html">Play a round</a>' in home
     recruiters = (out / "recruiters.html").read_text()
     assert recruiters.count('class="duo"') == 1 and 'id="r-what"' in recruiters
 

@@ -40,16 +40,31 @@ def _game(ctx: SiteContext) -> dict[str, list[dict[str, Any]]]:
     )
 
 
-def _game_payload(ctx: SiteContext) -> str:
-    return json.dumps({**_game(ctx), "names": FORECASTER_NAMES}, sort_keys=True)
+#: The play page carries the newest answered questions only, so that it stays under the page
+#: weight budget (T567); `data/game.json` keeps every one.
+PLAY_PAGE_ITEMS = 300
+
+
+def _game_payload(ctx: SiteContext, newest: int | None = None) -> str:
+    game = _game(ctx)
+    if newest is not None:
+        game = {**game, "live": newest_first(ctx, game["live"])[:newest]}
+    return json.dumps({**game, "names": FORECASTER_NAMES}, sort_keys=True)
+
+
+def newest_first(ctx: SiteContext, live: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Answered questions, latest target day first (ties by id, so the order is fixed)."""
+    target = {g["id"]: ctx.rec.questions[g["id"]].target_date for g in live}
+    by_id = sorted(live, key=lambda g: g["id"])
+    return sorted(by_id, key=lambda g: target[g["id"]], reverse=True)
 
 
 def pages(ctx: SiteContext, tmp: Path) -> Pages:
     """`play.html`, `data.html` (writes the data files into `tmp`), `api.html`, `ask.html`,
     and `value.html` when its result exists."""
     game = _game(ctx)
-    live = game["live"]
-    payload = _game_payload(ctx)
+    live = newest_first(ctx, game["live"])[:PLAY_PAGE_ITEMS]
+    payload = _game_payload(ctx, PLAY_PAGE_ITEMS)
     con = sql_connect(ctx.rec)
     ask_origin = https_origin(ctx.settings.ask_api_url)
     out: Pages = {
@@ -60,6 +75,7 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
                 "players": players_state(ctx.ledger, ctx.clock.now().date()),
                 "live": live,
                 "live_n": len(live),
+                "live_all": len(game["live"]),
                 "practice_n": len(game["practice"]),
                 # A JSON data block is never executed; "</" is escaped so it cannot end it.
                 "game_json": Markup(payload.replace("</", "<\\/")),

@@ -1,0 +1,10 @@
+{
+  "_about": "Page budgets (T567): height in CSS pixels at 1280 px and 390 px wide, and the bytes a page loads before any click. Checked by tools/a11y/budget.js inside make a11y. Top-level pages only for height; every page for weight.",
+  "default": [9000, 18000],
+  "pages": {
+    "index.html": [3000, 6500],
+    "lab.html": [6000, 12000],
+    "recruiters.html": [2800, 6000]
+  },
+  "max_kb": 600
+}

@@ -698,7 +698,6 @@ pre code { overflow-wrap: normal; }
 .recruiter-hero .hero-result { font-size: 1.1rem; max-width: 46rem; }
 .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; margin: 1.25rem 0; align-items: start; }
 .role-card h2 { margin-top: 0; font-size: 1.1rem; }
-.bars-rest { margin: .5rem 0 0; font-size: .82rem; }
 .more-link { margin: 1rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
 .lb-more { margin: 1rem 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
   padding: .25rem 1rem; }
@@ -958,3 +957,16 @@ main p, main li, main dd, main figcaption { overflow-wrap: break-word; }
 .lab-index { list-style: none; padding: 0; margin: 0 0 1rem; }
 .lab-index li { margin: 0 0 .7rem; line-height: 1.45; }
 .lab-index .muted { font-size: .92rem; }
+
+/* long tables start folded (T567); the summary names the table and its row count */
+details.fold-table { margin: .5rem 0 1rem; }
+details.fold-table > summary { cursor: pointer; color: var(--accent); font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
+details.fold-table[open] > summary { margin-bottom: .5rem; }
+
+/* home (T567): the trust pillars in one line */
+.trust-line { margin: 1.5rem 0; max-width: 90ch; }
+
+.agent-line { margin: 1rem 0; max-width: 75ch; }
+.older-runs > section.card + section.card { margin-top: 1rem; }
+.qprobs { display: flex; flex-wrap: wrap; gap: .25rem .9rem; margin: .4rem 0 0; font-size: .92rem; }
+.qprob strong { font-variant-numeric: tabular-nums; }

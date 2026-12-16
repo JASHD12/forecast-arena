@@ -1195,7 +1195,7 @@ Part 3 is mostly subtraction and storytelling; no new technology is added. Every
 - [x] T564 · "About me" page. Done when: budget 2,800 / 6,000 px.
 - [x] T565 · Four role pages and the `recruiters-ml.html` stub. Done when: every row link resolves.
 - [x] T566 · Lab index and one page per experiment. Done when: old anchors land; lab budget met.
-- [ ] T567 · Home and long pages; `tools/a11y/budget.js`. Done when: budgets met inside `make a11y`.
+- [x] T567 · Home and long pages; `tools/a11y/budget.js`. Done when: budgets met inside `make a11y`.
 - [ ] T568 · Chart style, opening sentences, print stylesheet, screenshots.
 - [ ] T569 · `cli/lab_cmds.py` split by area. Done when: command-tree snapshot equal.
 - [ ] T570 · Long functions; ruff `C901`, `PLR0915`, `PLR0913` with a named list. Done when: golden hashes equal.

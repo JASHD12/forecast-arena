@@ -2044,3 +2044,35 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
 - Correction made while writing: the notes and role pages first said the read-out was written
   before the data; the pre-registration says it was registered at 21 official days with public
   running scores. Both now say that.
+
+## 2026-12-16 - T566 and T567 lab index, page budgets and folds
+
+- The lab page is an index by area: each row shows the first paired comparison with an
+  interval in words ("better", "worse", "no clear difference", or "descriptive" when the
+  experiment has none). The full card moved to `lab/<id>.html`; the index row keeps the old
+  `id="exp-<id>"`, so old links land on the row that links to the page. Results outside
+  `LAB_GROUPS` go under "Other", so no result file disappears from the site.
+- Page budgets live in `tools/a11y/budgets.json` and are checked by `tools/a11y/budget.js`
+  inside `make a11y` (heights of top-level pages at 1280 and 390 px; bytes loaded before a
+  click on top-level pages and one sample page per folder, because the real site has more
+  than a thousand question pages built from the same templates). The budgets were measured
+  on a build of the real ledger as well as on the offline e2e build that CI checks.
+- Long tables (more than 15 body rows) on eight reference pages start inside a closed
+  `<details>` whose summary names the table and its row count; older eval runs, backtest
+  model-card bodies and the detail of each weekly run fold the same way. Nothing is removed,
+  and `<details>` opens without JavaScript.
+- `play.html` carries the newest 300 answered questions instead of all of them (1.3 MB);
+  every question stays in `data/game.json` and on the questions page, and the page says so.
+  Alternative rejected: fetching the whole deck on load, which still costs the bytes.
+- The Ask page loads its 0.9 MB fact pack on first use (focus on the box, an example or a
+  question), not with the page. The greeting is written just before the first answer.
+- Home: the tag cloud, the topic icon cards and the trust pillars were removed or folded into
+  one line each (the topics are on `topics/index.html`, the method on the guide); the agent
+  and play cards became one line each; yesterday's answers fold behind one summary. The
+  question cards show one line of probabilities from three headline forecasters (base rate,
+  ML model, AI agent) instead of a bar per forecaster; every forecaster stays on the question
+  page. The "biggest disagreement" spotlight is one closed summary line. The wide race chart
+  is shorter (viewBox height 300 to 230). Measured on the real ledger before the morning
+  forecasts: 2,853 px; the cards add about 40 px and the spotlight about 75 px once they arrive.
+- Role pages link a deep-dive note only when that note was built (a note needs its result
+  files; the Docker image has no `docs/`, which broke the e2e link check in the `docker` job).

@@ -97,3 +97,44 @@ def add_toc(html: str) -> str:
 def mark_fold(html: str) -> str:
     """Flag `<main>` so the phone script folds its sections (without it everything stays open)."""
     return html.replace('<main id="main">', '<main id="main" data-fold>', 1)
+
+
+#: Pages whose long tables start folded (T567): the summary stays in view, the rows one click
+#: away. Without JavaScript a `<details>` still opens, so nothing is hidden for good.
+FOLD_TABLE_PAGES = (
+    "llm.html",
+    "stack.html",
+    "experiments.html",
+    "data.html",
+    "backtests.html",
+    "methods.html",
+    "status.html",
+    "evals.html",
+)
+#: A table with more body rows than this is folded.
+MAX_OPEN_ROWS = 15
+_TABLE = re.compile(
+    r'<div class="table-scroll"(?P<attrs>[^>]*)>\s*<table.*?</table>\s*</div>', re.S
+)
+_LABEL = re.compile(r'\saria-label="([^"]*)"')
+
+
+def fold_tables(html: str, max_rows: int = MAX_OPEN_ROWS) -> str:
+    """Wrap every scrolling table with more than `max_rows` body rows in a closed
+    `<details>` whose summary names the table and its row count."""
+
+    def fold(m: re.Match[str]) -> str:
+        block = m.group(0)
+        rows = block.count("<tr") - block.count("<thead")
+        already = m.string[: m.start()].endswith("</summary>")
+        if rows <= max_rows or already or "<details" in block:
+            return block
+        found = _LABEL.search(m.group("attrs"))
+        name = found.group(1) if found else "the table"
+        name = re.sub(r"\s*\(scrolls sideways[^)]*\)", "", name)
+        return (
+            f'<details class="fold-table"><summary>Show {escape(name, quote=False)} '
+            f"({rows} rows)</summary>{block}</details>"
+        )
+
+    return _TABLE.sub(fold, html)

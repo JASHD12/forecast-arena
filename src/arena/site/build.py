@@ -51,7 +51,7 @@ from arena.site.shaping import (  # noqa: F401 (re-exported for tests and caller
     version_changelog,
 )
 from arena.site.standings import build_snapshot, render_svg
-from arena.site.toc import FOLD_PAGES, TOC_PAGES, add_toc, mark_fold
+from arena.site.toc import FOLD_PAGES, FOLD_TABLE_PAGES, TOC_PAGES, add_toc, fold_tables, mark_fold
 from arena.site.typography import nowrap_dates
 
 __all__ = ["START_RULE", "SiteResult", "build_site"]
@@ -177,6 +177,8 @@ def _render(env: Environment, ctx: SiteContext, tmp: Path, pages: Pages) -> None
             html_text = add_toc(html_text)
         if name in FOLD_PAGES:
             html_text = mark_fold(html_text)
+        if name in FOLD_TABLE_PAGES:
+            html_text = fold_tables(html_text)
         (tmp / name).parent.mkdir(parents=True, exist_ok=True)
         (tmp / name).write_text(html_text, encoding="utf-8")
 

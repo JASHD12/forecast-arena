@@ -941,20 +941,31 @@
             log.scrollTop = log.scrollHeight;
         }).catch(() => { note.textContent = 'Tier 2 failed; the answer above stands.'; });
     }
-    function init(pack) {
+    // The pack (several hundred KB) loads on first use, not with the page (T567): focus on the
+    // box, an example or a question starts it, and the greeting comes just before the first answer.
+    function init(load) {
         const log = document.getElementById('ask-log');
         const form = document.getElementById('ask-form');
         const input = document.getElementById('ask-input');
         const ex = document.getElementById('ask-examples');
         if (!log || !form || !input)
             return;
+        let greeted = false;
         const ask = (text) => {
-            const u = el('div', 'ask-msg user', text);
-            log.appendChild(u);
-            const reply = answer(text, pack);
-            const box = render(log, reply);
-            if (rephraser && reply.tier >= 0)
-                addTier2(log, box, reply);
+            ready().then((pack) => {
+                if (!greeted) {
+                    greeted = true;
+                    render(log, { tier: -1, kind: 'decline', text: pack.disclaimer, why: 'Ready.', sources: [] });
+                }
+                const u = el('div', 'ask-msg user', text);
+                log.appendChild(u);
+                const reply = answer(text, pack);
+                const box = render(log, reply);
+                if (rephraser && reply.tier >= 0)
+                    addTier2(log, box, reply);
+            }).catch(() => {
+                log.textContent = 'The chat data could not be loaded. The other pages of this site have the same information.';
+            });
         };
         form.addEventListener('submit', (e) => {
             e.preventDefault();
@@ -964,21 +975,29 @@
                 input.value = '';
             }
         });
-        const first = pack.questions.filter((q) => q.state === 'open')[0];
-        const examples = ['Who is winning the leaderboard?', 'What is the official status?', 'How is the Brier score computed?'];
-        if (first)
-            examples.unshift('What was forecast for: ' + first.title + '?');
-        if (ex) {
-            examples.forEach((t) => {
-                const b = el('button', undefined, t);
-                b.type = 'button';
-                b.addEventListener('click', () => ask(t));
+        form.addEventListener('focusin', () => { ready().catch(() => undefined); });
+        const add = (t, front) => {
+            if (!ex)
+                return;
+            const b = el('button', undefined, t);
+            b.type = 'button';
+            b.addEventListener('click', () => ask(t));
+            if (front)
+                ex.insertBefore(b, ex.firstChild);
+            else
                 ex.appendChild(b);
-            });
-        }
-        render(log, {
-            tier: -1, kind: 'decline', text: pack.disclaimer, why: 'Ready.', sources: [],
-        });
+        };
+        ['Who is winning the leaderboard?', 'What is the official status?', 'How is the Brier score computed?']
+            .forEach((t) => { add(t, false); });
+        let first = false;
+        const more = (pack) => {
+            const q = pack.questions.filter((x) => x.state === 'open')[0];
+            if (q && !first) {
+                first = true;
+                add('What was forecast for: ' + q.title + '?', true);
+            }
+        };
+        function ready() { return load().then((p) => { more(p); return p; }); }
     }
     if (typeof module !== 'undefined' && module && typeof document === 'undefined') {
         module.exports = api;
@@ -989,13 +1008,13 @@
     window.ArenaChat = {
         setRephraser: (r) => { rephraser = r; },
     };
-    const start = () => {
-        fetch('chat/pack.json').then((r) => r.json()).then((p) => { init(p); }).catch(() => {
-            const log = document.getElementById('ask-log');
-            if (log)
-                log.textContent = 'The chat data could not be loaded. The other pages of this site have the same information.';
-        });
+    let pack = null;
+    const load = () => {
+        if (!pack)
+            pack = fetch('chat/pack.json').then((r) => r.json());
+        return pack;
     };
+    const start = () => { init(load); };
     if (document.readyState === 'loading')
         document.addEventListener('DOMContentLoaded', start);
     else

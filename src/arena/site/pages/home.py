@@ -19,6 +19,9 @@ from arena.site.shaping import (
     split_outcomes,
 )
 
+#: The forecasters on the home page's question cards (T567).
+CARD_FORECASTERS = ("base_rate", "ml", "agent")
+
 
 def forecaster_ids(ctx: SiteContext) -> list[str]:
     """Every forecaster with a forecast or a skip in the record."""
@@ -55,6 +58,8 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
                 # questions are published the evening before; the morning run writes forecasts
                 "awaiting_forecasts": bool(latest) and not any(r["pn"] for r in latest),
                 "cards": pick_cards(latest),
+                # the cards show three headline forecasters; the question page has every one
+                "card_forecasters": CARD_FORECASTERS,
                 "outcomes": split_outcomes(ctx.previous),
                 # a retired forecaster is listed only while the latest batch has its rows
                 "forecasters": [

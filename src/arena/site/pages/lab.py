@@ -21,6 +21,9 @@ from arena.site.featured import featured_five
 from arena.site.pages.context import REPO_ROOT, Pages, SiteContext
 from arena.site.shaping import eval_runs, experimental_live
 
+#: Evaluation runs shown open on `evals.html`; older ones fold (T567).
+OPEN_RUNS = 4
+
 
 def lab_svgs(cards: list[dict[str, Any]], lab_docs: Path) -> list[dict[str, Any]]:
     """Attach the committed Pareto charts (`docs/lab/pareto/*.svg`, drawn by `arena lab pareto`)
@@ -118,7 +121,10 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
     lab_all = load_lab_results(ctx.settings.evals_dir)
     cards = lab_svgs(lab_cards(lab_all), REPO_ROOT / "docs" / "lab")
     out: Pages = {
-        "evals.html": ("LLM evals", {"runs": eval_runs(ctx.settings.evals_dir)}),
+        "evals.html": (
+            "LLM evals",
+            {"runs": eval_runs(ctx.settings.evals_dir), "open_runs": OPEN_RUNS},
+        ),
         "lab.html": (
             "Experiments lab",
             {

@@ -2169,3 +2169,15 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
   crashing a job (I6; 31), fixed-URL fetches (17), `Markup` over text the site escaped
   itself (15), SQL built from constant table names (11), and a few smaller ones. Each is
   visible where it applies; there is no blanket ignore.
+
+## 2026-12-16 - T573 invariants as properties
+
+- `tests/unit/test_properties.py` now tests the seven invariants on generated data
+  (Hypothesis, already a test dependency): a repeated append is refused and leaves the
+  file byte-equal; a swap of two records in a sealed file fails verification (an edit of
+  any byte already did); the paired Brier difference is antisymmetric, interval included;
+  the day-block interval is ordered and contains its estimate; Holm adjusted p-values keep
+  the raw order, never fall below the raw value and never pass 1; the as-of gateway never
+  returns a row published after the as-of time, and adding later data changes nothing seen
+  at that time; the toy domain's questions are the same whatever order its data arrived in.
+- Example counts are kept small (25 to 60) so the file runs in seconds inside `make check`.

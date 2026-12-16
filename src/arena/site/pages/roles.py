@@ -305,7 +305,11 @@ def pages(ctx: SiteContext, tmp: Path, built: set[str]) -> Pages:
                 "template": "role.html",
                 "role": role,
                 "rows": rows_of(role, nums, built),
-                "dives": [notes[s] for s in role.dives if s in notes],
+                # a note is built only when its facts exist (not in the Docker image, which
+                # has no docs/): link only notes that were built, like the table rows
+                "dives": [
+                    notes[s] for s in role.dives if s in notes and f"notes/{s}.html" in built
+                ],
                 "cards": [c for c in cards if c["role"] in role.cards],
                 "facts": ctx.facts,
                 "mirror": mirror_rows() if role.href == "for-ml-engineer.html" else [],

@@ -159,9 +159,10 @@ def traces_url(base: str) -> str:
 
 
 def _urllib_post(url: str, headers: dict[str, str], body: bytes) -> tuple[int, str]:
-    req = urllib.request.Request(url, data=body, headers=headers, method="POST")
+    req = urllib.request.Request(url, data=body, headers=headers, method="POST")  # noqa: S310
     try:
-        with urllib.request.urlopen(req, timeout=30) as resp:  # https is checked by traces_url
+        # https is checked by traces_url
+        with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310
             return int(resp.status), resp.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as exc:
         return int(exc.code), exc.read().decode("utf-8", "replace")

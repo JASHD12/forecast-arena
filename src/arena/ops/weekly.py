@@ -166,7 +166,7 @@ def evaluate(
                     if not math.isfinite(p) or not 0.0 <= p <= 1.0:
                         raise ValueError(f"invalid probability {p!r}")
                     ps[k].append(p)
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001
                     failed[k] = f"{q.question_id}: {type(exc).__name__}: {exc}"[:300]
             ys.append(r.outcome)
         b += timedelta(days=1)
@@ -228,7 +228,7 @@ def _fit_candidates(
     for fam, trainer in families.items():
         try:
             fitted[fam] = trainer(d.window_first - timedelta(days=1))
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             msg = f"training failed: {type(exc).__name__}: {exc}"[:300]
             d.candidates.append(
                 {"family": fam, "version": None, "brier": None, "n": 0, "error": msg}
@@ -280,7 +280,7 @@ def _decide(
         return
     try:
         current = registry.load_current(led, [name]).get(name)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _fail(d, rec, f"current model load failed: {type(exc).__name__}: {exc}"[:300])
         return
     d.current_version = current.version if current is not None else None
@@ -292,7 +292,7 @@ def _decide(
         scores = evaluate(
             dom, models, first, last, errors=errors, question_ids=d.evaluation_question_ids
         )
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _fail(d, rec, f"evaluation data failed: {type(exc).__name__}: {exc}"[:300])
         return
     _record_candidates(fitted, scores, errors, d, rec)
@@ -344,7 +344,7 @@ def _refit_and_promote(
         )
         if "refit" not in refit_scores or refit_ids != d.evaluation_question_ids:
             raise ValueError(refit_errors.get("refit", "refit validation set changed"))
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _fail(d, rec, f"refit failed validation: {type(exc).__name__}: {exc}"[:300])
         return
     card = card_fn(d) if card_fn else None
@@ -389,7 +389,7 @@ def _power_diagnostics(
             html = None if mlruns is None else mlruns / f"drift-{today.isoformat()}.html"
             if isinstance(pdom, PowerDomain):
                 res.drift = power_drift(pdom, model, first, last, html)
-    except Exception as exc:  # the drift report never blocks the weekly job
+    except Exception as exc:  # the drift report never blocks the weekly job  # noqa: BLE001
         rec.warn(f"weekly/drift: {type(exc).__name__}: {exc}"[:300])
     try:
         model = registry.load_current(led, ["power"]).get("power")
@@ -399,7 +399,7 @@ def _power_diagnostics(
             res.shap = power_shap(pdom, model, first, last)
             cal = (first - timedelta(days=WINDOW_DAYS), first - timedelta(days=1))
             res.conformal = power_conformal(pdom, model, cal, (first, last))
-    except Exception as exc:  # explainability never blocks the weekly job
+    except Exception as exc:  # explainability never blocks the weekly job  # noqa: BLE001
         rec.warn(f"weekly/importance: {type(exc).__name__}: {exc}"[:300])
 
 

@@ -103,7 +103,7 @@ def test_first_screen_result_comes_from_the_model_card(tmp_path) -> None:
 
     bt = headline_backtest(ROOT / "docs" / "models")
     assert bt is not None
-    ml = dict((f, v) for f, v, _ in bt["rows"])
+    ml = {f: v for f, v, _ in bt["rows"]}
     clock = FixedClock(datetime(2026, 11, 13, tzinfo=UTC))
     res = build_site(
         Ledger(tmp_path / "l"),

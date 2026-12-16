@@ -80,14 +80,13 @@ def choose_kappa(
     sc: Scenario, days: Mapping[date, Sequence[float]], preds: Mapping[date, np.ndarray]
 ) -> float:
     """The risk weight with the lowest mean `model_risk` cost on the validation period."""
-    best = min(
+    return min(
         KAPPAS,
         key=lambda k: (
             float(np.mean([c["model_risk"] for c in scenario_costs(sc, days, preds, k).values()])),
             k,
         ),
     )
-    return best
 
 
 def _fmt(x: float, nd: int = 0) -> str:

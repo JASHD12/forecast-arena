@@ -52,8 +52,8 @@ def test_activates_at_300_common_set_forecasts_and_predicts() -> None:
     assert is_active(rows) and len(rows) == 120
     model = train(sc, START, ASOF)
     assert model is not None and model.version.startswith("ensemble-lr-r1-2026-12-12-n")
-    p_hi = model.probability({f: 0.9 for f in MEMBERS}, "power")
-    p_lo = model.probability({f: 0.1 for f in MEMBERS}, "power")
+    p_hi = model.probability(dict.fromkeys(MEMBERS, 0.9), "power")
+    p_lo = model.probability(dict.fromkeys(MEMBERS, 0.1), "power")
     assert 0 < p_lo < 0.5 < p_hi < 1
 
 
@@ -81,12 +81,12 @@ def test_forecaster_combines_peers_and_skips_when_one_is_missing() -> None:
     model = train(_scored(40), START, ASOF)
     assert model is not None
     f = EnsembleForecaster(model)
-    ok = f.forecast(_q(), {"peer_forecasts": {m: 0.7 for m in MEMBERS}}, ASOF)
+    ok = f.forecast(_q(), {"peer_forecasts": dict.fromkeys(MEMBERS, 0.7)}, ASOF)
     assert isinstance(ok, Forecast) and 0 < ok.probability < 1 and ok.forecaster_id == "ensemble"
     assert set(ok.meta["inputs"]) == set(MEMBERS)
     gap = f.forecast(_q(), {"peer_forecasts": {"base_rate": 0.5}}, ASOF)
     assert isinstance(gap, Skip) and gap.reason_code == "model_missing"
-    unseen = f.forecast(_q("markets"), {"peer_forecasts": {m: 0.5 for m in MEMBERS}}, ASOF)
+    unseen = f.forecast(_q("markets"), {"peer_forecasts": dict.fromkeys(MEMBERS, 0.5)}, ASOF)
     assert isinstance(unseen, Skip) and "markets" in unseen.detail
 
 
@@ -100,7 +100,7 @@ def test_single_outcome_training_data_is_refused_not_guessed() -> None:
 def test_extreme_inputs_are_clipped(p: float) -> None:
     model = train(_scored(40), START, ASOF)
     assert model is not None
-    out = model.probability({f: p for f in MEMBERS}, "power")
+    out = model.probability(dict.fromkeys(MEMBERS, p), "power")
     assert 0 < out < 1
 
 

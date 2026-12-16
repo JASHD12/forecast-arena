@@ -35,7 +35,7 @@ def test_sqlite_export_has_every_table_and_the_rows(tmp_path: Path) -> None:
     assert size == (tmp_path / "d" / "record.sqlite").stat().st_size < 5_000_000
     db = sqlite3.connect(tmp_path / "d" / "record.sqlite")
     for name in TABLES:
-        assert db.execute(f"SELECT count(*) FROM {name}").fetchone() is not None
+        assert db.execute(f"SELECT count(*) FROM {name}").fetchone() is not None  # noqa: S608
     assert db.execute("SELECT count(*) FROM forecasts").fetchone() == (2,)
     assert db.execute("SELECT typeof(probability) FROM forecasts LIMIT 1").fetchone() == ("real",)
 

@@ -90,7 +90,7 @@ def test_sql_is_read_only(tmp_path) -> None:
     secret = tmp_path / "outside.csv"
     secret.write_text("a\n1\n")
     with pytest.raises(Exception, match=r"(?i)external|disabled|permission"):
-        b.run_sql(f"SELECT * FROM read_csv('{secret}')")
+        b.run_sql(f"SELECT * FROM read_csv('{secret}')")  # noqa: S608
     with pytest.raises(Exception, match=r"(?i)lock|configuration"):
         b.con.execute("SET enable_external_access = true")
     assert call(
@@ -108,8 +108,7 @@ def test_stdio_end_to_end(tmp_path) -> None:
 
     async def go():
         async with Client(params) as c:
-            r = await c.call_tool("run_sql", {"query": "SELECT count(*) AS n FROM questions"})
-            return r
+            return await c.call_tool("run_sql", {"query": "SELECT count(*) AS n FROM questions"})
 
     r = asyncio.run(go())
     assert not r.is_error and r.structured_content["rows"] == [[2]]

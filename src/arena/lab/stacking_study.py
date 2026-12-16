@@ -52,9 +52,8 @@ def frame(scored: Sequence[Scored]) -> Any:
         ["domain", "batch_date", "outcome"]
     ]
     out = wide.join(meta, how="inner")
-    complete = out.dropna(subset=list(PEERS))
+    return out.dropna(subset=list(PEERS))
     # a peer that never answers must not empty the study: keep the peers that exist
-    return complete
 
 
 def replay(scored: Sequence[Scored]) -> dict[str, Any]:

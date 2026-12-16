@@ -20,7 +20,7 @@ def client_from_settings(settings: Settings) -> LLMClient | None:
         )
     if not settings.llm_configured:
         return None
-    assert settings.llm_api_key is not None and settings.llm_model is not None
+    assert settings.llm_api_key is not None and settings.llm_model is not None  # noqa: S101
     key = settings.llm_api_key.get_secret_value()
     if settings.llm_provider == "anthropic":
         from arena.llm.anthropic_adapter import AnthropicLLM

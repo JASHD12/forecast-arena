@@ -179,7 +179,7 @@ def _prepare_forecasters(
         if callable(prepare):
             try:
                 prepare(all_qs)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 rec.warn(f"{f.forecaster_id}: prepare failed: {_short(exc)}")
 
 
@@ -212,7 +212,7 @@ def _forecast_batch(
         asof = clock.now()
         try:
             ctx = qdom.context(q, asof)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             rec.warn(f"{q.question_id}: context failed: {_short(exc)}")
             ctx = {}
         contexts[q.question_id] = ctx
@@ -280,7 +280,7 @@ def _generate(
             continue
         try:
             qs = dom.generate_questions(batch, clock.now())
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             rec.warn(f"{dom.name}: question generation failed: {_short(exc)}")
             continue
         bad = [q for q in qs if q.lock_time != deadline or q.batch_date != batch]
@@ -421,7 +421,7 @@ def _stopped(f: Forecaster, q: Question, now: datetime) -> Skip:
     """The recorded skip of an experimental forecaster that did not start (the lock is near)."""
     try:
         version: str | None = f.version()
-    except Exception:
+    except Exception:  # noqa: BLE001
         version = None
     return Skip(
         question_id=q.question_id,
@@ -441,11 +441,11 @@ def _run_forecaster(
     try:
         with tracing.scope(f.forecaster_id, q.question_id, getattr(f, "prompt_version", "")):
             out = f.forecast(q, ctx, now)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         rec.warn(f"{f.forecaster_id} failed on {q.question_id}: {_short(exc)}")
         try:
             version: str | None = f.version()
-        except Exception:
+        except Exception:  # noqa: BLE001
             version = None
         return Skip(
             question_id=q.question_id,
@@ -509,7 +509,7 @@ def resolve(  # noqa: C901
                 continue
             try:
                 r = dom.resolve(q, clock.now())
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 rec.warn(f"{q.question_id}: resolve failed: {_short(exc)}")
                 continue
             if r is not None:
@@ -538,7 +538,7 @@ def resolve(  # noqa: C901
                         )
                     )
                     rec.count("revisions")
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 rec.warn(f"{qid}: revision check failed: {_short(exc)}")
         if out:
             res.written["resolutions"] = led.append(layout.resolutions_path(now.date()), out)

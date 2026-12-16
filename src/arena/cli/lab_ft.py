@@ -25,7 +25,7 @@ def _ft_rows() -> list[object]:
 @click.argument("gguf", type=click.Path(exists=True, path_type=Path))
 @click.argument("scores", type=click.Path(exists=True, path_type=Path))
 @click.option("--every", type=int, default=9, show_default=True, help="Score every n-th test row.")
-@click.option("--out", type=click.Path(path_type=Path), default=Path("/tmp/ft-parity.json"))
+@click.option("--out", type=click.Path(path_type=Path), default=Path("/tmp/ft-parity.json"))  # noqa: S108
 def lab_ft_parity(gguf: Path, scores: Path, every: int, out: Path) -> None:
     """Score a subset of the frozen test rows with the GGUF and compare with the Colab scores."""
     import time
@@ -308,7 +308,7 @@ def lab_ft_eval(
             "the point."
         ),
         prereg_sha256=hashlib.sha256(Path(prereg).read_bytes()).hexdigest(),
-        dataset_sha256={k: v for k, v in summary["dataset_sha256"].items()},
+        dataset_sha256=dict(summary["dataset_sha256"].items()),
         artefacts=artefacts,
         metrics=metrics,  # type: ignore[arg-type]
         paired=paired,

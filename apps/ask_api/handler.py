@@ -67,7 +67,7 @@ def _json(status: int, body: dict[str, Any]) -> dict[str, Any]:
 
 def _metric(name: str, value: float) -> None:
     """CloudWatch embedded-metric-format line (no question text, ever)."""
-    print(
+    print(  # noqa: T201
         json.dumps(
             {
                 "_aws": {
@@ -184,7 +184,8 @@ def handle(
             [UserText(f"FACTS:\n{facts_text}\n\nQUESTION: {question}")],
             max_tokens=max_tokens,
         )
-    except Exception:  # LLMError, LLMRefusal: settle the reservation to nothing and fall back
+    # LLMError, LLMRefusal: settle the reservation to nothing and fall back
+    except Exception:  # noqa: BLE001
         meter.settle(now, est, 0)
         _metric("AskRefusals", 1)
         return _json(

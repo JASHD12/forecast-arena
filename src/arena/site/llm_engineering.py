@@ -385,7 +385,7 @@ def chart_svg(arms: list[tuple[str, float, str]]) -> Markup:
         f'<text class="lc-tick" x="{x(0.25):.1f}" y="{base + 18}" text-anchor="middle">always 50% = 0.25</text>'
     )
     out.append("</svg>")
-    return Markup("".join(out))
+    return Markup("".join(out))  # noqa: S704
 
 
 def committee_flow_svg() -> Markup:
@@ -423,7 +423,7 @@ def committee_flow_svg() -> Markup:
             f'<text class="lc-tick" x="{mid:.0f}" y="{y + 6}" text-anchor="middle">{escape(label)}</text>'
         )
     out.append("</svg>")
-    return Markup("".join(out))
+    return Markup("".join(out))  # noqa: S704
 
 
 def _committee(res: Path) -> dict[str, Any] | None:

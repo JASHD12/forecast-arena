@@ -61,15 +61,12 @@ class Ledger:
         for dirpath, dirnames, filenames in os.walk(base):
             if ".git" in dirnames:
                 dirnames.remove(".git")
-            if dirpath == root:
-                head = ""
-            else:
-                head = dirpath[cut:].replace(os.sep, "/") + "/"
+            head = "" if dirpath == root else dirpath[cut:].replace(os.sep, "/") + "/"
             for name in filenames:
                 if name == ".git":
                     continue
-                full = os.path.join(dirpath, name)
-                if os.path.isfile(full):
+                full = os.path.join(dirpath, name)  # noqa: PTH118
+                if os.path.isfile(full):  # noqa: PTH113
                     out.append(head + name)
         return sorted(out)
 
@@ -140,7 +137,7 @@ class Ledger:
         day = layout.day_of(rel)
         if day is not None and self.exists(layout.day_seal_path(day)):
             return f"day {day} is sealed"
-        if day is not None and rel in (layout.questions_path(day), layout.forecasts_path(day)):
+        if day is not None and rel in (layout.questions_path(day), layout.forecasts_path(day)):  # noqa: SIM102
             if self.exists(layout.batch_seal_path(day)):
                 return f"batch {day} is sealed"
         return None
@@ -213,7 +210,7 @@ class Ledger:
                 os.fsync(fh.fileno())
             if validate:
                 list(_parse_lines(tmp.read_text(encoding="utf-8"), rel))
-            os.replace(tmp, path)
+            os.replace(tmp, path)  # noqa: PTH105
         finally:
             if tmp.exists():
                 tmp.unlink()

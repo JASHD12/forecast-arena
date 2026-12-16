@@ -112,4 +112,4 @@ def test_mood_charts_have_distinct_element_ids() -> None:
     assert panel is not None
     ids = re.findall(r'id="([^"]+)"', str(panel["tone_svg"]) + str(panel["count_svg"]))
     assert len(ids) == len(set(ids)) == 8
-    assert not any(i.startswith("qc-t-") or i.startswith("qc-d-") for i in ids)  # the price chart's
+    assert not any(i.startswith(("qc-t-", "qc-d-")) for i in ids)  # the price chart's

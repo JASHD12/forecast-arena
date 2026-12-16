@@ -183,7 +183,7 @@ def simple_markdown(text: str) -> Markup:
             out.append(f"<h{level}>{m.group(2)}</h{level}>")
         else:
             out.append("<p>" + esc.replace("\n", "<br>") + "</p>")
-    return Markup("\n".join(out))
+    return Markup("\n".join(out))  # noqa: S704
 
 
 def _fmt_p(p: float) -> str:

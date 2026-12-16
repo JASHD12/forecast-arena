@@ -165,5 +165,4 @@ class AnthropicLLM:
         # received, including nulls and fields this SDK version does not know;
         # `model_dump(exclude_none=True)` dropped a null and broke the agent (2026-11-13).
         raw = [b.to_dict() for b in msg.content]
-        resp = LLMResponse(text, calls, str(msg.stop_reason), str(msg.model), usage, raw)
-        return resp
+        return LLMResponse(text, calls, str(msg.stop_reason), str(msg.model), usage, raw)

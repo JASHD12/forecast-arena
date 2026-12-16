@@ -112,7 +112,7 @@ def test_cannot_seal_unfinished_day_or_out_of_order(led: Ledger) -> None:
     clock = FixedClock(datetime(2026, 11, 14, 12, tzinfo=UTC))
     with pytest.raises(LedgerError, match="not over"):
         seal_day(led, B2 + timedelta(days=1), clock)
-    with pytest.raises(LedgerError, match="already sealed"):
+    with pytest.raises(LedgerError, match="already sealed"):  # noqa: PT012
         led.abspath(layout.day_seal_path(B)).unlink()
         seal_day(led, B, clock)
 

@@ -84,7 +84,7 @@ def load(path: Path) -> tuple[list[GoldenItem], str]:
             continue
         x = json.loads(line)
         q = parse_record(json.dumps(x["question"]))
-        assert isinstance(q, Question)
+        assert isinstance(q, Question)  # noqa: S101
         items.append(
             GoldenItem(
                 datetime.fromisoformat(x["asof"]),

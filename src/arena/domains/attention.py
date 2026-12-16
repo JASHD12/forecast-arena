@@ -255,7 +255,7 @@ class AttentionDomain:
             return []
         try:
             p31 = self.source.instance_of(project, [c.title for c in pool])
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             self.on_skip(f"attention/{project}: person lookup failed ({exc}); all excluded")
             return []
         persons = person_titles([c.title for c in pool], p31)
@@ -365,7 +365,7 @@ class AttentionDomain:
                 )
             return None
         views = series[d]
-        assert question.threshold is not None
+        assert question.threshold is not None  # noqa: S101
         return Resolution(
             question_id=question.question_id,
             outcome=int(views >= question.threshold),  # type: ignore[arg-type]

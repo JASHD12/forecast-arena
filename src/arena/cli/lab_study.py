@@ -521,7 +521,7 @@ def lab_router(out: Path, model_out: Path) -> None:
     golden = rt.load_golden(golden_path)
     with tempfile.TemporaryDirectory() as tmp:
         site = Path(tmp) / "site"
-        subprocess.run(
+        subprocess.run(  # noqa: S603
             [sys.executable, str(root / "scripts/build_e2e_site.py"), str(site)],
             check=True,
             capture_output=True,
@@ -548,8 +548,8 @@ def lab_router(out: Path, model_out: Path) -> None:
         size_kb = len(model_out.read_bytes()) / 1024
         pack["router"] = {"model": model, "use": "classifier", "verdicts": {}}
         pack_path.write_text(json.dumps(pack, ensure_ascii=False), encoding="utf-8")
-        run = subprocess.run(
-            [
+        run = subprocess.run(  # noqa: S603
+            [  # noqa: S607
                 "node", str(root / "tools/chat-eval/router.js"),
                 str(root / "src/arena/site/static/chat.js"), str(pack_path),
                 str(golden_path), "test",

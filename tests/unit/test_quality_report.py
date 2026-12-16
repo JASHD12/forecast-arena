@@ -34,4 +34,5 @@ def test_small_drift_passes_large_drift_and_list_changes_fail() -> None:
 
 
 def test_rule_families() -> None:
-    assert qr._families(["E", "PLR0913", "C901", "RUF", "UP"]) == ["C90", "E", "PLR", "RUF", "UP"]
+    got = qr._families(["E", "PLR0913", "C901", "RUF", "C4", "T20"])
+    assert got == ["C4", "C90", "E", "PLR", "RUF", "T20"]

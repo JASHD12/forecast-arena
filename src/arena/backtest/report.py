@@ -56,7 +56,7 @@ def score_rows(records: Sequence[BacktestRecord], forecasters: Sequence[str]) ->
         rows.append(
             Row(f, len(rs), day_block_bootstrap([r.batch_date for r in rs], terms), log_score(p, y))
         )
-        assert abs(rows[-1].brier.estimate - brier(p, y)) < 1e-9
+        assert abs(rows[-1].brier.estimate - brier(p, y)) < 1e-9  # noqa: S101
     return rows
 
 

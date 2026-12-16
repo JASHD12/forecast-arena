@@ -54,8 +54,7 @@ POWER = {
 def _num(x: float | None) -> str:
     if x is None:
         return "?"
-    s = f"{x:,.2f}".rstrip("0").rstrip(".")  # the exact threshold, never rounded away
-    return s
+    return f"{x:,.2f}".rstrip("0").rstrip(".")  # the exact threshold, never rounded away
 
 
 def _when(target: date) -> str:

@@ -75,7 +75,7 @@ class NewsBackend(Protocol):
 def parse_rss(xml_bytes: bytes) -> list[Headline]:
     """RSS 2.0 items -> headlines (outlet = host of the link)."""
     try:
-        root = ET.fromstring(xml_bytes)
+        root = ET.fromstring(xml_bytes)  # noqa: S314
     except ET.ParseError as exc:
         raise ValueError(f"invalid RSS: {exc}") from exc
     out = []

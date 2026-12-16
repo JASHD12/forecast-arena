@@ -41,7 +41,7 @@ def test_metrics_and_paired_intervals() -> None:
 
 def test_a_pair_needs_items_covered_by_both_arms() -> None:
     rows, scores, ml = _data()
-    few = {k: v for k, v in list(ml.items())[:5]}
+    few = dict(list(ml.items())[:5])
     _, paired = fe.evaluate(scores, rows, few, [("good", "ml")])
     assert paired == []  # only five common items: not reported
 

@@ -123,7 +123,7 @@ def test_unknown_usage_reserves_tokens_and_persists_failure(tmp_path) -> None:
     from arena.llm.client import LLMError
 
     led = Ledger(tmp_path)
-    with (
+    with (  # noqa: PT012
         pytest.raises(LLMError),
         run_manifest(
             led,

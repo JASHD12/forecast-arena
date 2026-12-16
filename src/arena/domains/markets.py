@@ -265,7 +265,7 @@ class MarketsDomain:
             return None
         r = logret(f0, f1)
         if question.template == "absmove_gt":
-            assert question.threshold is not None
+            assert question.threshold is not None  # noqa: S101
             value, outcome = abs(r), int(abs(r) > question.threshold)
         else:
             value, outcome = f1, int(f1 > f0)

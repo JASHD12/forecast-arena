@@ -76,7 +76,7 @@ def test_profile_cards_are_valid_small_themed_and_match_the_files() -> None:
     cards = pr.cards()
     assert len(cards) == 6
     for name, svg in cards.items():
-        ET.fromstring(svg)
+        ET.fromstring(svg)  # noqa: S314
         assert len(svg.encode("utf-8")) < 30_000
         assert ("-dark" in name) == ("#0d1117" in svg)
         assert (pr.OUT.parent / name).read_text(encoding="utf-8") == svg

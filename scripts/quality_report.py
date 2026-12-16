@@ -62,11 +62,17 @@ def _any_uses(paths: list[Path]) -> int:
 
 
 def _families(codes: list[str]) -> list[str]:
-    """Rule families of ruff codes: `PLR0913` -> `PLR`, `C901` -> `C90`, `E` -> `E`."""
+    """Rule families of the selected ruff codes: `PLR0913` -> `PLR`, `C901` -> `C90`.
+
+    A short selector such as `C4` or `T20` already names a family and is kept as it is.
+    """
     fams = set()
     for c in codes:
         head = c.rstrip("0123456789")
-        fams.add("C90" if c.startswith("C9") else head or c)
+        if len(c) - len(head) < 3:
+            fams.add(c)
+        else:
+            fams.add("C90" if head == "C" else head)
     return sorted(fams)
 
 

@@ -132,7 +132,7 @@ the design document: [`docs/DESIGN.md`](docs/DESIGN.md).
 <!-- glance:end -->
 
 <!-- engineering:start -->
-**Engineering in numbers:** 50,606 lines of Python in 316 modules · 1,544 test functions (1800+ passing), 87% coverage · strict mypy on 8 core packages · ruff rule families B, C90, DTZ, E, F, I, PLR, RUF, UP, W · 53 functions over 60 lines, the longest 216 · 56 named size-limit exceptions, a list that can only shrink · measured by [`scripts/quality_report.py`](scripts/quality_report.py)
+**Engineering in numbers:** 50,642 lines of Python in 316 modules · 1,547 test functions (1800+ passing), 87% coverage · strict mypy on 8 core packages · ruff rule families B, BLE, C4, C90, DTZ, E, F, I, PERF, PIE, PLR, PT, PTH, RET, RUF, S, SIM, T20, UP, W · 54 functions over 60 lines, the longest 216 · 56 named size-limit exceptions, a list that can only shrink · measured by [`scripts/quality_report.py`](scripts/quality_report.py)
 <!-- engineering:end -->
 
 ## Limits and what I would do next

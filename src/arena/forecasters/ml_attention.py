@@ -83,12 +83,12 @@ class AttentionModel:
 
     def raw(self, x: list[float]) -> float:
         """Uncalibrated P(YES)."""
-        assert self.clf is not None
+        assert self.clf is not None  # noqa: S101
         return float(self.clf.predict_proba([x])[0, 1])
 
     def probability(self, q: Question, ctx: dict[str, Any]) -> float:
         """Calibrated P(YES) for an attention question."""
-        assert q.threshold is not None
+        assert q.threshold is not None  # noqa: S101
         x = features(ctx["top_trajectory"], q.threshold, str(q.params["project"]), q.target_date)
         p = self.raw(x)
         if self.calib is None:

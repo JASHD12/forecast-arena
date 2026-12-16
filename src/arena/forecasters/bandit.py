@@ -118,8 +118,8 @@ def thompson_pick(
     from a Beta posterior of its wins and losses, and return the best draw (seeded, so a replay
     gives the same pick)."""
     cutoff = asof.date() - timedelta(days=LAG_DAYS)
-    wins = {e: 1.0 for e in experts}
-    losses = {e: 1.0 for e in experts}
+    wins = dict.fromkeys(experts, 1.0)
+    losses = dict.fromkeys(experts, 1.0)
     for s in scored:
         if s.domain != domain or s.batch_date > cutoff or s.forecaster_id not in wins:
             continue

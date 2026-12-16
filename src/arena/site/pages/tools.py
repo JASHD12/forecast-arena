@@ -78,7 +78,7 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
                 "live_all": len(game["live"]),
                 "practice_n": len(game["practice"]),
                 # A JSON data block is never executed; "</" is escaped so it cannot end it.
-                "game_json": Markup(payload.replace("</", "<\\/")),
+                "game_json": Markup(payload.replace("</", "<\\/")),  # noqa: S704
             },
         ),
         "data.html": (

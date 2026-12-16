@@ -89,7 +89,7 @@ def load_backend(model_dir: Path) -> Backend:
 
     tok = Tokenizer.from_file(str(model_dir / TOKENIZER_FILE))
     tok.enable_truncation(max_length=MAX_TOKENS)
-    tok.enable_padding(pad_id=tok.token_to_id("<pad>") or 1, pad_token="<pad>")
+    tok.enable_padding(pad_id=tok.token_to_id("<pad>") or 1, pad_token="<pad>")  # noqa: S106
     session = ort.InferenceSession(str(model_dir / ONNX_FILE), providers=["CPUExecutionProvider"])
 
     def run(texts: Sequence[str]) -> np.ndarray:

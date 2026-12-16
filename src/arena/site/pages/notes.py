@@ -100,7 +100,7 @@ def flow_svg(steps: tuple[str, ...], label: str, css: str = "note-flow") -> Mark
                 f'L156 {ay + gap - 10}" class="flow-arrow"/>'
             )
     parts.append("</svg>")
-    return Markup("".join(parts))
+    return Markup("".join(parts))  # noqa: S704
 
 
 def _json(name: str) -> dict[str, Any]:
@@ -155,7 +155,7 @@ def _days(ctx: SiteContext) -> dict[str, str]:
         lines = []
         for r in rows:
             need = r["need"]
-            assert isinstance(need, dict)
+            assert isinstance(need, dict)  # noqa: S101
             gaps = ", ".join(f"{v} days for {k}" for k, v in need.items() if v is not None)
             lines.append(
                 f"{forecaster_name(str(r['a']))} against {forecaster_name(str(r['b']))}: "
@@ -249,7 +249,7 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
             {
                 "template": "note.html",
                 "note": note,
-                "body": Markup(body_html(text)),
+                "body": Markup(body_html(text)),  # noqa: S704
                 "diagram": flow_svg(note.steps, note.title),
                 "words": len(text.split()),
             },

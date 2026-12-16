@@ -292,7 +292,7 @@ Runner = Callable[[Sequence[str]], str]
 
 def gh_runner(args: Sequence[str]) -> str:
     """Run `gh` and return stdout (raises on failure)."""
-    return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout
+    return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout  # noqa: S603, S607
 
 
 def sync_incident(

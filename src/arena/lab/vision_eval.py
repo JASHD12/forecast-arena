@@ -71,8 +71,8 @@ def build(  # noqa: C901
     topic_of: dict[str, str] = {}
     shas: dict[str, str] = {}
     rows_by_arm: dict[str, list[dict[str, Any]]] = {a: [] for a in ARMS}
-    cost = {a: 0.0 for a in ARMS}
-    asked = {a: 0 for a in ARMS}
+    cost = dict.fromkeys(ARMS, 0.0)
+    asked = dict.fromkeys(ARMS, 0)
     tokens = 0
     for key, (golden_path, _ml_path) in sets.items():
         res, ml_doc = runs[key], ml_docs[key]

@@ -94,7 +94,7 @@ class GraphAgentForecaster(AgentForecaster):
         )
 
     def _call(self, system: str, s: State) -> State:
-        assert self.client is not None
+        assert self.client is not None  # noqa: S101
         resp = self.client.complete(
             system, s["turns"], max_tokens=self.max_output_tokens, tools=self.tools
         )
@@ -145,7 +145,7 @@ class GraphAgentForecaster(AgentForecaster):
 
         def tools(s: State) -> State:
             resp = s["resp"]
-            assert resp is not None
+            assert resp is not None  # noqa: S101
             results = tuple((c.id, *box.run(c)) for c in resp.tool_calls)
             done = box.calls_left <= 0 or box.time_left() <= 0
             return {
@@ -211,7 +211,7 @@ class GraphAgentForecaster(AgentForecaster):
             limit = 2 * (self.max_tool_calls + AUTO_CALLS) + 10
             state = self._graph(q, ctx, asof, box).invoke(state, {"recursion_limit": limit})
             resp = state["resp"]
-            assert resp is not None
+            assert resp is not None  # noqa: S101
             try:
                 answer = parse_answer(resp.text)
             except ParseError as first:
@@ -220,7 +220,7 @@ class GraphAgentForecaster(AgentForecaster):
                 out = self._call(self._system(q), {**state, "turns": turns})
                 state = {**state, **out, "path": [*state["path"], "repair"]}
                 resp = out["resp"]
-                assert resp is not None
+                assert resp is not None  # noqa: S101
                 answer = parse_answer(resp.text)
         except BudgetExhausted as exc:
             return self._done_skip(q, box, state, "budget_exhausted", str(exc), asof)

@@ -46,7 +46,7 @@ def ewma_daily_variance(fixings: list[tuple[date, float]], lam: float = LAMBDA) 
     for (d0, f0), (d1, f1) in pairwise(fixings):
         r2 = math.log(f1 / f0) ** 2 / weekdays_between(d0, d1)
         var = r2 if var is None else lam * var + (1 - lam) * r2
-    assert var is not None
+    assert var is not None  # noqa: S101
     return var
 
 
@@ -69,7 +69,7 @@ class MarketsModel:
         if sigma <= 0:
             raise ValueError("zero volatility estimate")
         scale = sigma * math.sqrt((DOF - 2) / DOF)  # t scale giving standard deviation sigma
-        assert q.threshold is not None
+        assert q.threshold is not None  # noqa: S101
         return float(2 * student_t.sf(q.threshold / scale, DOF))
 
     def dist(self, q: Question, ctx: dict[str, Any]) -> dict[str, Any] | None:

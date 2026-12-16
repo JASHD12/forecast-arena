@@ -57,7 +57,7 @@ class HandlerExecutor(AgentExecutor):
 
     async def execute(self, context: RequestContext, event_queue: EventQueue) -> None:
         """See `AgentExecutor.execute`."""
-        assert context.message is not None and context.task_id and context.context_id
+        assert context.message is not None and context.task_id and context.context_id  # noqa: S101
         task = context.current_task or new_task_from_user_message(context.message)
         await event_queue.enqueue_event(task)
         updater = TaskUpdater(event_queue, context.task_id, context.context_id)
@@ -71,7 +71,8 @@ class HandlerExecutor(AgentExecutor):
                 updater.new_agent_message([new_text_part(f"timeout after {self.timeout:.0f}s")])
             )
             return
-        except Exception as exc:  # the protocol reports it; the caller decides what it means
+        # the protocol reports it; the caller decides what it means
+        except Exception as exc:  # noqa: BLE001
             await updater.failed(
                 updater.new_agent_message([new_text_part(f"{type(exc).__name__}: {exc}"[:300])])
             )
@@ -81,7 +82,7 @@ class HandlerExecutor(AgentExecutor):
 
     async def cancel(self, context: RequestContext, event_queue: EventQueue) -> None:
         """See `AgentExecutor.cancel`."""
-        assert context.task_id and context.context_id
+        assert context.task_id and context.context_id  # noqa: S101
         await TaskUpdater(event_queue, context.task_id, context.context_id).cancel()
 
 

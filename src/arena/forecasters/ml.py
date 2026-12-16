@@ -123,7 +123,7 @@ class MLForecaster:
             return None
         try:
             out = fn(q, ctx)
-        except Exception:  # meta is optional; the probability is already computed
+        except Exception:  # meta is optional; the probability is already computed  # noqa: BLE001
             return None
         return out if isinstance(out, dict) else None
 

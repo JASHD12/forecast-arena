@@ -66,7 +66,7 @@ def fit_target_policy(log: Log, idx: np.ndarray) -> np.ndarray:
     for d in range(len(DOMAINS)):
         sel = idx[log.domain[idx] == d]
         pol[d] = int(np.argmin(log.loss[sel].mean(0))) if len(sel) else overall
-    assert n_arms >= 1
+    assert n_arms >= 1  # noqa: S101
     return pol
 
 

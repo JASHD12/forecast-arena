@@ -367,7 +367,7 @@ def lab_nanoforecaster(
 
     from arena.lab.nanoforecaster import run as nf
 
-    root = Path(".")
+    root = Path()
     res = nf.run(root, depth=depth, pre_steps=pre_steps, epochs=epochs, limit=limit)
     data = (root / "lab" / "data" / "forecast-sft" / "manifest.json").read_bytes()
     result = nf.to_result(

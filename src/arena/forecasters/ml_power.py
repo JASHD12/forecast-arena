@@ -114,7 +114,7 @@ class PowerModel:
         """Uncalibrated P(YES) from the quantile predictions."""
         stat = str(q.params["stat"])
         thr = float(q.params["reference_mean"]) if q.template == "up_vs_today" else q.threshold
-        assert thr is not None
+        assert thr is not None  # noqa: S101
         f = self.cdf(stat, ctx, q.target_date, thr)
         return f if q.comparator == "lt" else 1 - f
 

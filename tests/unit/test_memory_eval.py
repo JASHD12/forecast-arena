@@ -83,7 +83,7 @@ def test_a_better_memory_arm_that_recalls_meets_the_rules():
 def test_no_recall_fails_the_attribution_rule_and_equal_arms_fail_the_difference_rules():
     v = {x["rule"]: x for x in me.verdicts(build(SHIFT, recalls=0))}
     assert not v["H-M3"]["passed"]
-    flat = {a: 0.2 for a in ARMS}
+    flat = dict.fromkeys(ARMS, 0.2)
     w = {x["rule"]: x for x in me.verdicts(build(flat))}
     assert not w["H-M1"]["passed"] and not w["H-M2"]["passed"]
 
@@ -96,6 +96,6 @@ def test_a_run_for_another_golden_file_is_refused():
     try:
         me.build(runs, ml, prereg_path=ROOT / me.PREREG, sets=sets)
     except ValueError as exc:
-        assert "disagree" in str(exc)
+        assert "disagree" in str(exc)  # noqa: PT017
     else:  # pragma: no cover
         raise AssertionError("expected a refusal")

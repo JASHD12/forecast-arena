@@ -392,7 +392,7 @@ def lab_vllm_bench(golden: Path, limit: int, out: Path | None) -> None:
 
 
 def _docs_index() -> DocsIndex:
-    return DocsIndex(load_chunks(Path("."), DOC_PATHS))
+    return DocsIndex(load_chunks(Path(), DOC_PATHS))
 
 
 @lab.command("ask")

@@ -70,12 +70,12 @@ def test_summarise_ratios_and_intervals() -> None:
 
 def test_backtest_runs_on_a_synthetic_matrix_and_is_deterministic() -> None:
     days = synthetic_days(date(2023, 1, 1), 900)
-    kw = dict(
-        val=(date(2025, 3, 1), date(2025, 3, 20)),
-        test=(date(2025, 4, 1), date(2025, 4, 30)),
-        retrain_days=30,
-        params={"n_estimators": 15},
-    )
+    kw = {
+        "val": (date(2025, 3, 1), date(2025, 3, 20)),
+        "test": (date(2025, 4, 1), date(2025, 4, 30)),
+        "retrain_days": 30,
+        "params": {"n_estimators": 15},
+    }
     a = dv.run(days, **kw)  # type: ignore[arg-type]
     b = dv.run(days, **kw)  # type: ignore[arg-type]
     assert a["metrics"] == b["metrics"]

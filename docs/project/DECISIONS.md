@@ -2153,3 +2153,19 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
   moved more than 5%, or would overstate by more, fails `tests/unit/test_quality_report.py`.
   "Test functions" (1,544) is reported next to the passing-test badge (1800+) because
   parametrised tests make the two differ; neither is presented as the other.
+
+## 2026-12-16 - T572 wider lint
+
+- Ruff now also runs SIM, C4, PIE, RET, PTH, PERF, T20, BLE, S (bandit) and PT on every
+  linted folder. About 30 findings were fixed (safe fixes plus a reviewed set of unsafe
+  ones: comprehensions, returns, collapsible ifs); the golden hashes did not change.
+- Not adopted, each with its reason in `pyproject.toml`: PT018 (pytest already shows both
+  sides of a composite assert), S311 (`random` is only used for seeded sampling), PT011
+  (tests pin the exception type, not the message), PERF401 (style, not correctness).
+- Per-folder: tests may assert and run commands (S101, S603, S607, and fake passwords in
+  fixtures); scripts, examples and the Airflow DAG print (T201).
+- The rest are inline `# noqa: <code>` on the line (159 codes on 154 lines): `assert`s
+  that narrow types in library code (39), `except Exception` that records a skip or a warning instead of
+  crashing a job (I6; 31), fixed-URL fetches (17), `Markup` over text the site escaped
+  itself (15), SQL built from constant table names (11), and a few smaller ones. Each is
+  visible where it applies; there is no blanket ignore.

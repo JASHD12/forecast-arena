@@ -49,7 +49,7 @@ def canonical(site_url: str, path: str) -> str:
 
 def _block(data: dict[str, object]) -> Markup:
     text = json.dumps(data, ensure_ascii=False, sort_keys=True)
-    return Markup(text.replace("</", "<\\/"))  # a data block cannot be ended early
+    return Markup(text.replace("</", "<\\/"))  # a data block cannot be ended early  # noqa: S704
 
 
 def structured(path: str, site_url: str, repo_url: str, facts: dict[str, str]) -> Markup | None:

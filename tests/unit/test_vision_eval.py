@@ -95,7 +95,7 @@ def test_better_vision_arms_meet_the_rules_and_a_flat_chart_share_blocks_attribu
 
 
 def test_equal_arms_do_not_meet_the_difference_rules():
-    flat = {a: 0.2 for a in ARMS}
+    flat = dict.fromkeys(ARMS, 0.2)
     v = {x["rule"]: x for x in ve.verdicts(build(flat))}
     assert not v["H-V1"]["passed"] and not v["H-V2"]["passed"]
     assert not v["Attribution (llm_vision)"]["passed"]
@@ -109,6 +109,6 @@ def test_a_run_for_another_golden_file_is_refused():
     try:
         ve.build(runs, ml, prereg_path=ROOT / ve.PREREG, sets=sets)
     except ValueError as exc:
-        assert "disagree" in str(exc)
+        assert "disagree" in str(exc)  # noqa: PT017
     else:  # pragma: no cover
         raise AssertionError("expected a refusal")

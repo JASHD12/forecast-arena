@@ -433,7 +433,7 @@ def lab_routing(obj: Ctx, probs: Path, ml_runs: tuple[Path, ...], cost: float, o
     res = rt.study(rows)
     metrics: dict[str, dict[str, float | int | str | None]] = {}
     for name, m in res["arms"].items():
-        metrics[name] = m
+        metrics[name] = m  # noqa: PERF403
     for row in res["curve"]:
         metrics[f"curve / {row['rule']} delta {row['delta']:.2f}"] = row
     result = LabResult(

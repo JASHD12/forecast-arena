@@ -64,9 +64,9 @@ Transport = Callable[[HttpRequest], HttpResponse]
 
 def urllib_transport(req: HttpRequest) -> HttpResponse:
     """The real network transport. Raises TimeoutError/OSError on network failures."""
-    r = urllib.request.Request(req.url, headers=dict(req.headers), method="GET")
+    r = urllib.request.Request(req.url, headers=dict(req.headers), method="GET")  # noqa: S310
     try:
-        with urllib.request.urlopen(r, timeout=req.timeout) as resp:
+        with urllib.request.urlopen(r, timeout=req.timeout) as resp:  # noqa: S310
             headers = {k.lower(): v for k, v in resp.headers.items()}
             return HttpResponse(req.url, resp.status, headers, resp.read())
     except urllib.error.HTTPError as exc:
@@ -170,7 +170,7 @@ class HttpClient:
         return max(0.0, (when - self.now()).total_seconds())
 
     def _snapshot(self, resp: HttpResponse) -> Path:
-        assert self.snapshot_dir is not None
+        assert self.snapshot_dir is not None  # noqa: S101
         self.snapshot_dir.mkdir(parents=True, exist_ok=True)
         path = self.snapshot_dir / f"{resp.sha256}.json.gz"
         if not path.exists():

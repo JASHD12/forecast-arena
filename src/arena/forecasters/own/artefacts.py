@@ -80,9 +80,9 @@ def fetch(art: Downloadable, cache_dir: Path, user_agent: str = "forecast-arena"
         return dest
     cache_dir.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix(dest.suffix + ".part")
-    req = urllib.request.Request(art.url, headers={"User-Agent": user_agent})
+    req = urllib.request.Request(art.url, headers={"User-Agent": user_agent})  # noqa: S310
     h = hashlib.sha256()
-    with urllib.request.urlopen(req, timeout=120) as r, tmp.open("wb") as out:
+    with urllib.request.urlopen(req, timeout=120) as r, tmp.open("wb") as out:  # noqa: S310
         while chunk := r.read(CHUNK):
             h.update(chunk)
             out.write(chunk)

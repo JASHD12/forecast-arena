@@ -117,7 +117,8 @@ class AgentCommittee(AgentForecaster):
         for fid, f in self.peers.items():
             try:
                 r = f.forecast(q, ctx, asof)
-            except Exception:  # a failing peer only means the historian has no base rate
+            # a failing peer only means the historian has no base rate
+            except Exception:  # noqa: BLE001, S112
                 continue
             if isinstance(r, Forecast):
                 out[fid] = r.probability
@@ -150,7 +151,7 @@ class AgentCommittee(AgentForecaster):
                 q, run, "error", f"committee timeout after {COMMITTEE_TIMEOUT:.0f}s", asof
             )
         self._trace_run(q, run, "forecast")
-        assert self.client is not None
+        assert self.client is not None  # noqa: S101
         return Forecast(
             forecast_id=f"{q.question_id}::{self.forecaster_id}",
             question_id=q.question_id,
@@ -249,7 +250,7 @@ class AgentCommittee(AgentForecaster):
 
     async def _chair(self, q: Question, user: str, run: _Run, step: str) -> Answer:
         """One chair call with one repair attempt; usage goes into the run."""
-        assert self.client is not None
+        assert self.client is not None  # noqa: S101
         system = prompts.load("committee_chair", self._pv("committee_chair"))
         resp = await asyncio.to_thread(
             self.client.complete, system, [UserText(user)], max_tokens=self.max_output_tokens

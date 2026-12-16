@@ -86,7 +86,7 @@ class ToyDomain:
                 )
             return None
         value = rows[-1].value
-        assert question.threshold is not None
+        assert question.threshold is not None  # noqa: S101
         return Resolution(
             question_id=question.question_id,
             outcome=1 if value > question.threshold else 0,

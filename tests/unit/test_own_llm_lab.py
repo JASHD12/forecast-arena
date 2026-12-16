@@ -176,21 +176,21 @@ class FakeScorer:
 def _artefact(**kw):
     from arena.forecasters.own.own_artefact import OwnArtefact
 
-    base = dict(
-        name="qwen3.5-4b-own-r1",
-        url="https://example.invalid/own.gguf",
-        sha256="ab" * 32,
-        filename="own.gguf",
-        yes_id=1,
-        no_id=2,
-        base_model="Qwen/Qwen3.5-4B",
-        base_revision="851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
-        licence="Apache-2.0",
-        adapter_sha256="cd" * 32,
-        run_id="run1",
-        prereg_sha256="ef" * 32,
-        stack={"default": (0.5, 0.5, 0.0), "power": (1.0, 0.0, 0.0)},
-    )
+    base = {
+        "name": "qwen3.5-4b-own-r1",
+        "url": "https://example.invalid/own.gguf",
+        "sha256": "ab" * 32,
+        "filename": "own.gguf",
+        "yes_id": 1,
+        "no_id": 2,
+        "base_model": "Qwen/Qwen3.5-4B",
+        "base_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+        "licence": "Apache-2.0",
+        "adapter_sha256": "cd" * 32,
+        "run_id": "run1",
+        "prereg_sha256": "ef" * 32,
+        "stack": {"default": (0.5, 0.5, 0.0), "power": (1.0, 0.0, 0.0)},
+    }
     base.update(kw)
     return OwnArtefact(**base)
 

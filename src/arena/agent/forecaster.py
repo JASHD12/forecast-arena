@@ -147,7 +147,8 @@ class AgentForecaster:
         for fid, f in self.peers.items():
             try:
                 r = f.forecast(q, ctx, asof)
-            except Exception:  # a failing peer only means the tool has no value
+            # a failing peer only means the tool has no value
+            except Exception:  # noqa: BLE001, S112
                 continue
             if isinstance(r, Forecast):
                 out[fid] = {q.question_id: r.probability}
@@ -211,7 +212,7 @@ class AgentForecaster:
         self, system: str, turns: list[Turn], box: ToolBox, usage: Usage
     ) -> tuple[str, LLMResponse, Usage]:
         """Call the model; run requested tools within the limits; return the final text."""
-        assert self.client is not None
+        assert self.client is not None  # noqa: S101
         while True:
             resp = self.client.complete(
                 system, turns, max_tokens=self.max_output_tokens, tools=self.tools

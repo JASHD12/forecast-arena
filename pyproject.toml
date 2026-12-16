@@ -39,8 +39,26 @@ target-version = "py312"
 src = ["src", "tests"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "DTZ", "RUF", "C901", "PLR0913", "PLR0915"]
-ignore = ["RUF001", "RUF002", "RUF003"]
+select = [
+  "E", "F", "W", "I", "B", "UP", "DTZ", "RUF", "C901", "PLR0913", "PLR0915",
+  # T572: simplify, comprehensions, misc, returns, pathlib, performance, print, blind
+  # except, security (bandit) and pytest style.
+  "SIM", "C4", "PIE", "RET", "PTH", "PERF", "T20", "BLE", "S", "PT",
+]
+ignore = [
+  "RUF001", "RUF002", "RUF003",
+  # PT018: pytest's assertion rewriting already shows both sides of `assert a and b`;
+  # splitting 1,200 asserts would add noise, not information.
+  "PT018",
+  # S311: `random` is used only for seeded sampling, bootstraps and test data, never for
+  # anything secret.
+  "S311",
+  # PT011: the tests pin the exception type; messages are written for people and change.
+  "PT011",
+  # PERF401: a loop that filters and appends often reads better than a long comprehension;
+  # the rule is about style and a small constant factor, not correctness.
+  "PERF401",
+]
 
 # T570: size limits. A function over a limit carries an inline `# noqa: <code>` and is
 # named in [tool.arena.complexity_exceptions]; tests/unit/test_complexity_list.py keeps the
@@ -53,7 +71,13 @@ max-args = 8
 max-statements = 60
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["DTZ001"]
+# T572: each entry is a rule that is the purpose of those files, not a quiet ignore:
+# tests assert and run the project's own commands; scripts and examples are command-line
+# programs whose output is their interface.
+"tests/**" = ["DTZ001", "S101", "S603", "S607", "S105", "S106", "S108"]
+"scripts/**" = ["T201", "S603", "S607"]
+"examples/**" = ["T201"]
+"orchestration/**" = ["T201"]
 
 [tool.arena]
 # T570: functions over a ruff size limit (see [tool.ruff.lint] above). Shrink only.

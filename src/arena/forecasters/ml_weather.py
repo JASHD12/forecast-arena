@@ -62,7 +62,7 @@ class WeatherRules:
         if not fc:
             raise ValueError("no MOSMIX forecast for the target day in the context")
         if q.template == "tmax_gt":
-            assert q.threshold is not None
+            assert q.threshold is not None  # noqa: S101
             return normal_sf((q.threshold - float(fc["tmax"])) / TMAX_SIGMA)
         if q.template == "wet_day":
             mm = float(fc["precip"])
@@ -75,7 +75,7 @@ class WeatherRules:
                 raise ValueError("no forecast minimum temperature in the context")
             return 1.0 - normal_sf((0.0 - float(fc["tmin"])) / TMIN_SIGMA)
         if q.template == "gust_gt":
-            assert q.threshold is not None
+            assert q.threshold is not None  # noqa: S101
             if fc.get("gust_max") is None:
                 raise ValueError("no forecast gust in the context")
             return normal_sf((q.threshold - float(fc["gust_max"])) / GUST_SIGMA)

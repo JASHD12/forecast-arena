@@ -27,8 +27,8 @@ TESTS_LAG = 0.8  # the tests badge must show at least 80% of the measured count
 
 def measured(coverage_xml: Path, junit_xml: Path) -> tuple[int, int]:
     """(coverage percent rounded down, number of passing tests)."""
-    rate = float(ET.parse(coverage_xml).getroot().get("line-rate", "0"))
-    root = ET.parse(junit_xml).getroot()
+    rate = float(ET.parse(coverage_xml).getroot().get("line-rate", "0"))  # noqa: S314
+    root = ET.parse(junit_xml).getroot()  # noqa: S314
     suites = [root] if root.tag == "testsuite" else list(root.iter("testsuite"))
     passing = 0
     for s in suites:

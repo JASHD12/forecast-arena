@@ -401,10 +401,10 @@ def audit(  # noqa: C901, PLR0913, PLR0915
                 )
             )
         rows.append(
-            _policy_row("always_alert", {cid: (True, False) for cid in resolved}, cases, fa, miss)
+            _policy_row("always_alert", dict.fromkeys(resolved, (True, False)), cases, fa, miss)
         )
         rows.append(
-            _policy_row("never_alert", {cid: (False, False) for cid in resolved}, cases, fa, miss)
+            _policy_row("never_alert", dict.fromkeys(resolved, (False, False)), cases, fa, miss)
         )
         return {
             "false_alert_cost": fa,

@@ -278,4 +278,4 @@ def export_schemas(out_dir: Path) -> list[Path]:
 
 if __name__ == "__main__":
     for p in export_schemas(Path(__file__).resolve().parents[2] / "docs" / "schemas"):
-        print(p)
+        print(p)  # noqa: T201

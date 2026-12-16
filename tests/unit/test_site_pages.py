@@ -145,7 +145,7 @@ def test_legal_pages_pending_until_owner_writes_them(tmp_path) -> None:
 
 def test_feed_is_valid_atom_with_absolute_links(tmp_path) -> None:
     _, res = _site(tmp_path)
-    root = ET.fromstring((res.out_dir / "feed.xml").read_text())
+    root = ET.fromstring((res.out_dir / "feed.xml").read_text())  # noqa: S314
     ns = {"a": "http://www.w3.org/2005/Atom"}
     entries = root.findall("a:entry", ns)
     assert len(entries) == 1

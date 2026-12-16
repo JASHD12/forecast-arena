@@ -203,7 +203,7 @@ def test_resolve_crossing_midnight_defers_its_manifest_day(tmp_path) -> None:
 
         def resolve(self, q, now):
             clock.advance(timedelta(minutes=2))
-            return None
+            return
 
     resolve(led, clock, [SlowDomain()])
     assert len(manifests_for_day(led, DAY)) == 1

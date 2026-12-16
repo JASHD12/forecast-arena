@@ -139,7 +139,7 @@ def schedule_due(obj: Ctx, job: str, sync: bool) -> None:
     click.echo(f"{job}: {'due' if d.due else 'not due'} ({d.reason})")
     out = os.environ.get("GITHUB_OUTPUT")
     if out:
-        with open(out, "a", encoding="utf-8") as fh:
+        with open(out, "a", encoding="utf-8") as fh:  # noqa: PTH123
             fh.write(f"due={'true' if d.due else 'false'}\n")
 
 

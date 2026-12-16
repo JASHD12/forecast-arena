@@ -171,7 +171,7 @@ class Members:
         }
 
     def _complete(self, system: str, user: str, max_tokens: int) -> tuple[str, Usage]:
-        assert self.client is not None, "no LLM configured"
+        assert self.client is not None, "no LLM configured"  # noqa: S101
         with self._lock:
             resp = self.client.complete(system, [UserText(user)], max_tokens=max_tokens)
         return resp.text, resp.usage

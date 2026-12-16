@@ -54,7 +54,7 @@ FROM forecasts f
 JOIN resolutions r USING (question_id)
 JOIN questions q USING (question_id)
 GROUP BY ALL
-ORDER BY q.domain, brier, f.forecaster_id""",
+ORDER BY q.domain, brier, f.forecaster_id""",  # noqa: S608
     ),
     Query(
         "yes-rate-by-template",
@@ -140,7 +140,7 @@ def _insert(con: duckdb.DuckDBPyConnection, table: str, rows: list[tuple[Any, ..
     for i in range(0, len(rows), _CHUNK):
         chunk = rows[i : i + _CHUNK]
         flat = [v for row in chunk for v in row]
-        con.execute(f"INSERT INTO {table} VALUES " + ", ".join([one] * len(chunk)), flat)
+        con.execute(f"INSERT INTO {table} VALUES " + ", ".join([one] * len(chunk)), flat)  # noqa: S608
 
 
 def connect(rec: Record) -> duckdb.DuckDBPyConnection:
@@ -234,8 +234,8 @@ def export_sqlite(con: duckdb.DuckDBPyConnection, path: Path) -> int:
                 for r in info
             )
             db.execute(f"CREATE TABLE {name} ({', '.join(cols)})")
-            rows = con.execute(f"SELECT {sel} FROM {name}").fetchall()
-            db.executemany(f"INSERT INTO {name} VALUES ({', '.join('?' * len(cols))})", rows)
+            rows = con.execute(f"SELECT {sel} FROM {name}").fetchall()  # noqa: S608
+            db.executemany(f"INSERT INTO {name} VALUES ({', '.join('?' * len(cols))})", rows)  # noqa: S608
         db.commit()
     finally:
         db.close()
@@ -272,7 +272,7 @@ def run_dbt_marts(
         sql = "\n".join(ln for ln in sql.splitlines() if not ln.lstrip().startswith("--"))
         con.execute(f"CREATE OR REPLACE VIEW {f.stem} AS {sql}")
         if f.stem.startswith("mart_"):
-            cur = con.execute(f"SELECT * FROM {f.stem} ORDER BY ALL LIMIT {limit}")
+            cur = con.execute(f"SELECT * FROM {f.stem} ORDER BY ALL LIMIT {limit}")  # noqa: S608
             cols = [d[0] for d in cur.description or []]
             doc = next((ln[2:].strip() for ln in body.splitlines() if ln.startswith("--")), "")
             out.append(

@@ -21,8 +21,40 @@ MAX_CHARS = 900
 MIN_COVERAGE = 0.5
 
 _STOP = frozenset(
-    "a an and are as at be by do does for from how in is it of on or that the this to was what "
-    "when where which who why with project".split()
+    [
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "by",
+        "do",
+        "does",
+        "for",
+        "from",
+        "how",
+        "in",
+        "is",
+        "it",
+        "of",
+        "on",
+        "or",
+        "that",
+        "the",
+        "this",
+        "to",
+        "was",
+        "what",
+        "when",
+        "where",
+        "which",
+        "who",
+        "why",
+        "with",
+        "project",
+    ]
 )
 
 

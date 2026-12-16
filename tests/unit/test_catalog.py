@@ -14,8 +14,8 @@ SNAP = json.loads((ROOT / "tests/fixtures/forecaster_catalog_snapshot.json").rea
 
 
 def test_names_slots_and_information_sets_equal_the_snapshot() -> None:
-    assert C.FORECASTER_NAMES == dict(SNAP["names"])
-    assert C.SERIES_SLOTS == dict(SNAP["slots"])
+    assert dict(SNAP["names"]) == C.FORECASTER_NAMES
+    assert dict(SNAP["slots"]) == C.SERIES_SLOTS
     assert [list(x) for x in C.INFORMATION_SETS] == SNAP["information_sets"]
 
 

@@ -32,7 +32,7 @@ def _fmt(v: float) -> str:
 def series_svg(cd: ChartData) -> Markup:
     """The line chart in a laptop layout and a phone layout (CSS shows one of them)."""
     wide = _series_one(cd, W, H, PAD, "wide")
-    return Markup(f"{wide}{_series_one(cd, *NARROW, 'narrow')}") if wide else Markup("")
+    return Markup(f"{wide}{_series_one(cd, *NARROW, 'narrow')}") if wide else Markup("")  # noqa: S704
 
 
 def _series_one(cd: ChartData, W: int, H: int, PAD: tuple[int, int, int, int], sfx: str) -> Markup:  # noqa: C901
@@ -113,4 +113,4 @@ def _series_one(cd: ChartData, W: int, H: int, PAD: tuple[int, int, int, int], s
             f"<title>{label}</title></circle>"
         )
     p.append("</svg>")
-    return Markup("".join(p))
+    return Markup("".join(p))  # noqa: S704

@@ -9,7 +9,7 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 **README, site and code polish (2026-12-16, branch `claude/site-code-polish-1797375970`, PR 115, ready for review).** T569 to T591 built in one PR, one commit per task (commit messages carry the old ids T554 to T576: old + 15; owner items H100 to H103 were H95 to H98); explainer `docs/explainers/28-site-and-code-polish.md`. No change to the live record: the ledger hash from `scripts/golden_hash.py` is the same at the first and last commit. T589 took the plan's fallback (unit tests stay flat). The `morning.yml` dry run from the branch is green (run 49793504753). `main` with the Hugging Face part is merged in: `arena.hub` is in layer 6 and imports the moved modules, its lint findings carry inline `noqa`, its workflows are pinned. Next: the owner merges; then check that `promote` moves `stable` and the next morning run seals before the lock.
 
-**Hugging Face, Part 11 (2026-12-16, branch `claude/gracious-faraday-ldie1o`).** H95 answered in chat (CC BY 4.0, publish list, approval lines 10 and 11 added to `CLAUDE.md`). Built offline: T554 to T556, T558, T560, T561, T564. `arena hub build-dataset` (record copy, default-deny redistribution, MANIFEST with ledger commit and chain hash, generated card, `check-extension`), `arena hub build-model` (four repositories from `hub/manifest.json`, every file checked against its pin, tsfm exported to safetensors), the Space app `apps/hf_space/` (record, GPU replay of frozen test rows, SQL and estimates, five MCP tools; CI job `space` on its own pins), and the open-weights arm (prereg `hf-open-r1`, three rule-picked models, US$0.80 cap, separate US$2 Hugging Face limit; dry run only). Workflows `hf-publish.yml` and `hf-open-eval.yml` are committed but never run. Blocked: T557, T559, T562 on H96 (the owner creates the Hub repositories and Trusted Publishers, sets `ARENA_HF_NAMESPACE`, merges this branch into `main`); T565, T566 on H97; T563, T567, T568 follow T562. T566's job commands are not written yet (engine images not read). Lessons: `gradio[mcp]` 6.33.1 needs pydantic<=2.12.5 and the Colab run's transformers 4.57.6 needs huggingface-hub<1, so the Space has its own pins and a copied package (DECISIONS); the Platt maps of the QLoRA run are read back exactly from the recorded validation scores (residual 1e-16).
+**Hugging Face, Part 11 (2026-12-16, branch `claude/gracious-faraday-ldie1o`).** Live: the record dataset, the fine-tuning set and three models on the Hub (keyless publishing from `main`), and the Space on ZeroGPU with five MCP tools and a working GPU replay for signed-in visitors (T562, T567 done). Lesson of the day: a `@spaces.GPU` function must not receive the model as an argument (ZeroGPU pickles arguments into its worker as zero-filled copies); four failures came from that one bug (DECISIONS, T562 addenda 1 to 6). Next: T563 (pre-register `lab/prereg/hf-space-r1.md` first; it must name the one row the owner replayed), T568; T565 and T566 wait on H97; H104 switches on the site links.
 
 **PR 108 CI fix (2026-12-07).** `docker`, `a11y` and `dbt` failed because `export_sqlite` fetched timestamps as Python datetimes and DuckDB then imports `pytz`, which only my local venv had. Timestamps are now cast to text inside DuckDB; a subprocess test with `pytz` blocked fails on the old code. Lesson: run new data paths with a `pytz`-less shim (`PYTHONPATH` dir with a `pytz.py` that raises) before pushing.
 
@@ -102,6 +102,8 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Done log
 
+- 2026-12-16 · T562 (Space live): ZeroGPU Space deployed; the GPU replay works for signed-in visitors after the root cause was found (the model was passed into `@spaces.GPU` calls, which pickle arguments into the worker as zero-filled copies); back on the recorded 4-bit runtime; owner replay: base exact, adapter within 0.0051.
+- 2026-12-16 · T567 (Hugging Face on site and README): stack section, PROOFS row, README "try it live" line, links behind `ARENA_HF_LINKS` (H104), draft privacy section, COMPLIANCE row, RUNBOOK section.
 - 2026-12-16 · T593 (owner follow-up): no purple anywhere (sky, slate, teal; agent line navy), the student and relocation phrases removed at their sources; `make a11y` green.
 - 2026-12-16 · T592 (site look): light blue look after the owner's DataPilot site, Plus Jakarta Sans and DM Sans self-hosted, new mark and og.png; `make a11y` green in both themes.
 - 2026-12-16 · T557, T559 (Hugging Face, live): the record, the fine-tuning set and three models published keylessly from `main` (Custom OIDC publisher rows; DECISIONS); T562 waits on a 60-character Space description fix.
@@ -153,13 +155,8 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 - 2026-11-22 T297 done: prompt optimisation search and final phase (free CPU); winner beats the live prompt by -0.0076 [-0.0135, -0.0017] on 276 test questions, still worse than the base rate; card and README row added.
 
-- 2026-11-22 T247, T250, T252b (code), T299 (run): owner approved all paid lab runs (H27, H31, H36); pre-registrations, capped workflows, commands and tests for the judge, routing study and distillation labels; DPO evaluated (no gain over QLoRA, better than untuned); race chart axis and label fixed; prompt optimisation final phase running.
 
-- 2026-11-22 T248, T297 (framework): lineage record of the fine-tuned model tied to the pin and the evaluation by a test; prompt-optimisation pre-registration, code, CLI and manual workflow (run pending, free). Site redeployed from main (resolve run 45049332360, smoke green). morning dry run 45035992475 could not measure (batch already sealed; first real measurement is the 2026-11-23 scheduled morning run, check-in scheduled).
 
-- 2026-11-22 T246b: GGUF calibrated on its own validation margins (lab-eval run 45011720244); new Platt (0.5903, 0.1730) pinned; evaluation arm `gguf_q4` added to `lab-qlora-r1` (Brier 0.2474 on 276 test questions: no measurable gain over the untuned model, H-FT3 not met); card and model card updated. PR #31 merged earlier the same day, CI and promote green.
 
-- 2026-11-22 Pollen declined by the owner; crypto assessed under EU/German rules with go-live steps in H12 and COMPLIANCE.md.
 
-- 2026-11-22 T300: Phase 16 showcase: skills rows, recruiter links, explainer 08.
 

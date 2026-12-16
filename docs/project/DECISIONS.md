@@ -2315,6 +2315,7 @@ Alternatives: switching the repository's OIDC subject back to GitHub's default (
 Context: the first deployed Space stopped in `CONFIG_ERROR`: ZeroGPU accepts only torch 2.8.0 to 2.13.0 (SOURCES). The T561 entry had pinned the project's 2.15.0.
 Decision: `apps/hf_space/requirements.txt` is recompiled with uv for Python 3.12 on x86_64 Linux with `torch==2.13.0`; torch's CUDA packages and triton follow it down, every other pin is unchanged (`gradio-client` stays out, the Space installs Gradio itself). A test keeps the torch pin inside the ZeroGPU list. Another torch version is one more difference from the recorded Colab run, which the pre-registered parity check of T563 measures; the Space keeps showing "not yet checked" until then.
 Alternatives: CPU hardware (no GPU replay); paid GPU hardware (spending, not approved).
+Addendum (same day): the next build failed on a second clash: the ZeroGPU build installs its own `spaces==0.52.1` with our file, and our lock pinned 0.53.0. The lock now carries no `spaces` pin, as it carries no Gradio pin; `uv pip compile` of the build's exact install line resolves with every one of our pins unchanged.
 
 ## 2026-12-16 - The site in a light, blue look (T592)
 

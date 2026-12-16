@@ -2,6 +2,7 @@
 # sdk_version in README.md (6.33.1, with its mcp extra pinned here); the arena package is copied in
 # by the deploy step at one commit (DECISIONS 2026-12-16, pin conflicts). Compiled with uv.
 # torch 2.13.0, not the project's 2.15.0: ZeroGPU accepts only 2.8.0 to 2.13.0 (the Space refused 2.15.0, 2026-12-16).
+# No `spaces` pin: on ZeroGPU the Space build installs its own (0.52.1 on 2026-12-16) with this file, and two pins fail.
 accelerate==1.15.0
 annotated-doc==0.0.7
 annotated-types==0.8.0
@@ -87,7 +88,6 @@ scipy==1.18.1
 semantic-version==2.10.0
 setuptools==84.2.1
 shellingham==1.5.4
-spaces==0.53.0
 sse-starlette==4.0.1
 starlette==1.10.0
 sympy==1.14.0

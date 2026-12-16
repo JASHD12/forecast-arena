@@ -1,0 +1,328 @@
+"""Four role pages for people who hire (T565): what the role asks for, and where this project
+shows it, with a number, a page and the code for each row.
+
+Row wording follows the job postings read on 2026-12-15 (`docs/SOURCES.md`). Every number is
+computed here from the ledger or a committed result file (I5); a row whose number, page or code
+is missing is left out rather than shown with a gap.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from arena.analytics.readout import WINDOWS
+from arena.config import Settings
+from arena.layers import LAYERS
+from arena.ops.weekly import summaries as weekly_summaries
+from arena.scoring.findings import power_table
+from arena.site.cards_page import headline_backtest
+from arena.site.industry import mirror_rows
+from arena.site.llm_obs import load_spans, totals, usage_rows
+from arena.site.ops_status import source_freshness
+from arena.site.pages.context import REPO_ROOT, Pages, SiteContext
+from arena.site.pages.notes import NOTES, serving_facts
+from arena.site.recruiters import (
+    ROLE_PATHS,
+    engine_sim_numbers,
+    hero_result,
+    measured_numbers,
+    role_cards,
+)
+from arena.site.shaping import eval_runs, json_validity_change, version_changelog
+
+
+@dataclass(frozen=True)
+class Row:
+    """One line of a role table: what the role asks, the sentence, the number key, links."""
+
+    asks: str
+    shown: str
+    number: str
+    page: str
+    code: str
+
+
+@dataclass(frozen=True)
+class Role:
+    """A role page."""
+
+    href: str
+    name: str
+    line: str
+    intro: str
+    rows: tuple[Row, ...]
+    dives: tuple[str, ...]
+    cards: tuple[str, ...]
+    differently: tuple[str, ...]
+    ask_me: tuple[str, ...]
+
+
+ROLES: tuple[Role, ...] = (
+    Role(
+        "for-ai-engineer.html",
+        "AI engineer",
+        "Evaluation, cost and agents inside a budget.",
+        "AI engineer postings ask for someone who owns an evaluation loop, knows what each call "
+        "costs and keeps agents inside limits. This is where the project shows each of those.",
+        (
+            Row("An evaluation loop that catches regressions",
+                "A frozen golden set replays the AI forecasters; it caught answers cut off by an "
+                "output cap.", "json_change", "evals.html", "src/arena/evals/run.py"),
+            Row("Cost, tokens and latency per call",
+                "Every model call is a span with tokens, latency and list-price cost, exported "
+                "as OpenTelemetry.", "tokens_per_call", "llm.html", "src/arena/site/llm_obs.py"),
+            Row("Hard budgets, no silent fallback",
+                "Daily caps are checked before each call; running out is a recorded skip.",
+                "request_cap", "status.html", "src/arena/llm/budget.py"),
+            Row("Agents with tools inside a harness",
+                "The agent's tool calls are limited by the harness, not the prompt; tool text is "
+                "data.", "tool_calls", "llm-engineering.html", "src/arena/agent/forecaster.py"),
+            Row("Prompt and model versioning",
+                "Model, prompt and caps are part of each forecaster's version string, shown on "
+                "the site.", "versions", "methods.html", "src/arena/forecasters/registry.py"),
+        ),
+        ("the-eval-that-caught-a-bug", "agent-budget"),
+        ("AI engineering", "LLM inference", "Evaluation engineering"),
+        (
+            "Build the golden set wider earlier: one topic and a small sample can show a broken "
+            "path, not a small gain in skill.",
+            "Record the stop reason in the live spans from the start, not only in evaluations.",
+            "Put a cost-per-forecast budget next to the daily cap, so an expensive forecaster "
+            "is visible before it reaches the cap.",
+        ),
+        (
+            "How would you tell a better prompt from a lucky week?",
+            "Where would you put an LLM-as-judge here, and how would you check the judge?",
+            "What would you cache first, and how would you measure it?",
+        ),
+    ),
+    Role(
+        "for-ml-engineer.html",
+        "ML engineer",
+        "Serving, leakage control, retraining and monitoring.",
+        "ML engineer postings ask for models in production: low latency, no leakage, retraining "
+        "that cannot quietly make things worse, and monitoring. This is where the project shows "
+        "each of those.",
+        (
+            Row("Low-latency serving, measured under load",
+                "The power model is served from ONNX Runtime; a load test with hypotheses "
+                "written first.", "serving_p95", "notes/serving.html", "scripts/serve_load.py"),
+            Row("No leakage between training and forecast time",
+                "All forecaster data goes through one as-of gateway; the ledger refuses late "
+                "forecasts.", "late", "notes/no-look-ahead.html", "src/arena/domains/base.py"),
+            Row("Retraining with promotion by rule",
+                "A weekly job retrains champion and challengers and promotes only by a written "
+                "rule.", "weekly_runs", "experiments.html", "src/arena/ops/weekly.py"),
+            Row("Backtests kept apart from the live record",
+                "A year of replayed days, labelled as backtests everywhere.", "backtest_days",
+                "backtests.html", "src/arena/backtest/"),
+            Row("Monitoring of sources, runs and models",
+                "The status page checks data freshness, run times, budgets and model health.",
+                "sources", "status.html", "src/arena/ops/health.py"),
+        ),
+        ("serving", "no-look-ahead"),
+        ("ML and MLOps", "Models from scratch"),
+        (
+            "Serve with several worker processes from the start; one Python process was the "
+            "ceiling in the load test.",
+            "Write the availability time into every source adapter on day one, not after the "
+            "first backtest.",
+            "Track feature drift per input, not only score drift, so a broken source shows up "
+            "before the score does.",
+        ),
+        (
+            "Which part of this would break first at a hundred times the questions?",
+            "How would you roll back a promoted model, and what would trigger it?",
+            "Where would a feature store help here, and where would it not?",
+        ),
+    ),
+    Role(
+        "for-data-scientist.html",
+        "Data scientist",
+        "Pre-registration, intervals, calibration and SQL.",
+        "Data scientist postings ask for sound statistics, experiment design and analysis that "
+        "ends in a recommendation. This is where the project shows each of those.",
+        (
+            Row("Experiment design written before the data",
+                "The read-out of the live record is pre-registered with fixed windows.",
+                "windows", "findings.html", "src/arena/analytics/readout.py"),
+            Row("Uncertainty that respects correlation",
+                "Day-block bootstrap intervals and paired tests on the same questions.",
+                "power", "findings.html", "src/arena/scoring/stats.py"),
+            Row("Calibration, not only accuracy",
+                "Reliability diagrams and a Murphy decomposition for every forecaster.",
+                "scored", "calibration.html", "src/arena/scoring/stats.py"),
+            Row("A recommendation in money",
+                "What a better price forecast saves when it schedules a home battery, with an "
+                "interval.", "euro", "value.html", "src/arena/decision/value.py"),
+            Row("SQL on open data",
+                "The whole record as Parquet and SQLite, with example queries and dbt models.",
+                "sql", "data.html", "src/arena/analytics/sql.py"),
+        ),
+        ("how-many-days", "ledger"),
+        ("Data science",),
+        (
+            "Register the read-out on day one; it was registered part-way through the first "
+            "window, while the running scores were already public.",
+            "Report effect sizes in the units a user cares about (euros, hours) next to Brier "
+            "scores from the start.",
+            "Plan the number of days with the power calculation before choosing the topics.",
+        ),
+        (
+            "Which comparison would you add to the read-out, and what would it cost in power?",
+            "How would you explain a Brier difference to someone who decides on budgets?",
+            "When is a backtest good evidence, and when is it not?",
+        ),
+    ),
+    Role(
+        "for-software-engineer.html",
+        "Software engineer",
+        "An append-only ledger, restartable jobs, a dependency rule and CI.",
+        "Software engineer postings ask for reliable systems, clean structure and tests. This is "
+        "where the project shows each of those.",
+        (
+            Row("Data that cannot be rewritten",
+                "An append-only, hash-chained ledger that anyone can verify.", "verify_s",
+                "notes/ledger.html", "src/arena/ledger/store.py"),
+            Row("Jobs that can run twice",
+                "Every job is idempotent and writes through a temporary file and a rename.",
+                "ledger_files", "status.html", "src/arena/ops/jobs.py"),
+            Row("Structure enforced by a test",
+                "Packages sit in layers; a test reads every import and fails on an upward one.",
+                "layers", "stack.html", "src/arena/layers.py"),
+            Row("An API with a load test",
+                "FastAPI with typed responses, measured under load.", "serving_pps", "api.html",
+                "src/arena/api/app.py"),
+            Row("CI and safe releases",
+                "Scheduled jobs run from a branch that moves only after CI is green.",
+                "workflows", "status.html", ".github/workflows/promote.yml"),
+        ),
+        ("ledger", "serving"),
+        ("Cloud and platform",),
+        (
+            "Split the site build into page modules from the start; it grew into one long "
+            "function before it was split.",
+            "Enforce the dependency rule from the first commit; it was added after some upward "
+            "imports had crept in.",
+            "Share one setup step across workflows from the start.",
+        ),
+        (
+            "What would you change to run this for a hundred users instead of one?",
+            "Where would you use a database instead of files, and what would you lose?",
+            "How would you test the scheduled jobs without waiting a day?",
+        ),
+    ),
+)  # fmt: skip
+
+
+def _json(name: str) -> dict[str, Any]:
+    try:
+        data = json.loads((REPO_ROOT / "evals" / "results" / name).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def numbers(ctx: SiteContext) -> dict[str, str]:
+    """Every number the role tables use, computed once per build."""
+    rec, now = ctx.rec, ctx.clock.now()
+    out: dict[str, str] = {}
+    change = json_validity_change(eval_runs(ctx.settings.evals_dir))
+    if change:
+        out["json_change"] = f"first-try valid JSON {change['before']} → {change['after']}"
+    tot = totals(usage_rows(load_spans(ctx.ledger)))
+    if tot["calls"]:
+        per = (tot["input_tokens"] + tot["output_tokens"]) / tot["calls"]
+        out["tokens_per_call"] = f"{per:,.0f} tokens per call over {tot['calls']:,} calls"
+    fields = Settings.model_fields
+    out["request_cap"] = f"{fields['llm_max_requests_per_day'].default:,} requests a day"
+    out["tool_calls"] = f"{fields['agent_max_tool_calls'].default} tool calls per question"
+    out["versions"] = f"{len(version_changelog(rec))} forecaster versions on record"
+    serving = serving_facts(ctx)
+    if serving:
+        out["serving_p95"] = f"p95 {serving['p95_single']} ms, one client"
+        out["serving_pps"] = f"{serving['pps_single']} predictions per second"
+    late = sum(
+        1
+        for f in rec.forecasts
+        if f.question_id in rec.questions and f.created_at >= rec.questions[f.question_id].lock_time
+    )
+    out["late"] = f"{late} of {len(rec.forecasts):,} forecasts after the lock"
+    out["weekly_runs"] = f"{len(weekly_summaries(ctx.ledger))} weekly runs on record"
+    hero = hero_result(headline_backtest(ctx.settings.models_dir))
+    if hero:
+        out["backtest_days"] = f"{hero['days']} backtest days"
+    out["sources"] = f"{len(source_freshness(rec, now))} data sources checked"
+    out["windows"] = f"windows fixed at {WINDOWS['r1']} and {WINDOWS['r2']} official days"
+    rows = power_table(rec.scored)
+    need: list[int] = [
+        int(r["need"][0.02])
+        for r in rows
+        if isinstance(r["need"], dict) and r["need"].get(0.02) is not None
+    ]
+    if need:
+        out["power"] = f"{min(need)} days to see a 0.02 gap (best pair)"
+    out["scored"] = f"{len(ctx.scored_view):,} scored forecasts"
+    if ctx.value_page:
+        b = ctx.value_page["rows"][1]
+        out["euro"] = f"about {b['saving']:.0f} EUR a year, interval {b['ci']}"
+    sql = (measured_numbers(ctx.settings.evals_dir) or {}).get("sql")
+    if sql:
+        out["sql"] = f"{sql['correct']} of {sql['n']} questions answered correctly in SQL"
+    timing = _json("ledger-timing-r1.json")
+    if timing:
+        out["verify_s"] = f"{timing['seconds']['verify_chain']} s to verify the whole chain"
+        out["ledger_files"] = f"{timing['ledger']['files']:,} ledger files, none rewritten"
+    out["layers"] = f"{len(LAYERS)} layers, checked on every push"
+    wf = REPO_ROOT / ".github" / "workflows"
+    if wf.is_dir():
+        out["workflows"] = f"{len(list(wf.glob('*.yml')))} workflows"
+    return out
+
+
+def rows_of(role: Role, nums: dict[str, str], built: set[str]) -> list[dict[str, str]]:
+    """The rows of a role table whose number, page and code all exist."""
+    return [
+        {"asks": r.asks, "shown": r.shown, "number": nums[r.number], "page": r.page, "code": r.code}
+        for r in role.rows
+        if r.number in nums and (r.page.split("#")[0] in built) and (REPO_ROOT / r.code).exists()
+    ]
+
+
+def pages(ctx: SiteContext, tmp: Path, built: set[str]) -> Pages:
+    """The four role pages."""
+    nums = numbers(ctx)
+    notes = {n.slug: n for n in NOTES}
+    cards = role_cards_all(ctx)
+    out: Pages = {}
+    for role in ROLES:
+        out[role.href] = (
+            f"For {role.name} roles",
+            {
+                "template": "role.html",
+                "role": role,
+                "rows": rows_of(role, nums, built),
+                "dives": [notes[s] for s in role.dives if s in notes],
+                "cards": [c for c in cards if c["role"] in role.cards],
+                "facts": ctx.facts,
+                "mirror": mirror_rows() if role.href == "for-ml-engineer.html" else [],
+            },
+        )
+    return out
+
+
+def role_cards_all(ctx: SiteContext) -> list[dict[str, Any]]:
+    """The seven role cards (where to look, by area), each with a number and its code."""
+    evals_dir, rec = ctx.settings.evals_dir, ctx.rec
+    return role_cards(
+        ROLE_PATHS,
+        hero_result(headline_backtest(ctx.settings.models_dir)),
+        json_validity_change(eval_runs(evals_dir)),
+        {"questions": len(rec.questions), "forecasts": len(rec.forecasts)},
+        engine_sim_numbers(evals_dir),
+        measured_numbers(evals_dir),
+        frozenset() if ctx.value_page else frozenset({"value.html"}),
+    )

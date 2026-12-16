@@ -2030,3 +2030,17 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
 - Each note has one diagram, a vertical flow of boxes drawn as SVG by code (readable at phone
   width without a chart library). The note on serving is titled "in milliseconds" rather than
   a fixed number, because a title cannot carry a placeholder test.
+
+## 2026-12-16 - T564 and T565 About me and role pages
+
+- The About-me page leads with the CV sentence, contact and code buttons, three numbers computed
+  at build time (forecasts locked before the answer, the JSON validity change, the API's p95
+  latency) and a five-step system diagram; the seven role cards and the published-work table
+  moved to the four role pages (the table to the ML engineer page).
+- `recruiters-ml.html` keeps its address as a "moved" page with `noindex`, pointing at the ML
+  engineer role page; tests that read the old ML variant now read the role pages.
+- Role-table rows are kept only when their number, page and code path exist at build time. The
+  row wording paraphrases postings read on 2026-12-15 (`docs/SOURCES.md`).
+- Correction made while writing: the notes and role pages first said the read-out was written
+  before the data; the pre-registration says it was registered at 21 official days with public
+  running scores. Both now say that.

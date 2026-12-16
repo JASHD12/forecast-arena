@@ -1193,7 +1193,7 @@ Part 3 is mostly subtraction and storytelling; no new technology is added. Every
 - [x] T562 · Five-item menu, "All pages", sitemap, robots, canonical, descriptions. Done when: one test each; CSP test passes.
 - [x] T563 · `arena.site.markdown` and the six engineering notes. Done when: number test passes.
 - [x] T564 · "About me" page. Done when: budget 2,800 / 6,000 px.
-- [ ] T565 · Four role pages and the `recruiters-ml.html` stub. Done when: every row link resolves.
+- [x] T565 · Four role pages and the `recruiters-ml.html` stub. Done when: every row link resolves.
 - [ ] T566 · Lab index and one page per experiment. Done when: old anchors land; lab budget met.
 - [ ] T567 · Home and long pages; `tools/a11y/budget.js`. Done when: budgets met inside `make a11y`.
 - [ ] T568 · Chart style, opening sentences, print stylesheet, screenshots.

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block csp %}{{ super() }}
+<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<h1>This page has moved</h1>
+<p>It is now <a href="{{ target }}">{{ target_name }}</a>.</p>
+{% endblock %}

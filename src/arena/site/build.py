@@ -35,6 +35,7 @@ from arena.site.pages import (
     operations,
     questions,
     results,
+    roles,
     tools,
 )
 from arena.site.pages.context import REPO_ROOT, START_RULE, Pages, SiteContext, SiteSettings
@@ -136,6 +137,7 @@ def build_site(
     pages: Pages = {}
     for family in FAMILIES:
         pages.update(family.pages(ctx, tmp))
+    pages.update(roles.pages(ctx, tmp, set(pages)))
     pages["pages.html"] = ("All pages", {"groups": seo.all_pages(set(pages))})
     _render(env, ctx, tmp, pages)
     questions.write(ctx, env, tmp)

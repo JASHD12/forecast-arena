@@ -77,21 +77,12 @@ def test_page_states_scope_and_links_to_the_contract(tmp_path: Path) -> None:
 def test_recruiter_entries_and_the_german_line(tmp_path: Path) -> None:
     res = _site(tmp_path)
     student = _text((res.out_dir / "recruiters-student.html").read_text())
-    engineer_html = (res.out_dir / "recruiters-ml.html").read_text()
-    engineer = _text(engineer_html)
+    moved = (res.out_dir / "recruiters-ml.html").read_text()  # T565: the ML version moved
+    assert 'href="for-ml-engineer.html"' in moved and 'name="robots" content="noindex"' in moved
     assert "Werkstudent AI / Machine Learning" in student and "Backend engineer" not in student
-    assert "Jashdeep Singh" in engineer and "Backend engineer" not in engineer
-    assert "Explore the electricity case" in student and "Explore the electricity case" in engineer
+    assert "Explore the electricity case" in student
     assert 'href="recruiters-ml.html"' not in (res.out_dir / "recruiters.html").read_text()
-    _, _, after_hero_start = engineer_html.partition('<section class="hero recruiter-hero">')
-    hero = after_hero_start.partition("</section>")[0]
-    assert hero
-    assert "This is the full-time ML engineering version" not in engineer
-    assert 'href="recruiters.html"' not in hero
-    assert "AI-assisted development" not in student and "AI-assisted development" not in engineer
-    assert (
-        "Download CV" not in engineer and "Contact on LinkedIn" not in engineer
-    )  # no owner facts given
+    assert "AI-assisted development" not in student
     de = _text((res.out_dir / "de.html").read_text())
     assert (
         "In 46 historischen Strompreisfällen lösten beide Modelle bei einer Alarmschwelle von 20 %"
@@ -106,12 +97,12 @@ def test_owner_facts_show_a_contact_action_when_supplied(tmp_path: Path) -> None
         json.dumps({"cv_url": "https://example.org/cv.pdf"})
     )
     res = build_site(Ledger(tmp_path / "l"), tmp_path / "site", CLOCK, content)
-    assert "Download CV (PDF)" in (res.out_dir / "recruiters-ml.html").read_text()
+    assert "Download CV (PDF)" in (res.out_dir / "recruiters.html").read_text()
 
 
 def test_without_the_case_files_the_pages_and_the_menu_entry_are_omitted(tmp_path: Path) -> None:
     res = _site(tmp_path, audit_dir=tmp_path / "missing")
-    assert "audit.html" not in res.pages and "recruiters-ml.html" not in res.pages
+    assert "audit.html" not in res.pages
     assert "audit.html" not in (res.out_dir / "index.html").read_text()
     assert check_site(res.out_dir) == []
 

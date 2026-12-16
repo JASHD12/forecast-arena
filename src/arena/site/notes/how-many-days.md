@@ -34,11 +34,13 @@ and why the site says "too early to tell" instead of ranking forecasters by the 
 
 ## Fixed in advance
 
-The read-out of the live record was written down before the data existed
-(`lab/prereg/live-readout-r1.md`): which pairs are compared, on which questions, with which
-test, and when. It happens at two fixed points, after the first {r1} and the first {r2}
-official days. Before a window is complete, the code returns `pending` and computes no score at
-all, so there is nothing to peek at. The official record itself started by a rule, not by
+The analysis of the live record is pre-registered (`lab/prereg/live-readout-r1.md`): which
+pairs are compared, on which questions, with which test, which words describe each outcome, and
+when. It was registered part-way through the first window, while the running scores were already
+public every day, so it does not make anyone blind to the data. What it fixes is the analysis,
+so the result cannot be chosen after seeing it. The read-out happens at two fixed points, after
+the first {r1} and the first {r2} official days; before a window is complete, the read-out code
+returns `pending` and computes no score. The official record itself started by a rule, not by
 choice: after five clean days in a row and not before a date fixed in advance. The record this
 site was built from has {official_days} official days.
 
@@ -46,7 +48,7 @@ site was built from has {official_days} official days.
 
 - **Per-question tests.** Simple, and wrong for correlated questions.
 - **Looking every day and stopping when it looks significant.** The classic way to find an
-  effect that is not there. Fixed windows remove the temptation.
+  effect that is not there. Fixed windows and a fixed test remove the temptation.
 - **One headline number with no interval.** A score without its uncertainty invites the wrong
   conclusion, so every score on the site comes with an interval or a sample size.
 

@@ -11,16 +11,13 @@ from arena.site.cards_page import headline_backtest
 from arena.site.industry import mirror_rows
 from arena.site.pages.context import REPO_ROOT, Pages, SiteContext
 from arena.site.pages.notes import flow_svg, serving_facts
+from arena.site.pages.roles import ROLES, role_cards_all
 from arena.site.recruiters import (
     DEFAULT_ROLE,
-    ROLE_PATHS,
     case_results,
-    engine_sim_numbers,
     hero_result,
     load_experience,
     load_facts,
-    measured_numbers,
-    role_cards,
 )
 from arena.site.shaping import eval_runs, json_validity_change
 
@@ -43,8 +40,8 @@ SYSTEM_STEPS = (
     "Answers, scores and this site",
 )
 
-#: The role pages (T565) linked from the About-me page, once they are built.
-ROLE_PAGES: tuple[tuple[str, str, str], ...] = ()
+#: The role pages (T565) linked from the About-me page.
+ROLE_PAGES = tuple((r.href, f"For {r.name} roles", r.line) for r in ROLES)
 
 
 def proof_tiles(ctx: SiteContext) -> list[dict[str, str]]:
@@ -82,19 +79,6 @@ def proof_tiles(ctx: SiteContext) -> list[dict[str, str]]:
     return tiles[:3]
 
 
-def _role_cards(ctx: SiteContext) -> list[Any]:
-    evals_dir, rec = ctx.settings.evals_dir, ctx.rec
-    return role_cards(
-        ROLE_PATHS,
-        hero_result(headline_backtest(ctx.settings.models_dir)),
-        json_validity_change(eval_runs(evals_dir)),
-        {"questions": len(rec.questions), "forecasts": len(rec.forecasts)},
-        engine_sim_numbers(evals_dir),
-        measured_numbers(evals_dir),
-        frozenset() if ctx.value_page else frozenset({"value.html"}),
-    )
-
-
 def pages(ctx: SiteContext, tmp: Path) -> Pages:
     """`recruiters.html` and its variants, `de.html`, `case-study.html`."""
     rec, evals_dir = ctx.rec, ctx.settings.evals_dir
@@ -110,7 +94,7 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
         "default_role": DEFAULT_ROLE,
         "authorship": authorship(),
         "audit": ctx.audit_case,
-        "role_cards": _role_cards(ctx),
+        "role_cards": role_cards_all(ctx),
         "hero": hero_result(backtest),
         "backtest": backtest,
         "json_change": json_validity_change(eval_runs(evals_dir)),
@@ -129,7 +113,7 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
             {
                 "page_lang": "de",
                 "audit": ctx.audit_case,
-                "role_cards": _role_cards(ctx),
+                "role_cards": role_cards_all(ctx),
                 "k": {**counts, "forecasters": forecasters},
             },
         ),
@@ -146,11 +130,15 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
             },
         ),
     }
-    if ctx.audit_case is not None:
-        out["recruiters-ml.html"] = (
-            "For recruiters: ML engineering",
-            {**recruiters, "audience": "engineer"},
-        )
+    # T565: the ML version moved to the ML engineer role page; the old address stays.
+    out["recruiters-ml.html"] = (
+        "Moved: for ML engineer roles",
+        {
+            "template": "moved.html",
+            "target": "for-ml-engineer.html",
+            "target_name": "For ML engineer roles",
+        },
+    )
     # T543: the default page is for experienced hires; the working-student wording is a variant
     out["recruiters-student.html"] = (
         "For recruiters: working student",

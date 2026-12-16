@@ -288,7 +288,7 @@ details.faq[open] summary { margin-bottom: .5rem; }
   .bars-wide li:not(:has(.score)) { grid-template-columns: 6.5rem 1fr 2.6rem; }
 }
 @media print {
-  .site-header nav, .banner, footer nav, .filters { display: none; }
+  .site-header nav, footer nav, .filters { display: none; }
   body { background: #fff; color: #000; }
   .qcard, .card, .table-scroll, .bars-wide { box-shadow: none; }
 }
@@ -305,12 +305,12 @@ details.faq[open] summary { margin-bottom: .5rem; }
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #9085e9; --s5: #c98500; --s6: #d55181;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #d0a8ff; --s5: #c98500; --s6: #d55181;
     --s7: #008300; --s8: #e66767; --s9: #3bb8c4; --s10: #c79a5c; --s11: #a8b64a; --s12: #e079ad; --s13: #8da2b8; --s14: #4fd0f2; --s15: #d4a72c; --s16: #b388d6; --s17: #e8944a; --s18: #6fbf73; --s19: #4db6ac; --s20: #a1887f; --s21: #7986cb; --s22: #f06292; --s23: #4db6ac; --s24: #bcaaa4; --sref: #9aa3b5;
   }
 }
 :root[data-theme="dark"] {
-    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #9085e9; --s5: #c98500; --s6: #d55181;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #d0a8ff; --s5: #c98500; --s6: #d55181;
     --s7: #008300; --s8: #e66767; --s9: #3bb8c4; --s10: #c79a5c; --s11: #a8b64a; --s12: #e079ad; --s13: #8da2b8; --s14: #4fd0f2; --s15: #d4a72c; --s16: #b388d6; --s17: #e8944a; --s18: #6fbf73; --s19: #4db6ac; --s20: #a1887f; --s21: #7986cb; --s22: #f06292; --s23: #4db6ac; --s24: #bcaaa4; --sref: #9aa3b5;
 }
 .s-1 { --c: var(--s1); } .s-2 { --c: var(--s2); } .s-3 { --c: var(--s3); } .s-4 { --c: var(--s4); }
@@ -629,7 +629,7 @@ ul.plain { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; 
 
 /* For recruiters (T140): print as a one-pager */
 @media print {
-  .site-header, .banner, .site-footer, .theme-toggle, .btn { display: none !important; }
+  .site-header, .site-footer, .theme-toggle, .btn { display: none !important; }
   body { background: #fff; color: #000; font-size: 10.5pt; }
   .card, .kpi { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
   .table-scroll { overflow: visible; border: 0; }
@@ -970,3 +970,27 @@ details.fold-table[open] > summary { margin-bottom: .5rem; }
 .older-runs > section.card + section.card { margin-top: 1rem; }
 .qprobs { display: flex; flex-wrap: wrap; gap: .25rem .9rem; margin: .4rem 0 0; font-size: .92rem; }
 .qprob strong { font-variant-numeric: tabular-nums; }
+
+/* T568: one chart style. Every reference line (coin flip at 0.25, perfect calibration, a
+   threshold) is the same muted dash on every chart, Python-drawn or not. */
+.chart .ideal, .race .coinline, .forest .coinline, .qchart .ref-line, .llm-chart .lc-coin {
+  stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 3; opacity: 1;
+}
+
+/* T568: print stylesheet for the notes, the case study and every other page; outside links
+   print their address. The EVALUATION
+   and BACKTEST banners stay on paper (I4); menus, buttons and the contents list do not. */
+@media print {
+  @page { margin: 16mm 14mm; }
+  body > footer, .skip, .toc, .menu, .crumbs, .actions, .lock-countdown { display: none !important; }
+  .banner { border: 1px solid #000; background: #fff !important; color: #000 !important; }
+  main, .wrap { max-width: none; padding: 0; }
+  h1, h2, h3 { break-after: avoid; color: #000; }
+  figure, .flow-fig, svg, table, .card { break-inside: avoid; }
+  details > :not(summary) { display: block; }
+  details::details-content { content-visibility: visible; display: contents; }
+  details > summary { list-style: none; font-weight: 700; }
+  main a[href^="http"]:not(.btn)::after {
+    content: " (" attr(href) ")"; font-size: 8.5pt; word-break: break-all;
+  }
+}

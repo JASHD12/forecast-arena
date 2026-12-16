@@ -1196,7 +1196,7 @@ Part 3 is mostly subtraction and storytelling; no new technology is added. Every
 - [x] T565 · Four role pages and the `recruiters-ml.html` stub. Done when: every row link resolves.
 - [x] T566 · Lab index and one page per experiment. Done when: old anchors land; lab budget met.
 - [x] T567 · Home and long pages; `tools/a11y/budget.js`. Done when: budgets met inside `make a11y`.
-- [ ] T568 · Chart style, opening sentences, print stylesheet, screenshots.
+- [x] T568 · Chart style, opening sentences, print stylesheet, screenshots.
 - [ ] T569 · `cli/lab_cmds.py` split by area. Done when: command-tree snapshot equal.
 - [ ] T570 · Long functions; ruff `C901`, `PLR0915`, `PLR0913` with a named list. Done when: golden hashes equal.
 - [ ] T571 · Strict mypy for the core, `scripts/quality_report.py`. Done when: strict mypy passes for the core.

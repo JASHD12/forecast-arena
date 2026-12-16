@@ -2,17 +2,31 @@
 
 from __future__ import annotations
 
+from datetime import date, timedelta
 from pathlib import Path
 
 from arena.naming import FORECASTER_NAMES
 from arena.ops.weekly import summaries as weekly_summaries
-from arena.scoring.boards import MIN_DAYS
+from arena.scoring.boards import MIN_COMMON, MIN_DAYS, TOO_EARLY
 from arena.scoring.findings import findings, power_table
 from arena.site.cards_page import challenger_backtests, load_cards
 from arena.site.forecast_audit import lineage
 from arena.site.matrices import MIN_N, head_to_head, heatmap
 from arena.site.pages.context import Pages, SiteContext
 from arena.site.shaping import calibration_panels, drift_badge, experimental_live, model_timeline
+
+
+def readout_from(batches: list[date], start: str | None, days: int = MIN_DAYS) -> str | None:
+    """The day of the `days`-th official batch: taken from the ledger when it exists, otherwise
+    the latest official batch plus the batches still missing at one a day (the earliest it
+    can be; a missed day moves it later)."""
+    if not start:
+        return None
+    official = sorted({b for b in batches if b >= date.fromisoformat(start)})
+    if len(official) >= days:
+        return official[days - 1].isoformat()
+    last = official[-1] if official else date.fromisoformat(start) - timedelta(days=1)
+    return (last + timedelta(days=days - len(official))).isoformat()
 
 
 def model_ids(ctx: SiteContext) -> list[str]:
@@ -32,6 +46,12 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
                 "headline": ctx.headline,
                 "rehearsal": ctx.rehearsal_boards,
                 "official_days": ctx.off_days,
+                "too_early": TOO_EARLY,
+                "min_days": MIN_DAYS,
+                "min_common": MIN_COMMON,
+                "readout_from": readout_from(
+                    [q.batch_date for q in ctx.rec.questions.values()], ctx.start_s
+                ),
                 "heat": heatmap(view, mfids, ctx.domains),
                 "h2h": head_to_head(view, mfids),
                 "matrix_scope": ctx.scope,
@@ -55,6 +75,7 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
                 "human": ctx.read_content("findings.md"),
                 "official_days": ctx.off_days,
                 "min_days": MIN_DAYS,
+                "min_common": MIN_COMMON,
                 "power": power_table(ctx.rec.scored),
             },
         ),

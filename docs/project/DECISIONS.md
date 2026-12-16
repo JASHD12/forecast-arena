@@ -2076,3 +2076,29 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
   forecasts: 2,853 px; the cards add about 40 px and the spotlight about 75 px once they arrive.
 - Role pages link a deep-dive note only when that note was built (a note needs its result
   files; the Docker image has no `docs/`, which broke the e2e link check in the `docker` job).
+
+## 2026-12-16 - T568 chart style, colour-vision check, print, opening sentences
+
+- One chart style: every chart already takes its series colours from the same CSS variables
+  (`--s1` to `--s24`, `--sref`); the reference lines (coin flip at 0.25, perfect calibration,
+  thresholds) now share one rule: muted, 1.5 px, dash 4 3, on every chart. The README and
+  GitHub-profile SVGs keep inline colours because they are shown outside the site.
+- Colour-vision check (`scripts/colour_check.py`, tested in `tests/unit/test_colour_check.py`):
+  Machado et al. (2009) full-severity simulation, CIE76 Delta E between every pair of the four
+  headline series. It found that in dark mode the ML model (`#3987e5`) and the AI agent
+  (`#9085e9`) were almost the same colour for protanopia (Delta E 2.5). The dark agent colour
+  is now `#d0a8ff` (still violet, 8.9:1 against the dark card surface). Closest pairs after
+  the change, light / dark: normal 35.8 / 34.4, protanopia 17.4 / 19.9, deuteranopia
+  12.1 / 24.4, tritanopia 17.7 / 15.7. The check fails below 10. Lines also differ by width,
+  dash and end label, so colour is never the only cue.
+- Print stylesheet: menus, buttons, contents lists and the footer are hidden; folded content
+  prints open; outside links print their address. The EVALUATION and BACKTEST banners now stay
+  on paper (the older print rules hid them, which would drop the label that I4 asks for).
+- "Too early to tell" on the leaderboard now comes with a sentence: the thresholds, the days
+  so far and the day of the 30th official batch, taken from the ledger (or the latest batch
+  plus the missing days, at the earliest). The label itself is unchanged (SPEC 10).
+- Opening sentences: every top-level page already opened with one except the imprint, which
+  now has one.
+- Screenshots (first screen, 1280 and 390 px, light and dark) are in
+  `docs/site-screenshots/polish/`, with `before-*` shots of the live site for the pages that
+  existed before this PR.

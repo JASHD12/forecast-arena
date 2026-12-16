@@ -273,7 +273,10 @@ def test_gpu_pair_reads_the_adapter_on_the_cpu(monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.setitem(sys.modules, "transformers", type(sys)("transformers"))
     monkeypatch.setattr(sys.modules["transformers"], "AutoTokenizer", FakeTok, raising=False)
     monkeypatch.setattr(load, "load_base", lambda *a, **k: "base")
+    moves: list[tuple[Any, str]] = []
+    monkeypatch.setattr(load, "move_stragglers", lambda m, d: moves.append((m, d)) or [])
     monkeypatch.setattr(fmt, "answer_token_ids", lambda tok: (1, 2))
     cfg = {"namespace": "ns", "base_model": "b", "base_revision": "r"}
     app.GpuPair(cfg, four_bit=True)
     assert calls == [("base", "ns/forecast-arena-qwen2.5-1.5b-qlora", {"torch_device": "cpu"})]
+    assert [d for _, d in moves] == ["cuda"], "whatever the load left on the CPU goes to cuda"

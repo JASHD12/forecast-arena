@@ -232,5 +232,10 @@ def test_launch_serves_the_mcp_schema(store: Any, monkeypatch: pytest.MonkeyPatc
             schema = client.get(url).json()
         names = sorted(t["name"] for t in schema)
         assert names == sorted(app.TOOLS)
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import smoke_space
+
+        monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
+        assert smoke_space.check(demo.local_url.rstrip("/")) == []
     finally:
         demo.close()

@@ -22,8 +22,8 @@ def test_missing_artifact_skips_on_workflow_run_and_fails_on_dispatch() -> None:
 
 def test_aws_steps_run_only_when_a_site_was_downloaded() -> None:
     steps = yaml.safe_load(TEXT)["jobs"]["mirror"]["steps"]
-    by_name = {s.get("name") or s.get("uses"): s for s in steps}
+    by_name = {s.get("name") or s.get("uses", "").split("@")[0]: s for s in steps}
     guard = "${{ steps.pages.outputs.found == 'true' }}"
-    assert by_name["aws-actions/configure-aws-credentials@v6"]["if"] == guard
+    assert by_name["aws-actions/configure-aws-credentials"]["if"] == guard
     assert by_name["Upload to S3 and invalidate CloudFront"]["if"] == guard
     assert by_name["Download the Pages artifact of the run"]["id"] == "pages"

@@ -371,3 +371,18 @@ paraphrase the skills these postings ask for, not their text.
 - Google, senior product data scientist, Bengaluru: https://jobs.anitab.org/companies/google-24698/jobs/83438358-senior-product-data-scientist-aim (statistical analysis, SQL, recommendations from analysis).
 - Walmart, staff software engineer (machine learning), India: https://jobs.anitab.org/companies/walmart/jobs/88809024-staff-software-engineer-machine-learning (models in production, low latency, reusable pipelines, code quality).
 - Experiment design for data scientists was seen only in search summaries of other listings, not read in full.
+
+## GitHub Actions pinned to commit SHAs (T575)
+- Read 2026-12-16 with `git ls-remote https://github.com/<owner>/<repo> refs/tags/<tag>` (the
+  peeled `^{}` commit for annotated tags). GitHub's hardening guide asks for a full-length
+  commit SHA: https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions
+- actions/checkout v7 `3d3c42e5aac5ba805825da76410c181273ba90b1`;
+  actions/setup-python v7 `6d4fd22b20465ccc0f7354476588e8df7c9ca0e0`;
+  actions/upload-artifact v7 `cf430e030ddbb5b0abf93d22962f4752f3646cd9`;
+  actions/cache v6 `55cc8345863c7cc4c66a329aec7e433d2d1c52a9`;
+  actions/setup-node v7 `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`;
+  actions/upload-pages-artifact v5 `fc324d3547104276b827a68afc52ff2a11cc49c9`;
+  actions/deploy-pages v5 `368f82528645a54fb793d4d04e342629a3f51346`;
+  aws-actions/configure-aws-credentials v6 `789683517d297d8e6dae7a179e3ab5483a61a739` (annotated tag, peeled);
+  hashicorp/setup-terraform v4 `dfe3c3f87815947d99a8997f908cb6525fc44e9e`;
+  helm/kind-action v1 `ef37e7f390d99f746eb8b610417061a60e82a6cc` (annotated tag, peeled).

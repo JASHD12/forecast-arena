@@ -1203,5 +1203,5 @@ Part 3 is mostly subtraction and storytelling; no new technology is added. Every
 - [x] T572 · Wider ruff families. Done when: `ruff check` clean, no blanket ignore.
 - [x] T573 · Property-based tests for seven invariants.
 - [ ] T574 · `tests/unit/` in folders, `tests/README.md`. Done when: same collected test count.
-- [ ] T575 · Composite setup action, SHA pins, dry run of `morning.yml`.
+- [x] T575 · Composite setup action, SHA pins, dry run of `morning.yml`.
 - [ ] T576 · Explainer 28, PROGRESS, ROADMAP, PR ready.

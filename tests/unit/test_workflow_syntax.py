@@ -4,6 +4,7 @@ A bare `env:` (null instead of a mapping) in `aws-plan.yml` made GitHub reject t
 a failed run on every push. These checks run offline over all workflow files.
 """
 
+import re
 from pathlib import Path
 
 import pytest
@@ -85,7 +86,56 @@ def test_t480_data_cache_is_keyed_per_day_not_per_run() -> None:
 
 
 def test_t481_pip_is_cached_where_dependencies_are_installed() -> None:
-    for name in ("weekly.yml", "resolve.yml", "aws-mirror.yml", "ci.yml"):
+    for name in ("weekly.yml", "resolve.yml"):  # stable-run: their own pinned setup step
         assert "cache: pip" in (WF / name).read_text(), name
+    for name in ("aws-mirror.yml", "ci.yml"):  # the shared action caches pip by default
+        assert "uses: ./.github/actions/setup-arena" in (WF / name).read_text(), name
+    assert "default: pip" in ACTION.read_text()
     audit = (WF / "ci.yml").read_text().split("  forecast-audit:")[1].split("  ml-inference:")[0]
-    assert "cache: pip" not in audit  # the newcomer contract runs on a bare Python
+    assert 'cache: ""' in audit  # the newcomer contract runs on a bare Python
+
+
+ACTION = WF.parent / "actions" / "setup-arena" / "action.yml"
+STABLE_RUN = {"evening", "morning", "players", "resolve", "weekly", "workflow-evidence"}
+PINNED = re.compile(r"^[\w.-]+/[\w./-]+@[0-9a-f]{40}$")
+
+
+def _uses(path: Path) -> list[tuple[str, str]]:
+    """(job id, `uses` value) of every step, in order."""
+    doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+    return [
+        (jid, step["uses"])
+        for jid, job in doc["jobs"].items()
+        for step in job.get("steps") or []
+        if isinstance(step, dict) and "uses" in step
+    ]
+
+
+@pytest.mark.parametrize("path", [*FILES, ACTION], ids=lambda p: p.name)
+def test_t575_third_party_actions_are_pinned_to_a_commit_with_the_tag_named(path: Path) -> None:
+    text = path.read_text(encoding="utf-8")
+    for line in text.splitlines():
+        m = re.match(r"\s*-?\s*uses:\s*(\S+)(.*)", line)
+        if not m or m.group(1).startswith("./"):
+            continue
+        assert PINNED.match(m.group(1)), line
+        assert re.search(r"#\s*v\d", m.group(2)), f"no tag comment: {line}"
+
+
+@pytest.mark.parametrize("path", FILES, ids=lambda p: p.name)
+def test_t575_python_setup_is_shared_and_checked_out_first(path: Path) -> None:
+    steps = _uses(path)
+    if path.stem in STABLE_RUN:
+        # a local action would be read from `stable`, which lags `main` until promotion
+        assert all(not u.startswith("./") for _, u in steps), path.name
+        return
+    assert all(not u.startswith("actions/setup-python@") for _, u in steps), path.name
+    doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+    for jid, job in doc["jobs"].items():
+        seen_checkout = False
+        for step in job.get("steps") or []:
+            uses = step.get("uses", "") if isinstance(step, dict) else ""
+            if uses.startswith("actions/checkout@") and "path" not in (step.get("with") or {}):
+                seen_checkout = True
+            if uses == "./.github/actions/setup-arena":
+                assert seen_checkout, f"{path.name}:{jid} uses the local action before checkout"

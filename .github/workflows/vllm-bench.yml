@@ -18,14 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150  # CPU serving is slow: llama.cpp alone took 15 minutes for 24 questions in the first full run
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: requirements/*.txt
+      - uses: ./.github/actions/setup-arena
       - name: Install pinned dependencies
         run: make setup
       - name: Install the local LLM runtime (llama.cpp)
@@ -57,7 +53,7 @@ jobs:
           echo "::group::result json"
           cat evals/results/lab-vllm-serving-r1.json || true
           echo "::endgroup::"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
         if: always()
         with:
           name: lab-vllm-serving-r1

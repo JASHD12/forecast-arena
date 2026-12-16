@@ -76,14 +76,10 @@ jobs:
       ARENA_LLM_CACHE: ${{ inputs.cache && '1' || '0' }}  # T190: changes cost, never the answer
       ARENA_LLM_STRUCTURED: ${{ inputs.structured && '1' || '0' }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: requirements/*.txt
+      - uses: ./.github/actions/setup-arena
       - name: Install pinned dependencies
         run: make setup
       - name: Install the A2A SDK (agent_committee only)
@@ -96,7 +92,7 @@ jobs:
         run: .venv/bin/pip install -r requirements/local.txt
       - name: Restore cached model weights
         if: inputs.local
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6
         with:
           path: models_cache
           key: models-qwen2.5-1.5b-instruct-q4km-91cad51
@@ -154,7 +150,7 @@ jobs:
           echo "::group::result json"
           cat evals/results/*.json
           echo "::endgroup::"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
         with:
           name: llm-eval-result
           path: evals/results/*.json

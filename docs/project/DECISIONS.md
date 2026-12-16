@@ -2181,3 +2181,18 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
   returns a row published after the as-of time, and adding later data changes nothing seen
   at that time; the toy domain's questions are the same whatever order its data arrived in.
 - Example counts are kept small (25 to 60) so the file runs in seconds inside `make check`.
+
+## 2026-12-16 - T575 shared setup action and SHA pins
+
+- `.github/actions/setup-arena` (composite) replaces 32 copies of the Python setup block.
+  Its `cache` input is `pip` by default and `""` for the jobs that must run on a bare
+  Python (the forecast-audit newcomer contract and four others).
+- The six workflows that check out `stable` (morning, evening, resolve, weekly, players,
+  workflow-evidence) keep their own setup step, pinned. A local action is read from the
+  checked-out tree; right after a merge, `main` would name an action that `stable` does
+  not have until `promote.yml` moves it, and the scheduled run would fail. A test keeps
+  local actions out of those six and checks that every other job checks out before it
+  uses the local action.
+- Every third-party action is pinned to a full commit SHA with its tag in a comment (104
+  uses after the shared action; the SHAs and how they were read are in `docs/SOURCES.md`). A test fails on a tag
+  or branch reference. Dependabot or Renovate could bump the pins; proposed, not added.

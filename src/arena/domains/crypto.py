@@ -200,7 +200,7 @@ class CryptoDomain:
             )
         return out
 
-    def _q(
+    def _q(  # noqa: PLR0913
         self,
         coin: str,
         name: str,
@@ -290,7 +290,7 @@ class CryptoDomain:
             return None
         r = logret(p0, p1)
         if question.template == "bigmove":
-            assert question.threshold is not None
+            assert question.threshold is not None  # noqa: S101
             value, outcome = abs(r), int(abs(r) > question.threshold)
         else:
             value, outcome = r, int(r > 0)

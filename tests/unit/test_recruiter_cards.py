@@ -100,7 +100,10 @@ def test_the_site_has_the_case_study_german_cards_and_the_skills_table_on_the_st
     assert "KI- und LLM-Entwicklung" in (site / "de.html").read_text("utf-8")
     assert 'id="skills"' in (site / "stack.html").read_text("utf-8")
     rec = (site / "recruiters.html").read_text("utf-8")
-    assert rec.count('class="card role-card"') == 7 and "case-study.html" in rec
+    assert "case-study.html" in rec
+    # the seven role cards moved to the four role pages (T579, T580)
+    roles = [p.read_text("utf-8") for p in sorted(site.glob("for-*.html"))]
+    assert len(roles) == 4 and sum(r.count('class="card role-card"') for r in roles) == 7
 
 
 def test_the_committed_case_study_pdf_is_one_page() -> None:

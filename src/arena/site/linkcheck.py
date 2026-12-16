@@ -55,8 +55,8 @@ def main(argv: list[str] | None = None) -> int:
     root = Path(args[0] if args else "site")
     errors = check_site(root)
     for e in errors:
-        print(e)
-    print(f"link check: {'FAIL' if errors else 'PASS'} ({len(list(root.rglob('*.html')))} pages)")
+        print(e)  # noqa: T201
+    print(f"link check: {'FAIL' if errors else 'PASS'} ({len(list(root.rglob('*.html')))} pages)")  # noqa: T201
     return 1 if errors else 0
 
 

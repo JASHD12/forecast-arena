@@ -33,13 +33,13 @@ def test_contact_lines_appear_only_when_the_owner_supplied_them() -> None:
 
 
 def test_every_link_to_the_site_names_an_existing_page() -> None:
-    from arena.site.content import NAV_MORE
+    from arena.site.content import SITE_PAGES
 
     pages = {"ask.html", "recruiters.html", "status.html"}
     text = pr.render()
     for p in pages:
         assert pr.SITE + p in text
-    assert "ask.html" in {n for n, _ in NAV_MORE} and (ROOT / "examples/forecast-audit").exists()
+    assert "ask.html" in {n for n, *_ in SITE_PAGES} and (ROOT / "examples/forecast-audit").exists()
 
 
 def test_draft_is_short_and_has_no_phone_visa_or_completed_degree() -> None:
@@ -76,7 +76,7 @@ def test_profile_cards_are_valid_small_themed_and_match_the_files() -> None:
     cards = pr.cards()
     assert len(cards) == 6
     for name, svg in cards.items():
-        ET.fromstring(svg)
+        ET.fromstring(svg)  # noqa: S314
         assert len(svg.encode("utf-8")) < 30_000
         assert ("-dark" in name) == ("#0d1117" in svg)
         assert (pr.OUT.parent / name).read_text(encoding="utf-8") == svg

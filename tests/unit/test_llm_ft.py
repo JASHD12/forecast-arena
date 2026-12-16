@@ -10,8 +10,8 @@ from factories import question
 
 from arena.forecasters.llm import LLMContext
 from arena.forecasters.llm_ft import LLMLocalFT
-from arena.lab import artefacts as art
-from arena.lab import ft_runtime as rt
+from arena.forecasters.own import artefacts as art
+from arena.forecasters.own import ft_runtime as rt
 from arena.llm import prompts
 from arena.llm.client import LLMError
 from arena.models import Forecast, Skip
@@ -156,7 +156,7 @@ def test_llama_scorer_reads_the_last_token_logits_not_a_scores_table() -> None:
     """Regression: llama-cpp-python keeps `scores` only with logits_all=True (T245 real run)."""
     import ctypes
 
-    from arena.lab.ft_runtime import LlamaScorer
+    from arena.forecasters.own.ft_runtime import LlamaScorer
 
     n_vocab = 20
     logits = (ctypes.c_float * n_vocab)(*[0.0] * n_vocab)

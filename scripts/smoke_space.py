@@ -28,19 +28,19 @@ def space_url(namespace: str) -> str:
 
 
 def _get(url: str, timeout: float = 60) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "forecast-arena-smoke"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    req = urllib.request.Request(url, headers={"User-Agent": "forecast-arena-smoke"})  # noqa: S310
+    with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310
         return bytes(r.read())
 
 
 def _post(url: str, body: dict[str, Any], timeout: float = 60) -> bytes:
-    req = urllib.request.Request(
+    req = urllib.request.Request(  # noqa: S310
         url,
         data=json.dumps(body).encode(),
         headers={"Content-Type": "application/json", "User-Agent": "forecast-arena-smoke"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310
         return bytes(r.read())
 
 

@@ -1,0 +1,50 @@
+{
+ "any_uses": 1222,
+ "coverage_badge": "87%",
+ "functions": 2253,
+ "functions_over_60_lines": 61,
+ "longest_function": {
+  "lines": 216,
+  "name": "src/arena/cli/lab_ft.py:lab_ft_eval"
+ },
+ "mypy_strict_modules": [
+  "arena.analytics.*",
+  "arena.clock",
+  "arena.config",
+  "arena.domains.*",
+  "arena.ledger.*",
+  "arena.models",
+  "arena.scoring.*",
+  "arena.sources.*"
+ ],
+ "ruff_families": [
+  "B",
+  "BLE",
+  "C4",
+  "C90",
+  "DTZ",
+  "E",
+  "F",
+  "I",
+  "PERF",
+  "PIE",
+  "PLR",
+  "PT",
+  "PTH",
+  "RET",
+  "RUF",
+  "S",
+  "SIM",
+  "T20",
+  "UP",
+  "W"
+ ],
+ "size_exceptions": 55,
+ "source_files": 325,
+ "source_lines": 52737,
+ "test_files": 282,
+ "test_functions": 1631,
+ "test_lines": 29336,
+ "tests_badge": "1800+ passing",
+ "workflows": 36
+}

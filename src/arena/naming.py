@@ -54,8 +54,7 @@ POWER = {
 def _num(x: float | None) -> str:
     if x is None:
         return "?"
-    s = f"{x:,.2f}".rstrip("0").rstrip(".")  # the exact threshold, never rounded away
-    return s
+    return f"{x:,.2f}".rstrip("0").rstrip(".")  # the exact threshold, never rounded away
 
 
 def _when(target: date) -> str:
@@ -71,7 +70,7 @@ def _article(q: Question) -> str:
     return str(q.params.get("title", q.entity)).replace("_", " ")
 
 
-def plain_title(q: Question) -> str:
+def plain_title(q: Question) -> str:  # noqa: C901
     """A short headline for the question; the exact text when the template is unknown."""
     d = _when(q.target_date)
     t = q.template

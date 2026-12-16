@@ -1,11 +1,12 @@
 """The one table of forecasters (T383): ids, names, kinds, colours, information sets and flags.
 
-Every list that used to be kept by hand in `site/titles.py`, `site/content.py`, `site/charts.py`,
-`site/shaping.py` and `ops/health.py` is derived from `CATALOG` below, so adding or retiring a
-forecaster is one edit here (plus the factory in `ops/wiring.py` and the CSS colour of a new slot,
-which `tests/unit/test_catalog.py` checks). The table was generated from the previous lists and a
-snapshot test (`tests/fixtures/forecaster_catalog_snapshot.json`) proves every derived value is
-unchanged. No behaviour changes: no version string, prompt or threshold is touched (I8).
+Every list that used to be kept by hand in `site/titles.py` (now `arena/naming.py`),
+`site/content.py`, `site/charts.py`, `site/shaping.py` and `ops/health.py` is derived from
+`CATALOG` below, so adding or retiring a forecaster is one edit here (plus the factory in
+`ops/wiring.py` and the CSS colour of a new slot, which `tests/unit/test_catalog.py` checks).
+The table was generated from the previous lists and a snapshot test
+(`tests/fixtures/forecaster_catalog_snapshot.json`) proves every derived value is unchanged. No
+behaviour changes: no version string, prompt or threshold is touched (I8).
 
 Fields: `kind` is baseline / ml / ai / combiner / human; `ai` marks forecasters shown with the AI
 label; `flag` is the `Settings` attribute that switches an optional forecaster on (None: always on);

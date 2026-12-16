@@ -20,7 +20,10 @@ from markupsafe import Markup
 
 from arena.forecasters.catalog import DISPLAY_ORDER
 from arena.ledger import Ledger, layout
+from arena.ledger.meta import official_start  # noqa: F401 (re-exported)
 from arena.models import Question, RunManifest
+from arena.naming import plain_title
+from arena.scoring.boards import COMMON_GROUP
 from arena.scoring.core import Scored, clip, excluded
 from arena.scoring.stats import calibration_bins, expected_calibration_error, murphy
 from arena.site.charts import reliability_svg
@@ -29,7 +32,6 @@ from arena.site.content import (
     TEMPLATE_VERSION_NOTES,
 )
 from arena.site.qchart import ChartData, chart_data, series_svg
-from arena.site.titles import plain_title
 
 
 def library_versions() -> list[dict[str, str]]:
@@ -68,10 +70,18 @@ def live_versions(rec: Any) -> list[dict[str, str]]:
     return rows
 
 
-def race_data(scored: Sequence[Scored]) -> dict[str, Any]:
+def race_data(
+    scored: Sequence[Scored], group: Sequence[str] | None = COMMON_GROUP
+) -> dict[str, Any]:
     """Cumulative mean (clipped) Brier score per forecaster after each batch day, on the
     questions every plotted forecaster answered (a fair, like-for-like race). Display only;
-    the leaderboards with intervals come from `arena.scoring`."""
+    the leaderboards with intervals come from `arena.scoring`.
+
+    Only members of `group` are plotted (default: the headline group of the common board,
+    T570), so an experimental forecaster that joins late cannot empty the chart.
+    `group=None` plots every forecaster in `scored`."""
+    if group is not None:
+        scored = [s for s in scored if s.forecaster_id in group]
     by_q: dict[str, dict[str, Scored]] = {}
     for s in scored:
         by_q.setdefault(s.question_id, {})[s.forecaster_id] = s
@@ -173,7 +183,7 @@ def simple_markdown(text: str) -> Markup:
             out.append(f"<h{level}>{m.group(2)}</h{level}>")
         else:
             out.append("<p>" + esc.replace("\n", "<br>") + "</p>")
-    return Markup("\n".join(out))
+    return Markup("\n".join(out))  # noqa: S704
 
 
 def _fmt_p(p: float) -> str:
@@ -342,15 +352,6 @@ def json_validity_change(
     if len(vals) < 2:
         return None
     return {"before": f"{100 * vals[0]:.0f}%", "after": f"{100 * vals[-1]:.0f}%"}
-
-
-def official_start(ledger: Ledger) -> str | None:
-    """The official start date if `meta/official_start.json` exists."""
-    if not ledger.exists(layout.OFFICIAL_START_PATH):
-        return None
-    data = json.loads(ledger.read_bytes(layout.OFFICIAL_START_PATH))
-    value = data.get("official_start")
-    return str(value) if value else None
 
 
 def version_changelog(rec: Any) -> list[dict[str, Any]]:

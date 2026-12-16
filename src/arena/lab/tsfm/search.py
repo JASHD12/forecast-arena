@@ -9,8 +9,8 @@ from typing import Any
 import numpy as np
 
 from arena.backtest import decision_value as dv
+from arena.backtest import power_profile as pp
 from arena.lab import autoresearch as ar
-from arena.lab import power_profile as pp
 from arena.lab.tsfm import evaluate as ev
 from arena.lab.tsfm import train as T
 from arena.scoring.stats import day_block_bootstrap

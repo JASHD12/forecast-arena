@@ -92,7 +92,7 @@ def main(argv: list[str]) -> int:
     print(f"{job}: {'due' if due else 'not due'} ({reason})")
     out = os.environ.get("GITHUB_OUTPUT")
     if out:
-        with open(out, "a", encoding="utf-8") as fh:
+        with open(out, "a", encoding="utf-8") as fh:  # noqa: PTH123
             fh.write(f"due={'true' if due else 'false'}\n")
     return 0
 

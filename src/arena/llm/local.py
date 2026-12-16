@@ -119,7 +119,7 @@ class LlamaCppLLM:
             "call_limit_s": self.call_limit,
         }
 
-    def complete(
+    def complete(  # noqa: C901
         self, system: str, turns: Sequence[Turn], *, max_tokens: int, tools: Sequence[ToolSpec] = ()
     ) -> LLMResponse:
         """See `LLMClient.complete`. Tools are not supported (llm_context uses none)."""

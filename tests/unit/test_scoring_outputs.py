@@ -69,7 +69,7 @@ def test_sql_dbt_and_parquet_agree_with_scoring_eligibility(eligibility_ledger, 
         assert score == pytest.approx(expected[fid].brier)
     export_parquet(con, tmp_path)
     from_parquet = duckdb.sql(
-        f"SELECT f.forecaster_id, count(*), "
+        f"SELECT f.forecaster_id, count(*), "  # noqa: S608
         f"avg(power(least(greatest(f.probability, 0.01), 0.99) - r.outcome, 2)) "
         f"FROM '{tmp_path / 'forecasts.parquet'}' f "
         f"JOIN '{tmp_path / 'resolutions.parquet'}' r USING (question_id) GROUP BY ALL"

@@ -67,7 +67,7 @@ def test_calls_run_until_the_cap_then_stop_and_spent_never_exceeds_it() -> None:
     s = SpendController(0.01, price=_price)
     llm = SpendLLM(inner, s, out_cap=300)
     done = 0
-    with pytest.raises(BudgetExhausted):
+    with pytest.raises(BudgetExhausted):  # noqa: PT012
         for _ in range(100):
             llm.complete("hello", [], max_tokens=1000)
             done += 1

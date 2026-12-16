@@ -39,9 +39,9 @@ def urllib_post(
     import urllib.error
     import urllib.request
 
-    req = urllib.request.Request(url, data=body, headers=headers, method="POST")
+    req = urllib.request.Request(url, data=body, headers=headers, method="POST")  # noqa: S310
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310
             return r.status, r.read()
     except urllib.error.HTTPError as exc:
         return exc.code, exc.read() or b""

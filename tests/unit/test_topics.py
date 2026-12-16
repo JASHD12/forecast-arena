@@ -27,4 +27,6 @@ def test_topic_kinds_counts_and_sources(tmp_path) -> None:
     res = build_site(led, tmp_path / "site", FixedClock(datetime(2026, 11, 13, tzinfo=UTC)))
     page = (res.out_dir / "topics" / "power.html").read_text()
     assert "The kinds of question" in page and "Who forecasts this topic best" in page
-    assert 'href="topics/power.html"' in (res.out_dir / "index.html").read_text()
+    # the home page links the topics index (T582), which links every topic
+    assert 'href="topics/index.html"' in (res.out_dir / "index.html").read_text()
+    assert 'href="power.html"' in (res.out_dir / "topics" / "index.html").read_text()

@@ -123,7 +123,7 @@ def test_duckdb_agrees_with_the_python_report() -> None:
 
 
 def test_probabilities_use_the_projects_calibration_and_clipping() -> None:
-    from arena.lab.ft_runtime import calibrated
+    from arena.forecasters.own.ft_runtime import calibrated
 
     a, b = json.loads((ROOT / "lab/artefacts/llm_local_ft.json").read_text())["platt"]
     for m in (-3.0, -0.4, 0.0, 0.7, 9.0):

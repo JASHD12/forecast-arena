@@ -72,7 +72,7 @@ def test_a_run_without_the_arms_is_refused() -> None:
     try:
         ae.build(run, "agent-committee")
     except ValueError as exc:
-        assert "agent_committee" in str(exc)
+        assert "agent_committee" in str(exc)  # noqa: PT017
     else:
         raise AssertionError("expected a refusal")
 
@@ -169,7 +169,7 @@ def test_reference_arm_is_reused_only_on_the_same_golden_file_and_pairs_are_reco
     try:
         ae.merge_reference(new, other, "agent_skills")
     except ValueError as exc:
-        assert "another golden file" in str(exc)
+        assert "another golden file" in str(exc)  # noqa: PT017
     else:
         raise AssertionError("expected a refusal")
     low = {

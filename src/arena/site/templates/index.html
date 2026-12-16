@@ -4,13 +4,9 @@
 {% macro bars(row, forecasters) %}<ul class="bars" aria-label="Forecasts">
 {% for f in forecasters %}{% set p = row.pn.get(f) %}<li class="{{ bar_class(f) }}{% if p is none %} none{% endif %}"><span class="who" title="{{ f }}">{{ fname(f) }}</span><span class="track" aria-hidden="true">{% if p is not none %}<span class="fill" style="width: {{ '%.1f'|format(p * 100) }}%"></span>{% endif %}</span><span class="val">{% if p is not none %}{{ '%.0f'|format(p * 100) }}%{% else %}<abbr title="no forecast (see Status for skips)">–</abbr>{% endif %}</span></li>
 {% endfor %}</ul>{% endmacro %}
-{% macro bars_answered(row, forecasters) %}{% set answered = forecasters|select("in", row.pn)|list %}<ul class="bars" aria-label="Forecasts">
-{% for f in answered %}{% set p = row.pn[f] %}<li class="{{ bar_class(f) }}"><span class="who" title="{{ f }}">{{ fname(f) }}</span><span class="track" aria-hidden="true"><span class="fill" style="width: {{ '%.1f'|format(p * 100) }}%"></span></span><span class="val">{{ '%.0f'|format(p * 100) }}%</span></li>
-{% endfor %}</ul>{% set rest = forecasters|length - answered|length %}{% if rest %}<p class="note bars-rest">{{ rest }} more forecaster{{ "s" if rest != 1 }} did not answer this one (the LLMs answer a daily sample; see <a href="{{ root }}status.html">Status</a>).</p>{% endif %}{% endmacro %}
 {% macro bars_featured(row, forecasters) %}{% set answered = forecasters|select("in", row.pn)|list %}<ul class="bars" aria-label="Forecasts">
 {% for f in answered %}{% set p = row.pn[f] %}<li class="{{ bar_class(f) }}"><span class="who" title="{{ f }}">{{ fname(f) }}</span><span class="track" aria-hidden="true"><span class="fill" style="width: {{ '%.1f'|format(p * 100) }}%"></span></span><span class="val">{{ '%.0f'|format(p * 100) }}%</span></li>
 {% endfor %}</ul>{% set missing = forecasters|reject("in", row.pn)|list %}{% if missing %}<details class="faq bars-missing"><summary>{{ missing|length }} forecaster{{ "s" if missing|length != 1 }} did not answer this one</summary><ul class="missing-list">{% for f in missing %}{% set code = row.why.get(f) %}<li><strong>{{ fname(f) }}</strong>: {% if code %}{{ skip_help.get(code, code) }}{% else %}no forecast recorded{% endif %}</li>{% endfor %}</ul><p class="note">Most AI forecasters answer a daily sample (3 questions per topic; the LangGraph agents 1 per topic) to cap cost. Details on <a href="{{ root }}status.html">Status</a>.</p></details>{% endif %}{% endmacro %}
-{% macro icon(name) %}<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{% if name == "power" %}<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>{% elif name == "weather" %}<path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4 12a4 4 0 0 0 1 7.9z"/>{% elif name == "attention" %}<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>{% elif name == "markets" %}<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>{% elif name == "crypto" %}<circle cx="12" cy="12" r="9"/><path d="M9.5 8h4a2 2 0 0 1 0 4h-4h4.5a2 2 0 0 1 0 4h-4.5zM11 6.5v1.5M11 16v1.5"/>{% elif name == "lock" %}<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>{% elif name == "target" %}<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>{% elif name == "open" %}<path d="M4 4h16v16H4z"/><path d="M9 9h6M9 13h6M9 17h3"/>{% elif name == "github" %}<path d="M9 19c-4 1.5-4-2-6-2m12 4v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>{% endif %}</svg>{% endmacro %}
 {% block content %}
 {% set official_ready = official_start and headline.rows %}
 {% set board = headline if official_ready else rehearsal_board %}
@@ -58,94 +54,57 @@
 </section>
 
 
-<p class="gloss-below" id="glossary"><strong>New here?</strong> <dfn>Brier score</dfn>: the average squared miss of a probability, 0 is perfect and 0.25 is what saying 50% every time scores. <dfn>Base rate</dfn>: how often the answer was YES before. <dfn>Too early to tell</dfn>: too few days of results to rank anyone reliably.</p>
 
-<p class="built">Built with <span class="tag">Anthropic Claude: LLM + tool-using agent</span> <span class="tag">scikit-learn gradient boosting</span> <span class="tag">Platt calibration</span> <span class="tag">proper scoring rules</span> <span class="tag">day-block bootstrap</span> <span class="tag">MLflow</span> <span class="tag">Evidently</span> <span class="tag">permutation importance</span> <span class="tag">Diebold-Mariano</span> <span class="tag">mypy</span> <span class="tag">DuckDB SQL + Parquet</span> <span class="tag">GitHub Actions CI/CD</span> <a href="stack.html">Full tech stack →</a></p>
+
 
 {% if featured %}
-<section class="spotlight" aria-labelledby="spot-title">
-<div class="spot-head"><p class="kicker-dark">Biggest disagreement in the latest batch</p><span class="chip chip-{{ featured.domain }}">{{ dname(featured.domain) }}</span>{{ outcome_badge(featured) }}</div>
-<h2 id="spot-title"><a href="{{ qhref(featured.qid) }}">{{ featured.title }}</a></h2>
-<p class="note">The forecasters are {{ '%.0f'|format(featured.spread * 100) }} percentage points apart. Locks {{ featured.lock }}.</p>
+<details class="fold-table spotlight-line" id="spotlight"><summary>Biggest disagreement in the latest batch: {{ featured.title }} ({{ '%.0f'|format(featured.spread * 100) }} percentage points apart)</summary>
+<p><span class="chip chip-{{ featured.domain }}">{{ dname(featured.domain) }}</span> {{ outcome_badge(featured) }} <a href="{{ qhref(featured.qid) }}">The question page</a>. Locks {{ featured.lock }}.</p>
 {{ bars_featured(featured, forecasters) }}
-</section>
+</details>
 {% endif %}
 
 <p class="lock-line"><span class="lock-countdown" data-lock-utc="09:30">Forecasts lock at 09:30 UTC every day; after that nothing can be added for the day.</span></p>
 {% if no_batch_today %}<p class="note" role="note">No batch was locked for today, so this is the latest one ({{ latest_batch }}). See <a href="status.html">Status</a> for what happened.</p>{% endif %}
 <div class="section-head" id="today"><h2>{% if latest_batch %}Questions for {{ latest_batch }}{% else %}Today's questions{% endif %}</h2>
-<span class="note">{% if awaiting_forecasts %}No forecaster has answered yet.{% else %}Each bar is one forecaster's probability of YES, published before the lock.{% endif %}</span></div>
+<span class="note">{% if awaiting_forecasts %}No forecaster has answered yet.{% else %}Each card shows the probability of YES from the base rate, the ML model and the AI agent, published before the lock; the question page has every forecaster.{% endif %}</span></div>
 {% if latest and awaiting_forecasts %}<p class="note" role="note">These {{ latest|length }} questions were published the evening before. Every forecaster writes its probability in the morning run, before the lock at 09:30 UTC; the bars appear here then. Nothing is missing and nothing has been skipped.</p>{% endif %}
 {% if latest %}
 <ul class="qgrid">
 {% for row in cards %}<li class="qcard">
 <div class="qmeta"><span class="chip chip-{{ row.domain }}">{{ dname(row.domain) }}</span>{{ outcome_badge(row) }}</div>
 <h3><a href="{{ qhref(row.qid) }}">{{ row.title }}</a></h3>
-{% if not awaiting_forecasts %}{{ bars_answered(row, forecasters) }}{% endif %}
+{% if not awaiting_forecasts %}<p class="qprobs">{% for f in card_forecasters if f in row.pn %}<span class="qprob {{ bar_class(f) }}">{{ fname(f) }} <strong>{{ "%.0f"|format(100 * row.pn[f]) }}%</strong></span>{% else %}<span class="muted">No headline forecast yet</span>{% endfor %}</p>{% endif %}
 </li>
 {% endfor %}</ul>
 <p class="more-link"><a class="btn btn-accent" href="questions/index.html">See all {{ latest|length }} questions for {{ latest_batch }} →</a> <span class="note">{% if awaiting_forecasts %}Shown here: one per topic. {% else %}Shown here: the {{ cards|length }} that most forecasters answered. {% endif %}All locks are at 09:30 UTC.</span></p>
 {% else %}<p class="empty">No questions yet. Questions are published the evening before, answered the next morning and locked at 09:30 UTC.</p>{% endif %}
 
-<div class="duo">
-{% if agent_card %}{% set a = agent_card %}<section class="card agent-card" aria-labelledby="agent-title">
-<h2 id="agent-title">How the AI agent worked on {{ a.question.batch_date }}</h2>
-<p><a href="{{ a.href }}">{{ plain_title(a.question) }}</a></p>
-<ol class="agent-steps">{% for tool in a.tools %}<li><code>{{ tool }}</code></li>{% endfor %}<li>answered <strong>{% if a.probability is not none %}{{ "%.0f"|format(a.probability * 100) }}% YES{% else %}(no forecast recorded){% endif %}</strong>{% if a.outcome is not none %}; the answer was <strong>{{ "YES" if a.outcome == 1 else "NO" }}</strong>{% endif %}</li></ol>
-<p class="note">{{ fname(a.forecaster_id) }}: every tool call is read-only and limited by the harness (calls, time, tokens). <a href="{{ a.href }}">The full trace is on the question page.</a></p>
-</section>
-{% endif %}
-<section class="card play-teaser" aria-labelledby="play-title">
-<h2 id="play-title">Can you beat the AI?</h2>
-<p>Give your own probability for real questions, see the answer, and compare your score with the AI, the ML model and the base rate. Nothing is stored.</p>
-<p><a class="btn btn-accent" href="play.html">Play a round</a></p>
-</section>
-</div>
+{% if agent_card %}{% set a = agent_card %}<p class="agent-line"><strong>How the AI agent worked on {{ a.question.batch_date }}:</strong> on <a href="{{ a.href }}">{{ plain_title(a.question) }}</a> it made {{ a.tools|length }} read-only tool call{{ "s" if a.tools|length != 1 }} ({% for tool in a.tools %}<code>{{ tool }}</code>{{ ", " if not loop.last }}{% endfor %}) inside the harness limits, then answered {% if a.probability is not none %}<strong>{{ "%.0f"|format(a.probability * 100) }}% YES</strong>{% else %}nothing (no forecast recorded){% endif %}{% if a.outcome is not none %}; the answer was <strong>{{ "YES" if a.outcome == 1 else "NO" }}</strong>{% endif %}. <a href="{{ a.href }}">The full trace</a>.</p>{% endif %}
 
-<div class="section-head"><h2>The race</h2><span class="note">{{ race_scope|capitalize }}; running average Brier score, lower is better.</span></div>
+<div class="section-head"><h2>The race</h2><span class="note" id="glossary">{{ race_scope|capitalize }}; running average <dfn>Brier score</dfn> (the average squared miss of a probability: 0 is perfect, 0.25 is saying 50% every time), lower is better. <a href="guide.html">Other terms</a>.</span></div>
 {% if race.days %}
 <figure class="race-card">
 {{ race_svg(race.series, all_names, race.days) }}
-<figcaption class="note">On the {{ race.n }} questions every plotted forecaster answered. Hover a point for its value. This is a picture, not a verdict: whether a gap is real is decided on the <a href="leaderboard.html">leaderboard</a> with 95% intervals.</figcaption>
+<figcaption class="note">The four headline forecasters (base rate, ML model, AI with data, AI agent), on the {{ race.n }} questions each plotted one answered. Hover a point for its value. This is a picture, not a verdict: whether a gap is real is decided on the <a href="leaderboard.html">leaderboard</a> with 95% intervals.</figcaption>
 <details class="faq"><summary>Data table</summary>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Race data"><table>
 <thead><tr><th scope="col">Day</th>{% for fid in race.fids %}<th scope="col" class="num">{{ fname(fid) }}</th>{% endfor %}</tr></thead>
 <tbody>{% for d in race.days %}{% set i = loop.index0 %}<tr><th scope="row">{{ d }}</th>{% for fid in race.fids %}<td class="num">{{ "%.3f"|format(race.series[fid][i][1]) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
 </details>
 </figure>
-{% else %}<p class="empty">The race chart starts after the first day of answers.</p>{% endif %}
+{% else %}<p class="empty">The race chart appears once at least two of the four headline forecasters have answered the same questions.</p>{% endif %}
 
-<div class="section-head"><h2>What we forecast</h2></div>
-<ul class="topics">
-{% set live = topics|map(attribute="domain")|list %}
-{% for d, blurb in (("power", "German day-ahead electricity prices: averages, peaks, negative prices, evening prices."), ("weather", "Four German cities: heat, rain, frost, wind gusts and city-vs-city duels."), ("attention", "Which Wikipedia articles people will read tomorrow, from public pageviews."), ("markets", "The next ECB euro reference rates for the dollar and the yen."), ("crypto", "Daily moves of Bitcoin, Ethereum, Solana, XRP and BNB.")) %}
-{% set t = (topics|selectattr("domain", "equalto", d)|list|first) if d in live else none %}
-<li class="topic topic-{{ d }}"><span class="topic-ico">{{ icon(d) }}</span><div><h3>{{ dname(d) }} {% if t %}<span class="label">live</span>{% else %}<span class="label muted-label">coming</span>{% endif %}</h3><p>{{ blurb }}</p>{% if t %}<p class="topic-n"><a href="topics/{{ d }}.html">{{ t.questions }} questions · {{ t.resolved }} answered →</a></p>{% endif %}</div></li>
-{% endfor %}</ul>
-
-<div class="section-head"><h2>Why you can trust the numbers</h2></div>
-<ul class="pillars">
-<li>{{ icon("lock") }}<h3>Locked before the facts</h3><p>Every forecast is committed to an append-only git ledger and sealed with a SHA-256 hash chain before the 09:30 UTC lock. Nothing can be edited later.</p></li>
-<li>{{ icon("target") }}<h3>Scored honestly</h3><p>Proper scoring rules, calibration checks and day-block bootstrap intervals. Below 30 days, everything says "too early to tell".</p></li>
-<li>{{ icon("open") }}<h3>Fully open</h3><p>Code, data, prompts and model versions are public. Anyone can re-verify the whole record with one command.</p></li>
-</ul>
-
-<ol class="how" aria-label="How it works">
-<li><strong>The evening before</strong> Questions are published from live public data.</li>
-<li><strong>The next morning</strong> Every forecaster answers.</li>
-<li><strong>09:30 UTC</strong> Every forecast is locked into the public ledger.</li>
-<li><strong>Next day</strong> Official data arrives, questions resolve, scores update. <a href="guide.html">Read the guide</a></li>
-</ol>
+<p class="trust-line"><strong>Why you can trust the numbers:</strong> every forecast is sealed in an append-only, hash-chained git ledger before the 09:30 UTC lock; scores use proper scoring rules with day-block intervals; code, data, prompts and model versions are public, and one command re-verifies the whole record. <a href="guide.html">How it works</a> · Can you beat the AI? <a href="play.html">Play a round</a> · <a href="topics/index.html">The {{ topics|length }} topic{{ "s" if topics|length != 1 }}</a></p>
 
 {% if previous %}
-<div class="section-head"><h2>How {{ previous_batch }} turned out</h2><span class="note">{{ outcomes.resolved }} of {{ outcomes.total }} answered{% if outcomes.open %}; {{ outcomes.open }} still waiting for official data{% endif %}.</span></div>
-{% if outcomes.shown %}<div class="table-scroll" tabindex="0" role="region" aria-label="Previous outcomes (scrolls sideways on small screens)"><table class="qtable">
+{% if outcomes.shown %}<details class="fold-table" id="previous"><summary>How {{ previous_batch }} turned out: {{ outcomes.resolved }} of {{ outcomes.total }} answered{% if outcomes.open %}, {{ outcomes.open }} still waiting for official data{% endif %}</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Previous outcomes (scrolls sideways on small screens)"><table class="qtable">
 <thead><tr><th scope="col">Question</th><th scope="col">Outcome</th><th scope="col" class="num">Observed</th></tr></thead>
 <tbody>{% for row in outcomes.shown %}<tr><td><span class="chip chip-{{ row.domain }}">{{ dname(row.domain) }}</span><br><a href="{{ qhref(row.qid) }}">{{ row.title }}</a></td>
 <td>{{ outcome_badge(row) }}</td>
-<td class="num">{{ row.observed if row.observed is not none else "–" }}</td></tr>{% endfor %}</tbody></table></div>
+<td class="num">{{ row.observed if row.observed is not none else "–" }}</td></tr>{% endfor %}</tbody></table></div></details>
 {% if outcomes.resolved > outcomes.shown|length %}<p class="note"><a href="questions/index.html">All {{ outcomes.resolved }} answered questions →</a></p>{% endif %}
-{% else %}<p class="empty">None of these questions has an official answer yet (answers arrive the next day).</p>{% endif %}
+{% else %}<p class="empty">None of the questions of {{ previous_batch }} has an official answer yet (answers arrive the next day).</p>{% endif %}
 {% endif %}
 <p class="note">Ledger check: {{ verify_summary }}</p>
 {% endblock %}

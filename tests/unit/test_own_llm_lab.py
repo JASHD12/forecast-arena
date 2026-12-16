@@ -8,10 +8,10 @@ from datetime import UTC, date, datetime
 import pytest
 from test_vision_render import CASES
 
+from arena.forecasters.own import own_features as feat
+from arena.forecasters.own import own_reward as rw
 from arena.lab import own_dataset as ds
-from arena.lab import own_features as feat
 from arena.lab import own_promote as pr
-from arena.lab import own_reward as rw
 from arena.lab import own_teacher as tc
 from arena.scoring.core import Record
 
@@ -174,23 +174,23 @@ class FakeScorer:
 
 
 def _artefact(**kw):
-    from arena.lab.own_artefact import OwnArtefact
+    from arena.forecasters.own.own_artefact import OwnArtefact
 
-    base = dict(
-        name="qwen3.5-4b-own-r1",
-        url="https://example.invalid/own.gguf",
-        sha256="ab" * 32,
-        filename="own.gguf",
-        yes_id=1,
-        no_id=2,
-        base_model="Qwen/Qwen3.5-4B",
-        base_revision="851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
-        licence="Apache-2.0",
-        adapter_sha256="cd" * 32,
-        run_id="run1",
-        prereg_sha256="ef" * 32,
-        stack={"default": (0.5, 0.5, 0.0), "power": (1.0, 0.0, 0.0)},
-    )
+    base = {
+        "name": "qwen3.5-4b-own-r1",
+        "url": "https://example.invalid/own.gguf",
+        "sha256": "ab" * 32,
+        "filename": "own.gguf",
+        "yes_id": 1,
+        "no_id": 2,
+        "base_model": "Qwen/Qwen3.5-4B",
+        "base_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+        "licence": "Apache-2.0",
+        "adapter_sha256": "cd" * 32,
+        "run_id": "run1",
+        "prereg_sha256": "ef" * 32,
+        "stack": {"default": (0.5, 0.5, 0.0), "power": (1.0, 0.0, 0.0)},
+    }
     base.update(kw)
     return OwnArtefact(**base)
 
@@ -223,7 +223,7 @@ def test_the_artefact_pin_refuses_a_licence_off_the_allow_list(tmp_path):
     import json
     from dataclasses import asdict
 
-    from arena.lab.own_artefact import check_licence, load_own_artefact
+    from arena.forecasters.own.own_artefact import check_licence, load_own_artefact
 
     check_licence(_artefact())
     check_licence(_artefact(licence="MIT"))
@@ -238,7 +238,7 @@ def test_the_artefact_pin_refuses_a_licence_off_the_allow_list(tmp_path):
 
 
 def test_the_committed_pin_if_any_has_an_allowed_licence():
-    from arena.lab.own_artefact import DEFAULT_PATH, load_own_artefact
+    from arena.forecasters.own.own_artefact import DEFAULT_PATH, load_own_artefact
 
     art = load_own_artefact(DEFAULT_PATH)  # None until the owner has run the notebooks
     assert art is None or art.base_model.startswith("Qwen/")

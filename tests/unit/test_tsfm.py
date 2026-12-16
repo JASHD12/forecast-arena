@@ -58,7 +58,7 @@ def test_training_is_deterministic_and_improves() -> None:
         T.Stage("pretrain", 7, 40, 2e-3, False, False, batch_size=8, eval_every=20),
         T.Stage("posttrain", 7, 10, 1e-4, True, True, batch_size=8, eval_every=10),
     )
-    kw = dict(train_last=date(2024, 4, 18), val_targets=val, depth=1, stages=st)
+    kw = {"train_last": date(2024, 4, 18), "val_targets": val, "depth": 1, "stages": st}
     m1, _rows1, h1 = T.train_all(days, seed=0, **kw)  # type: ignore[arg-type]
     _, _, h2 = T.train_all(days, seed=0, **kw)  # type: ignore[arg-type]
     _, _, h3 = T.train_all(days, seed=1, **kw)  # type: ignore[arg-type]

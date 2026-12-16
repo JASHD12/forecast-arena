@@ -65,7 +65,7 @@ def _lines(
     return out
 
 
-def run_variant(
+def run_variant(  # noqa: PLR0913
     spec: Spec,
     rows: Mapping[str, Sequence[ds.Row]],
     tokenizer: fmt.Tokenizer,

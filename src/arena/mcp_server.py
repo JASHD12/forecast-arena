@@ -18,8 +18,8 @@ import duckdb
 
 from arena.analytics.sql import connect as sql_connect
 from arena.ledger import Ledger
+from arena.naming import domain_name, forecaster_name, plain_title
 from arena.scoring.core import Record, excluded, leaderboard, load
-from arena.site.titles import domain_name, forecaster_name, plain_title
 
 MAX_ROWS = 200
 INSTRUCTIONS = (

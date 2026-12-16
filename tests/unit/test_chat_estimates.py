@@ -112,8 +112,7 @@ def test_threshold_parsing(text: str, want: float | None) -> None:
 
 
 def _reply(text: str) -> dict:
-    out = _node(f"console.log(JSON.stringify(c.estimateReply({json.dumps(text)}, pack)))")
-    return out  # type: ignore[return-value]
+    return _node(f"console.log(JSON.stringify(c.estimateReply({json.dumps(text)}, pack)))")
 
 
 def test_power_estimate_matches_python_and_is_labelled() -> None:

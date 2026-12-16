@@ -111,10 +111,10 @@ def main(argv: list[str] | None = None) -> int:
     failed = 0
     for name in names:
         try:
-            print(f"{name}: OK - {CHECKS[name](http)}")
-        except Exception as exc:  # report every source, then fail
+            print(f"{name}: OK - {CHECKS[name](http)}")  # noqa: T201
+        except Exception as exc:  # report every source, then fail  # noqa: BLE001
             failed += 1
-            print(f"{name}: FAILED - {type(exc).__name__}: {exc}")
+            print(f"{name}: FAILED - {type(exc).__name__}: {exc}")  # noqa: T201
     return 1 if failed else 0
 
 

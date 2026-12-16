@@ -39,7 +39,7 @@ def test_the_spotlight_lists_the_unanswered_forecasters_with_their_reason() -> N
     env = Environment(loader=FileSystemLoader("src/arena/site/templates"), autoescape=True)
     env.globals.update(fname=lambda f: f.upper(), bar_class=lambda f: "bar")
     src = (
-        (open("src/arena/site/templates/index.html", encoding="utf-8").read())
+        (open("src/arena/site/templates/index.html", encoding="utf-8").read())  # noqa: PTH123, SIM115
         .split("{% macro bars_featured")[1]
         .split("{% endmacro %}")[0]
     )

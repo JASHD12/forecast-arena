@@ -15,11 +15,12 @@ import time
 from collections.abc import Callable
 from datetime import date, timedelta
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any
 
 import joblib
 import numpy as np
 
+from arena.cloud.store import ObjectStore
 from arena.domains.power import PowerDomain
 from arena.forecasters import ml_power
 from arena.forecasters.ml_power import CONTEXT_DAYS, QUANTILES, PowerModel, training_rows
@@ -27,12 +28,6 @@ from arena.forecasters.ml_power_lgbm import pinball_loss, train_lgbm
 
 PREFIX = "models/ml_power"
 SEED = 0
-
-
-class ObjectStore(Protocol):
-    """Where the registry entry goes (a folder locally, an S3 prefix in the cloud)."""
-
-    def put(self, key: str, data: bytes) -> None: ...
 
 
 class LocalStore:

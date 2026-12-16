@@ -35,7 +35,7 @@ def ewma_variance(rows: list[tuple[date, float]], lam: float = LAMBDA) -> float:
         days = max(1, (d1 - d0).days)
         r2 = math.log(p1 / p0) ** 2 / days
         var = r2 if var is None else lam * var + (1 - lam) * r2
-    assert var is not None
+    assert var is not None  # noqa: S101
     return var
 
 
@@ -58,7 +58,7 @@ class CryptoModel:
         if sigma <= 0:
             raise ValueError("zero volatility estimate")
         scale = sigma * math.sqrt((DOF - 2) / DOF)
-        assert q.threshold is not None
+        assert q.threshold is not None  # noqa: S101
         return float(2 * student_t.sf(q.threshold / scale, DOF))
 
     def dist(self, q: Question, ctx: dict[str, Any]) -> dict[str, Any] | None:

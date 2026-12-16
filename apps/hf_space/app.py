@@ -237,7 +237,7 @@ class ArmScorer:
         if key not in self.cache:
             try:
                 self.cache[key] = self.pair.margins(system, user)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 self.cache[key] = exc
         got = self.cache[key]
         if isinstance(got, Exception):

@@ -100,7 +100,7 @@ def test_new_topic_stays_out_of_overall_boards_for_30_days() -> None:
     boards = {(b.kind, b.domain): b for b in all_boards(off, ["power", "crypto"], 30, rule)}
     crypto_all = boards[("all", "crypto")]
     overall = boards[("all", "overall")]
-    assert crypto_all.questions == 2 * len([d for d in range(20, 60)])  # own board: every day
+    assert crypto_all.questions == 2 * len(list(range(20, 60)))  # own board: every day
     assert overall.questions == 2 * 50 + 2 * (60 - 20 - SETTLING_DAYS)  # power + crypto after 30 d
     plain = {(b.kind, b.domain): b for b in all_boards(off, ["power", "crypto"], 30)}
     assert plain[("all", "overall")].questions > overall.questions  # the rule removed something

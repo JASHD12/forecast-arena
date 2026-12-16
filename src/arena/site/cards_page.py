@@ -65,7 +65,7 @@ def render_card(text: str, label: str) -> Markup:
                 out.append("<p>" + _inline(" ".join(lines[1:])) + "</p>")
         else:
             out.append("<p>" + _inline(" ".join(ln.strip() for ln in lines)) + "</p>")
-    return Markup("\n".join(out))
+    return Markup("\n".join(out))  # noqa: S704
 
 
 def card_stats(text: str) -> list[dict[str, str]]:

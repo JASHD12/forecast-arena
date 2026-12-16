@@ -1,0 +1,6 @@
+<section class="card" aria-labelledby="r-mirror"><h2 id="r-mirror">What published work does, and what I built</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Published work and this project"><table>
+<thead><tr><th scope="col">Published work</th><th scope="col">Source</th><th scope="col">What this project did</th><th scope="col">Measured here</th></tr></thead>
+<tbody>{% for m in mirror %}<tr><td>{{ m.practice }}</td><td><a href="{{ m.url }}">{{ m.who }}</a></td><td>{{ m.ours }} <a href="{{ repo_url ~ "/blob/main/" ~ m.code }}">Code</a></td><td>{{ m.number }} (backtest, <code>{{ m.result_file }}</code>)</td></tr>
+{% endfor %}</tbody></table></div>
+<p class="note">Each row cites the paper or post itself (read 2026-12-07). The table claims no affiliation with the authors or their employers, and our numbers come from small backtests and replays, not from their systems.</p></section>

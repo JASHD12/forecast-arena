@@ -106,9 +106,9 @@ def test_r2_drops_the_tone_of_a_day_with_no_articles() -> None:
     """GDELT reports value 0 with count 0 for an empty day: not a news tone of 0 (T402)."""
     last = date(2026, 11, 3)
     days = _days(last, 8)
-    tone = {d: -0.5 for d in days}
+    tone = dict.fromkeys(days, -0.5)
     tone[last] = 0.0  # the empty day: value 0
-    count = {d: 12 for d in days}
+    count = dict.fromkeys(days, 12)
     count[last] = 0
     r1 = S.gdelt_context(tone, count, set(count), ASOF)
     assert r1 is not None and [last.isoformat(), 0.0] in r1["tone"]  # r1 keeps it
@@ -123,8 +123,8 @@ def test_r2_treats_an_outage_day_as_unknown_not_as_zero_articles() -> None:
     last = date(2026, 11, 3)
     outage = last - timedelta(days=2)
     days = [d for d in _days(last, 8) if d != outage]
-    tone = {d: -0.5 for d in days}
-    count = {d: 12 for d in days}
+    tone = dict.fromkeys(days, -0.5)
+    count = dict.fromkeys(days, 12)
     covered = set(_days(last, 8))
     r1 = S.gdelt_context(tone, count, covered, ASOF)
     r2 = S.gdelt_context(tone, count, covered, ASOF, unknown_days={outage})
@@ -154,7 +154,7 @@ def test_the_morning_provider_passes_the_outage_days(monkeypatch: pytest.MonkeyP
         def daily(self, coin: str, start: date, end: date) -> DailyNews:
             # bitcoin has data on every day but one; the others have none that day either
             days = [d for d in _days(last, 8) if d != last - timedelta(days=1)]
-            return DailyNews(coin, {d: -0.5 for d in days}, {d: 9 for d in days}, {}, (), ())
+            return DailyNews(coin, dict.fromkeys(days, -0.5), dict.fromkeys(days, 9), {}, (), ())
 
     real = S.gdelt_context
 

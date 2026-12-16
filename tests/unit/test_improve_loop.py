@@ -113,7 +113,7 @@ def test_candidate_files_are_never_overwritten(tmp_path: Path) -> None:
     assert il.write_candidate(tmp_path, "a") == "v10"
     assert il.write_candidate(tmp_path, "b") == "v11"
     assert (tmp_path / "agent_system_v9.md").read_text() == "old"
-    with pytest.raises(FileExistsError):
+    with pytest.raises(FileExistsError):  # noqa: PT012
         (tmp_path / "agent_system_v12.md").write_text("x")
         with (tmp_path / "agent_system_v12.md").open("x"):
             pass

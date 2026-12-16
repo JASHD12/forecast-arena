@@ -2,7 +2,7 @@ from datetime import UTC, date, datetime, time
 
 from weather_fixtures import fixture_weather
 
-from arena.site.titles import plain_title
+from arena.naming import plain_title
 
 
 def test_every_weather_question_gets_a_short_title() -> None:
@@ -34,7 +34,7 @@ def test_unknown_template_falls_back_to_exact_text() -> None:
 def test_power_attention_markets_titles() -> None:
     from factories import question
 
-    from arena.site.titles import POWER
+    from arena.naming import POWER
 
     for t in POWER:
         q = question("DE_LU", date(2026, 11, 12), template=t)

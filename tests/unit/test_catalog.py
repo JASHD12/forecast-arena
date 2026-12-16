@@ -14,8 +14,8 @@ SNAP = json.loads((ROOT / "tests/fixtures/forecaster_catalog_snapshot.json").rea
 
 
 def test_names_slots_and_information_sets_equal_the_snapshot() -> None:
-    assert C.FORECASTER_NAMES == dict(SNAP["names"])
-    assert C.SERIES_SLOTS == dict(SNAP["slots"])
+    assert dict(SNAP["names"]) == C.FORECASTER_NAMES
+    assert dict(SNAP["slots"]) == C.SERIES_SLOTS
     assert [list(x) for x in C.INFORMATION_SETS] == SNAP["information_sets"]
 
 
@@ -36,8 +36,9 @@ def test_the_rosters_of_every_flag_equal_the_snapshot() -> None:
 
 
 def test_modules_use_the_catalog_not_their_own_copies() -> None:
+    from arena import naming as titles
     from arena.ops import health
-    from arena.site import charts, content, shaping, titles
+    from arena.site import charts, content, shaping
 
     assert titles.FORECASTER_NAMES is C.FORECASTER_NAMES
     assert content.INFORMATION_SETS is C.INFORMATION_SETS

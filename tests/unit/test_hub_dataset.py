@@ -131,16 +131,17 @@ def test_values_of_a_denied_domain_are_left_empty(
     e2e: Ledger, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     domains = {
-        r[0] for r in duckdb.sql(f"SELECT DISTINCT domain FROM '{_q(e2e, tmp_path)}'").fetchall()
+        r[0]
+        for r in duckdb.sql(f"SELECT DISTINCT domain FROM '{_q(e2e, tmp_path)}'").fetchall()  # noqa: S608
     }
-    monkeypatch.setattr(policy, "REDISTRIBUTION", {d: (False, "test: denied") for d in domains})
+    monkeypatch.setattr(policy, "REDISTRIBUTION", dict.fromkeys(domains, (False, "test: denied")))
     m = build_dataset(e2e, tmp_path / "ds", results_dir=RESULTS)
     res = tmp_path / "ds" / "data" / "resolutions.parquet"
     assert duckdb.sql(
-        f"SELECT count(*) FROM '{res}' WHERE observed_value IS NOT NULL"
+        f"SELECT count(*) FROM '{res}' WHERE observed_value IS NOT NULL"  # noqa: S608
     ).fetchone() == (0,)
     assert sum(m["redacted_observed_values"].values()) > 0
-    outcomes = duckdb.sql(f"SELECT count(outcome) FROM '{res}'").fetchone()
+    outcomes = duckdb.sql(f"SELECT count(outcome) FROM '{res}'").fetchone()  # noqa: S608
     assert outcomes == (m["rows"]["resolutions"],)
 
 

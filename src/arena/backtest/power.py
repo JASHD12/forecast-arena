@@ -36,7 +36,7 @@ NOTES = (
 )
 
 
-def run(
+def run(  # noqa: PLR0913
     domain: PowerDomain,
     first: date,
     last: date,

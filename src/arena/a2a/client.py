@@ -103,7 +103,7 @@ class A2AClient:
             return await asyncio.wait_for(self._ask(body, done), timeout=self.timeout)
         except TimeoutError:
             return done("ERROR", None, f"timeout after {self.timeout:.0f}s", 0)
-        except Exception as exc:  # protocol, transport or serialisation failure
+        except Exception as exc:  # protocol, transport or serialisation failure  # noqa: BLE001
             return done("ERROR", None, f"{type(exc).__name__}: {exc}"[:300], 0)
 
     async def _ask(self, body: str, done: Any) -> CallResult:

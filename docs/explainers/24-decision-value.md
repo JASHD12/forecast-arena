@@ -3,7 +3,7 @@
 ## What it is
 A backtest that prices an hourly forecast of German day-ahead electricity prices by what a flexible load would have saved. The forecasts lock at
 09:30 UTC, before the next day's auction result is known, so the situation is that of a company that must commit before the auction.
-Code: `src/arena/lab/power_profile.py` (hourly model), `src/arena/decision/` (schedulers), `src/arena/backtest/decision_value.py` (study),
+Code: `src/arena/backtest/power_profile.py` (hourly model), `src/arena/decision/` (schedulers), `src/arena/backtest/decision_value.py` (study),
 `arena lab decision-value`. Result: `evals/results/lab-decision-value-r1.json`, card `docs/lab/decision-value-r1.md`, page `value.html`.
 
 ## How it works

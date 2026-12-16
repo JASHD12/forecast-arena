@@ -53,9 +53,9 @@ def main() -> None:
         for attempt in range(5):
             if attempt:
                 time.sleep(30 * attempt)
-            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # noqa: S310
             try:
-                with urllib.request.urlopen(req, timeout=60) as resp:
+                with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310
                     body, status = resp.read(), resp.status
                 break
             except urllib.error.HTTPError as exc:

@@ -20,7 +20,7 @@ explain every item below without notes. All paths are in this repository.
 ## The euro-value study (your headline)
 
 - Question: what is a forecast of tomorrow's hourly German day-ahead prices worth to a load that must commit before the auction?
-  Files: `lab/prereg/decision-value-r1.md`, `src/arena/lab/power_profile.py`, `src/arena/decision/`, `src/arena/backtest/decision_value.py`,
+  Files: `lab/prereg/decision-value-r1.md`, `src/arena/backtest/power_profile.py`, `src/arena/decision/`, `src/arena/backtest/decision_value.py`,
   result `evals/results/lab-decision-value-r1.json`, demo `value.html`.
 - Be able to say: spot energy only (no VAT, fees, taxes); illustrative devices; yesterday's prices are the hard baseline;
   perfect foresight is an upper bound; a household on a dynamic tariff sees tomorrow's prices after the auction, so no consumer saving is claimed.

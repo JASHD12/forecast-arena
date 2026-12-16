@@ -25,15 +25,18 @@ import subprocess
 from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass, field
-from datetime import UTC, datetime, time, timedelta
-from typing import Any
+from datetime import UTC, date, datetime, time, timedelta
+from typing import TYPE_CHECKING, Any
 
 from arena.config import Settings
 from arena.forecasters.catalog import CORE_FORECASTERS, expected_roster
 from arena.ledger import Ledger, layout
 from arena.ledger.verify import verify
-from arena.models import BatchSeal, Forecast, Skip
+from arena.models import BatchSeal, Forecast, Question, Skip
 from arena.ops.jobs import EVENING_EARLIEST
+
+if TYPE_CHECKING:
+    from arena.scoring.core import Record
 
 LOCK = time(9, 30)
 OVERDUE_AFTER = timedelta(days=5)
@@ -131,56 +134,72 @@ def run_checks(
     rec = load(ledger)
     today = now.date()
     lock = datetime.combine(today, LOCK, tzinfo=UTC)
-
     todays = [q for q in rec.questions.values() if q.batch_date == today]
+    rep.checks.append(_check_sealed(ledger, job, now, lock, todays))
+    if job == "morning" and todays:  # T276: informational data contracts on the stored contexts
+        rep.checks.append(_check_contracts(ledger, rec, today))
+    if job == "evening":  # T160: tomorrow's questions are published tonight
+        rep.checks.append(_check_next_batch(rec, now))
+    rep.checks.append(_check_overdue(rec, now))
+    rep.checks.append(_check_fresh(rec, now))
+    todays_ids = {q.question_id for q in todays}
+    if job == "morning" or now >= lock:
+        rep.checks.extend(_check_coverage(rec, todays_ids, roster, today))
+    rep.checks.append(_check_parse_failures(rec, todays_ids))
+    v = verify(ledger)
+    rep.checks.append(Check("ledger_verify", v.ok, v.summary()))
+    if force_fail:
+        rep.checks.append(Check("forced_failure", False, "deliberate failure (dry-run test)"))
+    return rep
+
+
+def _check_sealed(
+    ledger: Ledger, job: str, now: datetime, lock: datetime, todays: list[Question]
+) -> Check:
+    """Today's batch exists and was sealed before the lock (I1)."""
+    today = now.date()
     seal_rel = layout.batch_seal_path(today)
     seal = ledger.read_json(seal_rel) if ledger.exists(seal_rel) else None
     if now < lock and job != "morning":
-        rep.checks.append(Check("batch_sealed", True, "not due before the 09:30 UTC lock"))
-    elif not todays:
-        rep.checks.append(Check("batch_sealed", False, f"no questions for {today}"))
-    elif not isinstance(seal, BatchSeal):
-        rep.checks.append(Check("batch_sealed", False, f"no batch seal for {today}"))
-    elif seal.sealed_at > lock:
-        rep.checks.append(
-            Check("batch_sealed", False, f"sealed at {seal.sealed_at:%H:%M} UTC, after the lock")
-        )
-    else:
-        rep.checks.append(
-            Check(
-                "batch_sealed",
-                True,
-                f"{len(todays)} questions sealed at {seal.sealed_at:%H:%M} UTC",
-            )
-        )
+        return Check("batch_sealed", True, "not due before the 09:30 UTC lock")
+    if not todays:
+        return Check("batch_sealed", False, f"no questions for {today}")
+    if not isinstance(seal, BatchSeal):
+        return Check("batch_sealed", False, f"no batch seal for {today}")
+    if seal.sealed_at > lock:
+        return Check("batch_sealed", False, f"sealed at {seal.sealed_at:%H:%M} UTC, after the lock")
+    return Check(
+        "batch_sealed", True, f"{len(todays)} questions sealed at {seal.sealed_at:%H:%M} UTC"
+    )
 
-    if job == "morning" and todays:  # T276: informational data contracts on the stored contexts
-        from arena.ops.contracts import check_batch
 
-        checked, bad = check_batch(ledger, rec, today)
-        shown = "; ".join(bad[:3]) + (f"; and {len(bad) - 3} more" if len(bad) > 3 else "")
-        rep.checks.append(
-            Check(
-                "data_contracts",
-                True,  # informational: never fails a run or a clean day (SPEC 2.9)
-                f"{checked} contexts checked, {len(bad)} violations"
-                + (f": {shown}" if bad else ""),
-            )
-        )
+def _check_contracts(ledger: Ledger, rec: Record, today: date) -> Check:
+    """Data contracts on today's stored contexts; informational only."""
+    from arena.ops.contracts import check_batch
 
-    if job == "evening":  # T160: tomorrow's questions are published tonight
-        nxt = today + timedelta(days=1)
-        n = sum(q.batch_date == nxt for q in rec.questions.values())
-        detail = f"{n} questions for {nxt}" if n else f"no questions for {nxt}"
-        if not n and now.time() < EVENING_EARLIEST:
-            # A manual or test run before the publishing window does nothing by design
-            # (jobs.evening refuses it), so it must not fail the run for "not published yet".
-            rep.checks.append(
-                Check("next_batch_published", True, f"not due before {EVENING_EARLIEST:%H:%M} UTC")
-            )
-        else:
-            rep.checks.append(Check("next_batch_published", n > 0, detail))
+    checked, bad = check_batch(ledger, rec, today)
+    shown = "; ".join(bad[:3]) + (f"; and {len(bad) - 3} more" if len(bad) > 3 else "")
+    return Check(
+        "data_contracts",
+        True,  # informational: never fails a run or a clean day (SPEC 2.9)
+        f"{checked} contexts checked, {len(bad)} violations" + (f": {shown}" if bad else ""),
+    )
 
+
+def _check_next_batch(rec: Record, now: datetime) -> Check:
+    """Tomorrow's questions are published by the evening run."""
+    nxt = now.date() + timedelta(days=1)
+    n = sum(q.batch_date == nxt for q in rec.questions.values())
+    detail = f"{n} questions for {nxt}" if n else f"no questions for {nxt}"
+    if not n and now.time() < EVENING_EARLIEST:
+        # A manual or test run before the publishing window does nothing by design
+        # (jobs.evening refuses it), so it must not fail the run for "not published yet".
+        return Check("next_batch_published", True, f"not due before {EVENING_EARLIEST:%H:%M} UTC")
+    return Check("next_batch_published", n > 0, detail)
+
+
+def _check_overdue(rec: Record, now: datetime) -> Check:
+    """No question waits for its resolution longer than OVERDUE_AFTER."""
     overdue = sorted(
         q.question_id
         for q in rec.questions.values()
@@ -188,15 +207,16 @@ def run_checks(
         and q.question_id not in rec.resolutions
         and q.question_id not in rec.voids
     )
-    rep.checks.append(
-        Check(
-            "nothing_overdue",
-            not overdue,
-            "none" if not overdue else f"{len(overdue)} overdue, e.g. {', '.join(overdue[:3])}",
-        )
+    return Check(
+        "nothing_overdue",
+        not overdue,
+        "none" if not overdue else f"{len(overdue)} overdue, e.g. {', '.join(overdue[:3])}",
     )
 
-    week_ago = today - timedelta(days=7)
+
+def _check_fresh(rec: Record, now: datetime) -> Check:
+    """Every domain active this week published questions recently enough."""
+    week_ago = now.date() - timedelta(days=7)
     latest: dict[str, datetime] = {}
     for q in rec.questions.values():
         if q.batch_date >= week_ago:
@@ -206,49 +226,47 @@ def run_checks(
         for d, t in sorted(latest.items())
         if now - t > FRESH_OVERRIDES.get(d, FRESH_WITHIN)
     ]
-    rep.checks.append(
-        Check(
-            "sources_fresh",
-            not stale,
-            "stale: " + ", ".join(stale) if stale else f"{len(latest)} domain(s) fresh",
-        )
+    return Check(
+        "sources_fresh",
+        not stale,
+        "stale: " + ", ".join(stale) if stale else f"{len(latest)} domain(s) fresh",
     )
 
-    todays_ids = {q.question_id for q in todays}
-    if job == "morning" or now >= lock:
-        records: list[Forecast | Skip] = [*rec.forecasts, *rec.skips]
-        pairs = Counter(
-            (r.question_id, r.forecaster_id) for r in records if r.question_id in todays_ids
-        )
-        bad = sorted(
-            f"{qid}::{fid}" for qid in todays_ids for fid in roster if pairs[qid, fid] != 1
-        )
-        rep.checks.append(
-            Check(
-                "forecaster_coverage",
-                bool(todays_ids) and not bad,
-                f"expected {len(todays_ids) * len(roster)} forecast-or-skip pairs; "
-                + (
-                    f"missing/duplicate: {', '.join(bad[:5])}"
-                    if bad
-                    else "complete"
-                    if todays_ids
-                    else f"no batch for {today}, so nothing could be covered (see batch_sealed)"
-                ),
-            )
-        )
-        unavailable = [
-            s
-            for s in rec.skips
-            if s.question_id in todays_ids
-            and s.forecaster_id == "ml"
-            and s.reason_code in {"model_missing", "error"}
-        ]
-        rep.checks.append(
-            Check(
-                "ml_available", not unavailable, f"{len(unavailable)} ML model_missing/error skips"
-            )
-        )
+
+def _check_coverage(
+    rec: Record, todays_ids: set[str], roster: frozenset[str], today: date
+) -> list[Check]:
+    """Each roster forecaster wrote exactly one forecast or skip per question; ML was there."""
+    records: list[Forecast | Skip] = [*rec.forecasts, *rec.skips]
+    pairs = Counter(
+        (r.question_id, r.forecaster_id) for r in records if r.question_id in todays_ids
+    )
+    bad = sorted(f"{qid}::{fid}" for qid in todays_ids for fid in roster if pairs[qid, fid] != 1)
+    coverage = Check(
+        "forecaster_coverage",
+        bool(todays_ids) and not bad,
+        f"expected {len(todays_ids) * len(roster)} forecast-or-skip pairs; "
+        + (
+            f"missing/duplicate: {', '.join(bad[:5])}"
+            if bad
+            else "complete"
+            if todays_ids
+            else f"no batch for {today}, so nothing could be covered (see batch_sealed)"
+        ),
+    )
+    unavailable = [
+        s
+        for s in rec.skips
+        if s.question_id in todays_ids
+        and s.forecaster_id == "ml"
+        and s.reason_code in {"model_missing", "error"}
+    ]
+    ml = Check("ml_available", not unavailable, f"{len(unavailable)} ML model_missing/error skips")
+    return [coverage, ml]
+
+
+def _check_parse_failures(rec: Record, todays_ids: set[str]) -> Check:
+    """The share of unparseable LLM answers today stays under the limit."""
     answers = sum(
         1
         for f in rec.forecasts
@@ -264,15 +282,9 @@ def run_checks(
     total = answers + failures
     rate = failures / total if total else 0.0
     ok = total < MIN_LLM_ANSWERS or rate < MAX_PARSE_FAILURE_RATE
-    rep.checks.append(
-        Check("parse_failures", ok, f"{failures} of {total} LLM answers unparseable ({rate:.0%})")
+    return Check(
+        "parse_failures", ok, f"{failures} of {total} LLM answers unparseable ({rate:.0%})"
     )
-
-    v = verify(ledger)
-    rep.checks.append(Check("ledger_verify", v.ok, v.summary()))
-    if force_fail:
-        rep.checks.append(Check("forced_failure", False, "deliberate failure (dry-run test)"))
-    return rep
 
 
 Runner = Callable[[Sequence[str]], str]
@@ -280,7 +292,7 @@ Runner = Callable[[Sequence[str]], str]
 
 def gh_runner(args: Sequence[str]) -> str:
     """Run `gh` and return stdout (raises on failure)."""
-    return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout
+    return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout  # noqa: S603, S607
 
 
 def sync_incident(

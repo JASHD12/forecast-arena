@@ -41,3 +41,12 @@ def test_committed_badges_are_well_formed() -> None:
     for name in ("coverage", "tests"):
         data = json.loads((ROOT / "docs" / "badges" / f"{name}.json").read_text())
         assert data["schemaVersion"] == 1 and data["label"] == name
+
+
+def test_check_rejects_a_tests_badge_far_below_the_count(tmp_path, monkeypatch) -> None:
+    """T574: the badge said 500+ while 1,844 tests passed."""
+    monkeypatch.setattr(badges, "OUT", tmp_path)
+    for name, data in badges.badges(88, 521).items():
+        (tmp_path / f"{name}.json").write_text(json.dumps(data))
+    assert badges.check(88, 600) == []  # 500 is within 20% of 600
+    assert "lags the measured 1844" in badges.check(88, 1844)[0]

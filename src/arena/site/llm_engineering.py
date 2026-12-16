@@ -94,7 +94,7 @@ def _pct(x: float) -> str:
     return f"{x:.1f}%"
 
 
-def _rows(res: Path, cost: dict[str, float]) -> list[dict[str, Any]]:
+def _rows(res: Path, cost: dict[str, float]) -> list[dict[str, Any]]:  # noqa: C901
     q, dpo, ds = (
         _load(res, "lab-qlora-r1.json"),
         _load(res, "lab-dpo-r1.json"),
@@ -366,22 +366,26 @@ def chart_svg(arms: list[tuple[str, float, str]]) -> Markup:
         f'<title id="llmc-t">Brier score of {len(arms)} arms on the same test questions</title>',
         '<desc id="llmc-d">Horizontal bars, lower is better. The dashed line is 0.25, the score of always saying 50%. The same numbers are in the table below.</desc>',
     ]
+    base = top + row * len(arms)
+    coin = x(0.25)
+    # The reference line is drawn first, so bars and labels sit on top of it (T571).
+    out.append(f'<line class="lc-coin" x1="{coin:.1f}" x2="{coin:.1f}" y1="{top}" y2="{base}"/>')
+    label_w = 36  # "0.123" at 12 px
     for i, (name, v, cls) in enumerate(arms):
         y = top + i * row
         out.append(f'<text class="lc-name" x="{left}" y="{y + 13}">{escape(name)}</text>')
         out.append(
             f'<rect class="lc-bar {cls}" x="{left}" y="{y + 18}" width="{x(v) - left:.1f}" height="14"><title>{escape(name)}: {v:.4f}</title></rect>'
         )
-        out.append(f'<text class="lc-val" x="{x(v) + 6:.1f}" y="{y + 30}">{v:.4f}</text>')
-    base = top + row * len(arms)
-    out.append(
-        f'<line class="lc-coin" x1="{x(0.25):.1f}" x2="{x(0.25):.1f}" y1="{top}" y2="{base}"/>'
-    )
+        lx = x(v) + 6
+        if lx - 2 <= coin <= lx + label_w:  # the label would cross the line: put it after
+            lx = coin + 5
+        out.append(f'<text class="lc-val" x="{lx:.1f}" y="{y + 30}">{v:.3f}</text>')
     out.append(
         f'<text class="lc-tick" x="{x(0.25):.1f}" y="{base + 18}" text-anchor="middle">always 50% = 0.25</text>'
     )
     out.append("</svg>")
-    return Markup("".join(out))
+    return Markup("".join(out))  # noqa: S704
 
 
 def committee_flow_svg() -> Markup:
@@ -419,7 +423,7 @@ def committee_flow_svg() -> Markup:
             f'<text class="lc-tick" x="{mid:.0f}" y="{y + 6}" text-anchor="middle">{escape(label)}</text>'
         )
     out.append("</svg>")
-    return Markup("".join(out))
+    return Markup("".join(out))  # noqa: S704
 
 
 def _committee(res: Path) -> dict[str, Any] | None:

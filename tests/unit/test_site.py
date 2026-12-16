@@ -27,6 +27,10 @@ def test_empty_ledger_builds_every_page(tmp_path) -> None:
         "evals.html",
         "experiments.html",
         "findings.html",
+        "for-ai-engineer.html",
+        "for-data-scientist.html",
+        "for-ml-engineer.html",
+        "for-software-engineer.html",
         "forecasters/index.html",
         "guide.html",
         "imprint.html",
@@ -36,6 +40,14 @@ def test_empty_ledger_builds_every_page(tmp_path) -> None:
         "llm-engineering.html",
         "llm.html",
         "methods.html",
+        "notes/agent-budget.html",
+        "notes/how-many-days.html",
+        "notes/index.html",
+        "notes/ledger.html",
+        "notes/no-look-ahead.html",
+        "notes/serving.html",
+        "notes/the-eval-that-caught-a-bug.html",
+        "pages.html",
         "play.html",
         "privacy.html",
         "questions/index.html",
@@ -72,9 +84,9 @@ def test_home_shows_questions_and_forecasts(tmp_path) -> None:
     import html as _html
     import re as _re
 
-    from arena.site.titles import plain_title
+    from arena.naming import plain_title
 
-    assert "61%" in home and "width: 61.0%" in home and "Base rate" in home
+    assert "Base rate <strong>61%</strong>" in home  # the card line (T582)
     assert _html.escape(plain_title(q)) in home
     text = (res.out_dir / "questions" / f"{q.question_id}.html").read_text()
     text = _re.sub(r'<span class="nw">(.*?)</span>', r"\1", text)  # dates are wrapped to not break
@@ -97,7 +109,7 @@ def test_home_explains_questions_that_have_no_forecasts_yet(tmp_path) -> None:
     home = (
         build_site(led, tmp_path / "site2", CLOCK, tmp_path / "none").out_dir / "index.html"
     ).read_text()
-    assert "No forecaster has answered yet." not in home and "width: 61.0%" in home
+    assert "No forecaster has answered yet." not in home and "<strong>61%</strong>" in home
 
 
 def test_about_from_site_content_is_escaped(tmp_path) -> None:
@@ -176,7 +188,7 @@ def test_home_does_not_count_a_retired_forecaster_as_missing(tmp_path) -> None:
     home = (
         build_site(led, tmp_path / "site", clock, tmp_path / "none").out_dir / "index.html"
     ).read_text()
-    assert "width: 55.0%" in home
+    assert "<strong>55%</strong>" in home
     assert "did not answer this one" not in home  # llm_plain is retired, not missing
 
 

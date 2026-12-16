@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block content %}
+<p class="crumbs"><a href="{{ root }}guide.html">How it works</a></p>
+{{ page_head("Engineering notes", "How it is built, and why", "Six short notes on the decisions that hold the system together. Each one names what was rejected and where the code is.") }}
+<ol class="note-list">
+{% for n in notes %}<li><a href="{{ n.slug }}.html">{{ n.title }}</a><span class="note"> {{ n.summary }}</span></li>
+{% endfor %}</ol>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block content %}
+<p class="crumbs"><a href="{{ root }}recruiters.html">About me</a></p>
+{{ page_head("For hiring teams", role.name ~ ": where this project shows it", role.intro) }}
+<div class="table-scroll" tabindex="0" role="region" aria-label="What the role asks for, and where it is shown"><table class="role-table">
+<thead><tr><th scope="col">The role asks for</th><th scope="col">Where I show it</th><th scope="col">A number</th><th scope="col">Look</th></tr></thead>
+<tbody>{% for r in rows %}<tr><th scope="row">{{ r.asks }}</th><td>{{ r.shown }}</td><td>{{ r.number }}</td><td><a href="{{ r.page }}">Page</a> · <a href="{{ repo_url }}/{{ 'tree' if r.code.endswith('/') else 'blob' }}/main/{{ r.code }}">Code</a></td></tr>
+{% endfor %}</tbody></table></div>
+<p class="note">Numbers are computed from the public ledger and the committed result files when the site is built. Rows follow job postings read on 2026-12-15.</p>
+<h2>Two deep dives</h2>
+<ul class="me-roles">{% for n in dives %}<li><a class="card me-role" href="notes/{{ n.slug }}.html"><strong>{{ n.title }}</strong><span>{{ n.summary }}</span></a></li>
+{% endfor %}</ul>
+{% if cards %}<h2>More to look at</h2>
+<section class="roles" aria-label="More to look at">
+{% for c in cards %}<article class="card role-card"><h3>{{ c.role }}</h3>
+<ul class="plain">
+<li><strong>What:</strong> {{ c.what }}</li>
+{% if c.number %}<li><strong>A number:</strong> {{ c.number }}</li>{% endif %}
+<li><strong>Code:</strong> <a href="{{ repo_url ~ "/blob/main/" ~ c.code[1] }}">{{ c.code[0] }}</a></li>
+</ul>
+{% if c.more %}<details class="faq"><summary>More for this area</summary><ul class="plain">{% for label, target, is_repo in c.more %}<li><a href="{{ (repo_url ~ "/blob/main/" ~ target) if is_repo else target }}">{{ label }}</a></li>{% endfor %}</ul></details>{% endif %}
+</article>
+{% endfor %}</section>{% endif %}
+{% if role.href == "for-ml-engineer.html" and mirror %}{% include "_mirror.html" %}{% endif %}
+<div class="duo" data-align="top">
+<section class="card" aria-labelledby="r-diff"><h2 id="r-diff">What I would do differently</h2>
+<ul>{% for x in role.differently %}<li>{{ x }}</li>{% endfor %}</ul></section>
+<section class="card" aria-labelledby="r-ask"><h2 id="r-ask">Questions to ask me</h2>
+<ul>{% for x in role.ask_me %}<li>{{ x }}</li>{% endfor %}</ul></section>
+</div>
+<p class="actions">{% if facts.email %}<a class="btn btn-accent" href="mailto:{{ facts.email }}">Contact by email</a> {% endif %}<a class="btn btn-accent" href="{{ root }}recruiters.html">Back to About me</a></p>
+{% endblock %}

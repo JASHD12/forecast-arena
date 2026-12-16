@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from arena.naming import plain_title
 from arena.scoring.core import Record, excluded
-from arena.site.titles import plain_title
 from arena.sources.brightsky import ATTRIBUTION as WX_ATTRIBUTION
 from arena.sources.brightsky import LICENCE as WX_LICENCE
 from arena.sources.coingecko import ATTRIBUTION as CG_ATTRIBUTION

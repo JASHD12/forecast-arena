@@ -25,7 +25,7 @@ def main() -> int:
             "--false-alert-cost", "1", "--miss-cost", "4", "--on-missing", "no-alert",
             "--out", str(out),
         ]  # fmt: skip
-        res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        res = subprocess.run(cmd, capture_output=True, text=True, check=False)  # noqa: S603
         if res.returncode != 0:
             print(res.stderr, file=sys.stderr)
             return 1

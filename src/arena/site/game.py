@@ -17,8 +17,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
+from arena.naming import domain_name, plain_title
 from arena.scoring.core import Record, excluded
-from arena.site.titles import domain_name, plain_title
 
 PRACTICE_ITEMS = 60
 SERIES_DAYS = 7

@@ -1,0 +1,20 @@
+# T590: the one Python setup shared by the workflows (it replaced 32 copies of the same
+# block). Workflows that check out the `stable` branch (morning, evening, resolve, weekly,
+# players, workflow-evidence, and hf-publish after a scheduled run) keep their own pinned
+# setup step: a local action is read from
+# the checked-out tree, and `stable` lags `main` until promote.yml moves it.
+name: Set up Forecast Arena
+description: Python 3.12 with the pip cache keyed on requirements/*.txt.
+inputs:
+  cache:
+    description: '"pip" (default), or "" for a bare Python without a cache'
+    required: false
+    default: pip
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+      with:
+        python-version: "3.12"
+        cache: ${{ inputs.cache }}
+        cache-dependency-path: requirements/*.txt

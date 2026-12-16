@@ -14,7 +14,7 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-DEFAULT_PATH = Path(__file__).resolve().parents[3] / "lab" / "artefacts" / "llm_own.json"
+DEFAULT_PATH = Path(__file__).resolve().parents[4] / "lab" / "artefacts" / "llm_own.json"
 ALLOWED_LICENCES = ("Apache-2.0", "MIT")
 #: Coefficients `(a, b, c)` of the stacking layer per topic; `default` is used for any other topic.
 Stack = dict[str, tuple[float, float, float]]

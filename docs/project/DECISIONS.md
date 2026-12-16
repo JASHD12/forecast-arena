@@ -2054,3 +2054,252 @@ Made by: agent, within the owner's H95 decisions
 - **Alternatives.** The router's `:cheapest` policy (provider could change mid-run); one model only
   (less to learn for the same cap); a fresh sample (no paired comparison with the existing Haiku
   answers, which would have to be bought again).
+## 2026-12-15 - README, website and code polish (T569 to T591)
+
+Context: the owner asked for the website, README and code to read well for full-time ML / AI, data science and software roles at large firms in India and Germany; plan `docs/project/handoff/readme-site-code-polish.md`.
+Decision: no feature, model or service is added. Refactors are proved byte-identical with `scripts/golden_hash.py` (SHA-256 of the ledger and the site of the offline run with a constant site URL). The blue look stays (T533).
+Alternatives: a new portfolio project (costs the owner's hours); a CSS framework (new dependency, rejected).
+Golden hash detail (T571): run manifests record `code_sha` and the day chain hashes the manifests, so `scripts/golden_hash.py` pins `code_sha` to "golden" for its own run; otherwise every commit would change the ledger hash. The offline site build (`scripts/build_e2e_site.py`) now passes the committed lab results, so `make a11y` checks the long lab page as it is published.
+
+## 2026-12-15 - T575 dependency rule: placements that differ from the plan
+
+- Context: the plan put `qchart.chart_data` in `analytics`. `arena.vision` (a live forecaster
+  input, layer 3) uses it, and `analytics` is layer 4.
+- Decision: the chart data moved to `arena/domains/chart_data.py` (layer 2). `naming` imports the
+  forecaster catalog, so it sits in layer 3. `cloud`, `nlp` and `decision` import nothing from
+  `arena` and sit in layer 0. `lab.results` (a pure pydantic schema that backtests write) and
+  `a2a.oracle` (an entry point) are named overrides in `arena/layers.py`.
+- Proof: ledger golden hash unchanged (`405f357a…`). The site hash changed only in two files,
+  `stack.html` and `chat/pack.json`, where the docs name the new file paths of `ft_runtime.py`
+  and `power_profile.py`; nothing else differs (`scripts/golden_hash.py --out` and `diff -r`).
+- Alternatives: keeping `chart_data` in the site with an exception for `vision` (rejected: the
+  point of the rule is that no live code imports the site).
+
+## 2026-12-16 - T577 menu, "All pages" and search basics
+
+- Five menu items (Today, Results, How it works, Try it, About me); a page inside a group
+  marks its menu item with `aria-current="true"`. The "More" disclosure is gone; every page is
+  one click away through "All pages" (`pages.html`, linked from the menu on phones and from the
+  footer). The table `SITE_PAGES` in `site/content.py` is the single source for the group, the
+  name and the description of each page.
+- Structured data (schema.org) is a JSON data block, which no browser executes, so the
+  content-security policy stays `script-src 'self'`; the test of inline scripts now accepts
+  `application/ld+json` next to `application/json`. Only the name already published on the
+  site, the role and the repository go into it; never the e-mail address.
+- Tests changed on purpose: four tests that found a page "in the navigation" now find it on
+  "All pages"; the recruiter test checks "About me" only inside the main content, since it is
+  now a menu item.
+
+## 2026-12-16 - T578 engineering notes
+
+- The six notes are Markdown files in `src/arena/site/notes/` with `{placeholders}`; the code in
+  `arena/site/pages/notes.py` fills them from the ledger and committed result files when the
+  site is built, and leaves a note out when a fact is missing (never half-filled). A test
+  fails on any number typed into a note, except the method constants it names (lock time,
+  SHA-256, the coin-flip Brier, the detectable gaps, power and level).
+- The Markdown converter of `scripts/tech_report.py` moved to `arena.site.markdown` (same
+  output; `tech_report.py --check` unchanged) and is shared by the report and the notes.
+- Each note has one diagram, a vertical flow of boxes drawn as SVG by code (readable at phone
+  width without a chart library). The note on serving is titled "in milliseconds" rather than
+  a fixed number, because a title cannot carry a placeholder test.
+
+## 2026-12-16 - T579 and T580 About me and role pages
+
+- The About-me page leads with the CV sentence, contact and code buttons, three numbers computed
+  at build time (forecasts locked before the answer, the JSON validity change, the API's p95
+  latency) and a five-step system diagram; the seven role cards and the published-work table
+  moved to the four role pages (the table to the ML engineer page).
+- `recruiters-ml.html` keeps its address as a "moved" page with `noindex`, pointing at the ML
+  engineer role page; tests that read the old ML variant now read the role pages.
+- Role-table rows are kept only when their number, page and code path exist at build time. The
+  row wording paraphrases postings read on 2026-12-15 (`docs/SOURCES.md`).
+- Correction made while writing: the notes and role pages first said the read-out was written
+  before the data; the pre-registration says it was registered at 21 official days with public
+  running scores. Both now say that.
+
+## 2026-12-16 - T581 and T582 lab index, page budgets and folds
+
+- The lab page is an index by area: each row shows the first paired comparison with an
+  interval in words ("better", "worse", "no clear difference", or "descriptive" when the
+  experiment has none). The full card moved to `lab/<id>.html`; the index row keeps the old
+  `id="exp-<id>"`, so old links land on the row that links to the page. Results outside
+  `LAB_GROUPS` go under "Other", so no result file disappears from the site.
+- Page budgets live in `tools/a11y/budgets.json` and are checked by `tools/a11y/budget.js`
+  inside `make a11y` (heights of top-level pages at 1280 and 390 px; bytes loaded before a
+  click on top-level pages and one sample page per folder, because the real site has more
+  than a thousand question pages built from the same templates). The budgets were measured
+  on a build of the real ledger as well as on the offline e2e build that CI checks.
+- Long tables (more than 15 body rows) on eight reference pages start inside a closed
+  `<details>` whose summary names the table and its row count; older eval runs, backtest
+  model-card bodies and the detail of each weekly run fold the same way. Nothing is removed,
+  and `<details>` opens without JavaScript.
+- `play.html` carries the newest 300 answered questions instead of all of them (1.3 MB);
+  every question stays in `data/game.json` and on the questions page, and the page says so.
+  Alternative rejected: fetching the whole deck on load, which still costs the bytes.
+- The Ask page loads its 0.9 MB fact pack on first use (focus on the box, an example or a
+  question), not with the page. The greeting is written just before the first answer.
+- Home: the tag cloud, the topic icon cards and the trust pillars were removed or folded into
+  one line each (the topics are on `topics/index.html`, the method on the guide); the agent
+  and play cards became one line each; yesterday's answers fold behind one summary. The
+  question cards show one line of probabilities from three headline forecasters (base rate,
+  ML model, AI agent) instead of a bar per forecaster; every forecaster stays on the question
+  page. The "biggest disagreement" spotlight is one closed summary line. The wide race chart
+  is shorter (viewBox height 300 to 230). Measured on the real ledger before the morning
+  forecasts: 2,853 px; the cards add about 40 px and the spotlight about 75 px once they arrive.
+- Role pages link a deep-dive note only when that note was built (a note needs its result
+  files; the Docker image has no `docs/`, which broke the e2e link check in the `docker` job).
+
+## 2026-12-16 - T583 chart style, colour-vision check, print, opening sentences
+
+- One chart style: every chart already takes its series colours from the same CSS variables
+  (`--s1` to `--s24`, `--sref`); the reference lines (coin flip at 0.25, perfect calibration,
+  thresholds) now share one rule: muted, 1.5 px, dash 4 3, on every chart. The README and
+  GitHub-profile SVGs keep inline colours because they are shown outside the site.
+- Colour-vision check (`scripts/colour_check.py`, tested in `tests/unit/test_colour_check.py`):
+  Machado et al. (2009) full-severity simulation, CIE76 Delta E between every pair of the four
+  headline series. It found that in dark mode the ML model (`#3987e5`) and the AI agent
+  (`#9085e9`) were almost the same colour for protanopia (Delta E 2.5). The dark agent colour
+  is now `#d0a8ff` (still violet, 8.9:1 against the dark card surface). Closest pairs after
+  the change, light / dark: normal 35.8 / 34.4, protanopia 17.4 / 19.9, deuteranopia
+  12.1 / 24.4, tritanopia 17.7 / 15.7. The check fails below 10. Lines also differ by width,
+  dash and end label, so colour is never the only cue.
+- Print stylesheet: menus, buttons, contents lists and the footer are hidden; folded content
+  prints open; outside links print their address. The EVALUATION and BACKTEST banners now stay
+  on paper (the older print rules hid them, which would drop the label that I4 asks for).
+- "Too early to tell" on the leaderboard now comes with a sentence: the thresholds, the days
+  so far and the day of the 30th official batch, taken from the ledger (or the latest batch
+  plus the missing days, at the earliest). The label itself is unchanged (SPEC 10).
+- Opening sentences: every top-level page already opened with one except the imprint, which
+  now has one.
+- Screenshots (first screen, 1280 and 390 px, light and dark) are in
+  `docs/site-screenshots/polish/`, with `before-*` shots of the live site for the pages that
+  existed before this PR.
+
+## 2026-12-16 - T584 lab commands split by area
+
+- `cli/lab_cmds.py` (1,706 lines, 44 command functions) is now the package
+  `arena/cli/labcmds/` with one module per lab area (`agents`, `classical`, `evaluation`,
+  `models`, `serving`; the areas of `LAB_GROUPS`). The plan named it `cli/lab/`, but
+  `arena.cli.lab` is already the click group every command module imports; a subpackage of
+  the same name would replace that attribute when imported. The other `lab_*` command modules
+  (paid runs, studies, fine-tuning, prompts) were already split by purpose and stay.
+- Proof that nothing moved: `tests/unit/test_cli_tree.py` pins the whole `arena` command tree
+  (129 commands and groups, every parameter with its type, default and help) in
+  `tests/fixtures/cli_tree_snapshot.json`; the snapshot was recorded before the split and is
+  equal after it.
+
+## 2026-12-16 - T585 long functions and size limits
+
+- Steps extracted, behaviour unchanged: `ops/jobs.morning` (120 lines) into a deadline
+  check, `_prepare_forecasters`, `_forecast_batch` and `_write_traces_and_snapshots`;
+  `ops/weekly.weekly` (189) into `_decide` per domain, `_fit_candidates`,
+  `_record_candidates`, `_refit_and_promote`, `_power_diagnostics` and `_write_summary`;
+  `ops/health.run_checks` (157) into one `_check_*` function per check, in the same order;
+  `evals.run.run` into `_variant` and `_row`; `api/app.create_app` (140) into two routers
+  (`_record_router`, `_predict_router`). Proof: `scripts/golden_hash.py` prints the same
+  ledger and site hashes before and after, and the OpenAPI document of the API is
+  byte-equal. The clock is read in the same order as before (tests use ticking clocks).
+- Ruff now enforces C901 (complexity 12), PLR0913 (8 arguments) and PLR0915 (60
+  statements). The 56 existing offenders (mostly parameter-heavy CLI and lab functions)
+  carry an inline `# noqa` on the `def` line and are named in
+  `[tool.arena].complexity_exceptions` in `pyproject.toml`;
+  `tests/unit/test_complexity_list.py` keeps the two equal and caps the list at 56, and
+  RUF100 flags a noqa that is no longer needed. Rejected: per-file ignores (they would
+  hide every function in a file) and a higher limit (it would hide the worst ones).
+- `evals.run.run` keeps its 12 keyword options (it is the eval harness's entry point,
+  called from `arena llm eval`, the paid lab runs and the improve loop); it is on the list.
+
+## 2026-12-16 - T586 strict core types, typed page data, quality report
+
+- The core packages (`models`, `clock`, `config`, `ledger`, `scoring`, `sources`,
+  `domains`, `analytics`) are checked with every `--strict` flag through one
+  `[[tool.mypy.overrides]]` block; only one finding needed a fix (`scoring/stats._clip`
+  returned numpy's `Any`). mypy has no per-module `strict = true`, so the flags are listed.
+- The home, leaderboard and About pages build `TypedDict` values (`site/pages/data.py`);
+  `Pages` now holds `Mapping[str, Any]` so a typed dict and a plain one both fit. The
+  site hash is unchanged by this step.
+- `scripts/quality_report.py` measures the code statically (no test run) and writes
+  `docs/data/quality.json`; the README block "Engineering in numbers" and a new row on the
+  software engineer page read it. Its `--check` is exact for the lists and allows 5% drift
+  on counts: an exact check would fail on every commit that adds a line. A count that
+  moved more than 5%, or would overstate by more, fails `tests/unit/test_quality_report.py`.
+  "Test functions" (1,544) is reported next to the passing-test badge (1800+) because
+  parametrised tests make the two differ; neither is presented as the other.
+
+## 2026-12-16 - T587 wider lint
+
+- Ruff now also runs SIM, C4, PIE, RET, PTH, PERF, T20, BLE, S (bandit) and PT on every
+  linted folder. About 30 findings were fixed (safe fixes plus a reviewed set of unsafe
+  ones: comprehensions, returns, collapsible ifs); the golden hashes did not change.
+- Not adopted, each with its reason in `pyproject.toml`: PT018 (pytest already shows both
+  sides of a composite assert), S311 (`random` is only used for seeded sampling), PT011
+  (tests pin the exception type, not the message), PERF401 (style, not correctness).
+- Per-folder: tests may assert and run commands (S101, S603, S607, and fake passwords in
+  fixtures); scripts, examples and the Airflow DAG print (T201).
+- The rest are inline `# noqa: <code>` on the line (159 codes on 154 lines): `assert`s
+  that narrow types in library code (39), `except Exception` that records a skip or a warning instead of
+  crashing a job (I6; 31), fixed-URL fetches (17), `Markup` over text the site escaped
+  itself (15), SQL built from constant table names (11), and a few smaller ones. Each is
+  visible where it applies; there is no blanket ignore.
+
+## 2026-12-16 - T588 invariants as properties
+
+- `tests/unit/test_properties.py` now tests the seven invariants on generated data
+  (Hypothesis, already a test dependency): a repeated append is refused and leaves the
+  file byte-equal; a swap of two records in a sealed file fails verification (an edit of
+  any byte already did); the paired Brier difference is antisymmetric, interval included;
+  the day-block interval is ordered and contains its estimate; Holm adjusted p-values keep
+  the raw order, never fall below the raw value and never pass 1; the as-of gateway never
+  returns a row published after the as-of time, and adding later data changes nothing seen
+  at that time; the toy domain's questions are the same whatever order its data arrived in.
+- Example counts are kept small (25 to 60) so the file runs in seconds inside `make check`.
+
+## 2026-12-16 - T590 shared setup action and SHA pins
+
+- `.github/actions/setup-arena` (composite) replaces 32 copies of the Python setup block.
+  Its `cache` input is `pip` by default and `""` for the jobs that must run on a bare
+  Python (the forecast-audit newcomer contract and four others).
+- The six workflows that check out `stable` (morning, evening, resolve, weekly, players,
+  workflow-evidence) keep their own setup step, pinned. A local action is read from the
+  checked-out tree; right after a merge, `main` would name an action that `stable` does
+  not have until `promote.yml` moves it, and the scheduled run would fail. A test keeps
+  local actions out of those six and checks that every other job checks out before it
+  uses the local action.
+- Every third-party action is pinned to a full commit SHA with its tag in a comment (104
+  uses after the shared action; the SHAs and how they were read are in `docs/SOURCES.md`). A test fails on a tag
+  or branch reference. Dependabot or Renovate could bump the pins; proposed, not added.
+
+## 2026-12-16 - T589 unit tests stay flat; a generated map instead
+
+- The plan moved `tests/unit/` into folders by package, with a fallback: leave them flat
+  and write the map. The fallback is taken, for an integrity reason found before the
+  move: test paths are cited in a pre-registration (`lab/prereg/live-readout-r1.md`
+  names `tests/unit/test_readout.py`) and in a committed result file
+  (`evals/results/lab-tool-evals.json`). A pre-registered document and a result record
+  are never edited after the fact, and a move would leave them pointing at files that no
+  longer exist. About 150 other references (site pages, decision records, ADRs) would
+  also change.
+- `tests/README.md` explains the three test folders and lists every unit test file under
+  the `arena` package it imports most (`scripts/test_map.py`; shared modules such as
+  `clock` and `config` decide only when nothing else is imported). A test fails when a
+  test file is missing from the map. The collected test count is unchanged.
+
+## 2026-12-16 - About page fits its budget on the CI runner too
+
+- CI measured `recruiters.html` at 2,924 px against the 2,800 px budget while the same build
+  was 2,742 px locally: body text uses the system sans font, which differs between
+  machines (about 7% here). The budget stays as the plan set it; the page was tightened
+  instead: "How this was built" sits under "What it found" (the short column of the pair),
+  and the CV note moved into the work-experience heading. Locally 2,578 px now.
+
+## 2026-12-16 - The polish part is renumbered T569 to T591 (H100 to H103)
+Context: the Hugging Face part (PR 116) and the polish part (PR 115) were planned on the same day and both took the next free ids, T554 onward and H95 onward. PR 116 merged into `main` first.
+Decision: the polish part moves to Part 12, T569 to T591 and owner items H100 to H103 (old id + 15 for tasks, + 5 for owner items), in every tracker file, code comment and document of the branch. Commit messages keep the old numbers, since history is not rewritten; the mapping is in the Part 12 header of `TASKS.md`.
+Alternatives: renumbering the merged Hugging Face part (rejected: it is on `main`, and its owner items are already answered); keeping duplicate ids (rejected: `scripts/status.py` would mix the two parts).
+Made by: agent
+
+## 2026-12-16 - The Hugging Face code under the polish rules after the merge
+Context: merging `main` (the Hugging Face part) into the polish branch brought code written before the layer rule, the wider lint and the SHA pins existed.
+Decision: `arena.hub` sits in layer 6 with the entry points (it reuses the site's tables and the MCP server's SQL check) and now imports the moved modules from their new homes (`ledger.meta`, `naming`, `forecasters.own.ft_runtime`); its deliberate patterns (DuckDB SQL built from fixed table names, `git` subprocesses, a catch-all around model calls that records the error) get inline `noqa`; `hf-publish.yml` keeps its own pinned setup step like the other workflows that can check out `stable`; the `space` CI job and `hf-open-eval.yml` use the shared setup action. `scripts/status.py:main` left the complexity list because the Hugging Face part split it.
+Alternatives: leaving `hub` outside the layer table (rejected: the architecture test requires every package to have a layer).
+Made by: agent

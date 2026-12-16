@@ -1,0 +1,5159 @@
+{
+ "arena": {
+  "group": true,
+  "help": "Forecast Arena: questions, forecasts, resolutions, scores and the public site.",
+  "hidden": false,
+  "params": [
+   {
+    "default": null,
+    "help": "Ledger checkout (default: ARENA_LEDGER_DIR or ./_ledger).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "ledger_dir",
+    "opts": [
+     "--ledger-dir"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": null,
+    "help": "Batch or target date (UTC). Default: today.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "day",
+    "opts": [
+     "--date"
+    ],
+    "required": false,
+    "type": "datetime"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Do everything except write or push.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "dry_run",
+    "opts": [
+     "--dry-run"
+    ],
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Show the version and exit.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "version",
+    "opts": [
+     "--version"
+    ],
+    "required": false,
+    "type": "boolean"
+   }
+  ],
+  "short_help": null
+ },
+ "arena a2a": {
+  "group": true,
+  "help": "Agent-to-agent (A2A) agents of this project: arena-oracle and the committee members.",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena a2a ask": {
+  "group": false,
+  "help": "Send one request to arena-oracle and print the answer (exit 1 unless it completed).",
+  "hidden": false,
+  "params": [
+   {
+    "default": null,
+    "help": "base URL of a running agent; default: in-process oracle",
+    "kind": "Option",
+    "multiple": false,
+    "name": "url",
+    "opts": [
+     "--url"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": null,
+    "help": "list_questions, get_question, leaderboard, explain_method",
+    "kind": "Option",
+    "multiple": false,
+    "name": "skill",
+    "opts": [
+     "--skill"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "skill argument as key=value (repeatable)",
+    "kind": "Option",
+    "multiple": true,
+    "name": "args",
+    "opts": [
+     "--arg"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": null,
+    "help": "a free-text request instead of --skill",
+    "kind": "Option",
+    "multiple": false,
+    "name": "text",
+    "opts": [
+     "--text"
+    ],
+    "required": false,
+    "type": "text"
+   }
+  ],
+  "short_help": null
+ },
+ "arena a2a card": {
+  "group": false,
+  "help": "Print an Agent Card as JSON.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "arena-oracle",
+    "help": "arena-oracle or a committee member",
+    "kind": "Option",
+    "multiple": false,
+    "name": "agent",
+    "opts": [
+     "--agent"
+    ],
+    "required": false,
+    "type": "text"
+   }
+  ],
+  "short_help": null
+ },
+ "arena a2a serve": {
+  "group": false,
+  "help": "Serve arena-oracle on localhost (development; the committee runs in-process, not served).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "127.0.0.1",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "host",
+    "opts": [
+     "--host"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": 8001,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "port",
+    "opts": [
+     "--port"
+    ],
+    "required": false,
+    "type": "integer"
+   }
+  ],
+  "short_help": null
+ },
+ "arena api": {
+  "group": false,
+  "help": "Serve the ledger read-only over HTTP (FastAPI; OpenAPI docs at /docs).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "127.0.0.1",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "host",
+    "opts": [
+     "--host"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": 8000,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "port",
+    "opts": [
+     "--port"
+    ],
+    "required": false,
+    "type": "integer"
+   }
+  ],
+  "short_help": null
+ },
+ "arena daily": {
+  "group": true,
+  "help": "The scheduled jobs.",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena daily evening": {
+  "group": false,
+  "help": "Publish tomorrow's questions tonight (T160): the batch is the day after --date.\n\n    No forecasts are written; the morning job answers them before the usual lock.\n    ",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Sync with and push to the ledger branch.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "push",
+    "opts": [
+     "--push"
+    ],
+    "required": false,
+    "type": "boolean"
+   }
+  ],
+  "short_help": null
+ },
+ "arena daily morning": {
+  "group": false,
+  "help": "Questions, forecasts, snapshot and batch seal for --date (idempotent).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Sync with and push to the ledger branch.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "push",
+    "opts": [
+     "--push"
+    ],
+    "required": false,
+    "type": "boolean"
+   }
+  ],
+  "short_help": null
+ },
+ "arena daily players": {
+  "group": false,
+  "help": "Public players' forecasts for --date from the form CSV, before the lock (T161).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Sync with and push to the ledger branch.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "push",
+    "opts": [
+     "--push"
+    ],
+    "required": false,
+    "type": "boolean"
+   }
+  ],
+  "short_help": null
+ },
+ "arena daily resolve": {
+  "group": false,
+  "help": "Resolve what is resolvable now, record revisions, seal finished days.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Sync with and push to the ledger branch.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "push",
+    "opts": [
+     "--push"
+    ],
+    "required": false,
+    "type": "boolean"
+   }
+  ],
+  "short_help": null
+ },
+ "arena data": {
+  "group": true,
+  "help": "Fetch and cache source data (git-ignored cache, ARENA_CACHE_DIR).",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena data backfill": {
+  "group": false,
+  "help": "Fetch the full SMARD history into the cache and print a summary.",
+  "hidden": false,
+  "params": [
+   {
+    "default": [
+     "price_de_lu"
+    ],
+    "help": "SMARD series key(s) to backfill.",
+    "kind": "Option",
+    "multiple": true,
+    "name": "keys",
+    "opts": [
+     "--series"
+    ],
+    "required": false,
+    "type": "text"
+   }
+  ],
+  "short_help": null
+ },
+ "arena data smard-forecasts": {
+  "group": false,
+  "help": "Report when SMARD's generation forecasts for tomorrow appear (T222b; measurement only).\n\n    Prints one line per series: when SMARD last rewrote its newest chunk, the last hour with\n    a value, and whether tomorrow's Berlin day is covered right now.",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena eval": {
+  "group": true,
+  "help": "LLM evaluation on a frozen golden set (T124; never part of the live record).",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena eval build": {
+  "group": false,
+  "help": "Freeze a golden set: power questions from the SMARD cache (ARENA_CACHE_DIR), or, with\n    --from-ledger, live days of other topics (labelled \"replay of live days\", evaluation only).",
+  "hidden": false,
+  "params": [
+   {
+    "default": null,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "first",
+    "opts": [
+     "--first"
+    ],
+    "required": false,
+    "type": "datetime"
+   },
+   {
+    "default": null,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "last",
+    "opts": [
+     "--last"
+    ],
+    "required": false,
+    "type": "datetime"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": true,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Freeze live days from the ledger (morning snapshots + resolutions) instead of SMARD.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "from_ledger",
+    "opts": [
+     "--from-ledger"
+    ],
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "default": "weather,attention",
+    "help": "With --from-ledger: comma list.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "topics",
+    "opts": [
+     "--topics"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": null,
+    "help": "With --from-ledger: last batch day.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "until",
+    "opts": [
+     "--until"
+    ],
+    "required": false,
+    "type": "datetime"
+   }
+  ],
+  "short_help": null
+ },
+ "arena eval ml-probs": {
+  "group": false,
+  "help": "Replay the production `ml` power model over a golden set (SMARD cache; a replay, I4).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Frozen golden set.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "golden",
+    "opts": [
+     "--golden"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": true,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena eval run": {
+  "group": false,
+  "help": "Run the variants on the golden set and write `evals/results/<run_id>.json`.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "golden",
+    "opts": [
+     "--golden"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": [
+     "llm_plain",
+     "llm_context"
+    ],
+    "help": null,
+    "kind": "Option",
+    "multiple": true,
+    "name": "variants",
+    "opts": [
+     "--variant"
+    ],
+    "required": false,
+    "type": "choice['agent', 'agent_analyst', 'agent_committee', 'agent_memory', 'agent_quant', 'agent_skills', 'agent_vision', 'llm_context', 'llm_context_sc5', 'llm_local', 'llm_plain', 'llm_vision', 'llm_vision_only']"
+   },
+   {
+    "default": null,
+    "help": "Stratified seeded sample size.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "limit",
+    "opts": [
+     "--limit"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": null,
+    "help": "Instead of --limit: this many questions per topic (seeded, spread over batch days), drawn from the questions that have an --ml-probs probability when given (Tier C).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "per_topic",
+    "opts": [
+     "--per-topic"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": null,
+    "help": "Replayed ml probabilities (evals/golden/ml-probs-power.json); needed by agent_analyst.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "ml_probs",
+    "opts": [
+     "--ml-probs"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "NAME=VERSION: run the plain `agent` variant with that prompt file version (for example agent_system=v10); evaluation only, the live agent is unchanged.",
+    "kind": "Option",
+    "multiple": true,
+    "name": "agent_prompt",
+    "opts": [
+     "--agent-prompt"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "FakeLLM answers (the CI gate; no network).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "fake",
+    "opts": [
+     "--fake"
+    ],
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "default": 60000,
+    "help": "Hard token cap for this run.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "max_tokens",
+    "opts": [
+     "--max-tokens"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": "evals/results",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out_dir",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena forecast": {
+  "group": true,
+  "help": "Run forecasters.",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena forecast run": {
+  "group": false,
+  "help": "Run all forecasters for the batch --date (built in T027).",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena health": {
+  "group": true,
+  "help": "Health checks after every job and the incident issue (SPEC 12).",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena health audit-workflows": {
+  "group": false,
+  "help": "Persist complete workflow outcomes; API/permission errors never mean success.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "GitHub repository owner/name.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "repo",
+    "opts": [
+     "--repo"
+    ],
+    "required": true,
+    "type": "text"
+   },
+   {
+    "default": 1,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "days",
+    "opts": [
+     "--days"
+    ],
+    "required": false,
+    "type": "integer range"
+   },
+   {
+    "default": null,
+    "help": "Also reconcile the triggering run's day.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "include_created_at",
+    "opts": [
+     "--include-created-at"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "push",
+    "opts": [
+     "--push"
+    ],
+    "required": false,
+    "type": "boolean"
+   }
+  ],
+  "short_help": null
+ },
+ "arena health check": {
+  "group": false,
+  "help": "Run the health checks against the ledger; exit 1 if any fails.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "job",
+    "opts": [
+     "--job"
+    ],
+    "required": true,
+    "type": "choice['evening', 'morning', 'resolve', 'weekly']"
+   },
+   {
+    "default": null,
+    "help": "Also write the report as JSON here.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "report_path",
+    "opts": [
+     "--report"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Add a failing check (dry-run tests only).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "force_fail",
+    "opts": [
+     "--force-fail"
+    ],
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Also write the report to the ledger (health/).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "record",
+    "opts": [
+     "--record"
+    ],
+    "required": false,
+    "type": "boolean"
+   }
+  ],
+  "short_help": null
+ },
+ "arena health execution": {
+  "group": false,
+  "help": "Publish executed-code identity before the live application setup starts.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "job",
+    "opts": [
+     "--job"
+    ],
+    "required": true,
+    "type": "choice['evening', 'morning', 'players', 'resolve', 'weekly']"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "push",
+    "opts": [
+     "--push"
+    ],
+    "required": false,
+    "type": "boolean"
+   }
+  ],
+  "short_help": null
+ },
+ "arena health incident": {
+  "group": false,
+  "help": "Open, update or close the single `incident` issue (needs `gh` and a token).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "report_path",
+    "opts": [
+     "--report"
+    ],
+    "required": true,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "The workflow's job status.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "job_status",
+    "opts": [
+     "--job-status"
+    ],
+    "required": true,
+    "type": "text"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "run_url",
+    "opts": [
+     "--run-url"
+    ],
+    "required": true,
+    "type": "text"
+   },
+   {
+    "default": null,
+    "help": "owner/name (default: the current repository).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "repo",
+    "opts": [
+     "--repo"
+    ],
+    "required": false,
+    "type": "text"
+   }
+  ],
+  "short_help": null
+ },
+ "arena health shadow-parity": {
+  "group": false,
+  "help": "Compare a shadow run's forecasts with the sealed ledger batch; exit 1 on a difference.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "ledger_forecasts",
+    "opts": [
+     "ledger_forecasts"
+    ],
+    "required": true,
+    "type": "file(exists=True, dir_okay=False, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "shadow_forecasts",
+    "opts": [
+     "shadow_forecasts"
+    ],
+    "required": true,
+    "type": "file(exists=True, dir_okay=False, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Only these forecaster ids (default all).",
+    "kind": "Option",
+    "multiple": true,
+    "name": "forecasters",
+    "opts": [
+     "--forecaster"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": null,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "file(exists=False, dir_okay=False, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena hub": {
+  "group": true,
+  "help": "Hugging Face copies of the record, the lab models and the Space (SPEC 17.z).",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena hub build-dataset": {
+  "group": false,
+  "help": "Build the dataset folder (tables, standings, estimates, MANIFEST, card) from the ledger.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Folder to write.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": true,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "evals/results",
+    "help": "Lab results (for the estimate gate).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "results_dir",
+    "opts": [
+     "--results-dir"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": null,
+    "help": "Commit of this repository (recorded).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "code_commit",
+    "opts": [
+     "--code-commit"
+    ],
+    "required": false,
+    "type": "text"
+   }
+  ],
+  "short_help": null
+ },
+ "arena hub build-model": {
+  "group": false,
+  "help": "Build the folder of one model or lab-dataset repository (files checked against pins).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "A repository named in hub/manifest.json.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "name",
+    "opts": [
+     "--repo"
+    ],
+    "required": true,
+    "type": "text"
+   },
+   {
+    "default": "release-assets",
+    "help": "Folder holding the downloaded release assets the manifest names.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "assets",
+    "opts": [
+     "--assets"
+    ],
+    "required": false,
+    "type": "directory(exists=False, dir_okay=True, file_okay=False)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Folder to write.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": true,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": null,
+    "help": "Commit of this repository (recorded).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "code_commit",
+    "opts": [
+     "--code-commit"
+    ],
+    "required": false,
+    "type": "text"
+   }
+  ],
+  "short_help": null
+ },
+ "arena hub check-card": {
+  "group": false,
+  "help": "Fail if README.md differs from the card generated now (dataset or model folder).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "folder",
+    "opts": [
+     "folder"
+    ],
+    "required": true,
+    "type": "directory(exists=True, dir_okay=True, file_okay=False)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena hub check-extension": {
+  "group": false,
+  "help": "Fail unless the new copy only extends the published one (I2); say whether it changed.",
+  "hidden": false,
+  "params": [
+   {
+    "default": null,
+    "help": "MANIFEST.json now on the Hub (absent or empty: nothing published yet).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "published",
+    "opts": [
+     "--published"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "new_path",
+    "opts": [
+     "--new"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": null,
+    "help": "Append `changed=true|false` here (the step output file of GitHub Actions).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "github_output",
+    "opts": [
+     "--github-output"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena hub list-models": {
+  "group": false,
+  "help": "Print the repository names of hub/manifest.json, one per line (for the workflow).",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena hub open-eval": {
+  "group": false,
+  "help": "Run the pre-registered open-weights arm (hf-open-r1) through Inference Providers.",
+  "hidden": false,
+  "params": [
+   {
+    "default": [
+     "power-2026-11a.jsonl",
+     "replay-weather-attention-2026-11-25.jsonl"
+    ],
+    "help": null,
+    "kind": "Option",
+    "multiple": true,
+    "name": "goldens",
+    "opts": [
+     "--golden"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": 0.8,
+    "help": "Hard USD cap.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "max_usd",
+    "opts": [
+     "--max-usd"
+    ],
+    "required": false,
+    "type": "float"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Canned answers through the real client (no network).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "fake",
+    "opts": [
+     "--fake"
+    ],
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "default": "evals/results",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out_dir",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "directory(exists=False, dir_okay=True, file_okay=False)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab": {
+  "group": true,
+  "help": "The experiments lab (SPEC 17): datasets and evaluation-only experiments.",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena lab agent-eval": {
+  "group": false,
+  "help": "Turn one `arena eval run` file into the lab result of the skills or committee experiment.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "eval_run",
+    "opts": [
+     "eval_run"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "experiment",
+    "opts": [
+     "--experiment"
+    ],
+    "required": true,
+    "type": "choice['agent-committee', 'agent-committee-r2', 'agent-committee-r3', 'agent-quant-r2', 'agent-skills', 'agent-skills-r2']"
+   },
+   {
+    "default": null,
+    "help": "An earlier run on the same golden file whose agent_skills arm is reused.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "reference_run",
+    "opts": [
+     "--reference-run"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": null,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab analyst-eval": {
+  "group": false,
+  "help": "Lab result of agent_analyst and the calibrated llm_context from three stored eval files.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "november_run",
+    "opts": [
+     "november_run"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "october_run",
+    "opts": [
+     "october_run"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "reference_run",
+    "opts": [
+     "--reference-run"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "evals/golden/ml-probs-power-11a.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "ml_probs_november",
+    "opts": [
+     "--ml-probs-november"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "evals/golden/ml-probs-power.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "ml_probs_october",
+    "opts": [
+     "--ml-probs-october"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "evals/results/lab-agent-skills.json",
+    "help": "The agent_skills r1 result whose cost per answered question H-A3 compares with.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "skills_result",
+    "opts": [
+     "--skills-result"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": null,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab anomaly": {
+  "group": false,
+  "help": "Isolation Forest against a robust z-score on injected faults in real price windows.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "evals/results/lab-anomaly.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab ask": {
+  "group": false,
+  "help": "Ask the project documents a question (extractive, cited, offline; T254).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "question",
+    "opts": [
+     "question"
+    ],
+    "required": true,
+    "type": "text"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab autoresearch": {
+  "group": false,
+  "help": "Capped, logged search over the transformer's configuration (autoresearch-r1).\n\n    Trials are scored on validation days only; the best one is scored once on the test year.\n    A seeded search, not an agent; nothing is committed or reset.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "data_cache",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "cache_dir",
+    "opts": [
+     "--cache-dir"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": 30,
+    "help": "Fixed in the prereg.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "max_trials",
+    "opts": [
+     "--max-trials"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": 0,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "seed",
+    "opts": [
+     "--seed"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": "lab/prereg/autoresearch-r1.md",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "prereg",
+    "opts": [
+     "--prereg"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "evals/results/lab-autoresearch-r1.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "evals/autoresearch",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "log_dir",
+    "opts": [
+     "--log-dir"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab aws-cost": {
+  "group": false,
+  "help": "Month-to-date AWS cost per service from Cost Explorer (one billed request; T493).",
+  "hidden": false,
+  "params": [
+   {
+    "default": 10.0,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "cap_usd",
+    "opts": [
+     "--cap-usd"
+    ],
+    "required": false,
+    "type": "float"
+   },
+   {
+    "default": null,
+    "help": "Write the JSON here.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab aws-retrain": {
+  "group": false,
+  "help": "Retrain the LightGBM power model, score it on a held-out window, write it (T491).\n\n    Evaluation only: nothing is promoted and the ledger is not touched.\n    ",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Folder, or s3://bucket for the registry entry (models/ml_power/<end>/).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": true,
+    "type": "text"
+   },
+   {
+    "default": 28,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "holdout_days",
+    "opts": [
+     "--holdout-days"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": 10,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "trials",
+    "opts": [
+     "--trials"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": 0,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "seed",
+    "opts": [
+     "--seed"
+    ],
+    "required": false,
+    "type": "integer"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab bandit": {
+  "group": false,
+  "help": "Replay the Hedge forecaster on the live record (walk-forward, no leakage; T293).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "evals/results/lab-bandit.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab calibration": {
+  "group": false,
+  "help": "Compare re-calibration methods on the `ml` probabilities of a stored backtest.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "A stored power backtest run (backtests/power-...).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "run_dir",
+    "opts": [
+     "--run"
+    ],
+    "required": true,
+    "type": "directory(exists=True, dir_okay=True, file_okay=False)"
+   },
+   {
+    "default": "evals/results/lab-calibration.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab card": {
+  "group": false,
+  "help": "Write the experiment card (docs/lab/<experiment>.md) from a lab result file.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "result",
+    "opts": [
+     "result"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab claims": {
+  "group": false,
+  "help": "Check factual claims in stored electricity rationales (T502, claims-r1).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "evals/results/lab-claims-r1.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": null,
+    "help": "Write the 30-claim label sheet (CSV).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "sheet_out",
+    "opts": [
+     "--sheet"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab conformal": {
+  "group": false,
+  "help": "Walk-forward coverage of the central 80% and 90% price bands, raw and conformal (T257).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "2026-04-01",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "first",
+    "opts": [
+     "--first"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "2026-10-31",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "last",
+    "opts": [
+     "--last"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "evals/results/lab-conformal.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab dataset": {
+  "group": true,
+  "help": "Leak-free supervised datasets for the fine-tuning experiments.",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena lab dataset build": {
+  "group": false,
+  "help": "Build the power splits from the SMARD cache (ARENA_CACHE_DIR) and write hashes.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "lab/data/forecast-sft",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": 6000,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "max_train_rows",
+    "opts": [
+     "--max-train-rows"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": 0,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "seed",
+    "opts": [
+     "--seed"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": null,
+    "help": "Write the data card here.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "card",
+    "opts": [
+     "--card"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab decision-value": {
+  "group": false,
+  "help": "Backtest the euro value of an hourly day-ahead price forecast (decision-value-r1).\n\n    Reads the SMARD day-ahead price cache (no network). A backtest: never the live record.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "data_cache",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "cache_dir",
+    "opts": [
+     "--cache-dir"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "2025-06-01",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "val_first",
+    "opts": [
+     "--val-first"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "2025-10-31",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "val_last",
+    "opts": [
+     "--val-last"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "2025-11-01",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "test_first",
+    "opts": [
+     "--test-first"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "2026-10-31",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "test_last",
+    "opts": [
+     "--test-last"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "lab/prereg/decision-value-r1.md",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "prereg",
+    "opts": [
+     "--prereg"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "evals/results/lab-decision-value-r1.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "evals/decision/decision-value-r1-days.json",
+    "help": "Per-day data for the browser demo.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "days_out",
+    "opts": [
+     "--days-out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab distill-labels": {
+  "group": false,
+  "help": "The teacher's probability for a seeded sample of training questions (Actions only; T247).",
+  "hidden": false,
+  "params": [
+   {
+    "default": 1200,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "n_rows",
+    "opts": [
+     "--n"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": 0,
+    "help": "Skip the first rows of the (sorted) sample.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "start",
+    "opts": [
+     "--start"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": 3600000,
+    "help": "Hard token cap for this run.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "max_tokens",
+    "opts": [
+     "--max-tokens"
+    ],
+    "required": false,
+    "type": "integer"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab distill-merge": {
+  "group": false,
+  "help": "Assemble the committed teacher-label file from one or more label runs (T247).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "START and the file with that run's DL_PROBS list (repeat for each run).",
+    "kind": "Option",
+    "multiple": true,
+    "name": "parts",
+    "opts": [
+     "--part"
+    ],
+    "required": true,
+    "type": "<integer path>"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Total US$ of all label runs.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "cost",
+    "opts": [
+     "--cost"
+    ],
+    "required": true,
+    "type": "float"
+   },
+   {
+    "default": "claude-haiku-5-5",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "model",
+    "opts": [
+     "--model"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "lab/data/distill-labels-v1.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab docs-eval": {
+  "group": false,
+  "help": "Score the docs assistant on the hand-written question set (T254).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "evals/results/lab-docs-assistant.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab engine-sim": {
+  "group": false,
+  "help": "Simulate paged KV and prefix caching on the real `llm_context` prompts (T477).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "evals/golden/power-2026-11a.jsonl",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "golden",
+    "opts": [
+     "--golden"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": 24,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "limit",
+    "opts": [
+     "--limit"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": 16,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "block_size",
+    "opts": [
+     "--block-size"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": 100,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "decode_tokens",
+    "opts": [
+     "--decode-tokens"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": null,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab ergo-batch": {
+  "group": false,
+  "help": "Send fixed public smoke questions as one Bedrock batch job and read the answers back.\n\n    Lab only, Actions only, keyless (the Bedrock role). Whether the service accepts Converse-type\n    batch jobs for this model, and how many records a job needs at least, is what this finds out.\n    ",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Batch bucket (bootstrap output `batch_bucket`).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "bucket",
+    "opts": [
+     "--bucket"
+    ],
+    "required": true,
+    "type": "text"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Bedrock batch service role ARN.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "role_arn",
+    "opts": [
+     "--role-arn"
+    ],
+    "required": true,
+    "type": "text"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "model_id",
+    "opts": [
+     "--model-id"
+    ],
+    "required": true,
+    "type": "text"
+   },
+   {
+    "default": "smoke",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "prefix",
+    "opts": [
+     "--prefix"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": 3,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "n_records",
+    "opts": [
+     "--n"
+    ],
+    "required": false,
+    "type": "integer range"
+   },
+   {
+    "default": 100,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "max_tokens",
+    "opts": [
+     "--max-tokens"
+    ],
+    "required": false,
+    "type": "integer range"
+   },
+   {
+    "default": 60,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "timeout_min",
+    "opts": [
+     "--timeout-min"
+    ],
+    "required": false,
+    "type": "integer range"
+   },
+   {
+    "default": "ergo-batch-smoke.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "job_name",
+    "opts": [
+     "--job-name"
+    ],
+    "required": false,
+    "type": "text"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab estimates": {
+  "group": false,
+  "help": "Calibration replay of the on-demand estimates on the live record (T433).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "evals/results/lab-estimates-r1.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab explain": {
+  "group": false,
+  "help": "Top-3 feature effects for three replayed questions (backtest; T260).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "2026-11-01",
+    "help": "Train on days before this.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "cut",
+    "opts": [
+     "--cut"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "2026-11-10",
+    "help": "Batch day to explain.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "day",
+    "opts": [
+     "--day"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "docs/lab/explanations.md",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab ft-calibrate": {
+  "group": false,
+  "help": "Merge shard margins, refit Platt on validation only, print the comparison (L3).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "parts",
+    "opts": [
+     "parts"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "ft-gguf-margins.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab ft-eval": {
+  "group": false,
+  "help": "Evaluate a Colab run (QLoRA, or DPO / distillation with --experiment) on the frozen test sets\n    from its score files (T246).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "scores",
+    "opts": [
+     "scores"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": true,
+    "name": "ml_runs",
+    "opts": [
+     "--ml-run"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": null,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "parity",
+    "opts": [
+     "--parity"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "qlora-r1",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "experiment",
+    "opts": [
+     "--experiment"
+    ],
+    "required": false,
+    "type": "choice['distill-r1', 'dpo-r1', 'qlora-r1']"
+   },
+   {
+    "default": null,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "summary_path",
+    "opts": [
+     "--summary"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": null,
+    "help": "RT_PROBS list: the teacher's probabilities on the 276 test questions (distill-r1).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "teacher",
+    "opts": [
+     "--teacher"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "evals/results/lab-qlora-r1.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab ft-parity": {
+  "group": false,
+  "help": "Score a subset of the frozen test rows with the GGUF and compare with the Colab scores.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "gguf",
+    "opts": [
+     "gguf"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "scores",
+    "opts": [
+     "scores"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": 9,
+    "help": "Score every n-th test row.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "every",
+    "opts": [
+     "--every"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": "/tmp/ft-parity.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab ft-score": {
+  "group": false,
+  "help": "Score one shard of the validation and test rows with the pinned GGUF (CPU).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "index",
+    "opts": [
+     "--shard"
+    ],
+    "required": true,
+    "type": "integer"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "count",
+    "opts": [
+     "--of"
+    ],
+    "required": true,
+    "type": "integer"
+   },
+   {
+    "default": "models_cache/ft",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "cache",
+    "opts": [
+     "--cache"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": true,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab grounding": {
+  "group": false,
+  "help": "Check every stored live rationale for numbers that are not in its prompt (T252a).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "evals/results/lab-grounding.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab horizon": {
+  "group": false,
+  "help": "Backtest of estimates two to seven steps ahead for crypto and currencies (T435).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "evals/results/lab-horizon-r1.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "docs/lab/horizon-r1.md",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "card",
+    "opts": [
+     "--card"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab improve-loop": {
+  "group": false,
+  "help": "Gated improvement loop for the agent system prompt (T497, agent-improve-r1).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "r1",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "round_id",
+    "opts": [
+     "--round"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "train",
+    "opts": [
+     "--train"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "validation",
+    "opts": [
+     "--validation"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "test",
+    "opts": [
+     "--test"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": 90,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "train_limit",
+    "opts": [
+     "--train-limit"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": 60,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "test_per_topic",
+    "opts": [
+     "--test-per-topic"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": "2026-11-15",
+    "help": "Test items need a later batch day.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "test_after",
+    "opts": [
+     "--test-after"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": 3,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "max_iter",
+    "opts": [
+     "--max-iter"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": 0.95,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "max_usd",
+    "opts": [
+     "--max-usd"
+    ],
+    "required": false,
+    "type": "float"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Output folder.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": true,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "FakeLLM only: no network, nothing kept.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "dry_run",
+    "opts": [
+     "--dry-run"
+    ],
+    "required": false,
+    "type": "boolean"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab judge-compare": {
+  "group": false,
+  "help": "Agreement between two LLM judges on the items both graded. Not human calibration (T328).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "scores_a",
+    "opts": [
+     "scores_a"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "scores_b",
+    "opts": [
+     "scores_b"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "judge A",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "name_a",
+    "opts": [
+     "--name-a"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "judge B",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "name_b",
+    "opts": [
+     "--name-b"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": 0.0,
+    "help": "US$ of the second judge run (JG_SUMMARY).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "cost",
+    "opts": [
+     "--cost"
+    ],
+    "required": false,
+    "type": "float"
+   },
+   {
+    "default": "judge-llm",
+    "help": "Result id; the card is docs/lab/<id>.md.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "experiment",
+    "opts": [
+     "--experiment"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "Two LLM judges compared (not human calibration)",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "title",
+    "opts": [
+     "--title"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "An extra limit to print on the card.",
+    "kind": "Option",
+    "multiple": true,
+    "name": "extra_limits",
+    "opts": [
+     "--limit"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "evals/results/lab-judge-llm.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab judge-eval": {
+  "group": false,
+  "help": "Judge scores per forecaster and, with the owner's labels, the agreement (T252b).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "scores",
+    "opts": [
+     "scores"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": null,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "labels",
+    "opts": [
+     "--labels"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": 0.0,
+    "help": "US$ of the judge run (JG_SUMMARY).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "cost",
+    "opts": [
+     "--cost"
+    ],
+    "required": false,
+    "type": "float"
+   },
+   {
+    "default": "lab/judge/items.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "items_path",
+    "opts": [
+     "--items"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "evals/results/lab-judge.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab judge-run": {
+  "group": false,
+  "help": "Grade the frozen rationales with the judge model (Actions only; capped; T252b).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "lab/judge/items.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "items_path",
+    "opts": [
+     "--items"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": 400000,
+    "help": "Hard token cap for this run.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "max_tokens",
+    "opts": [
+     "--max-tokens"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": "",
+    "help": "Judge model id instead of the configured one (T328).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "model",
+    "opts": [
+     "--model"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Grade only the 30 items the owner labels (T328).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "labels_only",
+    "opts": [
+     "--labels-only"
+    ],
+    "required": false,
+    "type": "boolean"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab judge-sheet": {
+  "group": false,
+  "help": "Freeze the 100 rationales the judge grades and the 30 the owner labels (T252b, H29).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "lab/judge",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out_dir",
+    "opts": [
+     "--out-dir"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab lambda-bench": {
+  "group": false,
+  "help": "Serverless llama.cpp on AWS Lambda against the golden questions (T495, serverless-llm-r1).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Lambda function name or ARN.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "function",
+    "opts": [
+     "--function"
+    ],
+    "required": true,
+    "type": "text"
+   },
+   {
+    "default": "evals/golden/power-2026-11a.jsonl",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "golden",
+    "opts": [
+     "--golden"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": 24,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "limit",
+    "opts": [
+     "--limit"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": true,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab langsmith-export": {
+  "group": false,
+  "help": "Send one day of LLM call spans (metadata only) to LangSmith over OTLP, if a key is set.\n\n    Off by default: without `LANGSMITH_API_KEY` nothing is sent. The endpoint defaults to\n    the EU region; `LANGSMITH_ENDPOINT` (the API URL, https only) overrides it.\n    ",
+  "hidden": false,
+  "params": [
+   {
+    "default": "",
+    "help": "Batch day YYYY-MM-DD (default: --day).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "span_day",
+    "opts": [
+     "--span-day"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Count what would be sent, send nothing.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "local_dry",
+    "opts": [
+     "--dry-run"
+    ],
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "default": "forecast-arena",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "project",
+    "opts": [
+     "--project"
+    ],
+    "required": false,
+    "type": "text"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab lineage": {
+  "group": false,
+  "help": "Write the lineage record of the pinned fine-tuned model from the Colab run summary (T248).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "summary",
+    "opts": [
+     "summary"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "docs/lab/runs/qlora-r1.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab macro-evals": {
+  "group": false,
+  "help": "Cluster the agent's stored traces into behaviour patterns (T500, macro-evals-r1).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "agent",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "forecaster",
+    "opts": [
+     "--forecaster"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "evals/results/lab-macro-evals-r1.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab memory-eval": {
+  "group": false,
+  "help": "Lab result of the agent with a track-record memory (agent-memory-r1) from three runs.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "run_power",
+    "opts": [
+     "run_power"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "run_weather_attention",
+    "opts": [
+     "run_weather_attention"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "run_crypto_markets",
+    "opts": [
+     "run_crypto_markets"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": null,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab nanoforecaster": {
+  "group": false,
+  "help": "Train the tiny byte-level GPT on the SFT split and score the test sets once (K5).",
+  "hidden": false,
+  "params": [
+   {
+    "default": 2,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "depth",
+    "opts": [
+     "--depth"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": 300,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "pre_steps",
+    "opts": [
+     "--pre-steps"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": 4,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "epochs",
+    "opts": [
+     "--epochs"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": null,
+    "help": "Rows per split (smoke runs only).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "limit",
+    "opts": [
+     "--limit"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": "lab/prereg/nanoforecaster-r1.md",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "prereg",
+    "opts": [
+     "--prereg"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "evals/results/lab-nanoforecaster-r1.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab ope": {
+  "group": false,
+  "help": "Off-policy estimators checked against full information, and LinUCB walk-forward (ope-r1).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "evals/results/lab-ope-r1.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "lab/prereg/ope-r1.md",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "prereg",
+    "opts": [
+     "--prereg"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab own-dataset": {
+  "group": false,
+  "help": "Build the `llm_own` training files (corpus, sft, val, rl, test); no model call.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "lab/data/own",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "2019-03-01",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "power_first",
+    "opts": [
+     "--power-first"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "2026-01-15",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "crypto_first",
+    "opts": [
+     "--crypto-first"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "2019-07-01",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "markets_first",
+    "opts": [
+     "--markets-first"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "2026-11-10",
+    "help": "Last replayed batch day.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "last",
+    "opts": [
+     "--last"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "2026-07-01",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "val_start",
+    "opts": [
+     "--val-start"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "2026-10-01",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "test_start",
+    "opts": [
+     "--test-start"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "power,crypto,markets",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "topics",
+    "opts": [
+     "--topics"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": 0,
+    "help": "T444c: extra thresholds per crypto/currency big-move question (0 = off).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "augment_k",
+    "opts": [
+     "--augment-k"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": 0,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "augment_seed",
+    "opts": [
+     "--augment-seed"
+    ],
+    "required": false,
+    "type": "integer"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab own-update": {
+  "group": false,
+  "help": "Daily `llm_own` step: rolling scores, promote-or-keep, drift alarm (ledger read only).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Not wired yet; the default is a dry run.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "apply_",
+    "opts": [
+     "--apply"
+    ],
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "default": null,
+    "help": "Window Brier of the candidate.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "candidate_brier",
+    "opts": [
+     "--candidate-brier"
+    ],
+    "required": false,
+    "type": "float"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab pareto": {
+  "group": false,
+  "help": "Cost against Brier over the committed evaluation runs, with the Pareto frontier (T499).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "evals/results",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "results",
+    "opts": [
+     "--results"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": null,
+    "help": "Result file.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": null,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "svg_dir",
+    "opts": [
+     "--svg-dir"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab prompt-final": {
+  "group": false,
+  "help": "Evaluate the baseline and the winning prompt on the frozen test sets (T297).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "parts",
+    "opts": [
+     "parts"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": true,
+    "name": "search_parts",
+    "opts": [
+     "--search"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "winner",
+    "opts": [
+     "--winner"
+    ],
+    "required": true,
+    "type": "text"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": true,
+    "name": "ml_runs",
+    "opts": [
+     "--ml-run"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "evals/results/lab-prompt-opt.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab prompt-score": {
+  "group": false,
+  "help": "Score one shard of the prompt-optimisation work list with the free local GGUF (T297).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "phase",
+    "opts": [
+     "--phase"
+    ],
+    "required": true,
+    "type": "choice['final', 'search']"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "index",
+    "opts": [
+     "--shard"
+    ],
+    "required": true,
+    "type": "integer"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "count",
+    "opts": [
+     "--of"
+    ],
+    "required": true,
+    "type": "integer"
+   },
+   {
+    "default": null,
+    "help": "Candidate id, final phase only.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "winner",
+    "opts": [
+     "--winner"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "models_cache/po",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "cache",
+    "opts": [
+     "--cache"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab prompt-search": {
+  "group": false,
+  "help": "Merge search shards, cross-fitted Brier per candidate, print the winner (T297).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "parts",
+    "opts": [
+     "parts"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab redteam": {
+  "group": false,
+  "help": "Run the guards over the red-team set and write the lab result (no model, no cost).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "lab/redteam/cases.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "cases",
+    "opts": [
+     "--cases"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "evals/results/lab-guardrails.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab regimes": {
+  "group": false,
+  "help": "Cluster daily price shapes (k-means) and test the regime as a feature (T294).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "evals/results/lab-regimes.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab residual-tx": {
+  "group": false,
+  "help": "A residual transformer over LightGBM, scored once on the test year (evaluation).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "data_cache",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "cache_dir",
+    "opts": [
+     "--cache-dir"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "lab/prereg/residual-tx-r1.md",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "prereg",
+    "opts": [
+     "--prereg"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "evals/results/lab-residual-tx-r1.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab retrieval": {
+  "group": true,
+  "help": "Dense vs BM25 vs hybrid retrieval with reranking (T251).",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena lab retrieval build": {
+  "group": false,
+  "help": "Freeze the graded retrieval eval set from replayed power questions (SMARD cache).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "2025-11-01",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "corpus_first",
+    "opts": [
+     "--corpus-first"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "2026-09-30",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "corpus_last",
+    "opts": [
+     "--corpus-last"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "2026-10-01",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "query_first",
+    "opts": [
+     "--query-first"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "2026-10-31",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "query_last",
+    "opts": [
+     "--query-last"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "evals/golden/retrieval-v1.jsonl",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab retrieval eval": {
+  "group": false,
+  "help": "Score the four retrieval arms on the frozen set and write the lab result.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "evals/golden/retrieval-v1.jsonl",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "set_path",
+    "opts": [
+     "--set"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": true,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "rerank",
+    "opts": [
+     "--no-rerank",
+     "--rerank"
+    ],
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "default": "evals/results/lab-retrieval-hybrid.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab router": {
+  "group": false,
+  "help": "Fit the intent classifier on the training families, score the test split once (T456).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "evals/results/lab-router-r1.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "lab/artefacts/ask-router-r1.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "model_out",
+    "opts": [
+     "--model-out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab routing": {
+  "group": false,
+  "help": "Cost-quality study of a cascade over stored forecasts (offline; T250).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "probs",
+    "opts": [
+     "probs"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": true,
+    "name": "ml_runs",
+    "opts": [
+     "--ml-run"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": 0.0,
+    "help": "US$ of the routing-score run.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "cost",
+    "opts": [
+     "--cost"
+    ],
+    "required": false,
+    "type": "float"
+   },
+   {
+    "default": "evals/results/lab-routing.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab routing-score": {
+  "group": false,
+  "help": "`llm_context` probabilities on all 276 frozen test questions (Actions only; T250).",
+  "hidden": false,
+  "params": [
+   {
+    "default": 700000,
+    "help": "Hard token cap for this run.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "max_tokens",
+    "opts": [
+     "--max-tokens"
+    ],
+    "required": false,
+    "type": "integer"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab selector": {
+  "group": false,
+  "help": "Walk-forward evaluation of the forecaster selector on the live record (T430).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "evals/results/lab-selector-r1.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab sentiment-labels-run": {
+  "group": false,
+  "help": "Rate 500 current crypto headlines with the open model and with Claude (Actions only).\n\n    The headlines are fetched first and the run stops before any paid call when too few were\n    found. Titles are scored in memory and discarded; only counts and agreement are printed.\n    ",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Directory written by scripts/export_sentiment_onnx.py (ONNX model, tokenizer, manifest).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "model_dir",
+    "opts": [
+     "--model-dir"
+    ],
+    "required": true,
+    "type": "directory(exists=True, dir_okay=True, file_okay=False)"
+   },
+   {
+    "default": 400000,
+    "help": "Hard token cap for this run.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "max_tokens",
+    "opts": [
+     "--max-tokens"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": "",
+    "help": "Claude model id instead of the configured one.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "model",
+    "opts": [
+     "--model"
+    ],
+    "required": false,
+    "type": "text"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab serve-bench": {
+  "group": false,
+  "help": "Serving benchmark of one engine on the same questions as vllm-serving-r1 (T478).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "backend",
+    "opts": [
+     "--backend"
+    ],
+    "required": true,
+    "type": "choice['litertlm', 'llamacpp', 'sglang', 'trtllm', 'vllm']"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Model id, or the model file for llamacpp/litertlm.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "model",
+    "opts": [
+     "--model"
+    ],
+    "required": true,
+    "type": "text"
+   },
+   {
+    "default": null,
+    "help": "Model name sent in requests (default: --model).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "served_name",
+    "opts": [
+     "--served-name"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "evals/golden/power-2026-11a.jsonl",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "golden",
+    "opts": [
+     "--golden"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": 24,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "limit",
+    "opts": [
+     "--limit"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": "1",
+    "help": "Comma-separated levels.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "concurrency",
+    "opts": [
+     "--concurrency"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": 2,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "repeats",
+    "opts": [
+     "--repeats"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Backend option as key=value.",
+    "kind": "Option",
+    "multiple": true,
+    "name": "options",
+    "opts": [
+     "--option"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": 1800.0,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "startup_timeout",
+    "opts": [
+     "--startup-timeout"
+    ],
+    "required": false,
+    "type": "float"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": true,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab sql-analyst": {
+  "group": false,
+  "help": "Score the read-only SQL analyst by execution accuracy (T503, sql-analyst-r1).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "oracle",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "arm",
+    "opts": [
+     "--arm"
+    ],
+    "required": false,
+    "type": "choice['api', 'oracle']"
+   },
+   {
+    "default": "evals/golden/sql-analyst-v1.jsonl",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "golden",
+    "opts": [
+     "--golden"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "evals/results/lab-sql-analyst-r1.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": 0.15,
+    "help": "Hard USD cap of the api arm.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "max_usd",
+    "opts": [
+     "--max-usd"
+    ],
+    "required": false,
+    "type": "float"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab stacking": {
+  "group": false,
+  "help": "Replay a pandas + scikit-learn Pipeline stacker on the live record (T301).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "evals/results/lab-stacking.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab tier-c-eval": {
+  "group": false,
+  "help": "Lab result of Tier C (weather and attention replay) from one eval run file.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "eval_run",
+    "opts": [
+     "eval_run"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "evals/golden/replay-weather-attention-2026-11-25.ml-probs.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "ml_probs",
+    "opts": [
+     "--ml-probs"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": null,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab tier-d-eval": {
+  "group": false,
+  "help": "Lab result of Tier D (crypto and currencies from price history) from one eval run file.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "eval_run",
+    "opts": [
+     "eval_run"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "evals/golden/replay-crypto-markets-history.ml-probs.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "ml_probs",
+    "opts": [
+     "--ml-probs"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": null,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab tokenizer-study": {
+  "group": false,
+  "help": "Measure how the pinned model's tokenizer reads control strings and numbers in our prompts.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "tokenizer",
+    "opts": [
+     "--tokenizer"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Hugging Face revision of the tokenizer file.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "revision",
+    "opts": [
+     "--revision"
+    ],
+    "required": true,
+    "type": "text"
+   },
+   {
+    "default": "lab/data/forecast-sft/train.jsonl.gz",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "corpus",
+    "opts": [
+     "--corpus"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "evals/results/lab-tokenizer-study-r1.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab tool-evals": {
+  "group": false,
+  "help": "Audit the stored live traces against the tool rules (T501, layer c).",
+  "hidden": false,
+  "params": [
+   {
+    "default": 4,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "max_calls",
+    "opts": [
+     "--max-calls"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": "evals/results/lab-tool-evals.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab tsfm": {
+  "group": true,
+  "help": "Our own small time-series transformer (tsfm-own-r1): train, evaluate.",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena lab tsfm export": {
+  "group": false,
+  "help": "Write the weights as float32 files and the price history the browser demo reads.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "data_cache",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "cache_dir",
+    "opts": [
+     "--cache-dir"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "evals/tsfm/tsfm-own-r1.pt",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "weights",
+    "opts": [
+     "--weights"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "evals/tsfm",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out_dir",
+    "opts": [
+     "--out-dir"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab tsfm run": {
+  "group": false,
+  "help": "Pretrain, mid-train and post-train the transformer, then compare it with LightGBM on the\n    test year (an evaluation, never the live record). Reads only the SMARD cache.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "data_cache",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "cache_dir",
+    "opts": [
+     "--cache-dir"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "0,1,2",
+    "help": "Headline is the first.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "seeds",
+    "opts": [
+     "--seeds"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": 2,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "depth",
+    "opts": [
+     "--depth"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": "lab/prereg/tsfm-own-r1.md",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "prereg",
+    "opts": [
+     "--prereg"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "evals/results/lab-tsfm-own-r1.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "evals/tsfm/tsfm-own-r1.pt",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "weights_out",
+    "opts": [
+     "--weights-out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab vectordb": {
+  "group": false,
+  "help": "Qdrant against brute-force dense search on the frozen retrieval set (T291).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "evals/golden/retrieval-v1.jsonl",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "set_path",
+    "opts": [
+     "--set"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": ":memory:",
+    "help": "Qdrant location or URL.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "location",
+    "opts": [
+     "--location"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "evals/results/lab-vectordb.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab vision-eval": {
+  "group": false,
+  "help": "Lab result of the chart-reading forecasters (vision-charts-r1) from three eval runs.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "run_power",
+    "opts": [
+     "run_power"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "run_weather_attention",
+    "opts": [
+     "run_weather_attention"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "run_crypto_markets",
+    "opts": [
+     "run_crypto_markets"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": null,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab vllm-bench": {
+  "group": false,
+  "help": "Serving benchmark: vLLM against llama.cpp on the same questions (vllm-serving-r1).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "evals/golden/power-2026-11a.jsonl",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "golden",
+    "opts": [
+     "--golden"
+    ],
+    "required": false,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": 24,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "limit",
+    "opts": [
+     "--limit"
+    ],
+    "required": false,
+    "type": "integer"
+   },
+   {
+    "default": null,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena ledger": {
+  "group": true,
+  "help": "Inspect, seal and verify the append-only ledger.",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena ledger seal-batch": {
+  "group": false,
+  "help": "Write the batch seal for --date (idempotent).",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena ledger seal-days": {
+  "group": false,
+  "help": "Seal every finished, unsealed day in order (idempotent).",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena ledger verify": {
+  "group": false,
+  "help": "Recompute seals and the chain; check every forecast precedes its lock.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Also check commit times from history.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "with_git",
+    "opts": [
+     "--git"
+    ],
+    "required": false,
+    "type": "boolean"
+   }
+  ],
+  "short_help": null
+ },
+ "arena llm": {
+  "group": true,
+  "help": "Checks of the configured LLM provider.",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena llm smoke": {
+  "group": false,
+  "help": "Two live calls that report token usage and write nothing (GitHub Actions only).",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena mcp": {
+  "group": false,
+  "help": "Serve the ledger read-only over MCP on stdio (needs requirements/mcp.txt).",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena official": {
+  "group": true,
+  "help": "The pre-registered official start (SPEC 2.9).",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena official update": {
+  "group": false,
+  "help": "Evaluate the clean-day rule; write meta/official_start.json once when due.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Commit and push the ledger afterwards.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "push",
+    "opts": [
+     "--push"
+    ],
+    "required": false,
+    "type": "boolean"
+   }
+  ],
+  "short_help": null
+ },
+ "arena questions": {
+  "group": true,
+  "help": "Generate and list questions.",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena questions generate": {
+  "group": false,
+  "help": "Generate questions for --date (built in T024/T027).",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena questions list": {
+  "group": false,
+  "help": "List the questions of the batch --date.",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena report": {
+  "group": true,
+  "help": "Reports computed from the public record.",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena report backtest-attention": {
+  "group": false,
+  "help": "Walk-forward attention backtest (top lists from the cache; live per-article calls).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "first",
+    "opts": [
+     "--first"
+    ],
+    "required": true,
+    "type": "datetime"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "last",
+    "opts": [
+     "--last"
+    ],
+    "required": true,
+    "type": "datetime"
+   },
+   {
+    "default": "backtests",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out_dir",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": null,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "card",
+    "opts": [
+     "--card"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena report backtest-markets": {
+  "group": false,
+  "help": "Walk-forward markets backtest on ECB fixings since 2019; labelled backtest.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "first",
+    "opts": [
+     "--first"
+    ],
+    "required": true,
+    "type": "datetime"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "last",
+    "opts": [
+     "--last"
+    ],
+    "required": true,
+    "type": "datetime"
+   },
+   {
+    "default": "backtests",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out_dir",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": null,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "card",
+    "opts": [
+     "--card"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena report backtest-power": {
+  "group": false,
+  "help": "Walk-forward power backtest from the SMARD cache (ARENA_CACHE_DIR); labelled backtest.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Add a challenger (ml/torch/ts requirements files).",
+    "kind": "Option",
+    "multiple": true,
+    "name": "challengers",
+    "opts": [
+     "--challenger"
+    ],
+    "required": false,
+    "type": "choice['chronos', 'chronos2', 'ets', 'glgbm', 'lgbm', 'mlp', 'sarimax']"
+   },
+   {
+    "default": "champion",
+    "help": "Which model card text to write with --card.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "card_type",
+    "opts": [
+     "--card-type"
+    ],
+    "required": false,
+    "type": "choice['champion', 'glgbm', 'lgbm', 'mlp', 'ts']"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "first",
+    "opts": [
+     "--first"
+    ],
+    "required": true,
+    "type": "datetime"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "last",
+    "opts": [
+     "--last"
+    ],
+    "required": true,
+    "type": "datetime"
+   },
+   {
+    "default": "backtests",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out_dir",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": null,
+    "help": "Also write the model card (Markdown) here.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "card",
+    "opts": [
+     "--card"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena report cv": {
+  "group": false,
+  "help": "Headline numbers for a CV, from the ledger only.",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena resolve": {
+  "group": true,
+  "help": "Resolve questions whose answers are available.",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena resolve run": {
+  "group": false,
+  "help": "Resolve whatever is resolvable now (built in T027).",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena schedule": {
+  "group": true,
+  "help": "Gate for scheduled runs, which GitHub can start hours late (T180).",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena schedule due": {
+  "group": false,
+  "help": "Print whether JOB has work to do now; write `due=true|false` to $GITHUB_OUTPUT.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "job",
+    "opts": [
+     "--job"
+    ],
+    "required": true,
+    "type": "choice['evening', 'morning', 'players']"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Check out the ledger branch first (in Actions).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "sync",
+    "opts": [
+     "--sync"
+    ],
+    "required": false,
+    "type": "boolean"
+   }
+  ],
+  "short_help": null
+ },
+ "arena score": {
+  "group": true,
+  "help": "Compute scores from the ledger.",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena score show": {
+  "group": false,
+  "help": "Print the leaderboard and record counts computed from the ledger.",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena site": {
+  "group": true,
+  "help": "Build the static site.",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena site build": {
+  "group": false,
+  "help": "Build the static site from the ledger, then check internal links.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "site",
+    "help": "Output directory.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "out_dir",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": true,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "check_links",
+    "opts": [
+     "--check-links",
+     "--no-check-links"
+    ],
+    "required": false,
+    "type": "boolean"
+   }
+  ],
+  "short_help": null
+ },
+ "arena site publish-lake": {
+  "group": false,
+  "help": "Write the ledger tables as Parquet for the Athena data lake (T492).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Folder, or s3://bucket for lake/<table>/<table>.parquet.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": true,
+    "type": "text"
+   }
+  ],
+  "short_help": null
+ },
+ "arena site publish-s3": {
+  "group": false,
+  "help": "Upload a built directory to S3 (boto3 from requirements/cloud.txt, AWS credential chain).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "S3 bucket (the `site_bucket` output of infra/aws).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "bucket",
+    "opts": [
+     "--bucket"
+    ],
+    "required": true,
+    "type": "text"
+   },
+   {
+    "default": "",
+    "help": "Key prefix inside the bucket.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "prefix",
+    "opts": [
+     "--prefix"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": "site",
+    "help": "Directory to upload (the built site).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "src",
+    "opts": [
+     "--dir"
+    ],
+    "required": false,
+    "type": "directory(exists=True, dir_okay=True, file_okay=False)"
+   },
+   {
+    "default": null,
+    "help": "S3-compatible endpoint (default: AWS).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "endpoint_url",
+    "opts": [
+     "--endpoint-url"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": false,
+    "help": "Delete objects under the prefix that are gone locally.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "prune",
+    "opts": [
+     "--no-prune",
+     "--prune"
+    ],
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "default": false,
+    "help": "Only report what would change.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "dry_run",
+    "opts": [
+     "--dry-run",
+     "--no-dry-run"
+    ],
+    "required": false,
+    "type": "boolean"
+   }
+  ],
+  "short_help": null
+ },
+ "arena vision": {
+  "group": true,
+  "help": "Chart images drawn from the as-of context (no network).",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena vision rebuild": {
+  "group": false,
+  "help": "Redraw every vision forecast's images of --date and compare them with the recorded hashes.",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena vision render": {
+  "group": false,
+  "help": "Draw the chart of one question from its morning snapshot into --out (for looking at).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "question_id",
+    "opts": [
+     "question_id"
+    ],
+    "required": true,
+    "type": "text"
+   },
+   {
+    "default": "vision-out",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena weekly": {
+  "group": true,
+  "help": "The weekly job: retrain, compare, promote by rule.",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena weekly run": {
+  "group": false,
+  "help": "Retrain the power and attention models and promote them by the documented rule.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Sync with and push to the ledger branch.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "push",
+    "opts": [
+     "--push"
+    ],
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Limit to these domains.",
+    "kind": "Option",
+    "multiple": true,
+    "name": "only",
+    "opts": [
+     "--domain"
+    ],
+    "required": false,
+    "type": "text"
+   }
+  ],
+  "short_help": null
+ }
+}

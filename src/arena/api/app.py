@@ -13,7 +13,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Literal
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import APIRouter, FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from arena.api.metrics import ApiMetrics, install
@@ -70,8 +70,6 @@ def create_app(ledger: Ledger) -> FastAPI:
     """The API over a snapshot of `ledger` taken now."""
     import json
 
-    from arena.clock import SystemClock
-
     b = Benchmark(ledger)
     rec = b.rec
     start = None
@@ -90,64 +88,40 @@ def create_app(ledger: Ledger) -> FastAPI:
     metrics.questions.set(len(rec.questions))
     metrics.forecasts.set(len(rec.forecasts))
     install(app, metrics)
+    app.include_router(_record_router(b, start))
+    app.include_router(_predict_router(metrics, os.environ.get("ARENA_ONNX_DIR")))
+    _mount_oracle(app, b)
+    return app
 
-    @app.get("/health", response_model=Health)
+
+def _record_router(b: Benchmark, start: date | None) -> APIRouter:
+    """Read-only routes over the ledger snapshot: health, questions, leaderboard, SQL."""
+    rec = b.rec
+    router = APIRouter()
+
+    @router.get("/health", response_model=Health)
     def health() -> Health:
         return Health(questions=len(rec.questions), forecasts=len(rec.forecasts))
 
-    @app.get("/questions", response_model=list[QuestionOut])
+    @router.get("/questions", response_model=list[QuestionOut])
     def questions(
         domain: str | None = None,
         status: Literal["open", "resolved", "void", "all"] = "all",
         limit: int = Query(50, ge=1, le=500),
     ) -> list[QuestionOut]:
-        qs = sorted(
-            rec.questions.values(), key=lambda q: (q.batch_date, q.question_id), reverse=True
-        )
-        out = []
-        for q in qs:
-            if domain is not None and q.domain != domain:
-                continue
-            item = _question(rec, q.question_id, question_href(q.question_id))
-            if status == "all" or item.status == status:
-                out.append(item)
-            if len(out) >= limit:
-                break
-        return out
+        return _list_questions(rec, domain, status, limit)
 
-    @app.get("/questions/{question_id}", response_model=QuestionOut)
+    @router.get("/questions/{question_id}", response_model=QuestionOut)
     def question(question_id: str) -> QuestionOut:
         if question_id not in rec.questions:
             raise HTTPException(status_code=404, detail="unknown question")
         return _question(rec, question_id, question_href(question_id))
 
-    @app.get("/leaderboard", response_model=LeaderboardFile)
+    @router.get("/leaderboard", response_model=LeaderboardFile)
     def leaderboard(domain: str = "overall") -> LeaderboardFile:
-        scored = official(rec.scored, start) if start else rec.scored
-        days = len({s.batch_date for s in scored}) if start else None
-        bd = board(scored, "all", domain, days, settling_rule(rec.scored, start))
-        rows = [
-            LeaderboardRow(
-                forecaster_id=r.forecaster_id,
-                n=r.n,
-                brier=r.brier.estimate,
-                brier_low=r.brier.low,
-                brier_high=r.brier.high,
-                log_score=r.log,
-                brier_minus_base_rate=None if r.vs_reference is None else r.vs_reference.estimate,
-            )
-            for r in bd.rows
-        ]
-        return LeaderboardFile(
-            generated_at=SystemClock().now(),
-            scope="official" if start else "rehearsal",
-            label=bd.label,
-            questions=bd.questions,
-            days=bd.days,
-            rows=rows,
-        )
+        return _leaderboard(rec, start, domain)
 
-    @app.get("/sql", response_model=SqlResult)
+    @router.get("/sql", response_model=SqlResult)
     def sql(
         q: str = Query(..., description="One SELECT over questions, forecasts, resolutions, skips"),
     ) -> SqlResult:
@@ -158,8 +132,57 @@ def create_app(ledger: Ledger) -> FastAPI:
         except Exception as exc:  # DuckDB errors: bad SQL, blocked file access
             raise HTTPException(status_code=400, detail=f"query failed: {exc}"[:300]) from exc
 
+    return router
+
+
+def _list_questions(rec: Any, domain: str | None, status: str, limit: int) -> list[QuestionOut]:
+    """Newest questions first, filtered by domain and status, at most `limit`."""
+    qs = sorted(rec.questions.values(), key=lambda q: (q.batch_date, q.question_id), reverse=True)
+    out = []
+    for q in qs:
+        if domain is not None and q.domain != domain:
+            continue
+        item = _question(rec, q.question_id, question_href(q.question_id))
+        if status == "all" or item.status == status:
+            out.append(item)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def _leaderboard(rec: Any, start: date | None, domain: str) -> LeaderboardFile:
+    """The common-set leaderboard of one topic (official record when it has started)."""
+    from arena.clock import SystemClock
+
+    scored = official(rec.scored, start) if start else rec.scored
+    days = len({s.batch_date for s in scored}) if start else None
+    bd = board(scored, "all", domain, days, settling_rule(rec.scored, start))
+    rows = [
+        LeaderboardRow(
+            forecaster_id=r.forecaster_id,
+            n=r.n,
+            brier=r.brier.estimate,
+            brier_low=r.brier.low,
+            brier_high=r.brier.high,
+            log_score=r.log,
+            brier_minus_base_rate=None if r.vs_reference is None else r.vs_reference.estimate,
+        )
+        for r in bd.rows
+    ]
+    return LeaderboardFile(
+        generated_at=SystemClock().now(),
+        scope="official" if start else "rehearsal",
+        label=bd.label,
+        questions=bd.questions,
+        days=bd.days,
+        rows=rows,
+    )
+
+
+def _predict_router(metrics: ApiMetrics, onnx_dir: str | None) -> APIRouter:
+    """Prediction routes over the exported ONNX power model, loaded on first use."""
+    router = APIRouter()
     power_model: Any = None
-    onnx_dir = os.environ.get("ARENA_ONNX_DIR")
 
     def _model() -> Any:
         """The ONNX model, loaded on first use (503 when none is configured or loadable)."""
@@ -180,7 +203,7 @@ def create_app(ledger: Ledger) -> FastAPI:
                 ) from exc
         return power_model
 
-    @app.post("/predict/power", response_model=PowerPrediction)
+    @router.post("/predict/power", response_model=PowerPrediction)
     def predict_power(req: PowerRequest) -> PowerPrediction:
         """Probability from the exported LightGBM power model (ONNX Runtime). Research only."""
         model = _model()
@@ -193,7 +216,7 @@ def create_app(ledger: Ledger) -> FastAPI:
         metrics.predictions.labels("ok", model.version).inc()
         return PowerPrediction(**out)
 
-    @app.post("/predict/power/batch", response_model=list[PowerPrediction])
+    @router.post("/predict/power/batch", response_model=list[PowerPrediction])
     def predict_power_batch(req: PowerBatch) -> list[PowerPrediction]:
         """Many probabilities in one call: each ONNX model runs once per statistic (T549)."""
         model = _model()
@@ -204,8 +227,7 @@ def create_app(ledger: Ledger) -> FastAPI:
         metrics.predictions.labels("ok", model.version).inc(len(outs))
         return [PowerPrediction(**o) for o in outs]
 
-    _mount_oracle(app, b)
-    return app
+    return router
 
 
 def _mount_oracle(app: FastAPI, b: Benchmark) -> None:

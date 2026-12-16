@@ -28,7 +28,7 @@ def test_lake_layout_and_round_trip(tmp_path: Path) -> None:
     con = connect(_rec(True))
     keys = export_lake(con, LocalStore(tmp_path))
     assert keys == [f"lake/{t}/{t}.parquet" for t in sorted(TABLES)]
-    back = duckdb.sql(f"SELECT count(*) FROM '{tmp_path / 'lake/forecasts/forecasts.parquet'}'")
+    back = duckdb.sql(f"SELECT count(*) FROM '{tmp_path / 'lake/forecasts/forecasts.parquet'}'")  # noqa: S608
     assert back.fetchone() == (2,)
 
 

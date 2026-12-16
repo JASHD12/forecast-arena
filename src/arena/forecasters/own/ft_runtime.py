@@ -49,7 +49,7 @@ def calibrated(margin: float, platt: tuple[float, float]) -> float:
 class LlamaScorer:
     """Margins from a GGUF file with `llama_cpp.Llama` (loaded once; CPU)."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         path: Path,
         *,

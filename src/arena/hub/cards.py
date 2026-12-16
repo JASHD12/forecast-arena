@@ -37,7 +37,7 @@ FROM '{prefix}forecasts.parquet' f
 JOIN '{prefix}resolutions.parquet' r USING (question_id)
 JOIN '{prefix}questions.parquet' q USING (question_id){where}
 GROUP BY ALL
-ORDER BY brier, f.forecaster_id"""
+ORDER BY brier, f.forecaster_id"""  # noqa: S608
 
 
 def _size_category(n: int) -> str:
@@ -443,7 +443,7 @@ base = AutoModelForCausalLM.from_pretrained(
 model = PeftModel.from_pretrained(base, "{ns}/{entry["name"]}")
 yes_id, no_id = {lineage.get("yes_id")}, {lineage.get("no_id")}
 # prompt: the `system` and `user` text of a row, in the Qwen chat format, ending with the
-# assistant turn (arena.lab.ft_runtime.chatml); margin = logits[yes_id] - logits[no_id]
+# assistant turn (arena.forecasters.own.ft_runtime.chatml); margin = logits[yes_id] - logits[no_id]
 ```
 
 `eval/scores_qlora_1_5b.jsonl` holds the recorded margin and probability of every validation and

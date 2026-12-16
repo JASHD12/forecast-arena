@@ -149,7 +149,7 @@ class LLMForecaster:
         self, system: str, turns: list[Turn], usage: Usage
     ) -> tuple[Answer, LLMResponse, Usage]:
         """One call plus at most one repair retry."""
-        assert self.client is not None
+        assert self.client is not None  # noqa: S101
         resp = self.client.complete(system, turns, max_tokens=self.max_output_tokens)
         usage = usage + resp.usage
         try:

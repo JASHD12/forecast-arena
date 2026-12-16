@@ -278,7 +278,7 @@ def forecast_probe(
             row["tomorrow_covered"] = bool(tomorrow_pts) and all(
                 p.value is not None for p in tomorrow_pts
             )
-        except Exception as exc:  # report, never fail the job step
+        except Exception as exc:  # report, never fail the job step  # noqa: BLE001
             row["error"] = f"{type(exc).__name__}: {exc}"[:200]
         out.append(row)
     return out

@@ -107,107 +107,156 @@ def morning(
     ):
         if on_record:
             on_record(rec)
-        if led.exists(layout.batch_seal_path(batch)):
-            rec.warn(f"batch {batch} already sealed; nothing to do")
-            res.warnings = list(rec.warnings)
-            return res
-        deadline = batch_lock(batch, lock)
-        now = clock.now()
-        if now.date() != batch:
-            rec.warn(f"batch {batch} is not today's UTC date ({now.date()}); refused")
-            res.warnings = list(rec.warnings)
-            return res
-        if now >= deadline:
-            res.late = True
-            rec.count("late_runs")
-            rec.warn(f"late run: {now.isoformat()} is at or after lock {deadline.isoformat()}")
-            res.warnings = list(rec.warnings)
-            return res
+        deadline = _morning_deadline(led, batch, clock, lock, rec, res)
+        if deadline is None:
+            return _finish(res, rec)
 
-        qpath = layout.questions_path(batch)
         existing, new_qs = _generate(led, batch, clock, domains, rec, deadline)
         if clock.now() >= deadline:
             res.late = True
             rec.warn("lock passed during question generation; nothing written")
-            res.warnings = list(rec.warnings)
-            return res
+            return _finish(res, rec)
         if new_qs:
-            res.written["questions"] = led.append(qpath, new_qs)
+            res.written["questions"] = led.append(layout.questions_path(batch), new_qs)
         all_qs = existing + new_qs
 
-        for f in forecasters:  # e.g. the LLM forecasters draw their shared daily sample
-            prepare = getattr(f, "prepare", None)
-            if callable(prepare):
-                try:
-                    prepare(all_qs)
-                except Exception as exc:
-                    rec.warn(f"{f.forecaster_id}: prepare failed: {_short(exc)}")
-        fpath = layout.forecasts_path(batch)
-        done = {r.record_id for r in led.read(fpath)}
-        by_domain = {d.name: d for d in domains}
-        records: list[Forecast | Skip] = []
-        contexts: dict[str, dict[str, Any]] = {}
-        # Probabilities already written for each question (this batch's earlier runs), so a
-        # forecaster that combines the others (the ensemble) sees only forecasts that exist.
-        peer_probs: dict[str, dict[str, float]] = {}
-        for r in led.read(fpath):
-            if isinstance(r, Forecast):
-                peer_probs.setdefault(r.question_id, {})[r.forecaster_id] = r.probability
-        for q in all_qs:
-            qdom = by_domain.get(q.domain)
-            if qdom is None:
-                continue
-            asof = clock.now()
-            try:
-                ctx = qdom.context(q, asof)
-            except Exception as exc:
-                rec.warn(f"{q.question_id}: context failed: {_short(exc)}")
-                ctx = {}
-            contexts[q.question_id] = ctx
-            for f in forecasters:
-                fid = f"{q.question_id}::{f.forecaster_id}"
-                if fid in done:
-                    continue
-                if f.forecaster_id in EXPERIMENTAL_FORECASTERS and (
-                    clock.now() >= deadline - EXPERIMENT_GUARD
-                ):
-                    # The lock discards the whole batch if it passes while forecasting, so a long
-                    # run of experimental forecasters must never cost the core ones their records:
-                    # near the lock they stop starting and say so (I6, never a silent gap).
-                    records.append(_stopped(f, q, clock.now()))
-                    done.add(fid)
-                    continue
-                f_ctx = ctx
-                if getattr(f, "needs_peers", False):  # listed last: the others have run
-                    f_ctx = {**ctx, "peer_forecasts": dict(peer_probs.get(q.question_id, {}))}
-                result = _run_forecaster(f, q, f_ctx, clock, rec)
-                records.append(result)
-                if isinstance(result, Forecast):
-                    peer_probs.setdefault(q.question_id, {})[f.forecaster_id] = result.probability
-                done.add(fid)
+        _prepare_forecasters(forecasters, all_qs, rec)
+        records, contexts = _forecast_batch(
+            led, batch, clock, domains, forecasters, all_qs, rec, deadline
+        )
         if records:
             if clock.now() >= deadline:
                 res.late = True
                 rec.warn("lock passed while forecasting; forecasts discarded, not backdated")
-                res.warnings = list(rec.warnings)
-                return res
-            res.written["forecasts"] = led.append(fpath, records)
+                return _finish(res, rec)
+            res.written["forecasts"] = led.append(layout.forecasts_path(batch), records)
             for r in records:
                 rec.count("forecasts" if isinstance(r, Forecast) else f"skips_{r.reason_code}")
-        traces = _trace_lines(forecasters, records)
-        tpath = layout.agent_traces_path(batch)
-        if traces and not led.exists(tpath):
-            body = "".join(json.dumps(x, sort_keys=True, default=str) + "\n" for x in traces)
-            led.write_raw(tpath, body.encode("utf-8"))
-        for dom in domains:
-            ctxs = {qid: c for qid, c in contexts.items() if qid.startswith(f"{dom.name}-")}
-            if ctxs:
-                _snapshot(led, dom.name, batch, "morning_context", ctxs)
+        _write_traces_and_snapshots(led, batch, domains, forecasters, records, contexts)
         if all_qs and clock.now() < deadline:
             seal_batch(led, batch, clock)
             res.written["batch_seal"] = 1
-        res.warnings = list(rec.warnings)
+        _finish(res, rec)
     return res
+
+
+def _finish(res: JobResult, rec: RunRecorder) -> JobResult:
+    """Copy the run's warnings into the job result and return it."""
+    res.warnings = list(rec.warnings)
+    return res
+
+
+def _morning_deadline(
+    led: Ledger, batch: date, clock: Clock, lock: time, rec: RunRecorder, res: JobResult
+) -> datetime | None:
+    """The batch's lock time, or None (with a warning) when the morning run must not write.
+
+    It refuses a sealed batch, a batch that is not today's UTC date, and a run at or
+    after the lock (I1: a late run records the miss instead of writing).
+    """
+    if led.exists(layout.batch_seal_path(batch)):
+        rec.warn(f"batch {batch} already sealed; nothing to do")
+        return None
+    deadline = batch_lock(batch, lock)
+    now = clock.now()
+    if now.date() != batch:
+        rec.warn(f"batch {batch} is not today's UTC date ({now.date()}); refused")
+        return None
+    if now >= deadline:
+        res.late = True
+        rec.count("late_runs")
+        rec.warn(f"late run: {now.isoformat()} is at or after lock {deadline.isoformat()}")
+        return None
+    return deadline
+
+
+def _prepare_forecasters(
+    forecasters: Sequence[Forecaster], all_qs: list[Question], rec: RunRecorder
+) -> None:
+    """Let forecasters that need it see the whole batch first (e.g. a shared daily sample)."""
+    for f in forecasters:
+        prepare = getattr(f, "prepare", None)
+        if callable(prepare):
+            try:
+                prepare(all_qs)
+            except Exception as exc:  # noqa: BLE001
+                rec.warn(f"{f.forecaster_id}: prepare failed: {_short(exc)}")
+
+
+def _forecast_batch(
+    led: Ledger,
+    batch: date,
+    clock: Clock,
+    domains: Sequence[Domain],
+    forecasters: Sequence[Forecaster],
+    all_qs: list[Question],
+    rec: RunRecorder,
+    deadline: datetime,
+) -> tuple[list[Forecast | Skip], dict[str, dict[str, Any]]]:
+    """Run every forecaster on every question not yet answered; return records and contexts."""
+    fpath = layout.forecasts_path(batch)
+    done = {r.record_id for r in led.read(fpath)}
+    by_domain = {d.name: d for d in domains}
+    records: list[Forecast | Skip] = []
+    contexts: dict[str, dict[str, Any]] = {}
+    # Probabilities already written for each question (this batch's earlier runs), so a
+    # forecaster that combines the others (the ensemble) sees only forecasts that exist.
+    peer_probs: dict[str, dict[str, float]] = {}
+    for r in led.read(fpath):
+        if isinstance(r, Forecast):
+            peer_probs.setdefault(r.question_id, {})[r.forecaster_id] = r.probability
+    for q in all_qs:
+        qdom = by_domain.get(q.domain)
+        if qdom is None:
+            continue
+        asof = clock.now()
+        try:
+            ctx = qdom.context(q, asof)
+        except Exception as exc:  # noqa: BLE001
+            rec.warn(f"{q.question_id}: context failed: {_short(exc)}")
+            ctx = {}
+        contexts[q.question_id] = ctx
+        for f in forecasters:
+            fid = f"{q.question_id}::{f.forecaster_id}"
+            if fid in done:
+                continue
+            done.add(fid)
+            if f.forecaster_id in EXPERIMENTAL_FORECASTERS and (
+                clock.now() >= deadline - EXPERIMENT_GUARD
+            ):
+                # The lock discards the whole batch if it passes while forecasting, so a long
+                # run of experimental forecasters must never cost the core ones their records:
+                # near the lock they stop starting and say so (I6, never a silent gap).
+                records.append(_stopped(f, q, clock.now()))
+                continue
+            f_ctx = ctx
+            if getattr(f, "needs_peers", False):  # listed last: the others have run
+                f_ctx = {**ctx, "peer_forecasts": dict(peer_probs.get(q.question_id, {}))}
+            result = _run_forecaster(f, q, f_ctx, clock, rec)
+            records.append(result)
+            if isinstance(result, Forecast):
+                peer_probs.setdefault(q.question_id, {})[f.forecaster_id] = result.probability
+    return records, contexts
+
+
+def _write_traces_and_snapshots(
+    led: Ledger,
+    batch: date,
+    domains: Sequence[Domain],
+    forecasters: Sequence[Forecaster],
+    records: list[Forecast | Skip],
+    contexts: dict[str, dict[str, Any]],
+) -> None:
+    """Write the agent traces (once) and each domain's morning context snapshot."""
+    traces = _trace_lines(forecasters, records)
+    tpath = layout.agent_traces_path(batch)
+    if traces and not led.exists(tpath):
+        body = "".join(json.dumps(x, sort_keys=True, default=str) + "\n" for x in traces)
+        led.write_raw(tpath, body.encode("utf-8"))
+    for dom in domains:
+        ctxs = {qid: c for qid, c in contexts.items() if qid.startswith(f"{dom.name}-")}
+        if ctxs:
+            _snapshot(led, dom.name, batch, "morning_context", ctxs)
 
 
 def _generate(
@@ -231,7 +280,7 @@ def _generate(
             continue
         try:
             qs = dom.generate_questions(batch, clock.now())
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             rec.warn(f"{dom.name}: question generation failed: {_short(exc)}")
             continue
         bad = [q for q in qs if q.lock_time != deadline or q.batch_date != batch]
@@ -372,7 +421,7 @@ def _stopped(f: Forecaster, q: Question, now: datetime) -> Skip:
     """The recorded skip of an experimental forecaster that did not start (the lock is near)."""
     try:
         version: str | None = f.version()
-    except Exception:
+    except Exception:  # noqa: BLE001
         version = None
     return Skip(
         question_id=q.question_id,
@@ -392,11 +441,11 @@ def _run_forecaster(
     try:
         with tracing.scope(f.forecaster_id, q.question_id, getattr(f, "prompt_version", "")):
             out = f.forecast(q, ctx, now)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         rec.warn(f"{f.forecaster_id} failed on {q.question_id}: {_short(exc)}")
         try:
             version: str | None = f.version()
-        except Exception:
+        except Exception:  # noqa: BLE001
             version = None
         return Skip(
             question_id=q.question_id,
@@ -431,7 +480,7 @@ def open_questions(ledger: Ledger) -> tuple[list[Question], dict[str, Resolution
     return [q for q in questions if q.question_id not in closed], first
 
 
-def resolve(
+def resolve(  # noqa: C901
     ledger: Ledger,
     clock: Clock,
     domains: Sequence[Domain],
@@ -460,7 +509,7 @@ def resolve(
                 continue
             try:
                 r = dom.resolve(q, clock.now())
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 rec.warn(f"{q.question_id}: resolve failed: {_short(exc)}")
                 continue
             if r is not None:
@@ -489,7 +538,7 @@ def resolve(
                         )
                     )
                     rec.count("revisions")
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 rec.warn(f"{qid}: revision check failed: {_short(exc)}")
         if out:
             res.written["resolutions"] = led.append(layout.resolutions_path(now.date()), out)

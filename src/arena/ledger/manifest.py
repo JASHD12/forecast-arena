@@ -61,7 +61,7 @@ def code_sha(repo_dir: Path | None = None) -> str:
     """
     try:
         res = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
+            ["git", "rev-parse", "HEAD"],  # noqa: S607
             cwd=repo_dir or Path(__file__).resolve().parent,
             capture_output=True,
             text=True,

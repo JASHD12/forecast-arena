@@ -574,3 +574,8 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
 
 - [ ] H99 · Optional: your own hands on the Space (extends H92)
   - Write one MCP tool yourself with its tests (for example a calibration table for one forecaster), commit it under your name, then ask the agent for a review.
+
+- [ ] H100 · Fill `site_content/recruiter_facts.json` (role, locations, notice period, work authorisation, LinkedIn, CV link) and the "About me" text (extends H16, H90); optional photo. Nothing is shown until it is filled.
+- [ ] H101 · Read and approve the first-person text on the About and role pages (`recruiters.html`, `for-*.html`).
+- [ ] H102 · On GitHub (repository settings, only you can do this): About text "Live forecasting benchmark: baselines, ML and LLM agents scored daily on an append-only ledger"; website `https://jashd12.github.io/forecast-arena/`; topics `forecasting`, `llm-evaluation`, `mlops`, `machine-learning`, `python`, `github-actions`; pin the repository; upload `src/arena/site/static/og.png` as the social preview.
+- [ ] H103 · When the draft PR shows screenshots, and again after the merge: open the About page on a phone and say what still reads badly.

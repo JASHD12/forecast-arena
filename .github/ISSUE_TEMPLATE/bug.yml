@@ -1,0 +1,21 @@
+name: Bug report
+description: Something on the site, in the data or in the code is wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong
+      description: The page URL or the command, what you saw, what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to see it again
+      description: Steps or the exact command. Leave out any secret or personal data.
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: Browser and screen width, or Python version and operating system.

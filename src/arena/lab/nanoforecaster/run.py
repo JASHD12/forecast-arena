@@ -75,7 +75,7 @@ def margins(model: NanoGPT, x: torch.Tensor, bs: int = 64) -> list[float]:
     return [float(m) for i in range(0, len(x), bs) for m in model.margin(x[i : i + bs])]
 
 
-def finetune(
+def finetune(  # noqa: PLR0913
     model: NanoGPT,
     xtr: torch.Tensor,
     ytr: torch.Tensor,

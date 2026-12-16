@@ -91,7 +91,9 @@ def test_no_third_party_requests_scripts_only_self_hosted(tmp_path) -> None:
         for ref in p.loaded:
             assert not re.match(r"^(https?:)?//", ref), f"{page} loads {ref}"
         for kind, src in p.scripts:
-            assert kind in ("src", "application/json"), f"inline script in {page}"
+            assert kind in ("src", "application/json", "application/ld+json"), (
+                f"inline script in {page}"
+            )
             if kind == "src":
                 assert src.endswith(
                     (
@@ -143,7 +145,7 @@ def test_legal_pages_pending_until_owner_writes_them(tmp_path) -> None:
 
 def test_feed_is_valid_atom_with_absolute_links(tmp_path) -> None:
     _, res = _site(tmp_path)
-    root = ET.fromstring((res.out_dir / "feed.xml").read_text())
+    root = ET.fromstring((res.out_dir / "feed.xml").read_text())  # noqa: S314
     ns = {"a": "http://www.w3.org/2005/Atom"}
     entries = root.findall("a:entry", ns)
     assert len(entries) == 1
@@ -294,3 +296,36 @@ def test_stack_page_describes_the_keyless_eu_aws_setup(tmp_path) -> None:
     _, res = _site(tmp_path)
     text = (res.out_dir / "stack.html").read_text()
     assert "OIDC" in text and "Stockholm" in text and "EU-only" in text and "lab arm" in text
+
+
+def test_race_ignores_a_late_forecaster_outside_the_headline_group() -> None:
+    """T570: an experimental forecaster that answers only the last day must not shorten the
+    race (it used to empty the live home page chart)."""
+    from datetime import date, timedelta
+    from types import SimpleNamespace
+
+    from arena.site.shaping import race_data
+
+    d0 = date(2026, 11, 23)
+    sc = [
+        SimpleNamespace(
+            question_id=f"q{i}",
+            forecaster_id=f,
+            batch_date=d0 + timedelta(days=i),
+            probability=p,
+            outcome=1,
+        )
+        for i in range(5)
+        for f, p in (("base_rate", 0.5), ("ml", 0.8), ("llm_context", 0.7))
+    ]
+    late = SimpleNamespace(
+        question_id="q4",
+        forecaster_id="agent_new",
+        batch_date=d0 + timedelta(days=4),
+        probability=0.9,
+        outcome=1,
+    )
+    r = race_data([*sc, late])
+    assert r["n"] == 5 and len(r["days"]) == 5
+    assert r["fids"] == ["base_rate", "llm_context", "ml"]
+    assert race_data([*sc, late], group=None)["n"] == 1  # the old rule: one common question

@@ -111,7 +111,7 @@ def load_case(directory: Path | None = None) -> dict[str, Any] | None:
         "interval": report["intervals"]["day_block"],
     }
     case["examples"] = _examples(cases, preds, cand, base, sens)
-    case["chart"] = Markup(
+    case["chart"] = Markup(  # noqa: S704
         _chart(sens, narrow=False) + _chart(sens, narrow=True)
     )  # two layouts, CSS picks one
     case["headline_en"] = headline(case, "en")

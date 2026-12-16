@@ -6,11 +6,11 @@ from factories import B, forecast, question
 
 from arena.ledger import Ledger, layout
 from arena.models import Evidence, Resolution
+from arena.naming import FORECASTER_NAMES
 from arena.scoring.core import load
 from arena.site.build import INFORMATION_SETS, version_changelog
 from arena.site.llm_obs import UsageRow
 from arena.site.profiles import profile
-from arena.site.titles import FORECASTER_NAMES
 
 
 def _rec(tmp_path, days=3, per_day=4):

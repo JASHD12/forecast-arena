@@ -112,7 +112,7 @@ def test_stamp_names_the_seal(pair: tuple[Benchmark, HubBenchmark]) -> None:
 DIST = {"kind": "normal", "mean": 100.0, "sd": 10.0}
 
 
-@pytest.fixture()
+@pytest.fixture
 def with_estimates(pair: tuple[Benchmark, HubBenchmark], tmp_path: Path) -> HubBenchmark:
     _, hub = pair
     folder = tmp_path / "ds"

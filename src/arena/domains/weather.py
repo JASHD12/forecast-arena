@@ -464,7 +464,7 @@ class WeatherDomain:
                 )
         return out
 
-    def _duel_q(
+    def _duel_q(  # noqa: PLR0913
         self,
         batch_date: date,
         target: date,
@@ -510,7 +510,7 @@ class WeatherDomain:
             tags=["weather", "duel"],
         )
 
-    def _q(
+    def _q(  # noqa: PLR0913
         self,
         batch_date: date,
         target: date,
@@ -626,7 +626,7 @@ class WeatherDomain:
                 )
             return None
         present = [v for v in hourly if v is not None]
-        assert question.threshold is not None
+        assert question.threshold is not None  # noqa: S101
         if question.template in ("tmax_gt", "gust_gt"):
             value = r1(max(present))
             outcome = int(value > question.threshold)

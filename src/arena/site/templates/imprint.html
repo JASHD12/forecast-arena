@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "macros.html" import page_head %}
 {% block content %}
-{{ page_head("Legal", "Imprint") }}
+{{ page_head("Legal", "Imprint", "Who is responsible for this site and how to reach them; the project is non-commercial research, not advice.") }}
 {% if imprint %}<section class="card prose">{{ imprint }}</section>
 {% else %}<p class="notice"><strong>Pending:</strong> the provider identification (Impressum) has not been added by the project owner yet.</p>{% endif %}
 <h2>About this project</h2>

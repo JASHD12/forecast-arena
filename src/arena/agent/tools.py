@@ -75,7 +75,7 @@ class NewsBackend(Protocol):
 def parse_rss(xml_bytes: bytes) -> list[Headline]:
     """RSS 2.0 items -> headlines (outlet = host of the link)."""
     try:
-        root = ET.fromstring(xml_bytes)
+        root = ET.fromstring(xml_bytes)  # noqa: S314
     except ET.ParseError as exc:
         raise ValueError(f"invalid RSS: {exc}") from exc
     out = []
@@ -371,7 +371,7 @@ def _series_from_context(ctx: Mapping[str, Any], key: str, lookback: int) -> Any
 class ToolBox:
     """Executes tool calls for one question with limits; records a compact trace."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         ctx: Mapping[str, Any],
         asof: datetime,
@@ -492,7 +492,7 @@ class ToolBox:
         self.trace.append(TraceEntry(call.name, dict(call.input), False, 0, [], reason))
         return json.dumps({"tool": call.name, "error": reason}), True
 
-    def _dispatch(self, call: ToolCall, sources: list[str]) -> Any:
+    def _dispatch(self, call: ToolCall, sources: list[str]) -> Any:  # noqa: C901
         a = call.input
         if call.name == "get_series":
             return _series_from_context(self.ctx, str(a["key"]), int(a.get("lookback_days", 14)))

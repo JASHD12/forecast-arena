@@ -29,7 +29,7 @@ def bullets() -> list[str]:
     ts = _res("lab-tsfm-own-r1.json")["metrics"]
     ar = _res("lab-autoresearch-r1.json")["metrics"]
     p50 = round(serve["cells"]["4"]["p50_s"])
-    assert imp["paired"], "the improvement round has gate rows"
+    assert imp["paired"], "the improvement round has gate rows"  # noqa: S101
     return [
         "Built a pre-registered backtest that prices an hourly German day-ahead price forecast "
         f"in euros: scheduling a home battery on it saves {bat['saving_eur_year']:.0f} EUR a year "

@@ -233,7 +233,7 @@ def audits(ledger: Ledger) -> list[Audit]:
     )
 
 
-def audit_reasons(audit: Audit) -> list[str]:
+def audit_reasons(audit: Audit) -> list[str]:  # noqa: C901
     """Fail-closed readiness for the complete inventory, not just application manifests."""
     reasons = []
     keys = [a.key for a in audit.attempts]

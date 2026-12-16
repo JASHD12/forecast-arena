@@ -323,7 +323,7 @@ class RoundResult:
     stop_reason: str
 
 
-def run_round(
+def run_round(  # noqa: PLR0913
     *,
     evaluate: Evaluator,
     review: Reviewer,
@@ -574,7 +574,7 @@ def make_evaluator(
 def llm_reviewer(client: Any, *, max_tokens: int = 3000) -> Reviewer:
     """A reviewer over any `LLMClient`: one call, cost from the price table (0 if unknown/local)."""
     from arena.llm.client import UserText
-    from arena.site.llm_obs import price_for
+    from arena.llm.pricing import price_for
 
     def review(system: str, user: str) -> tuple[str, float]:
         resp = client.complete(system, [UserText(user)], max_tokens=max_tokens, tools=())

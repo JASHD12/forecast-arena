@@ -40,9 +40,9 @@ USER_AGENT = "ForecastArena-smoke/1 (+https://github.com/JASHD12/forecast-arena)
 
 def fetch(url: str, timeout: float = 20.0) -> tuple[int, str]:
     """(status, body) of a GET; HTTP errors return their status instead of raising."""
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # noqa: S310
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310
             return r.status, r.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as exc:
         return exc.code, ""

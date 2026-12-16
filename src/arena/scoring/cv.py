@@ -11,9 +11,9 @@ from __future__ import annotations
 from datetime import date
 
 from arena.ledger import Ledger
+from arena.ledger.meta import official_start
 from arena.scoring.boards import TOO_EARLY, board, official, settling_rule
 from arena.scoring.core import counts, load
-from arena.site.build import official_start
 
 
 def cv_lines(ledger: Ledger) -> list[str]:

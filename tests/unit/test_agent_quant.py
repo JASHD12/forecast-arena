@@ -199,7 +199,7 @@ def test_the_existing_agents_keep_their_version_strings() -> None:
     """I8: per-file prompt versions must not change the fingerprint of the live agents."""
     f = AgentForecaster(FakeLLM([GOOD]))
     names = f.prompt_files
-    assert prompts.fingerprint_map({n: "v1" for n in names}) == prompts.fingerprint(names, "v1")
+    assert prompts.fingerprint_map(dict.fromkeys(names, "v1")) == prompts.fingerprint(names, "v1")
     assert f.prompt_versions == {}
 
 

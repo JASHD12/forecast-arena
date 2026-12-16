@@ -50,11 +50,13 @@ def test_page_links_resolve_and_placeholder_stays_private(tmp_path) -> None:
     clock = FixedClock(datetime(2026, 11, 13, tzinfo=UTC))
     res = build_site(Ledger(tmp_path / "l"), tmp_path / "site", clock, ROOT / "site_content")
     page = _plain((res.out_dir / "recruiters.html").read_text())
+    stack = (res.out_dir / "stack.html").read_text()  # the proofs table (T577: no "More" menu)
     for _, _, link, _ in PROOFS:
         if link:
             assert (res.out_dir / link.split("#")[0]).exists(), link
-            assert f'href="{link}"' in page
-    assert "FILL IN" not in page and "About me" not in page  # H16 not done yet
+            assert f'href="{link}"' in stack
+    main = page.split('id="main"', 1)[1].split("<footer", 1)[0]  # "About me" is also a menu item
+    assert "FILL IN" not in page and "About me" not in main  # H16 not done yet
     assert 'href="recruiters.html"' in (res.out_dir / "index.html").read_text()  # in the nav
 
 
@@ -74,12 +76,16 @@ def test_role_cards_link_to_real_pages_and_code(tmp_path) -> None:
 
     clock = FixedClock(datetime(2026, 11, 13, tzinfo=UTC))
     res = build_site(Ledger(tmp_path / "l"), tmp_path / "site", clock, ROOT / "site_content")
-    page = (
-        (res.out_dir / "recruiters.html")
-        .read_text()
-        .replace('<span class="nw">', "")
-        .replace("</span>", "")
+    page = "".join(  # T580: the seven role cards live on the four role pages
+        (res.out_dir / name).read_text()
+        for name in (
+            "for-ai-engineer.html",
+            "for-ml-engineer.html",
+            "for-data-scientist.html",
+            "for-software-engineer.html",
+        )
     )
+    page = page.replace('<span class="nw">', "").replace("</span>", "")
     assert len(ROLE_PATHS) == 7
     for role, _, links in ROLE_PATHS:
         assert role in page and len(links) >= 2
@@ -98,7 +104,7 @@ def test_first_screen_result_comes_from_the_model_card(tmp_path) -> None:
 
     bt = headline_backtest(ROOT / "docs" / "models")
     assert bt is not None
-    ml = dict((f, v) for f, v, _ in bt["rows"])
+    ml = {f: v for f, v, _ in bt["rows"]}
     clock = FixedClock(datetime(2026, 11, 13, tzinfo=UTC))
     res = build_site(
         Ledger(tmp_path / "l"),
@@ -188,10 +194,61 @@ def test_experienced_page_leads_with_work_experience_and_owner_facts(tmp_path: P
     res = build_site(Ledger(tmp_path / "l"), tmp_path / "site", clock, content)
     page = _plain((res.out_dir / "recruiters.html").read_text())
     assert "Jashdeep Singh · Machine learning engineer" in page
-    assert page.index("Work experience") < page.index("Where to look, by role")
+    assert page.index("Work experience") > page.index("Where to look for your role")
     assert "Software Engineer, Example Co" in page and "Built a thing." in page
     assert "Notice period" not in page  # a draft value is never shown
     assert "How this was built" in page and "HOW_THIS_WAS_BUILT.md" in page
     assert 'href="recruiters-student.html"' in page
     student = _plain((res.out_dir / "recruiters-student.html").read_text())
     assert "Work experience" not in student and "Working-student version" not in student
+
+
+def test_about_me_first_screen_has_contact_tiles_and_a_diagram(tmp_path) -> None:
+    """T579: name, role, the CV sentence, contact and code buttons, three generated tiles and a
+    system diagram, all inside the hero; the contact button comes before the tiles."""
+    clock = FixedClock(datetime(2026, 11, 13, tzinfo=UTC))
+    res = build_site(
+        Ledger(tmp_path / "l"),
+        tmp_path / "site",
+        clock,
+        ROOT / "site_content",
+        evals_dir=ROOT / "evals" / "results",
+    )
+    page = (res.out_dir / "recruiters.html").read_text()
+    hero = page.split('<section class="hero recruiter-hero">', 1)[1].split("</section>", 1)[0]
+    assert "ML / AI engineer" in hero and "three years" in hero
+    assert hero.index("Contact by email") < hero.index('class="me-tiles"')
+    assert hero.count('<li><a href="') == 3 and 'class="me-flow"' in hero
+    assert 'href="https://github.com/' in hero
+
+
+def test_role_pages_rows_resolve(tmp_path) -> None:
+    """T580: every row of a role table has a number, a page link and a code link that resolve."""
+    import re
+
+    from arena.site.pages.roles import ROLES
+
+    clock = FixedClock(datetime(2026, 11, 13, tzinfo=UTC))
+    res = build_site(
+        Ledger(tmp_path / "l"),
+        tmp_path / "site",
+        clock,
+        ROOT / "site_content",
+        evals_dir=ROOT / "evals" / "results",
+    )
+    for role in ROLES:
+        page = (res.out_dir / role.href).read_text()
+        body = page.split("<tbody>", 1)[1].split("</tbody>", 1)[0]
+        rows = re.findall(r"<tr>(.*?)</tr>", body, re.S)
+        assert len(rows) >= 4, role.href
+        for row in rows:
+            cells = re.findall(r"<td>(.*?)</td>", row, re.S)
+            assert re.search(r"\d", cells[1]), (role.href, cells[1])
+            page_link = re.search(r'<a href="([^"]+)">Page</a>', row).group(1)
+            assert (res.out_dir / page_link.split("#")[0]).exists(), page_link
+            code = re.search(r'/(?:blob|tree)/main/([^"]+)">Code</a>', row).group(1)
+            assert (ROOT / code).exists(), code
+        assert page.count('href="notes/') >= 2  # two deep dives
+    me = (res.out_dir / "recruiters.html").read_text()
+    for role in ROLES:
+        assert f'href="{role.href}"' in me

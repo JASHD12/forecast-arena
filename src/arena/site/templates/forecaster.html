@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "macros.html" import page_head %}
 {% block content %}
+<p class="crumbs"><a href="{{ root }}leaderboard.html">Results</a> › <a href="{{ root }}forecasters/index.html">Forecasters</a></p>
 {{ page_head("Forecaster", fname(p.fid), p.sees or "One of the forecasters in the arena.") }}
 <div class="kpis">
 <div class="kpi"><span class="kpi-n">{{ p.n_forecasts }}</span><span class="kpi-l">forecasts published</span></div>

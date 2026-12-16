@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from arena.lab.ft_runtime import Scorer, calibrated
+from arena.forecasters.own.ft_runtime import Scorer, calibrated
 
 LABEL = (
     "Evaluation replay of a frozen test question, not the live record and not a forecast. "
@@ -130,7 +130,8 @@ def replay(
             margin = float(scorers[arm].margin(row.system, prompt))
             if not math.isfinite(margin):
                 raise ValueError("the model returned a margin that is not a number")
-        except Exception as exc:  # any model failure is shown as such, never as a number
+        # any model failure is shown as such, never as a number
+        except Exception as exc:  # noqa: BLE001
             arms[arm] = {"error": f"{type(exc).__name__}: {exc}"}
             continue
         entry: dict[str, Any] = {

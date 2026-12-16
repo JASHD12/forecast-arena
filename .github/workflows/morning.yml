@@ -66,7 +66,7 @@ jobs:
         id: manual
         if: github.event_name != 'schedule'
         run: echo "due=true" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         if: github.event_name == 'schedule'
         with:
           ref: stable
@@ -131,11 +131,11 @@ jobs:
       ARENA_AGENT_RAG: ${{ vars.ARENA_AGENT_RAG || '1' }}  # T120: similar-past-questions tool (local embeddings, no API cost)
       OMP_NUM_THREADS: "2"
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && github.ref || 'stable' }}
           persist-credentials: false  # the ledger push sets its own header; avoid a duplicate
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
         with:
           python-version: "3.12"
           cache: pip  # keeps the llama-cpp-python wheel built from source (T122)
@@ -153,12 +153,12 @@ jobs:
           CMAKE_ARGS: "-DGGML_NATIVE=OFF"  # portable build, so the cached wheel fits any runner
         run: .venv/bin/pip install -r requirements/local.txt
       - name: Restore cached model weights (Qwen2.5-1.5B-Instruct GGUF, pinned revision)
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6
         with:
           path: models_cache
           key: models-qwen2.5-1.5b-instruct-q4km-91cad51
       - name: Restore cached fine-tuned model (llm_local_ft; keyed by the pin file)
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6
         with:
           path: models_cache/ft
           key: models-ft-${{ hashFiles('lab/artefacts/llm_local_ft.json') }}
@@ -166,7 +166,7 @@ jobs:
         id: day
         run: echo "d=$(date -u +%F)" >> "$GITHUB_OUTPUT"
       - name: Restore cached source data
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6
         with:
           path: data_cache
           key: data-cache-${{ steps.day.outputs.d }}
@@ -211,7 +211,7 @@ jobs:
         run: .venv/bin/arena site build --out site
       - name: Upload the site for Pages
         if: steps.mode.outputs.dry_run == 'false'
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5
         with:
           path: site
       - name: Health check (SPEC 12)
@@ -248,8 +248,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
-      - uses: actions/checkout@v7
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && github.ref || 'stable' }}
           sparse-checkout: scripts/smoke_site.py

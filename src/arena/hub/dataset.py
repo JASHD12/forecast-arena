@@ -21,6 +21,7 @@ from arena.config import DEFAULT_SITE_URL
 from arena.forecasters.catalog import BY_ID
 from arena.hub import HubError, policy
 from arena.ledger import Ledger
+from arena.ledger.meta import official_start
 from arena.ledger.seal import day_seals
 from arena.ledger.verify import verify
 from arena.mcp_server import _question_row, leaderboard_rows
@@ -28,7 +29,7 @@ from arena.scoring.boards import Board, all_boards, official, settling_rule
 from arena.scoring.core import load
 from arena.site.api import build_api
 from arena.site.chatpack import ESTIMATE_LABEL, _estimate_gate, _estimates
-from arena.site.shaping import official_start, question_href
+from arena.site.shaping import question_href
 
 SCHEMA = 1
 LICENCE = "cc-by-4.0"
@@ -45,8 +46,11 @@ def git_head(root: Path) -> str | None:
     """The commit of a ledger checkout, or None when it is not a git checkout."""
     if not (root / ".git").exists():
         return None
-    out = subprocess.run(
-        ["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, check=False
+    out = subprocess.run(  # noqa: S603
+        ["git", "-C", str(root), "rev-parse", "HEAD"],  # noqa: S607
+        capture_output=True,
+        text=True,
+        check=False,
     )
     return out.stdout.strip() or None if out.returncode == 0 else None
 
@@ -95,7 +99,7 @@ def _summary(board: Board | None, scope: str, start: date | None) -> dict[str, A
 
 def _content_sha256(con: Any, table: str) -> str:
     """Hash of a table's rows (order-free, all values as text: independent of Parquet bytes)."""
-    rows = con.execute(f"SELECT COLUMNS(*)::VARCHAR FROM {table} ORDER BY ALL").fetchall()
+    rows = con.execute(f"SELECT COLUMNS(*)::VARCHAR FROM {table} ORDER BY ALL").fetchall()  # noqa: S608
     return hashlib.sha256(json.dumps(rows).encode("utf-8")).hexdigest()
 
 
@@ -147,16 +151,17 @@ def build_dataset(
             continue
         ids = "SELECT question_id FROM questions WHERE domain = ?"
         n = con.execute(
-            f"SELECT count(*) FROM resolutions WHERE observed_value IS NOT NULL "
+            f"SELECT count(*) FROM resolutions WHERE observed_value IS NOT NULL "  # noqa: S608
             f"AND question_id IN ({ids})",
             [dom],
         ).fetchone()
         con.execute(
-            f"UPDATE resolutions SET observed_value = NULL WHERE question_id IN ({ids})", [dom]
+            f"UPDATE resolutions SET observed_value = NULL WHERE question_id IN ({ids})",  # noqa: S608
+            [dom],
         )
         redacted[dom] = int(n[0]) if n else 0
     export_parquet(con, tmp / "data")
-    rows = {t: int(con.execute(f"SELECT count(*) FROM {t}").fetchone()[0]) for t in TABLES}  # type: ignore[index]
+    rows = {t: int(con.execute(f"SELECT count(*) FROM {t}").fetchone()[0]) for t in TABLES}  # type: ignore[index]  # noqa: S608
     content = {t: _content_sha256(con, t) for t in TABLES}
 
     # ----- standings: the site's own API files --------------------------------------------
@@ -259,8 +264,8 @@ def is_ancestor(repo: Path, old: str, new: str) -> bool:
     """True when commit `old` is `new` or an ancestor of it in `repo`."""
     if old == new:
         return True
-    res = subprocess.run(
-        ["git", "-C", str(repo), "merge-base", "--is-ancestor", old, new],
+    res = subprocess.run(  # noqa: S603
+        ["git", "-C", str(repo), "merge-base", "--is-ancestor", old, new],  # noqa: S607
         capture_output=True,
         check=False,
     )

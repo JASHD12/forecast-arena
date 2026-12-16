@@ -56,7 +56,7 @@ def command(model: str = MODEL, port: int = PORT, max_model_len: int = MAX_MODEL
 def health_ok(url: str) -> bool:
     """True if `GET url` answers 200."""
     try:
-        with urllib.request.urlopen(url, timeout=3) as r:
+        with urllib.request.urlopen(url, timeout=3) as r:  # noqa: S310
             return bool(r.status == 200)
     except (urllib.error.URLError, OSError):
         return False
@@ -65,7 +65,7 @@ def health_ok(url: str) -> bool:
 class VllmServer:
     """`with VllmServer(...) as server:` gives `server.base_url` for the OpenAI client."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         model: str = MODEL,
         *,

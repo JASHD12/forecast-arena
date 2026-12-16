@@ -16,14 +16,14 @@
 <dl class="metrics">
 <div><dt>forecasts</dt><dd>{{ c.n }}</dd></div>
 <div><dt>ECE</dt><dd>{{ "%.3f"|format(c.ece) }}</dd></div>
-<div><dt>reliability</dt><dd>{{ "%.4f"|format(c.murphy.reliability) }}</dd></div>
-<div><dt>resolution</dt><dd>{{ "%.4f"|format(c.murphy.resolution) }}</dd></div>
+<div><dt>reliability</dt><dd>{{ c.murphy.reliability|score }}</dd></div>
+<div><dt>resolution</dt><dd>{{ c.murphy.resolution|score }}</dd></div>
 </dl>
 <details class="faq"><summary>Bins</summary>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Bins of {{ fname(c.forecaster) }}"><table>
 <thead><tr><th scope="col">Bin</th><th scope="col" class="num">n</th><th scope="col" class="num">Mean forecast</th><th scope="col" class="num">Observed</th></tr></thead>
 <tbody>{% for b in c.bins %}<tr><td>{{ "%.1f"|format(b.low) }}–{{ "%.1f"|format(b.high) }}</td><td class="num">{{ b.n }}</td><td class="num">{{ "%.2f"|format(b.mean_forecast) }}</td><td class="num">{{ "%.2f"|format(b.observed_rate) }}</td></tr>{% endfor %}</tbody></table></div>
-<p class="note">Uncertainty term: {{ "%.4f"|format(c.murphy.uncertainty) }}.</p>
+<p class="note">Uncertainty term: {{ c.murphy.uncertainty|score }}.</p>
 </details>
 </section>
 {% endfor %}

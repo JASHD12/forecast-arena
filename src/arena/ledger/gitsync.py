@@ -48,7 +48,7 @@ def git(
         *args,
     ]
     full_env = {**os.environ, **env} if env else None
-    res = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, check=False, env=full_env)
+    res = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, check=False, env=full_env)  # noqa: S603
     if res.returncode != 0:
         raise GitError(f"git {' '.join(args)} failed: {res.stderr.strip() or res.stdout.strip()}")
     return res.stdout.strip()
@@ -104,7 +104,7 @@ def commit_and_push(
     unpushed. Raises GitError after `max_attempts` rejected pushes or a rebase conflict.
     """
     git(["add", "-A"], cwd=dest, identity=identity)
-    staged = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=dest, check=False)
+    staged = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=dest, check=False)  # noqa: S607
     if staged.returncode != 0:
         git(
             ["commit", "--quiet", "-m", f"ledger: {job} {day.isoformat()}"],
@@ -125,7 +125,7 @@ def commit_and_push(
         try:
             git(["pull", "--rebase", "--quiet", "origin", branch], cwd=dest, identity=identity)
         except GitError as exc:
-            subprocess.run(["git", "rebase", "--abort"], cwd=dest, capture_output=True, check=False)
+            subprocess.run(["git", "rebase", "--abort"], cwd=dest, capture_output=True, check=False)  # noqa: S607
             raise GitError(f"rebase onto origin/{branch} failed; not forcing: {exc}") from exc
     raise GitError(f"push rejected {max_attempts} times; giving up without forcing: {last}")
 

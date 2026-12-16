@@ -62,7 +62,7 @@ def holm(p_values: Sequence[float | None]) -> list[float | None]:
     running = 0.0
     for rank, i in enumerate(idx):
         p = p_values[i]
-        assert p is not None
+        assert p is not None  # noqa: S101
         running = max(running, min(1.0, (m - rank) * p))
         out[i] = running
     return out

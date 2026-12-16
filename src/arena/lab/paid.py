@@ -15,7 +15,7 @@ from typing import Any
 
 from arena.llm.budget import BudgetGuard, Caps, GuardedLLM
 from arena.llm.client import LLMClient, LLMResponse, Usage, UserText
-from arena.site.llm_obs import price_for
+from arena.llm.pricing import price_for
 
 
 def in_actions() -> bool:

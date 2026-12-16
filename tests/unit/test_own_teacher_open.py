@@ -6,8 +6,8 @@ from datetime import date
 
 import pytest
 
+from arena.forecasters.own.own_reward import soft_target
 from arena.lab import own_teacher as tc
-from arena.lab.own_reward import soft_target
 
 T = tc.OPEN_TEACHERS["qwen3.5-9b"]
 

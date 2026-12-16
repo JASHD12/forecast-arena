@@ -6,7 +6,7 @@
     "read": "2026-12-07",
     "ours": "A 13-quantile hourly price profile for German day-ahead electricity, scored with pinball loss.",
     "result": {"file": "lab-tsfm-own-r1.json", "metric": "profile / lightgbm", "field": "profile_pinball", "text": "LightGBM profile pinball {v}"},
-    "code": "src/arena/lab/power_profile.py"
+    "code": "src/arena/backtest/power_profile.py"
   },
   {
     "practice": "Pretrained probabilistic time-series models used as forecasters",

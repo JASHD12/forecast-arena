@@ -69,14 +69,14 @@ def reliability_svg(name: str, bins: Sequence[Bin]) -> Markup:
         'text-anchor="middle">observed frequency</text>'
     )
     parts.append("</svg>")
-    return Markup("".join(parts))
+    return Markup("".join(parts))  # noqa: S704
 
 
 #: Fixed colour per forecaster (identity, never rank). Categorical slots validated with the
 #: dataviz palette script (light and dark); the base rate is the neutral reference line.
 SERIES_SLOTS = _CATALOG_SLOTS
 RACE_MIN_DAYS = 7  # a line chart over fewer days is noise, not a race
-RACE_WIDE = (700, 300, (16, 220, 34, 44))  # viewBox width, height, pad (top, right, bottom, left)
+RACE_WIDE = (700, 230, (16, 220, 34, 44))  # viewBox width, height, pad (top, right, bottom, left)
 RACE_NARROW = (360, 300, (16, 12, 34, 40))  # phones: text in viewBox units stays readable
 AI_FORECASTERS = RACE_AI
 RACE_LABEL_CHARS = 20  # longest name drawn next to a line (the legend has the full name)
@@ -98,7 +98,7 @@ def _day_ticks(days: Sequence[str], limit: int) -> list[str]:
     return [days[round(i * step)] for i in range(limit)]
 
 
-def _race_one(
+def _race_one(  # noqa: C901
     series: dict[str, list[tuple[str, float]]],
     names: dict[str, str],
     days: Sequence[str],
@@ -229,7 +229,7 @@ def race_svg(
     is better), a reference at 0.25 (always saying 50%), an end label on every line (wide
     layout) and a native tooltip on every point."""
     if len(days) < RACE_MIN_DAYS:
-        return Markup(
+        return Markup(  # noqa: S704
             f'<p class="empty race-wait">The race chart appears after {RACE_MIN_DAYS} days of '
             f"results; so far there are {len(days)}. Until then the standings above and the "
             "table below show the same numbers.</p>"
@@ -242,7 +242,7 @@ def race_svg(
         f'<span class="lg-val">{series[f][-1][1]:.3f}</span></li>'
         for f in ranked
     )
-    return Markup(
+    return Markup(  # noqa: S704
         '<div class="race-wrap">'
         + _race_one(series, names, days, RACE_WIDE, hot, narrow=False)
         + _race_one(series, names, days, RACE_NARROW, hot, narrow=True)
@@ -263,7 +263,7 @@ def forest_svg(rows: Sequence[Any], names: dict[str, str]) -> Markup:
     Two layouts (wide, and a phone layout the CSS switches to) so the text stays readable.
     `rows` are BoardRow-like objects (forecaster_id, brier.estimate/low/high)."""
     pad = FOREST_PAD
-    return Markup(
+    return Markup(  # noqa: S704
         _forest_one(rows, names, FOREST_W, FOREST_ROW, pad, narrow=False)
         + _forest_one(rows, names, *FOREST_NARROW, narrow=True)
     )

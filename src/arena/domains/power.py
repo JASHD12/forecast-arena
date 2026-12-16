@@ -325,7 +325,7 @@ class PowerDomain:
             )
         ]
 
-    def _question(
+    def _question(  # noqa: PLR0913
         self,
         batch_date: date,
         target: date,
@@ -421,7 +421,7 @@ class PowerDomain:
         if question.template == "up_vs_today":
             thr = float(question.params["reference_mean"])
         else:
-            assert question.threshold is not None
+            assert question.threshold is not None  # noqa: S101
             thr = question.threshold
         outcome = int(compare(value, question.comparator, thr))
         url, sha = self._evidence(question.target_date, values)

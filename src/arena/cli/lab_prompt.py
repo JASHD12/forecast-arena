@@ -39,10 +39,10 @@ def lab_prompt_score(
     """Score one shard of the prompt-optimisation work list with the free local GGUF (T297)."""
     import time
 
+    from arena.forecasters.own.artefacts import load_artefact
+    from arena.forecasters.own.ft_runtime import LlamaScorer
     from arena.lab import ft_gguf as fg
     from arena.lab import prompt_opt as po
-    from arena.lab.artefacts import load_artefact
-    from arena.lab.ft_runtime import LlamaScorer
     from arena.llm.local import model_path
 
     art = load_artefact()
@@ -214,7 +214,7 @@ def lab_prompt_final(
 @click.option("--out", type=click.Path(path_type=Path), required=True, help="Output folder.")
 @click.option("--dry-run", is_flag=True, help="FakeLLM only: no network, nothing kept.")
 @click.pass_obj
-def lab_improve_loop(
+def lab_improve_loop(  # noqa: PLR0913
     obj: Ctx,
     round_id: str,
     train: Path,

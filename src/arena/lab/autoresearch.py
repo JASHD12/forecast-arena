@@ -128,7 +128,7 @@ def run_search(
                 status,
                 describe(cfg, default),
             )
-        except Exception as exc:  # a failed run is a log row, not a stop
+        except Exception as exc:  # a failed run is a log row, not a stop  # noqa: BLE001
             row = Trial(
                 i,
                 cfg,

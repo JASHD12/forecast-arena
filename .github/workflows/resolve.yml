@@ -56,11 +56,11 @@ jobs:
       ARENA_LLM_API_KEY: ${{ secrets.ARENA_LLM_API_KEY }}
       OMP_NUM_THREADS: "2"
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && github.ref || 'stable' }}
           persist-credentials: false  # the ledger push sets its own header; avoid a duplicate
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
         with:
           python-version: "3.12"
           cache: pip
@@ -71,7 +71,7 @@ jobs:
         id: day
         run: echo "d=$(date -u +%F)" >> "$GITHUB_OUTPUT"
       - name: Restore cached source data
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6
         with:
           path: data_cache
           key: data-cache-${{ steps.day.outputs.d }}
@@ -113,7 +113,7 @@ jobs:
         run: .venv/bin/arena site build --out site
       - name: Upload the site for Pages
         if: steps.mode.outputs.dry_run == 'false'
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5
         with:
           path: site
       - name: Health check (SPEC 12)
@@ -150,8 +150,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
-      - uses: actions/checkout@v7
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && github.ref || 'stable' }}
           sparse-checkout: scripts/smoke_site.py

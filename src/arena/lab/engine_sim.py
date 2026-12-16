@@ -151,7 +151,7 @@ class _Seq:
     blocks: list[int] = field(default_factory=list)
 
 
-def simulate(
+def simulate(  # noqa: C901, PLR0915
     requests: Sequence[Request],
     *,
     policy: str = "none",
@@ -193,7 +193,7 @@ def simulate(
     while waiting or running:
         steps += 1
         budget = token_budget
-        for seq in list(running):  # decodes first
+        for seq in running:  # decodes first
             if seq.todo == 0 and budget > 0:
                 seq.gen += 1
                 budget -= 1
@@ -235,7 +235,7 @@ def simulate(
                 seq.blocks.append(cache[keys[i]])
             for i in range(shared, blocks_for(n + req.decode_tokens)):
                 b = pool.allocate()
-                assert b is not None
+                assert b is not None  # noqa: S101
                 seq.blocks.append(b)
                 if i < len(keys):  # a full prompt block becomes shareable
                     cache[keys[i]] = b

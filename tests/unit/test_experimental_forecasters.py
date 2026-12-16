@@ -1,7 +1,8 @@
 """T272: the experimental forecasters are named, coloured and kept out of the headline boards."""
 
+from arena import naming as titles
 from arena.scoring.boards import COMMON_GROUP
-from arena.site import charts, content, titles
+from arena.site import charts, content
 
 IDS = (
     "llm_local_ft",
@@ -32,7 +33,7 @@ def test_names_say_experimental_and_colours_are_distinct() -> None:
             "s-18",
         }
     assert len({charts.series_class(f) for f in IDS}) == len(IDS)
-    assert "s-8" != charts.series_class("llm_local_ft")  # not the fallback slot
+    assert charts.series_class("llm_local_ft") != "s-8"  # not the fallback slot
 
 
 def test_they_are_ai_forecasters_and_not_in_the_common_group_or_the_ensemble() -> None:

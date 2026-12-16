@@ -36,7 +36,7 @@ def test_a_signal_that_follows_the_move_is_found_at_k_plus_one_only() -> None:
     count = {}
     for i, d in enumerate(days):  # day D+1's count carries the move of day D
         count[d] = int(100 * (1 + 20 * (rng_moves[i - 1] if i else 0.0)))
-    news = News(count=count, covered_count=set(days), tone={d: -0.5 for d in days})
+    news = News(count=count, covered_count=set(days), tone=dict.fromkeys(days, -0.5))
     rows = {int(r["offset"]): r for r in L.lag_table({"bitcoin": price}, {"bitcoin": news})}
     assert rows[1]["corr_volume_abs_move"] > 0.8
     assert abs(rows[-3]["corr_volume_abs_move"] or 0.0) < 0.3

@@ -21,7 +21,7 @@ import numpy as np
 
 INTENTS = ("refuse", "estimate", "lookup", "board", "docs", "decline")
 C_GRID = (0.3, 1.0, 3.0, 10.0, 30.0)
-TOKEN_PATTERN = r"[a-z0-9]+"  # the same tokeniser as site_ts/chat.ts
+TOKEN_PATTERN = r"[a-z0-9]+"  # the same tokeniser as site_ts/chat.ts  # noqa: S105
 #: Categories of `evals/golden/chat-v1.jsonl` that map to an intent (the others are left out).
 CHAT_V1_INTENT = {
     "refusal": "refuse", "personal": "refuse", "board": "board", "status": "board",

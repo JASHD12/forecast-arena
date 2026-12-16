@@ -47,6 +47,23 @@ passes on `main`. Jobs are idempotent (running twice for a date changes nothing)
 file only after validating a temporary copy. The full walkthrough is
 `docs/interview/system-design.md`; the operating procedures are `docs/RUNBOOK.md`.
 
+**Dependency rule.** The packages under `src/arena` sit in layers. A module imports from its own
+layer and lower ones, never from a higher one. The table lives in `src/arena/layers.py` and
+`tests/unit/test_architecture.py` reads every import with `ast` and fails on an upward one.
+
+| Layer | Packages | Why here |
+|---|---|---|
+| 6 | `site`, `api`, `cli`, `mcp_server` (and `a2a.oracle`) | entry points and the website |
+| 5 | `lab` | experiments; live code never imports it |
+| 4 | `evals`, `backtest`, `analytics`, `ops` (and `lab.results`, a pure schema) | offline analysis, scheduled jobs |
+| 3 | `llm`, `forecasters`, `agent`, `memory`, `vision`, `a2a`, `naming` | everything that makes a live forecast |
+| 2 | `scoring`, `domains` | scores and the as-of question domains |
+| 1 | `ledger`, `sources`, `calendar_de` | storage and raw data |
+| 0 | `models`, `clock`, `config`, `cloud`, `nlp`, `decision`, `layers` | types and leaf helpers |
+
+The rule is why a lab experiment cannot change a live forecast by import, and why the scoring
+code does not need the website to run.
+
 ## 5. Alternatives considered and rejected
 
 | Alternative | Why not |

@@ -157,7 +157,7 @@ def test_cutoff_ties_alert_and_costs_set_the_cutoff(tmp_path: Path) -> None:
     assert pol["a"]["alerts"] == 1 and pol["b"]["alerts"] == 0  # exactly 0.2 alerts
 
 
-@pytest.mark.parametrize("mode,alerts", [("no-alert", 0), ("alert", 1), ("baseline", 1)])
+@pytest.mark.parametrize(("mode", "alerts"), [("no-alert", 0), ("alert", 1), ("baseline", 1)])
 def test_missing_prediction_fallbacks(tmp_path: Path, mode: str, alerts: int) -> None:
     cases, preds = _write(
         tmp_path,
@@ -244,7 +244,7 @@ BAD = [
 ]  # fmt: skip
 
 
-@pytest.mark.parametrize("name,cases,preds,message", BAD, ids=[b[0] for b in BAD])
+@pytest.mark.parametrize(("name", "cases", "preds", "message"), BAD, ids=[b[0] for b in BAD])
 def test_invalid_input_stops_with_a_field_message_and_writes_nothing(
     tmp_path: Path, name: str, cases: str, preds: str, message: str
 ) -> None:

@@ -32,7 +32,8 @@ class Interval:
 
 
 def _clip(p: np.ndarray) -> np.ndarray:
-    return np.clip(p, 0.01, 0.99)
+    out: np.ndarray = np.clip(p, 0.01, 0.99)
+    return out
 
 
 def day_block_bootstrap(

@@ -15,14 +15,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: requirements/*.txt
+      - uses: ./.github/actions/setup-arena
       - name: Install pinned dependencies
         run: |
           make setup
@@ -36,7 +32,7 @@ jobs:
       - name: Print the result
         if: always()
         run: cat evals/results/serve-load-r1-runner.json || true
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
         if: always()
         with:
           name: serve-load-r1-runner

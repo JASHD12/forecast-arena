@@ -62,7 +62,7 @@ a:hover { text-decoration-thickness: 2px; text-decoration-color: currentColor; }
 .site-header nav a { color: var(--ink-muted); text-decoration: none; padding: .35rem .7rem;
   border-radius: 999px; font-size: .95rem; display: inline-block; }
 .site-header nav a:hover { color: var(--ink-fg); background: rgba(255, 255, 255, .08); }
-.site-header nav a[aria-current="page"] { color: var(--ink); background: var(--ink-fg);
+.site-header nav a[aria-current="page"], .site-header nav a[aria-current="true"] { color: var(--ink); background: var(--ink-fg);
   font-weight: 700; }
 .banner { background: var(--banner); color: var(--banner-fg); padding: .75rem 1rem;
   font-size: .95rem; border-radius: var(--radius); border-left: 4px solid currentColor;
@@ -288,7 +288,7 @@ details.faq[open] summary { margin-bottom: .5rem; }
   .bars-wide li:not(:has(.score)) { grid-template-columns: 6.5rem 1fr 2.6rem; }
 }
 @media print {
-  .site-header nav, .banner, footer nav, .filters { display: none; }
+  .site-header nav, footer nav, .filters { display: none; }
   body { background: #fff; color: #000; }
   .qcard, .card, .table-scroll, .bars-wide { box-shadow: none; }
 }
@@ -305,12 +305,12 @@ details.faq[open] summary { margin-bottom: .5rem; }
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #9085e9; --s5: #c98500; --s6: #d55181;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #d0a8ff; --s5: #c98500; --s6: #d55181;
     --s7: #008300; --s8: #e66767; --s9: #3bb8c4; --s10: #c79a5c; --s11: #a8b64a; --s12: #e079ad; --s13: #8da2b8; --s14: #4fd0f2; --s15: #d4a72c; --s16: #b388d6; --s17: #e8944a; --s18: #6fbf73; --s19: #4db6ac; --s20: #a1887f; --s21: #7986cb; --s22: #f06292; --s23: #4db6ac; --s24: #bcaaa4; --sref: #9aa3b5;
   }
 }
 :root[data-theme="dark"] {
-    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #9085e9; --s5: #c98500; --s6: #d55181;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #d0a8ff; --s5: #c98500; --s6: #d55181;
     --s7: #008300; --s8: #e66767; --s9: #3bb8c4; --s10: #c79a5c; --s11: #a8b64a; --s12: #e079ad; --s13: #8da2b8; --s14: #4fd0f2; --s15: #d4a72c; --s16: #b388d6; --s17: #e8944a; --s18: #6fbf73; --s19: #4db6ac; --s20: #a1887f; --s21: #7986cb; --s22: #f06292; --s23: #4db6ac; --s24: #bcaaa4; --sref: #9aa3b5;
 }
 .s-1 { --c: var(--s1); } .s-2 { --c: var(--s2); } .s-3 { --c: var(--s3); } .s-4 { --c: var(--s4); }
@@ -629,7 +629,7 @@ ul.plain { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; 
 
 /* For recruiters (T140): print as a one-pager */
 @media print {
-  .site-header, .banner, .site-footer, .theme-toggle, .btn { display: none !important; }
+  .site-header, .site-footer, .theme-toggle, .btn { display: none !important; }
   body { background: #fff; color: #000; font-size: 10.5pt; }
   .card, .kpi { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
   .table-scroll { overflow: visible; border: 0; }
@@ -698,7 +698,6 @@ pre code { overflow-wrap: normal; }
 .recruiter-hero .hero-result { font-size: 1.1rem; max-width: 46rem; }
 .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; margin: 1.25rem 0; align-items: start; }
 .role-card h2 { margin-top: 0; font-size: 1.1rem; }
-.bars-rest { margin: .5rem 0 0; font-size: .82rem; }
 .more-link { margin: 1rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
 .lb-more { margin: 1rem 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
   padding: .25rem 1rem; }
@@ -736,7 +735,7 @@ details.day > summary.day-head { cursor: pointer; font-size: 1.05rem; font-weigh
   .menu-m a { display: flex; align-items: center; min-height: 2.75rem; color: var(--ink-muted); text-decoration: none;
     padding: .4rem .6rem; border-radius: 8px; font-size: 1rem; }
   .menu-m a:hover { color: var(--ink-fg); background: rgba(255, 255, 255, .08); }
-  .menu-m a[aria-current="page"] { color: var(--ink); background: var(--ink-fg); font-weight: 700; }
+  .menu-m a[aria-current="page"], .menu-m a[aria-current="true"] { color: var(--ink); background: var(--ink-fg); font-weight: 700; }
   .site-header .wrap { flex-wrap: nowrap; gap: .5rem; }
   .phase-pill { margin-right: auto; }
 }
@@ -809,6 +808,8 @@ main > .wrap > h3 { margin: var(--s-5) 0 var(--s-3); }
 .plain a, .five a, .proof th a, .role-card a, .qcard h3 a, .agent-card h2 a, .footer-links a { text-decoration: none; }
 .role-card li > a { text-decoration: underline; }
 .plain a:hover, .five a:hover, .proof th a:hover, .role-card a:hover, .qcard h3 a:hover, .footer-links a:hover { text-decoration: underline; }
+/* T571: a link inside a sentence keeps its underline, even in a plain list. */
+.plain a.in-text { text-decoration: underline; }
 .five { padding-left: 1.2rem; }
 .five li { margin: .5rem 0; }
 
@@ -902,3 +903,98 @@ main summary { min-height: 1.5rem; }
 
 /* Generated SVG charts lay their labels out for proportional digits */
 svg text { font-variant-numeric: normal; }
+
+/* T571: long ids and paths in notes wrap instead of widening the page on a phone. */
+main p, main li, main dd, main figcaption { overflow-wrap: break-word; }
+/* T571: the Pareto charts are drawn 640 wide; show them at that size (12 px text), scrolling on a phone. */
+.pareto-svg svg { width: 640px; max-width: none; height: auto; display: block; }
+
+/* T577: "All pages" */
+.all-pages { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+.page-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
+.page-list a { font-weight: 700; }
+.page-list .note { display: block; }
+
+/* T578: engineering notes */
+.note-list { padding-left: 1.2rem; display: grid; gap: .8rem; }
+.note-list a { font-weight: 700; }
+.note-list .note { display: block; }
+.note-body { max-width: 44rem; }
+.note-body table { border-collapse: collapse; }
+.flow-fig { margin: 0 0 1.5rem; max-width: 22rem; }
+.note-flow { width: 100%; height: auto; display: block; }
+.flow-box { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
+.flow-text { fill: var(--fg); font-size: 14px; }
+.flow-arrow { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+
+/* T579: About me */
+.jobs { display: grid; gap: 0 2rem; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); }
+.job h3 { margin-top: .5rem; }
+.job h3 + .note { margin: 0; }
+#r-exp .note { font: 400 .8rem/1.4 ui-sans-serif, system-ui, sans-serif; }
+.me-col { display: flex; flex-direction: column; gap: var(--s-4); }
+.me-col > .card { margin: 0; }
+.recruiter-hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2rem; align-items: center; }
+.me-lead { color: #fff; }
+.me-tiles { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; gap: .75rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.me-tiles a { display: block; height: 100%; text-decoration: none; border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: var(--radius); background: rgba(255, 255, 255, .06); padding: .7rem .9rem; }
+.me-tile-n { display: block; font-size: 1.45rem; font-weight: 900; color: #fff; letter-spacing: -.02em; }
+.me-tile-l { display: block; color: var(--ink-muted); font-size: .85rem; }
+.me-figure { margin: 0; }
+.me-figure figcaption { color: var(--ink-muted); font-size: .85rem; margin-top: .5rem; }
+.me-flow { width: 100%; height: auto; display: block; max-width: 20rem; }
+.me-flow .flow-box { fill: rgba(255, 255, 255, .06); stroke: rgba(255, 255, 255, .45); stroke-width: 1.5; }
+.me-flow .flow-text { fill: #fff; font-size: 14px; }
+.me-flow .flow-arrow { fill: none; stroke: #c7cbff; stroke-width: 1.5; }
+.me-roles { list-style: none; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.me-role { display: block; height: 100%; text-decoration: none; color: var(--fg); }
+.me-role span { display: block; color: var(--muted); font-size: .9rem; margin-top: .3rem; }
+@media (max-width: 48rem) {
+  .recruiter-hero { grid-template-columns: minmax(0, 1fr); }
+  .me-figure { display: none; }
+  .me-tiles { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* lab index (T581): one row per experiment, the detail is on lab/<id>.html */
+.lab-index { list-style: none; padding: 0; margin: 0 0 1rem; }
+.lab-index li { margin: 0 0 .7rem; line-height: 1.45; }
+.lab-index .muted { font-size: .92rem; }
+
+/* long tables start folded (T582); the summary names the table and its row count */
+details.fold-table { margin: .5rem 0 1rem; }
+details.fold-table > summary { cursor: pointer; color: var(--accent); font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
+details.fold-table[open] > summary { margin-bottom: .5rem; }
+
+/* home (T582): the trust pillars in one line */
+.trust-line { margin: 1.5rem 0; max-width: 90ch; }
+
+.agent-line { margin: 1rem 0; max-width: 75ch; }
+.older-runs > section.card + section.card { margin-top: 1rem; }
+.qprobs { display: flex; flex-wrap: wrap; gap: .25rem .9rem; margin: .4rem 0 0; font-size: .92rem; }
+.qprob strong { font-variant-numeric: tabular-nums; }
+
+/* T583: one chart style. Every reference line (coin flip at 0.25, perfect calibration, a
+   threshold) is the same muted dash on every chart, Python-drawn or not. */
+.chart .ideal, .race .coinline, .forest .coinline, .qchart .ref-line, .llm-chart .lc-coin {
+  stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 3; opacity: 1;
+}
+
+/* T583: print stylesheet for the notes, the case study and every other page; outside links
+   print their address. The EVALUATION
+   and BACKTEST banners stay on paper (I4); menus, buttons and the contents list do not. */
+@media print {
+  @page { margin: 16mm 14mm; }
+  body > footer, .skip, .toc, .menu, .crumbs, .actions, .lock-countdown { display: none !important; }
+  .banner { border: 1px solid #000; background: #fff !important; color: #000 !important; }
+  main, .wrap { max-width: none; padding: 0; }
+  h1, h2, h3 { break-after: avoid; color: #000; }
+  figure, .flow-fig, svg, table, .card { break-inside: avoid; }
+  details > :not(summary) { display: block; }
+  details::details-content { content-visibility: visible; display: contents; }
+  details > summary { list-style: none; font-weight: 700; }
+  main a[href^="http"]:not(.btn)::after {
+    content: " (" attr(href) ")"; font-size: 8.5pt; word-break: break-all;
+  }
+}

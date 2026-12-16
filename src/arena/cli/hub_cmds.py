@@ -202,7 +202,7 @@ def hub_open_eval(
 
         def post(url: str, headers: dict[str, str], body: bytes) -> tuple[int, bytes]:
             sent = json.loads(body)
-            assert sent["max_completion_tokens"] <= OUT_TOKENS
+            assert sent["max_completion_tokens"] <= OUT_TOKENS  # noqa: S101
             reply = {
                 "choices": [
                     {"message": {"role": "assistant", "content": answer}, "finish_reason": "stop"}

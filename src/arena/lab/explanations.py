@@ -25,7 +25,7 @@ _PER_STAT = (
     "same weekday last week",
 )
 _CALENDAR = (
-    ("weekday", range(0, 7)),
+    ("weekday", range(7)),
     ("season", range(7, 9)),
     ("holiday today", [9]),
     ("holiday yesterday", [10]),
@@ -98,7 +98,7 @@ def example_rows(
         ]
         x = features(ctx["daily"], q.target_date)
         thr = float(q.params["reference_mean"]) if q.template == "up_vs_today" else q.threshold
-        assert thr is not None
+        assert thr is not None  # noqa: S101
         out.append(
             {
                 "question": q.text,

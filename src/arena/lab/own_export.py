@@ -18,8 +18,8 @@ from pathlib import Path
 from typing import Any
 
 from arena.evals.golden import GoldenItem
+from arena.forecasters.own import own_features as feat
 from arena.lab import own_corpus
-from arena.lab import own_features as feat
 from arena.lab.own_dataset import Example, assert_no_leak, hard_case_weight, split_by_days
 
 FILES = ("corpus", "sft", "val", "rl", "test")
@@ -68,7 +68,7 @@ def row_of(item: GoldenItem, p_ml: float, features: feat.Features) -> dict[str, 
     }
 
 
-def build_export(
+def build_export(  # noqa: PLR0913
     history: Sequence[GoldenItem],
     frozen_test: Sequence[GoldenItem],
     p_ml: Mapping[str, float],

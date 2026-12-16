@@ -46,7 +46,7 @@ def fit_regimes(
         info[k] = round(sil, 4)
         if best is None or sil > info[best.n_clusters]:
             best = km
-    assert best is not None
+    assert best is not None  # noqa: S101
     return best, {"silhouette_by_k": info, "k": int(best.n_clusters)}
 
 

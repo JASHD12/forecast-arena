@@ -116,7 +116,7 @@ PROOFS: tuple[tuple[str, str, str, tuple[str, ...]], ...] = (
         (
             "src/arena/lab/finetune/train.py",
             "src/arena/lab/ft_eval.py",
-            "src/arena/lab/ft_runtime.py",
+            "src/arena/forecasters/own/ft_runtime.py",
         ),
     ),
     (

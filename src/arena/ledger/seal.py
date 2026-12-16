@@ -49,7 +49,7 @@ def seal_batch(ledger: Ledger, batch: date, clock: Clock) -> BatchSeal:
     rel = layout.batch_seal_path(batch)
     if ledger.exists(rel):
         existing = ledger.read_json(rel)
-        assert isinstance(existing, BatchSeal)
+        assert isinstance(existing, BatchSeal)  # noqa: S101
         return existing
     files = batch_files(ledger, batch)
     if layout.questions_path(batch) not in files:
@@ -85,7 +85,7 @@ def seal_day(ledger: Ledger, day: date, clock: Clock) -> DaySeal:
     rel = layout.day_seal_path(day)
     if ledger.exists(rel):
         existing = ledger.read_json(rel)
-        assert isinstance(existing, DaySeal)
+        assert isinstance(existing, DaySeal)  # noqa: S101
         return existing
     if clock.now().date() <= day:
         raise LedgerError(f"day {day} is not over yet (now {clock.now().isoformat()})")

@@ -52,10 +52,7 @@ class BacktestRecord(BaseModel):
 
 def looks_like_ledger(path: Path) -> bool:
     """True if `path` or a parent is a ledger checkout (has chain/ or questions/)."""
-    for p in (path, *path.parents):
-        if (p / "chain").is_dir() or (p / "questions").is_dir():
-            return True
-    return False
+    return any((p / "chain").is_dir() or (p / "questions").is_dir() for p in (path, *path.parents))
 
 
 class BacktestStore:

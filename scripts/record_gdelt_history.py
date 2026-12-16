@@ -49,8 +49,8 @@ def fetch(url: str) -> tuple[int, bytes]:
         if attempt:
             time.sleep(30 * attempt)
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-            with urllib.request.urlopen(req, timeout=90) as resp:
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # noqa: S310
+            with urllib.request.urlopen(req, timeout=90) as resp:  # noqa: S310
                 return resp.status, resp.read()
         except urllib.error.HTTPError as exc:
             status, body = exc.code, exc.read() or b""

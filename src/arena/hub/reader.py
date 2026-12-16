@@ -52,7 +52,7 @@ class HubBenchmark:
         for name, cols in TABLES.items():
             self.con.execute(f"CREATE TABLE {name} ({cols})")
             path = (folder / "data" / f"{name}.parquet").as_posix()
-            self.con.execute(f"INSERT INTO {name} SELECT * FROM read_parquet(?)", [path])
+            self.con.execute(f"INSERT INTO {name} SELECT * FROM read_parquet(?)", [path])  # noqa: S608
         self.con.execute("SET enable_external_access = false")
         self.con.execute("SET lock_configuration = true")
 
@@ -102,7 +102,7 @@ class HubBenchmark:
         """One question with its rule, every forecast and skip, and the resolution."""
         if question_id not in self.by_id:
             raise ValueError(f"unknown question {question_id!r}")
-        from arena.site.titles import forecaster_name
+        from arena.naming import forecaster_name
 
         res = self.con.execute(
             "SELECT observed_value FROM resolutions WHERE question_id = ?", [question_id]

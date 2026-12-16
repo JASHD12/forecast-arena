@@ -25,15 +25,15 @@ def _ft_rows() -> list[object]:
 @click.argument("gguf", type=click.Path(exists=True, path_type=Path))
 @click.argument("scores", type=click.Path(exists=True, path_type=Path))
 @click.option("--every", type=int, default=9, show_default=True, help="Score every n-th test row.")
-@click.option("--out", type=click.Path(path_type=Path), default=Path("/tmp/ft-parity.json"))
+@click.option("--out", type=click.Path(path_type=Path), default=Path("/tmp/ft-parity.json"))  # noqa: S108
 def lab_ft_parity(gguf: Path, scores: Path, every: int, out: Path) -> None:
     """Score a subset of the frozen test rows with the GGUF and compare with the Colab scores."""
     import time
 
+    from arena.forecasters.own.artefacts import load_artefact
+    from arena.forecasters.own.ft_runtime import LlamaScorer
     from arena.lab import dataset as ds
-    from arena.lab.artefacts import load_artefact
     from arena.lab.ft_parity import colab_margins, compare
-    from arena.lab.ft_runtime import LlamaScorer
 
     art = load_artefact()
     if art is None:
@@ -64,8 +64,8 @@ def lab_ft_parity(gguf: Path, scores: Path, every: int, out: Path) -> None:
 @click.option("--out", type=click.Path(path_type=Path), default=Path("docs/lab/runs/qlora-r1.json"))
 def lab_lineage(summary: Path, out: Path) -> None:
     """Write the lineage record of the pinned fine-tuned model from the Colab run summary (T248)."""
+    from arena.forecasters.own.artefacts import load_artefact
     from arena.lab import lineage
-    from arena.lab.artefacts import load_artefact
 
     art = load_artefact()
     if art is None:
@@ -128,9 +128,9 @@ def lab_ft_eval(
     from its score files (T246)."""
     import hashlib
 
+    from arena.forecasters.own.artefacts import load_artefact
     from arena.lab import dataset as ds
     from arena.lab import ft_eval as fe
-    from arena.lab.artefacts import load_artefact
     from arena.lab.results import LabResult
 
     art = load_artefact()
@@ -308,7 +308,7 @@ def lab_ft_eval(
             "the point."
         ),
         prereg_sha256=hashlib.sha256(Path(prereg).read_bytes()).hexdigest(),
-        dataset_sha256={k: v for k, v in summary["dataset_sha256"].items()},
+        dataset_sha256=dict(summary["dataset_sha256"].items()),
         artefacts=artefacts,
         metrics=metrics,  # type: ignore[arg-type]
         paired=paired,
@@ -342,9 +342,9 @@ def lab_ft_score(obj: Ctx, index: int, count: int, cache: Path, out: Path) -> No
     """Score one shard of the validation and test rows with the pinned GGUF (CPU)."""
     import time
 
+    from arena.forecasters.own.artefacts import fetch, load_artefact
+    from arena.forecasters.own.ft_runtime import LlamaScorer
     from arena.lab import ft_gguf as fg
-    from arena.lab.artefacts import fetch, load_artefact
-    from arena.lab.ft_runtime import LlamaScorer
 
     art = load_artefact()
     if art is None:
@@ -373,8 +373,8 @@ def lab_ft_score(obj: Ctx, index: int, count: int, cache: Path, out: Path) -> No
 @click.option("--out", type=click.Path(path_type=Path), default=Path("ft-gguf-margins.json"))
 def lab_ft_calibrate(parts: tuple[Path, ...], out: Path) -> None:
     """Merge shard margins, refit Platt on validation only, print the comparison (L3)."""
+    from arena.forecasters.own.artefacts import load_artefact
     from arena.lab import ft_gguf as fg
-    from arena.lab.artefacts import load_artefact
 
     art = load_artefact()
     if art is None:

@@ -130,7 +130,7 @@ def test_serve_bench_records_not_runnable_when_nothing_answers_and_refuses_an_em
     def refuse(url, headers, body, timeout=60.0):
         return 500, b"{}"
 
-    import arena.cli.lab_cmds  # noqa: F401  (command registered)
+    import arena.cli.labcmds.serving  # noqa: F401  (command registered)
 
     monkeypatch.setattr("arena.llm.serving_backends.ServingServer", Fake)
     monkeypatch.setattr("arena.llm.openai_compatible.urllib_post", refuse)

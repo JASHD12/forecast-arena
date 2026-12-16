@@ -83,10 +83,16 @@ def test_lab_page_has_the_banner_and_never_feeds_the_boards(tmp_path) -> None:
     ).out_dir
     lab = (out / "lab.html").read_text()
     assert "<strong>EVALUATION</strong>" in lab and "Demo experiment" in lab
-    assert "interval includes zero" in lab and "US$0.30" in lab
+    # the index row keeps the old anchor and links to the experiment's own page (T581)
+    assert '<li id="exp-demo"><a href="lab/demo.html">Demo experiment</a>' in lab
+    assert "no clear difference" in lab and "-0.050" in lab
+    detail = (out / "lab" / "demo.html").read_text()
+    assert "<strong>EVALUATION</strong>" in detail
+    assert "interval includes zero" in detail and "US$0.30" in detail
+    assert 'href="../lab.html"' in detail and "small sample" in detail
     for page in ("index.html", "leaderboard.html", "findings.html", "evals.html"):
         assert "Demo experiment" not in (out / page).read_text(), page
-    assert "lab.html" in (out / "index.html").read_text()  # in the navigation
+    assert 'href="lab.html"' in (out / "pages.html").read_text()  # on "All pages"
 
 
 def test_empty_lab_page_says_so(tmp_path) -> None:
@@ -137,3 +143,15 @@ def test_card_renders_gate_rows_without_a_pair_label() -> None:
     text = card_markdown(r)
     assert "iteration 1: invalid_proposal" in text
     assert "iteration 2 (v10): rejected" in text and "not enough." in text
+
+
+def test_index_line_says_what_the_interval_says() -> None:
+    """T581: the lab index states the first paired comparison in words."""
+    from arena.site.pages.lab import first_comparison
+
+    base = {"a": "x", "b": "y", "diff": -0.02, "n": 50}
+    assert first_comparison([{**base, "lo": -0.03, "hi": -0.01}])[1] == "better"
+    assert first_comparison([{**base, "diff": 0.02, "lo": 0.01, "hi": 0.03}])[1] == "worse"
+    line, verdict = first_comparison([{"status": "invalid"}, {**base, "lo": -0.03, "hi": 0.01}])
+    assert verdict == "no clear difference" and "x against y" in line and "50 questions" in line
+    assert first_comparison([{"split": "v", "status": "invalid_proposal"}]) is None

@@ -36,7 +36,7 @@ class VerifyReport:
         return "\n".join([f"ledger verify: {head}: {stats}", *(f"  - {e}" for e in self.errors)])
 
 
-def verify(ledger: Ledger) -> VerifyReport:
+def verify(ledger: Ledger) -> VerifyReport:  # noqa: C901, PLR0915
     """Run every offline check of SPEC 6 and return a report (never raises on tampering)."""
     rep = VerifyReport()
     files = ledger.list_files()

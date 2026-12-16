@@ -21,7 +21,7 @@ def meminfo_gb(text: str | None = None) -> float | None:
     """Total RAM in GB from /proc/meminfo text (or the file), None where it does not exist."""
     if text is None:
         try:
-            with open("/proc/meminfo", encoding="utf-8") as fh:
+            with open("/proc/meminfo", encoding="utf-8") as fh:  # noqa: PTH123
                 text = fh.read()
         except OSError:
             return None
@@ -36,7 +36,7 @@ def gpu_info() -> list[dict[str, Any]]:
     exe = shutil.which("nvidia-smi")
     if not exe:
         return []
-    out = subprocess.run(
+    out = subprocess.run(  # noqa: S603
         [exe, "--query-gpu=name,memory.total", "--format=csv,noheader,nounits"],
         capture_output=True,
         text=True,
@@ -76,7 +76,7 @@ def agreement(runs: Sequence[Mapping[str, float]], tol: float = AGREE_TOL) -> di
     }
 
 
-def build(
+def build(  # noqa: PLR0913
     *,
     backend: str,
     model: str,

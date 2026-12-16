@@ -211,7 +211,7 @@ def _local_forecaster(settings: Settings, n: int, tracer: Tracer, clock: Clock) 
 
     try:
         backend = local.llama_backend(local.model_path(settings.models_dir / "gguf"))
-    except Exception as exc:  # ImportError, download or load failure
+    except Exception as exc:  # ImportError, download or load failure  # noqa: BLE001
         return LLMLocal(None, n, missing=f"local model unavailable: {type(exc).__name__}: {exc}")
     return LLMLocal(TracingLLM(local.LlamaCppLLM(backend), tracer, clock), n)
 
@@ -220,8 +220,8 @@ def _ft_forecaster(settings: Settings, n: int) -> Forecaster:
     """`llm_local_ft`: no API cost, so it also runs in dry runs. A missing pin, a failed or
     mismatching download or a load failure give `model_missing` skips with the reason (I6)."""
     from arena.forecasters.llm_ft import LLMLocalFT
-    from arena.lab import artefacts
-    from arena.lab.ft_runtime import LlamaScorer
+    from arena.forecasters.own import artefacts
+    from arena.forecasters.own.ft_runtime import LlamaScorer
 
     art = artefacts.load_artefact()
     if art is None:
@@ -229,7 +229,7 @@ def _ft_forecaster(settings: Settings, n: int) -> Forecaster:
     try:
         path = artefacts.fetch(art, settings.models_dir / "ft", settings.user_agent())
         scorer = LlamaScorer(path, model=art.name, yes_id=art.yes_id, no_id=art.no_id)
-    except Exception as exc:  # ImportError, download, hash or load failure
+    except Exception as exc:  # ImportError, download, hash or load failure  # noqa: BLE001
         return LLMLocalFT(
             None, art, n, missing=f"fine-tuned model unavailable: {type(exc).__name__}: {exc}"
         )
@@ -240,10 +240,10 @@ def _own_forecaster(settings: Settings, n: int, ledger: Ledger) -> Forecaster:
     """`llm_own`: CPU only, no API cost. A missing pin, a failed or mismatching download or a load
     failure give `model_missing` skips with the reason (I6)."""
     from arena.forecasters.llm_own import LLMOwn
-    from arena.lab import artefacts
-    from arena.lab.ft_runtime import LlamaScorer
-    from arena.lab.own_artefact import load_own_artefact
-    from arena.lab.own_features import TEMPLATES, TRAIN_FEATURES
+    from arena.forecasters.own import artefacts
+    from arena.forecasters.own.ft_runtime import LlamaScorer
+    from arena.forecasters.own.own_artefact import load_own_artefact
+    from arena.forecasters.own.own_features import TEMPLATES, TRAIN_FEATURES
 
     try:
         art = load_own_artefact()
@@ -260,7 +260,7 @@ def _own_forecaster(settings: Settings, n: int, ledger: Ledger) -> Forecaster:
             no_id=art.no_id,
             template=TEMPLATES[art.template],
         )
-    except Exception as exc:  # ImportError, download, hash or load failure
+    except Exception as exc:  # ImportError, download, hash or load failure  # noqa: BLE001
         return LLMOwn(None, art, n, missing=f"llm_own unavailable: {type(exc).__name__}: {exc}")
     return LLMOwn(scorer, art, n, features=TRAIN_FEATURES)
 
@@ -291,7 +291,7 @@ def _hybrid_forecasters(
         if retriever is None:
             retriever = PastQuestions.from_ledger(ledger, FastEmbedder(cache_dir=cache))
         rr = CrossEncoderReranker(cache_dir=cache)
-    except Exception as exc:  # ImportError, download or load failure
+    except Exception as exc:  # ImportError, download or load failure  # noqa: BLE001
         reason = f"hybrid retrieval unavailable: {type(exc).__name__}: {exc}"
         return [cls(client, missing=reason, **common) for cls in classes]
     return [
@@ -350,7 +350,7 @@ def live_ml(ledger: Ledger, domains: Sequence[Domain], asof: datetime) -> MLFore
                 raise registry.RegistryError("model training cutoff is after forecast time")
             models[name] = model
             hashes[name] = info.sha256
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             errors[name] = ModelLoadFailure(
                 version, f"{name} model load failed: {type(exc).__name__}: {exc}"[:300]
             )
@@ -613,7 +613,7 @@ def _panel_forecaster(settings: Settings) -> Forecaster:
     try:
         body = HttpClient(settings.user_agent()).get(url).body
         return HumanPanel(parse_panel_csv(body.decode("utf-8-sig")))
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         return HumanPanel(None, f"panel CSV not readable: {type(exc).__name__}")
 
 

@@ -32,7 +32,7 @@ def _rec(with_data: bool):
 def test_empty_ledger_gives_empty_tables_and_results(tmp_path) -> None:
     con = connect(_rec(False))
     for name in TABLES:
-        assert con.execute(f"SELECT count(*) FROM {name}").fetchone() == (0,)
+        assert con.execute(f"SELECT count(*) FROM {name}").fetchone() == (0,)  # noqa: S608
     assert all(r["rows"] == [] for r in run_queries(con))
     assert sorted(export_parquet(con, tmp_path)) == sorted(f"{t}.parquet" for t in TABLES)
 
@@ -45,6 +45,6 @@ def test_brier_query_matches_hand_computation_and_parquet_round_trip(tmp_path) -
     assert rows["ml"][3] == round((0.3 - 1) ** 2, 4)
     assert res["yes-rate-by-template"]["rows"] == [("power", "mean_gt", 1, 1.0)]
     export_parquet(con, tmp_path)
-    back = duckdb.sql(f"SELECT count(*) FROM '{tmp_path / 'forecasts.parquet'}'").fetchone()
+    back = duckdb.sql(f"SELECT count(*) FROM '{tmp_path / 'forecasts.parquet'}'").fetchone()  # noqa: S608
     assert back == (2,)
     assert len(QUERIES) == len({q.slug for q in QUERIES})

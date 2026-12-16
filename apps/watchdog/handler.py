@@ -55,5 +55,5 @@ def lambda_handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
     import boto3
 
     age = check(boto3.client("s3"), os.environ["SITE_BUCKET"], datetime.now(UTC))
-    print(emf(age))
+    print(emf(age))  # noqa: T201
     return {"age_hours": age}

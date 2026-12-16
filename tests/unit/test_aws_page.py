@@ -68,8 +68,9 @@ def test_site_has_no_dangling_aws_link_where_infra_is_absent(tmp_path, monkeypat
     from arena.ledger import Ledger
     from arena.site import build as site_build
     from arena.site.linkcheck import check_site
+    from arena.site.pages import context as site_context
 
-    monkeypatch.setattr(site_build, "load_aws_page", lambda: None)
+    monkeypatch.setattr(site_context, "load_aws_page", lambda: None)
     clock = FixedClock(datetime(2026, 11, 13, tzinfo=UTC))
     res = site_build.build_site(Ledger(tmp_path / "l"), tmp_path / "site", clock)
     assert not (res.out_dir / "aws.html").exists()

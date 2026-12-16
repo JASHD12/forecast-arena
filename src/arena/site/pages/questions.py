@@ -1,0 +1,194 @@
+"""Question, topic and forecaster pages, the feed and the JSON API (T561)."""
+
+from __future__ import annotations
+
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+from jinja2 import Environment
+
+from arena.models import Question
+from arena.naming import FORECASTER_NAMES, domain_name, forecaster_name, plain_title
+from arena.scoring.core import excluded
+from arena.site.api import build_api
+from arena.site.cards_page import load_cards
+from arena.site.content import FEED_BATCHES, INFORMATION_SETS
+from arena.site.llm_obs import load_spans, traces_by_question, usage_rows
+from arena.site.pages.context import Pages, SiteContext
+from arena.site.pages.home import forecaster_ids
+from arena.site.participation import sample_links
+from arena.site.profiles import profile
+from arena.site.shaping import (
+    _question_chart,
+    question_href,
+    question_scores,
+    race_data,
+    version_changelog,
+)
+from arena.site.topics import topic
+
+
+def archive(ctx: SiteContext) -> list[Question]:
+    """Every question, newest batch first."""
+    return sorted(
+        ctx.rec.questions.values(), key=lambda q: (q.batch_date, q.question_id), reverse=True
+    )
+
+
+def profiles(ctx: SiteContext) -> list[dict[str, Any]]:
+    """One profile per forecaster, with links only to model cards that exist."""
+    return ctx.memo("profiles", lambda: _profiles(ctx))
+
+
+def _profiles(ctx: SiteContext) -> list[dict[str, Any]]:
+    rec = ctx.rec
+    info = {fid: (sees, cadence) for fid, sees, cadence in INFORMATION_SETS}
+    changelog = version_changelog(rec)
+    urows = usage_rows(load_spans(ctx.ledger))
+    out = [
+        profile(fid, rec, FORECASTER_NAMES, changelog, urows, info) for fid in forecaster_ids(ctx)
+    ]
+    card_stems = {card["stem"] for card in load_cards(ctx.settings.models_dir)}
+    for p in out:
+        p["cards"] = [(label, path) for label, path in p["cards"] if Path(path).stem in card_stems]
+    return out
+
+
+def pages(ctx: SiteContext, tmp: Path) -> Pages:
+    """The index pages of questions, forecasters and topics."""
+    return {
+        "questions/index.html": (
+            "Questions",
+            {"archive": archive(ctx), "rec": ctx.rec, "domains": ctx.domains, "current": None},
+        ),
+        "forecasters/index.html": ("Forecasters", {"profiles": profiles(ctx)}),
+        "topics/index.html": (
+            "Topics",
+            {"topics": [topic(d, ctx.rec) for d in ctx.domains]},
+        ),
+    }
+
+
+def _write(path: Path, text: str) -> None:
+    path.write_text(text, encoding="utf-8")
+
+
+def write(ctx: SiteContext, env: Environment, tmp: Path) -> None:
+    """The pages that exist once per question, topic or forecaster, the feed and the API."""
+    common = {**ctx.common, "root": "../"}
+    _topic_indexes(ctx, env, tmp, common)
+    _feed(ctx, env, tmp)
+    _question_pages(ctx, env, tmp, common)
+    ftpl = env.get_template("forecaster.html")
+    for p in profiles(ctx):
+        _write(
+            tmp / "forecasters" / f"{p['fid']}.html",
+            ftpl.render(
+                title=forecaster_name(p["fid"]), page="forecasters/index.html", **common, p=p
+            ),
+        )
+    head_all = [b for b in ctx.boards if b.kind == "all" and b.domain == "overall"]
+    build_api(
+        tmp,
+        ctx.rec,
+        head_all[0] if head_all else None,
+        "official" if ctx.off else "rehearsal",
+        ctx.clock.now(),
+        question_href,
+        ctx.boards[0],
+    )
+    ttpl = env.get_template("topic.html")
+    for dom in ctx.domains:
+        _write(
+            tmp / "topics" / f"{dom}.html",
+            ttpl.render(
+                title=domain_name(dom),
+                page="topics/index.html",
+                **common,
+                t=topic(dom, ctx.rec),
+                boards=[b for b in ctx.boards if b.domain == dom],
+                scope=ctx.scope,
+                race=race_data([s for s in ctx.scored_view if s.domain == dom]),
+            ),
+        )
+
+
+def _topic_indexes(ctx: SiteContext, env: Environment, tmp: Path, common: dict[str, Any]) -> None:
+    itpl = env.get_template("questions_index.html")
+    every = archive(ctx)
+    for dom in ctx.domains:
+        _write(
+            tmp / "questions" / f"topic-{dom}.html",
+            itpl.render(
+                title=f"Questions: {domain_name(dom)}",
+                page="questions/index.html",
+                **common,
+                archive=[q for q in every if q.domain == dom],
+                rec=ctx.rec,
+                domains=ctx.domains,
+                current=dom,
+            ),
+        )
+
+
+def _feed(ctx: SiteContext, env: Environment, tmp: Path) -> None:
+    feed = env.get_template("feed.xml").render(
+        **ctx.common,
+        updated=ctx.clock.now().strftime("%Y-%m-%dT%H:%M:%SZ"),
+        batches=[
+            (b, sorted(ctx.by_batch[b], key=lambda q: q.question_id))
+            for b in reversed(ctx.batches[-FEED_BATCHES:])
+        ],
+    )
+    _write(tmp / "feed.xml", feed)
+
+
+def _neighbours(ctx: SiteContext) -> dict[str, tuple[Question | None, Question | None]]:
+    ordered = sorted(
+        ctx.rec.questions.values(), key=lambda q: (q.domain, q.batch_date, q.question_id)
+    )
+    return {
+        q.question_id: (
+            ordered[i - 1] if i > 0 and ordered[i - 1].domain == q.domain else None,
+            ordered[i + 1] if i + 1 < len(ordered) and ordered[i + 1].domain == q.domain else None,
+        )
+        for i, q in enumerate(ordered)
+    }
+
+
+def _question_pages(ctx: SiteContext, env: Environment, tmp: Path, common: dict[str, Any]) -> None:
+    rec, now = ctx.rec, ctx.clock.now()
+    qtpl = env.get_template("question.html")
+    qtraces = traces_by_question(ctx.ledger)
+    neighbours = _neighbours(ctx)
+    snaps: dict[tuple[str, date], dict[str, Any]] = {}
+    for q in rec.questions.values():
+        fs = sorted(
+            (f for f in rec.forecasts if f.question_id == q.question_id),
+            key=lambda f: f.forecaster_id,
+        )
+        sk = sorted(
+            (s for s in rec.skips if s.question_id == q.question_id), key=lambda s: s.forecaster_id
+        )
+        res_q = None if excluded(rec, q.question_id) else rec.resolutions.get(q.question_id)
+        _write(
+            tmp / "questions" / f"{q.question_id}.html",
+            qtpl.render(
+                title=plain_title(q),
+                scores=question_scores(fs, None if res_q is None else res_q.outcome),
+                page="questions/index.html",
+                **common,
+                q=q,
+                forecasts=fs,
+                graph_samples=sample_links(rec, q),
+                skips=sk,
+                resolution=res_q,
+                void=rec.voids.get(q.question_id),
+                before_lock=now < q.lock_time,
+                traces=qtraces.get(q.question_id, []),
+                chart=_question_chart(ctx.ledger, snaps, q, res_q),
+                prev_q=neighbours[q.question_id][0],
+                next_q=neighbours[q.question_id][1],
+            ),
+        )

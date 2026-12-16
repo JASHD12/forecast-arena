@@ -1,0 +1,80 @@
+"""Results pages: leaderboard, calibration, findings, backtests, experiments (T561)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from arena.naming import FORECASTER_NAMES
+from arena.ops.weekly import summaries as weekly_summaries
+from arena.scoring.boards import MIN_DAYS
+from arena.scoring.findings import findings, power_table
+from arena.site.cards_page import challenger_backtests, load_cards
+from arena.site.forecast_audit import lineage
+from arena.site.matrices import MIN_N, head_to_head, heatmap
+from arena.site.pages.context import Pages, SiteContext
+from arena.site.shaping import calibration_panels, drift_badge, experimental_live, model_timeline
+
+
+def model_ids(ctx: SiteContext) -> list[str]:
+    """Forecasters on the matrices: those with scores in the shown record."""
+    return sorted({s.forecaster_id for s in ctx.scored_view})
+
+
+def pages(ctx: SiteContext, tmp: Path) -> Pages:
+    """The results pages."""
+    view, mfids = ctx.scored_view, model_ids(ctx)
+    runs_w = weekly_summaries(ctx.ledger)
+    models_dir = ctx.settings.models_dir
+    out: Pages = {
+        "leaderboard.html": (
+            "Leaderboard",
+            {
+                "headline": ctx.headline,
+                "rehearsal": ctx.rehearsal_boards,
+                "official_days": ctx.off_days,
+                "heat": heatmap(view, mfids, ctx.domains),
+                "h2h": head_to_head(view, mfids),
+                "matrix_scope": ctx.scope,
+                "min_n": MIN_N,
+                "experimental": experimental_live(ctx.rec, FORECASTER_NAMES),
+            },
+        ),
+        "calibration.html": (
+            "Calibration",
+            {
+                "panels": calibration_panels(view),
+                "scope": "official record"
+                if ctx.off
+                else "rehearsal days (not the official record)",
+            },
+        ),
+        "findings.html": (
+            "Findings",
+            {
+                "findings": findings(ctx.off, ctx.off_days),
+                "human": ctx.read_content("findings.md"),
+                "official_days": ctx.off_days,
+                "min_days": MIN_DAYS,
+                "power": power_table(ctx.rec.scored),
+            },
+        ),
+        "experiments.html": (
+            "Experiments",
+            {
+                "runs": runs_w,
+                "timeline": model_timeline(runs_w),
+                "drift_badge": drift_badge,
+                "challengers": challenger_backtests(models_dir),
+            },
+        ),
+        "backtests.html": ("Backtests", {"cards": load_cards(models_dir)}),
+    }
+    if ctx.audit_case is not None:
+        out["audit.html"] = (
+            "Forecast audit",
+            {
+                "audit": ctx.audit_case,
+                "lineage": lineage(ctx.rec, "power-evening_gt-DE_LU-2026-11-17-v2"),
+            },
+        )
+    return out

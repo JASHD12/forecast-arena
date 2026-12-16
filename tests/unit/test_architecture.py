@@ -71,3 +71,12 @@ def test_the_rule_catches_an_upward_import() -> None:
     assert layer_of("arena.lab.results") == 4
     assert layer_of("arena.lab.paid") == 5
     assert layer_of("arena.unknown") is None
+
+
+def test_build_site_only_orchestrates() -> None:
+    """T561: the page values live in `arena.site.pages`; `build_site` stays short."""
+    path = SRC / "arena" / "site" / "build.py"
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "build_site")
+    assert fn.end_lineno is not None
+    assert fn.end_lineno - fn.lineno + 1 <= 60

@@ -1,0 +1,100 @@
+"""Pages to try things: the game, open data and SQL, the JSON API, Ask, the euro value (T561)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlparse
+
+from markupsafe import Markup
+
+from arena.analytics.sql import (
+    COLUMN_DOCS,
+    column_types,
+    export_parquet,
+    export_sqlite,
+    run_dbt_marts,
+    run_queries,
+)
+from arena.analytics.sql import connect as sql_connect
+from arena.naming import FORECASTER_NAMES
+from arena.site.api import ENDPOINTS
+from arena.site.game import live_deck, practice_deck
+from arena.site.ops_status import players_state
+from arena.site.pages.context import Pages, SiteContext
+
+
+def https_origin(url: str | None) -> str | None:
+    """`https://host` of an endpoint URL, or None when it is empty or not HTTPS (fail closed)."""
+    if not url:
+        return None
+    u = urlparse(url)
+    return f"https://{u.netloc}" if u.scheme == "https" and u.netloc else None
+
+
+def _game(ctx: SiteContext) -> dict[str, list[dict[str, Any]]]:
+    return ctx.memo(
+        "game",
+        lambda: {"live": live_deck(ctx.rec), "practice": practice_deck(ctx.settings.golden_path)},
+    )
+
+
+def _game_payload(ctx: SiteContext) -> str:
+    return json.dumps({**_game(ctx), "names": FORECASTER_NAMES}, sort_keys=True)
+
+
+def pages(ctx: SiteContext, tmp: Path) -> Pages:
+    """`play.html`, `data.html` (writes the data files into `tmp`), `api.html`, `ask.html`,
+    and `value.html` when its result exists."""
+    game = _game(ctx)
+    live = game["live"]
+    payload = _game_payload(ctx)
+    con = sql_connect(ctx.rec)
+    ask_origin = https_origin(ctx.settings.ask_api_url)
+    out: Pages = {
+        "api.html": ("JSON API", {"endpoints": ENDPOINTS}),
+        "play.html": (
+            "Can you beat the AI?",
+            {
+                "players": players_state(ctx.ledger, ctx.clock.now().date()),
+                "live": live,
+                "live_n": len(live),
+                "practice_n": len(game["practice"]),
+                # A JSON data block is never executed; "</" is escaped so it cannot end it.
+                "game_json": Markup(payload.replace("</", "<\\/")),
+            },
+        ),
+        "data.html": (
+            "Open data & SQL",
+            {
+                "files": export_parquet(con, tmp / "data"),
+                "sqlite_bytes": export_sqlite(con, tmp / "data" / "record.sqlite"),
+                "results": run_queries(con),
+                "dictionary": COLUMN_DOCS,
+                "types": column_types(),
+                "marts": run_dbt_marts(con, ctx.settings.marts_dir),
+            },
+        ),
+        "ask.html": (
+            "Ask the Arena",
+            {
+                "ask_api_url": ctx.settings.ask_api_url if ask_origin else None,
+                "ask_api_origin": ask_origin,
+            },
+        ),
+    }
+    if ctx.value_page is not None:
+        out["value.html"] = ("What a forecast is worth in euros", {"value": ctx.value_page})
+    return out
+
+
+def write(ctx: SiteContext, tmp: Path) -> None:
+    """The game deck and the euro-value data files."""
+    (tmp / "data" / "game.json").write_text(_game_payload(ctx) + "\n", encoding="utf-8")
+    value = ctx.value_page
+    if value is None:
+        return
+    (tmp / "data" / "decision-value-r1-days.json").write_bytes(value["days_source"].read_bytes())
+    for name, src in ((value.get("tsfm") or {}).get("files") or {}).items():
+        (tmp / "data" / name).write_bytes(src.read_bytes())

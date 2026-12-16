@@ -212,6 +212,8 @@ def test_space_files_are_complete() -> None:
     assert "sdk: gradio" in meta and "sdk_version: 6.33.1" in meta and "app_file: app.py" in meta
     assert "python_version: '3.12'" in meta or 'python_version: "3.12"' in meta
     assert "not advice" in readme
+    short = next(line for line in meta.splitlines() if line.startswith("short_description:"))
+    assert len(short.split(":", 1)[1].strip()) <= 60, "the Hub refuses a longer short_description"
     reqs = (APP / "requirements.txt").read_text().splitlines()
     pins = [r for r in reqs if r and not r.startswith("#")]
     assert pins and all("==" in r for r in pins), "every Space requirement is pinned exactly"

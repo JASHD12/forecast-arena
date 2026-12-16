@@ -67,3 +67,26 @@ def test_clock_normalises_to_utc_and_refuses_naive() -> None:
     with pytest.raises(ValueError):
         ensure_utc(datetime(2026, 1, 1))
     assert SystemClock().now().tzinfo is not None
+
+
+def test_hub_settings_empty_values_read_as_unset() -> None:
+    """T555: unset Actions variables arrive as empty strings."""
+    from arena.config import Settings
+
+    s = Settings.from_env({"ARENA_HF_NAMESPACE": "", "ARENA_HF_LINKS": ""})
+    assert s.hf_namespace is None
+    assert s.hf_links is False
+    s = Settings.from_env({"ARENA_HF_NAMESPACE": "Jash700", "ARENA_HF_LINKS": "1"})
+    assert s.hf_namespace == "Jash700"
+    assert s.hf_links is True
+    assert Settings.from_env({"ARENA_HF_LINKS": "0"}).hf_links is False
+
+
+def test_hub_namespace_must_be_a_plain_name() -> None:
+    import pytest
+
+    from arena.config import Settings
+
+    for bad in ("Jash700/forecast-arena", "https://huggingface.co/Jash700", "a b"):
+        with pytest.raises(ValueError):
+            Settings.from_env({"ARENA_HF_NAMESPACE": bad})

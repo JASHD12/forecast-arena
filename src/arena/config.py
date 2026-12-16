@@ -7,6 +7,7 @@ not appear in `repr()`, logs or run manifests.
 from __future__ import annotations
 
 import os
+import re
 from collections.abc import Mapping
 from datetime import date, time
 from pathlib import Path
@@ -41,6 +42,12 @@ class Settings(BaseModel):
     #: T469: HTTPS endpoint of the opt-in Ask API (POST /ask). The site shows the opt-in box only
     #: when this is set, which the owner does only after H68 and H69 (EU model, privacy notice).
     ask_api_url: str | None = None
+    #: T555: Hugging Face namespace (user or organisation) of the dataset, model and Space
+    #: repositories (SPEC 17.z). Unset: nothing points to the Hub.
+    hf_namespace: str | None = None
+    #: T567: show plain links to the Hugging Face Space, dataset and models on the site. Off until
+    #: the owner has seen the Space and the privacy page names it (H96).
+    hf_links: bool = False
     ledger_dir: Path = Path("_ledger")
     ledger_remote: str | None = Field(None, description="Git remote of the ledger branch")
     cache_dir: Path = Path("data_cache")
@@ -142,12 +149,28 @@ class Settings(BaseModel):
         "coingecko_api_key",
         "official_start_not_before",
         "dashboard_url",
+        "hf_namespace",
         mode="before",
     )
     @classmethod
     def _empty_is_none(cls, value: Any) -> Any:
         if isinstance(value, str) and not value.strip():
             return None
+        return value
+
+    @field_validator("hf_links", mode="before")
+    @classmethod
+    def _empty_is_off(cls, value: Any) -> Any:
+        # an unset Actions variable arrives as an empty string
+        if isinstance(value, str) and not value.strip():
+            return False
+        return value
+
+    @field_validator("hf_namespace")
+    @classmethod
+    def _plain_namespace(cls, value: str | None) -> str | None:
+        if value is not None and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,95}", value):
+            raise ValueError("hf_namespace must be a plain Hugging Face user or organisation name")
         return value
 
     @property

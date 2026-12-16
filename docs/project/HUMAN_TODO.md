@@ -543,7 +543,8 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
 - [ ] H94 · Optional: run the load test on a GitHub runner after the merge
   - `gh workflow run serve-load.yml` (manual, no secret). Not covered by a standing approval line; say "run serve-load" in chat or start it yourself. The result is an artifact; the committed numbers are from the agent's container.
 
-- [ ] H95 · Hugging Face: say what may be published and approve it (opens Part 11; nothing starts before this)
+- [x] H95 · Hugging Face: say what may be published and approve it (opens Part 11; nothing starts before this)
+  **Owner answer (chat, 2026-12-16):** licence CC BY 4.0 for the project's own record; the publish list as below; CoinGecko and Wikimedia values left out; both approval lines added to `CLAUDE.md` by the agent at the owner's instruction. The privacy sentence is still the owner's: the agent drafted one in `site_content/privacy.md` (marked as a draft); the Hub links on the site stay off until `ARENA_HF_LINKS` is set (H96).
   - Decide the dataset licence (recommended: CC BY 4.0 for the project's own record; source data keeps its terms).
   - Confirm the publish list: record tables, the QLoRA adapter and its GGUF build, the own transformer, the fine-tuning set. Not the distilled student (H62).
   - Confirm that CoinGecko and Wikimedia values are left out of the copy (outcomes stay) until their terms are read.

@@ -1990,3 +1990,10 @@ Left to the owner in H95: the dataset licence, the publish list, and two new app
 Sources: the Hugging Face pages named in section 2 of the brief were read on 2026-12-16. They are not in `docs/SOURCES.md` yet; T555 re-reads them and records them before any code depends on them.
 Alternatives: a Docker Space for the REST API or the Streamlit dashboard (ZeroGPU needs the Gradio SDK, and a second app is breadth without a new result); sign-in and player submissions through Hugging Face (personal data, H15 open); a stored write token (a long-lived secret where a keyless path exists); Inference Endpoints (an always-on cost); publishing the distilled student (H62 open). Each is listed in the brief as out of scope.
 Made by: agent (plan), owner (request and approval of the plan)
+
+## 2026-12-16 - Hugging Face ground rules (T555)
+
+Context: the owner answered H95 in chat (licence CC BY 4.0, the full publish list, both approval lines). The brief `docs/project/handoff/huggingface.md` is now being built.
+Decision: SPEC 17.z states the rules. Publishing installs `requirements/hub.txt` (the existing `huggingface-hub==1.33.0` pin and its dependencies, copied from `requirements/rag.txt`; no new package) with pip, not the piped install script the Hugging Face page shows. Two settings: `ARENA_HF_NAMESPACE` (validated as a plain name; empty reads as unset) and `ARENA_HF_LINKS` (flag, empty reads as off). ZeroGPU cannot be chosen in the Space README (the config reference has no such value), so the owner selects it once in the Space settings (H96). Redistribution of measured values is decided per domain in code from the SOURCES rows: power, weather and markets kept; crypto and attention left empty.
+Alternatives: a stored write token (a long-lived secret where a keyless path exists); `huggingface-hub` 2.x (fastembed needs below 2, and 1.33.0 already has the OIDC exchange).
+Made by: agent, within the owner's H95 decisions

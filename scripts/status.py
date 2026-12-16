@@ -29,7 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TASK_RE = re.compile(r"^- \[( |x|X|!)\] (T\d{3}[a-z]?) · (.*)$")
-HUMAN_RE = re.compile(r"^- \[( |x|X)\] (H\d{2}) · (.*)$")
+HUMAN_RE = re.compile(r"^- \[( |x|X)\] (H\d{2,3}) · (.*)$")
 DEPS_RE = re.compile(r"deps:\s*([^;)]*)")
 NEEDS_RE = re.compile(r"needs:\s*([^;)]*)")
 WAIT_RE = re.compile(r"WAIT\(until=(\d{4}-\d{2}-\d{2})\)")
@@ -83,34 +83,9 @@ def parse_human_done(text: str) -> set[str]:
     return done
 
 
-def main() -> int:
-    tasks_path = ROOT / "docs/project/TASKS.md"
-    human_path = ROOT / "docs/project/HUMAN_TODO.md"
-    if not tasks_path.exists():
-        print("ERROR=docs/project/TASKS.md not found", file=sys.stderr)
-        return 2
-    tasks = parse_tasks(tasks_path.read_text(encoding="utf-8"))
-    if not tasks:
-        print(
-            "ERROR=no tasks parsed from docs/project/TASKS.md (check the line format)",
-            file=sys.stderr,
-        )
-        return 2
-    human_done = (
-        parse_human_done(human_path.read_text(encoding="utf-8")) if human_path.exists() else set()
-    )
-
+def summarise(tasks: list[Task], human_done: set[str], today: date) -> dict[str, str]:
+    """The KEY=VALUE lines of the report, in print order (tasks already checked for errors)."""
     by_id = {t.id: t for t in tasks}
-    if len(by_id) != len(tasks):
-        seen: set[str] = set()
-        dupes = sorted({t.id for t in tasks if t.id in seen or seen.add(t.id)})
-        print(f"ERROR=duplicate task ids: {','.join(dupes)}", file=sys.stderr)
-        return 2
-    unknown = sorted({d for t in tasks for d in t.deps if d not in by_id})
-    if unknown:
-        print(f"ERROR=unknown dependency ids: {','.join(unknown)}", file=sys.stderr)
-        return 2
-
     done = {t.id for t in tasks if t.state == "done"}
 
     def human_ok(t: Task) -> bool:
@@ -143,18 +118,50 @@ def main() -> int:
     blocked = [t for t in tasks if t.state == "blocked"]
     waiting = [t for t in open_tasks if waits_on_human(t)]
     needs_human = sorted({n for t in open_tasks for n in t.needs if n not in human_done})
-    today = datetime.now(UTC).date()
     wait_expired = [t.id for t in blocked if t.wait_until and t.wait_until <= today]
+    return {
+        "DONE": str(len(done)),
+        "OPEN": str(len(open_tasks)),
+        "READY": str(len(ready)),
+        "BLOCKED": str(len(blocked)),
+        "WAITING_ON_HUMAN": str(len(waiting)),
+        "OPEN_AGENT_TASKS": str(len(reachable)),
+        "NEXT_TASK": ready[0].id + " · " + ready[0].title if ready else "none",
+        "NEEDS_HUMAN": ",".join(needs_human) if needs_human else "none",
+        "WAIT_EXPIRED": ",".join(wait_expired) if wait_expired else "none",
+    }
 
-    print(f"DONE={len(done)}")
-    print(f"OPEN={len(open_tasks)}")
-    print(f"READY={len(ready)}")
-    print(f"BLOCKED={len(blocked)}")
-    print(f"WAITING_ON_HUMAN={len(waiting)}")
-    print(f"OPEN_AGENT_TASKS={len(reachable)}")
-    print(f"NEXT_TASK={ready[0].id + ' · ' + ready[0].title if ready else 'none'}")
-    print(f"NEEDS_HUMAN={','.join(needs_human) if needs_human else 'none'}")
-    print(f"WAIT_EXPIRED={','.join(wait_expired) if wait_expired else 'none'}")
+
+def main() -> int:
+    tasks_path = ROOT / "docs/project/TASKS.md"
+    human_path = ROOT / "docs/project/HUMAN_TODO.md"
+    if not tasks_path.exists():
+        print("ERROR=docs/project/TASKS.md not found", file=sys.stderr)
+        return 2
+    tasks = parse_tasks(tasks_path.read_text(encoding="utf-8"))
+    if not tasks:
+        print(
+            "ERROR=no tasks parsed from docs/project/TASKS.md (check the line format)",
+            file=sys.stderr,
+        )
+        return 2
+    human_done = (
+        parse_human_done(human_path.read_text(encoding="utf-8")) if human_path.exists() else set()
+    )
+
+    by_id = {t.id: t for t in tasks}
+    if len(by_id) != len(tasks):
+        seen: set[str] = set()
+        dupes = sorted({t.id for t in tasks if t.id in seen or seen.add(t.id)})
+        print(f"ERROR=duplicate task ids: {','.join(dupes)}", file=sys.stderr)
+        return 2
+    unknown = sorted({d for t in tasks for d in t.deps if d not in by_id})
+    if unknown:
+        print(f"ERROR=unknown dependency ids: {','.join(unknown)}", file=sys.stderr)
+        return 2
+
+    for key, value in summarise(tasks, human_done, datetime.now(UTC).date()).items():
+        print(f"{key}={value}")
     return 0
 
 

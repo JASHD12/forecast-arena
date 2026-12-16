@@ -83,7 +83,13 @@ def test_lab_page_has_the_banner_and_never_feeds_the_boards(tmp_path) -> None:
     ).out_dir
     lab = (out / "lab.html").read_text()
     assert "<strong>EVALUATION</strong>" in lab and "Demo experiment" in lab
-    assert "interval includes zero" in lab and "US$0.30" in lab
+    # the index row keeps the old anchor and links to the experiment's own page (T566)
+    assert '<li id="exp-demo"><a href="lab/demo.html">Demo experiment</a>' in lab
+    assert "no clear difference" in lab and "-0.050" in lab
+    detail = (out / "lab" / "demo.html").read_text()
+    assert "<strong>EVALUATION</strong>" in detail
+    assert "interval includes zero" in detail and "US$0.30" in detail
+    assert 'href="../lab.html"' in detail and "small sample" in detail
     for page in ("index.html", "leaderboard.html", "findings.html", "evals.html"):
         assert "Demo experiment" not in (out / page).read_text(), page
     assert 'href="lab.html"' in (out / "pages.html").read_text()  # on "All pages"

@@ -177,6 +177,7 @@ def _render(env: Environment, ctx: SiteContext, tmp: Path, pages: Pages) -> None
             html_text = add_toc(html_text)
         if name in FOLD_PAGES:
             html_text = mark_fold(html_text)
+        (tmp / name).parent.mkdir(parents=True, exist_ok=True)
         (tmp / name).write_text(html_text, encoding="utf-8")
 
 

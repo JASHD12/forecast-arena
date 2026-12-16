@@ -9,6 +9,7 @@ from arena.lab.results import (
     BUDGET_LIMIT_USD,
     COLUMNS,
     PLANNED,
+    LabResult,
     budget_spent,
     grouped,
     lab_cards,
@@ -40,27 +41,98 @@ def lab_svgs(cards: list[dict[str, Any]], lab_docs: Path) -> list[dict[str, Any]
     return cards
 
 
+def first_comparison(paired: list[dict[str, Any]]) -> tuple[str, str] | None:
+    """The index line and verdict of an experiment: its first paired comparison with an
+    interval, in words (T566). Lower Brier is better; `None` when it has no such row."""
+    for p in paired:
+        if "lo" not in p or "diff" not in p:
+            continue
+        if p["hi"] < 0:
+            verdict = "better"
+        elif p["lo"] > 0:
+            verdict = "worse"
+        else:
+            verdict = "no clear difference"
+        a, b = p.get("a", "candidate"), p.get("b", "current")
+        line = (
+            f"{a} against {b}: Brier difference {p['diff']:+.3f}, 95% interval "
+            f"{p['lo']:+.3f} to {p['hi']:+.3f} over {p['n']} questions."
+        )
+        return line, verdict
+    return None
+
+
+def areas(lab_all: list[LabResult]) -> list[tuple[str, list[LabResult]]]:
+    """The results by area, plus an "Other" area for any not named in `LAB_GROUPS`, so that
+    every result file is on the site."""
+    out = grouped(lab_all)
+    seen = {r.experiment for _, rows in out for r in rows}
+    rest = [r for r in lab_all if r.experiment not in seen]
+    return [*out, ("Other", rest)] if rest else out
+
+
+def index_rows(lab_all: list[LabResult]) -> list[tuple[str, list[dict[str, Any]]]]:
+    """The lab index by area: name, one-line result and verdict of every experiment."""
+    out = []
+    for area, rows in areas(lab_all):
+        items = []
+        for r in rows:
+            found = first_comparison(r.paired)
+            items.append(
+                {
+                    "experiment": r.experiment,
+                    "title": r.title,
+                    "line": found[0] if found else None,
+                    "verdict": found[1] if found else "descriptive",
+                }
+            )
+        out.append((area, items))
+    return out
+
+
+def experiment_pages(cards: list[dict[str, Any]], lab_all: list[LabResult]) -> Pages:
+    """One page per experiment, `lab/<id>.html`, with its full card (T566)."""
+    by = {c["experiment"]: c for c in cards}
+    out: Pages = {}
+    for area, rows in areas(lab_all):
+        ids = [(r.experiment, r.title) for r in rows]
+        for i, (exp, title) in enumerate(ids):
+            out[f"lab/{exp}.html"] = (
+                title,
+                {
+                    "template": "lab_experiment.html",
+                    "r": by[exp],
+                    "area": area,
+                    "prev": ids[i - 1] if i > 0 else None,
+                    "next": ids[i + 1] if i + 1 < len(ids) else None,
+                    "colnames": COLUMNS,
+                    "description": by[exp]["why"],
+                },
+            )
+    return out
+
+
 def pages(ctx: SiteContext, tmp: Path) -> Pages:
-    """`lab.html`, `evals.html` and, when its results exist, `llm-engineering.html`."""
+    """`lab.html` (an index), `lab/<id>.html` per experiment, `evals.html` and, when its
+    results exist, `llm-engineering.html`."""
     lab_all = load_lab_results(ctx.settings.evals_dir)
+    cards = lab_svgs(lab_cards(lab_all), REPO_ROOT / "docs" / "lab")
     out: Pages = {
         "evals.html": ("LLM evals", {"runs": eval_runs(ctx.settings.evals_dir)}),
         "lab.html": (
             "Experiments lab",
             {
-                "results": lab_svgs(lab_cards(lab_all), REPO_ROOT / "docs" / "lab"),
+                "count": len(lab_all),
                 "featured": featured_five(lab_all),
-                "groups": [
-                    (g, [(r.experiment, r.title) for r in rs]) for g, rs in grouped(lab_all)
-                ],
+                "groups": index_rows(lab_all),
                 "planned": PLANNED,
                 "limit": BUDGET_LIMIT_USD,
                 "spent": budget_spent(REPO_ROOT / "docs" / "project" / "LAB_BUDGET.md")
                 or total_cost(lab_all),
-                "colnames": COLUMNS,
                 "live": experimental_live(ctx.rec, FORECASTER_NAMES),
             },
         ),
+        **experiment_pages(cards, lab_all),
     }
     if ctx.llm_page is not None:
         out["llm-engineering.html"] = ("LLM engineering", {"llm": ctx.llm_page})

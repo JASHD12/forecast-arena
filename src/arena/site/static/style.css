@@ -953,3 +953,8 @@ main p, main li, main dd, main figcaption { overflow-wrap: break-word; }
   .me-figure { display: none; }
   .me-tiles { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* lab index (T566): one row per experiment, the detail is on lab/<id>.html */
+.lab-index { list-style: none; padding: 0; margin: 0 0 1rem; }
+.lab-index li { margin: 0 0 .7rem; line-height: 1.45; }
+.lab-index .muted { font-size: .92rem; }

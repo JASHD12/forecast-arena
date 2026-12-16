@@ -2211,3 +2211,11 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
   the `arena` package it imports most (`scripts/test_map.py`; shared modules such as
   `clock` and `config` decide only when nothing else is imported). A test fails when a
   test file is missing from the map. The collected test count is unchanged.
+
+## 2026-12-16 - About page fits its budget on the CI runner too
+
+- CI measured `recruiters.html` at 2,924 px against the 2,800 px budget while the same build
+  was 2,742 px locally: body text uses the system sans font, which differs between
+  machines (about 7% here). The budget stays as the plan set it; the page was tightened
+  instead: "How this was built" sits under "What it found" (the short column of the pair),
+  and the CV note moved into the work-experience heading. Locally 2,578 px now.

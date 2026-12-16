@@ -19,16 +19,20 @@
 {% if role_pages %}<section aria-labelledby="r-roles"><h2 id="r-roles">Where to look for your role</h2>
 <ul class="me-roles">{% for href, name, line in role_pages %}<li><a class="card me-role" href="{{ href }}"><strong>{{ name }}</strong><span>{{ line }}</span></a></li>
 {% endfor %}</ul></section>{% endif %}
-{% if experience and not student %}<section class="card" aria-labelledby="r-exp"><h2 id="r-exp">Work experience</h2>
+{% if experience and not student %}<section class="card" aria-labelledby="r-exp"><h2 id="r-exp">Work experience <span class="note">(copied from my CV; the project on this site is what I built next to it)</span></h2>
 <div class="jobs">{% for j in experience.jobs %}<div class="job"><h3>{{ j.title }}</h3>{% if j.meta %}<p class="note">{{ j.meta }}</p>{% endif %}
 {% if j.bullets %}<ul>{% for b in j.bullets %}<li>{{ b }}</li>{% endfor %}</ul>{% endif %}</div>
-{% endfor %}</div><p class="note">Copied from my CV. The project below is what I built next to it.</p></section>{% endif %}
+{% endfor %}</div></section>{% endif %}
 <div class="duo" data-align="top">
+<div class="me-col">
 <section class="card" aria-labelledby="r-what"><h2 id="r-what">What it found</h2>
 {% if hero %}<p class="hero-result"><strong>A gradient-boosted model beats "same as last time" on German day-ahead electricity:</strong> Brier {{ hero.ml }} vs {{ hero.persistence }} over {{ hero.days }} backtest days (paired difference {{ hero.diff }} {{ hero.interval }}{% if hero.supported == "yes" %}, excludes zero{% else %}, includes zero{% endif %}). The live comparison with LLM agents is still <em>too early to tell</em>. <a href="backtests.html#card-power">Scores, intervals and limits</a>.</p>
 {% else %}<p class="hero-result">Forecast Arena compares classical models and LLM agents on forecasts published before the outcome is known.</p>{% endif %}
 {% if value %}{% set b = value.rows[1] %}<p class="hero-result"><strong>What the forecasts are worth in euros:</strong> scheduling a home battery on the forecast of tomorrow's German day-ahead prices instead of on no price information would have saved about {{ "%.0f"|format(b.saving) }} EUR a year in a backtest (95% interval {{ b.ci }}; spot energy only), {{ b.capture }}% of what perfect foresight saves; {{ "%+.0f"|format(b.vs_yesterday) }} EUR a year against planning on yesterday's prices. <a href="value.html">Try it</a>.</p>{% endif %}
 </section>
+{% if authorship %}<section class="card me-built" aria-labelledby="r-built"><h2 id="r-built">How this was built</h2>
+<p>I wrote the specification and the rules, made the decisions and merged {{ authorship.pull_requests_merged }} pull requests. AI coding agents wrote the code ({{ authorship.agent_commits }} commits), one task at a time, under {{ authorship.integrity_rules }} integrity rules that tests and CI enforce: {{ authorship.tasks_done }} tasks done, {{ authorship.decisions }} decisions recorded, {{ authorship.preregistrations }} experiments pre-registered before they ran. <a href="{{ repo_url }}/blob/main/docs/HOW_THIS_WAS_BUILT.md">The full account</a>.</p></section>{% endif %}
+</div>
 <section class="card" aria-labelledby="r-five"><h2 id="r-five">Five things worth 30 seconds</h2>
 <ol class="five">
 <li><a href="guide.html#verify"><strong>Verify the record yourself.</strong></a> One command re-checks every hash and that no forecast was written after its question locked.</li>
@@ -38,8 +42,7 @@
 <li><a href="stack.html#inference"><strong>How an inference engine spends tokens.</strong></a> A labelled simulator of paged KV memory and prefix caching, and a pre-registered serving harness.</li>
 </ol></section>
 </div>
-{% if authorship %}<section class="card" aria-labelledby="r-built"><h2 id="r-built">How this was built</h2>
-<p>I wrote the specification and the rules, made the decisions and merged {{ authorship.pull_requests_merged }} pull requests. AI coding agents wrote the code ({{ authorship.agent_commits }} commits), one task at a time, under {{ authorship.integrity_rules }} integrity rules that tests and CI enforce: {{ authorship.tasks_done }} tasks done, {{ authorship.decisions }} decisions recorded, {{ authorship.preregistrations }} experiments pre-registered before they ran. <a href="{{ repo_url }}/blob/main/docs/HOW_THIS_WAS_BUILT.md">The full account</a>.</p></section>{% endif %}
+
 {% if personal %}<section class="card" aria-labelledby="r-me"><h2 id="r-me">About me</h2><div class="prose">{{ personal }}</div></section>{% endif %}
 <p class="note">More: the <a href="{{ repo_url }}/blob/main/docs/report/forecast-arena-report.pdf">technical report (PDF)</a>{% if audit %}, <a href="audit.html">Explore the electricity case</a> (one forecast traced end to end){% endif %}, the <a href="notes/index.html">engineering notes</a> and the <a href="stack.html#skills">skills table</a>. Honest limits are on the <a href="methods.html">Methods</a> page; results that lose are published too.{% if not student %} <a href="recruiters-student.html">Working-student version of this page</a>.{% endif %}</p>
 {% endblock %}

@@ -929,7 +929,11 @@ main p, main li, main dd, main figcaption { overflow-wrap: break-word; }
 
 /* T564: About me */
 .jobs { display: grid; gap: 0 2rem; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); }
-.job h3 { margin-top: .8rem; }
+.job h3 { margin-top: .5rem; }
+.job h3 + .note { margin: 0; }
+#r-exp .note { font: 400 .8rem/1.4 ui-sans-serif, system-ui, sans-serif; }
+.me-col { display: flex; flex-direction: column; gap: var(--s-4); }
+.me-col > .card { margin: 0; }
 .recruiter-hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2rem; align-items: center; }
 .me-lead { color: #fff; }
 .me-tiles { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; gap: .75rem;

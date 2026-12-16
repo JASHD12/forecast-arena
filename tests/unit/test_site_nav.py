@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_five_menu_items_and_every_page_on_all_pages(tmp_path) -> None:
-    """T562: five menu items; every built top-level page is linked from "All pages"."""
+    """T577: five menu items; every built top-level page is linked from "All pages"."""
     clock = FixedClock(datetime(2026, 11, 13, tzinfo=UTC))
     res = build_site(Ledger(tmp_path / "l"), tmp_path / "site", clock, ROOT / "site_content")
     assert [h for h, _ in NAV] == [
@@ -48,7 +48,7 @@ def test_five_menu_items_and_every_page_on_all_pages(tmp_path) -> None:
 
 
 def test_search_basics(tmp_path) -> None:
-    """T562: sitemap, robots, one canonical link and a page's own description."""
+    """T577: sitemap, robots, one canonical link and a page's own description."""
     clock = FixedClock(datetime(2026, 11, 13, tzinfo=UTC))
     url = "https://example.invalid/fa/"
     res = build_site(

@@ -44,7 +44,7 @@ def test_committed_badges_are_well_formed() -> None:
 
 
 def test_check_rejects_a_tests_badge_far_below_the_count(tmp_path, monkeypatch) -> None:
-    """T559: the badge said 500+ while 1,844 tests passed."""
+    """T574: the badge said 500+ while 1,844 tests passed."""
     monkeypatch.setattr(badges, "OUT", tmp_path)
     for name, data in badges.badges(88, 521).items():
         (tmp_path / f"{name}.json").write_text(json.dumps(data))

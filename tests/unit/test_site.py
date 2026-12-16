@@ -86,7 +86,7 @@ def test_home_shows_questions_and_forecasts(tmp_path) -> None:
 
     from arena.naming import plain_title
 
-    assert "Base rate <strong>61%</strong>" in home  # the card line (T567)
+    assert "Base rate <strong>61%</strong>" in home  # the card line (T582)
     assert _html.escape(plain_title(q)) in home
     text = (res.out_dir / "questions" / f"{q.question_id}.html").read_text()
     text = _re.sub(r'<span class="nw">(.*?)</span>', r"\1", text)  # dates are wrapped to not break

@@ -1,4 +1,4 @@
-"""Six engineering notes (T563): Markdown in `arena/site/notes/`, facts filled in by code.
+"""Six engineering notes (T578): Markdown in `arena/site/notes/`, facts filled in by code.
 
 A note's text holds no data number of its own: every number comes from a `{placeholder}` that
 `facts` computes from the ledger or a committed result file (I5), and

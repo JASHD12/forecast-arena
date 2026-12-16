@@ -1982,14 +1982,14 @@ Load test: run in the agent's container (4 cores), not a GitHub runner; the card
 No new dependency: the load client uses the standard library; the PDF uses the existing Playwright print script.
 Alternatives: a second project (costs the hours Part D needs); more features (makes the breadth problem worse).
 
-## 2026-12-15 - README, website and code polish (T554 to T576)
+## 2026-12-15 - README, website and code polish (T569 to T591)
 
 Context: the owner asked for the website, README and code to read well for full-time ML / AI, data science and software roles at large firms in India and Germany; plan `docs/project/handoff/readme-site-code-polish.md`.
 Decision: no feature, model or service is added. Refactors are proved byte-identical with `scripts/golden_hash.py` (SHA-256 of the ledger and the site of the offline run with a constant site URL). The blue look stays (T533).
 Alternatives: a new portfolio project (costs the owner's hours); a CSS framework (new dependency, rejected).
-Golden hash detail (T556): run manifests record `code_sha` and the day chain hashes the manifests, so `scripts/golden_hash.py` pins `code_sha` to "golden" for its own run; otherwise every commit would change the ledger hash. The offline site build (`scripts/build_e2e_site.py`) now passes the committed lab results, so `make a11y` checks the long lab page as it is published.
+Golden hash detail (T571): run manifests record `code_sha` and the day chain hashes the manifests, so `scripts/golden_hash.py` pins `code_sha` to "golden" for its own run; otherwise every commit would change the ledger hash. The offline site build (`scripts/build_e2e_site.py`) now passes the committed lab results, so `make a11y` checks the long lab page as it is published.
 
-## 2026-12-15 - T560 dependency rule: placements that differ from the plan
+## 2026-12-15 - T575 dependency rule: placements that differ from the plan
 
 - Context: the plan put `qchart.chart_data` in `analytics`. `arena.vision` (a live forecaster
   input, layer 3) uses it, and `analytics` is layer 4.
@@ -2003,7 +2003,7 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
 - Alternatives: keeping `chart_data` in the site with an exception for `vision` (rejected: the
   point of the rule is that no live code imports the site).
 
-## 2026-12-16 - T562 menu, "All pages" and search basics
+## 2026-12-16 - T577 menu, "All pages" and search basics
 
 - Five menu items (Today, Results, How it works, Try it, About me); a page inside a group
   marks its menu item with `aria-current="true"`. The "More" disclosure is gone; every page is
@@ -2018,7 +2018,7 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
   "All pages"; the recruiter test checks "About me" only inside the main content, since it is
   now a menu item.
 
-## 2026-12-16 - T563 engineering notes
+## 2026-12-16 - T578 engineering notes
 
 - The six notes are Markdown files in `src/arena/site/notes/` with `{placeholders}`; the code in
   `arena/site/pages/notes.py` fills them from the ledger and committed result files when the
@@ -2031,7 +2031,7 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
   width without a chart library). The note on serving is titled "in milliseconds" rather than
   a fixed number, because a title cannot carry a placeholder test.
 
-## 2026-12-16 - T564 and T565 About me and role pages
+## 2026-12-16 - T579 and T580 About me and role pages
 
 - The About-me page leads with the CV sentence, contact and code buttons, three numbers computed
   at build time (forecasts locked before the answer, the JSON validity change, the API's p95
@@ -2045,7 +2045,7 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
   before the data; the pre-registration says it was registered at 21 official days with public
   running scores. Both now say that.
 
-## 2026-12-16 - T566 and T567 lab index, page budgets and folds
+## 2026-12-16 - T581 and T582 lab index, page budgets and folds
 
 - The lab page is an index by area: each row shows the first paired comparison with an
   interval in words ("better", "worse", "no clear difference", or "descriptive" when the
@@ -2077,7 +2077,7 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
 - Role pages link a deep-dive note only when that note was built (a note needs its result
   files; the Docker image has no `docs/`, which broke the e2e link check in the `docker` job).
 
-## 2026-12-16 - T568 chart style, colour-vision check, print, opening sentences
+## 2026-12-16 - T583 chart style, colour-vision check, print, opening sentences
 
 - One chart style: every chart already takes its series colours from the same CSS variables
   (`--s1` to `--s24`, `--sref`); the reference lines (coin flip at 0.25, perfect calibration,
@@ -2103,7 +2103,7 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
   `docs/site-screenshots/polish/`, with `before-*` shots of the live site for the pages that
   existed before this PR.
 
-## 2026-12-16 - T569 lab commands split by area
+## 2026-12-16 - T584 lab commands split by area
 
 - `cli/lab_cmds.py` (1,706 lines, 44 command functions) is now the package
   `arena/cli/labcmds/` with one module per lab area (`agents`, `classical`, `evaluation`,
@@ -2116,7 +2116,7 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
   `tests/fixtures/cli_tree_snapshot.json`; the snapshot was recorded before the split and is
   equal after it.
 
-## 2026-12-16 - T570 long functions and size limits
+## 2026-12-16 - T585 long functions and size limits
 
 - Steps extracted, behaviour unchanged: `ops/jobs.morning` (120 lines) into a deadline
   check, `_prepare_forecasters`, `_forecast_batch` and `_write_traces_and_snapshots`;
@@ -2137,7 +2137,7 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
 - `evals.run.run` keeps its 12 keyword options (it is the eval harness's entry point,
   called from `arena llm eval`, the paid lab runs and the improve loop); it is on the list.
 
-## 2026-12-16 - T571 strict core types, typed page data, quality report
+## 2026-12-16 - T586 strict core types, typed page data, quality report
 
 - The core packages (`models`, `clock`, `config`, `ledger`, `scoring`, `sources`,
   `domains`, `analytics`) are checked with every `--strict` flag through one
@@ -2154,7 +2154,7 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
   "Test functions" (1,544) is reported next to the passing-test badge (1800+) because
   parametrised tests make the two differ; neither is presented as the other.
 
-## 2026-12-16 - T572 wider lint
+## 2026-12-16 - T587 wider lint
 
 - Ruff now also runs SIM, C4, PIE, RET, PTH, PERF, T20, BLE, S (bandit) and PT on every
   linted folder. About 30 findings were fixed (safe fixes plus a reviewed set of unsafe
@@ -2170,7 +2170,7 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
   itself (15), SQL built from constant table names (11), and a few smaller ones. Each is
   visible where it applies; there is no blanket ignore.
 
-## 2026-12-16 - T573 invariants as properties
+## 2026-12-16 - T588 invariants as properties
 
 - `tests/unit/test_properties.py` now tests the seven invariants on generated data
   (Hypothesis, already a test dependency): a repeated append is refused and leaves the
@@ -2182,7 +2182,7 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
   at that time; the toy domain's questions are the same whatever order its data arrived in.
 - Example counts are kept small (25 to 60) so the file runs in seconds inside `make check`.
 
-## 2026-12-16 - T575 shared setup action and SHA pins
+## 2026-12-16 - T590 shared setup action and SHA pins
 
 - `.github/actions/setup-arena` (composite) replaces 32 copies of the Python setup block.
   Its `cache` input is `pip` by default and `""` for the jobs that must run on a bare
@@ -2197,7 +2197,7 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
   uses after the shared action; the SHAs and how they were read are in `docs/SOURCES.md`). A test fails on a tag
   or branch reference. Dependabot or Renovate could bump the pins; proposed, not added.
 
-## 2026-12-16 - T574 unit tests stay flat; a generated map instead
+## 2026-12-16 - T589 unit tests stay flat; a generated map instead
 
 - The plan moved `tests/unit/` into folders by package, with a fallback: leave them flat
   and write the map. The fallback is taken, for an integrity reason found before the
@@ -2219,3 +2219,9 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
   machines (about 7% here). The budget stays as the plan set it; the page was tightened
   instead: "How this was built" sits under "What it found" (the short column of the pair),
   and the CV note moved into the work-experience heading. Locally 2,578 px now.
+
+## 2026-12-16 - The polish part is renumbered T569 to T591 (H100 to H103)
+Context: the Hugging Face part (PR 116) and the polish part (PR 115) were planned on the same day and both took the next free ids, T554 onward and H95 onward. PR 116 merged into `main` first.
+Decision: the polish part moves to Part 12, T569 to T591 and owner items H100 to H103 (old id + 15 for tasks, + 5 for owner items), in every tracker file, code comment and document of the branch. Commit messages keep the old numbers, since history is not rewritten; the mapping is in the Part 12 header of `TASKS.md`.
+Alternatives: renumbering the merged Hugging Face part (rejected: it is on `main`, and its owner items are already answered); keeping duplicate ids (rejected: `scripts/status.py` would mix the two parts).
+Made by: agent

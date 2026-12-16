@@ -1,4 +1,4 @@
-"""T569: the whole `arena` command tree (every command and group, every parameter with its
+"""T584: the whole `arena` command tree (every command and group, every parameter with its
 type, default and help) is pinned, so moving command code between modules changes nothing.
 
 Regenerate on purpose with `ARENA_UPDATE_SNAPSHOT=1 pytest tests/unit/test_cli_tree.py`."""

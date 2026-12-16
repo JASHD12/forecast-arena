@@ -1,4 +1,4 @@
-"""The home page (T561: moved out of `build_site`)."""
+"""The home page (T576: moved out of `build_site`)."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from arena.site.shaping import (
     split_outcomes,
 )
 
-#: The forecasters on the home page's question cards (T567).
+#: The forecasters on the home page's question cards (T582).
 CARD_FORECASTERS = ("base_rate", "ml", "agent")
 
 

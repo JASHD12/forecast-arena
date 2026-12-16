@@ -808,7 +808,7 @@ main > .wrap > h3 { margin: var(--s-5) 0 var(--s-3); }
 .plain a, .five a, .proof th a, .role-card a, .qcard h3 a, .agent-card h2 a, .footer-links a { text-decoration: none; }
 .role-card li > a { text-decoration: underline; }
 .plain a:hover, .five a:hover, .proof th a:hover, .role-card a:hover, .qcard h3 a:hover, .footer-links a:hover { text-decoration: underline; }
-/* T556: a link inside a sentence keeps its underline, even in a plain list. */
+/* T571: a link inside a sentence keeps its underline, even in a plain list. */
 .plain a.in-text { text-decoration: underline; }
 .five { padding-left: 1.2rem; }
 .five li { margin: .5rem 0; }
@@ -904,18 +904,18 @@ main summary { min-height: 1.5rem; }
 /* Generated SVG charts lay their labels out for proportional digits */
 svg text { font-variant-numeric: normal; }
 
-/* T556: long ids and paths in notes wrap instead of widening the page on a phone. */
+/* T571: long ids and paths in notes wrap instead of widening the page on a phone. */
 main p, main li, main dd, main figcaption { overflow-wrap: break-word; }
-/* T556: the Pareto charts are drawn 640 wide; show them at that size (12 px text), scrolling on a phone. */
+/* T571: the Pareto charts are drawn 640 wide; show them at that size (12 px text), scrolling on a phone. */
 .pareto-svg svg { width: 640px; max-width: none; height: auto; display: block; }
 
-/* T562: "All pages" */
+/* T577: "All pages" */
 .all-pages { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
 .page-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
 .page-list a { font-weight: 700; }
 .page-list .note { display: block; }
 
-/* T563: engineering notes */
+/* T578: engineering notes */
 .note-list { padding-left: 1.2rem; display: grid; gap: .8rem; }
 .note-list a { font-weight: 700; }
 .note-list .note { display: block; }
@@ -927,7 +927,7 @@ main p, main li, main dd, main figcaption { overflow-wrap: break-word; }
 .flow-text { fill: var(--fg); font-size: 14px; }
 .flow-arrow { fill: none; stroke: var(--muted); stroke-width: 1.5; }
 
-/* T564: About me */
+/* T579: About me */
 .jobs { display: grid; gap: 0 2rem; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); }
 .job h3 { margin-top: .5rem; }
 .job h3 + .note { margin: 0; }
@@ -957,17 +957,17 @@ main p, main li, main dd, main figcaption { overflow-wrap: break-word; }
   .me-tiles { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* lab index (T566): one row per experiment, the detail is on lab/<id>.html */
+/* lab index (T581): one row per experiment, the detail is on lab/<id>.html */
 .lab-index { list-style: none; padding: 0; margin: 0 0 1rem; }
 .lab-index li { margin: 0 0 .7rem; line-height: 1.45; }
 .lab-index .muted { font-size: .92rem; }
 
-/* long tables start folded (T567); the summary names the table and its row count */
+/* long tables start folded (T582); the summary names the table and its row count */
 details.fold-table { margin: .5rem 0 1rem; }
 details.fold-table > summary { cursor: pointer; color: var(--accent); font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
 details.fold-table[open] > summary { margin-bottom: .5rem; }
 
-/* home (T567): the trust pillars in one line */
+/* home (T582): the trust pillars in one line */
 .trust-line { margin: 1.5rem 0; max-width: 90ch; }
 
 .agent-line { margin: 1rem 0; max-width: 75ch; }
@@ -975,13 +975,13 @@ details.fold-table[open] > summary { margin-bottom: .5rem; }
 .qprobs { display: flex; flex-wrap: wrap; gap: .25rem .9rem; margin: .4rem 0 0; font-size: .92rem; }
 .qprob strong { font-variant-numeric: tabular-nums; }
 
-/* T568: one chart style. Every reference line (coin flip at 0.25, perfect calibration, a
+/* T583: one chart style. Every reference line (coin flip at 0.25, perfect calibration, a
    threshold) is the same muted dash on every chart, Python-drawn or not. */
 .chart .ideal, .race .coinline, .forest .coinline, .qchart .ref-line, .llm-chart .lc-coin {
   stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 3; opacity: 1;
 }
 
-/* T568: print stylesheet for the notes, the case study and every other page; outside links
+/* T583: print stylesheet for the notes, the case study and every other page; outside links
    print their address. The EVALUATION
    and BACKTEST banners stay on paper (I4); menus, buttons and the contents list do not. */
 @media print {

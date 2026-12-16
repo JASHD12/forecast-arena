@@ -541,7 +541,7 @@ def built() -> str:
 
 
 def engineering() -> str:
-    """Engineering in numbers, from docs/data/quality.json (T571; I5)."""
+    """Engineering in numbers, from docs/data/quality.json (T586; I5)."""
     q = json.loads((ROOT / "docs" / "data" / "quality.json").read_text(encoding="utf-8"))
     longest = q["longest_function"]
     return (
@@ -565,7 +565,7 @@ def skills() -> str:
 
 
 def answer() -> str:
-    """One plain sentence with the current answer to the research question (T559, I5)."""
+    """One plain sentence with the current answer to the research question (T574, I5)."""
     from datetime import date, timedelta
 
     from arena.analytics.readout import WINDOWS
@@ -587,7 +587,7 @@ def answer() -> str:
 
 
 def results_table() -> str:
-    """Four results, one number each, all from committed files (T559, I5)."""
+    """Four results, one number each, all from committed files (T574, I5)."""
     s = _standings()
     power = _card("power")
     span = re.search(r"\((\d+) batch days\)", power)
@@ -616,7 +616,7 @@ def results_table() -> str:
     )
 
 
-#: Which generated blocks live in which file (T559: the README is short; detail is in docs/).
+#: Which generated blocks live in which file (T574: the README is short; detail is in docs/).
 TARGETS: dict[str, tuple[str, ...]] = {
     "README.md": ("answer", "resultstable", "built", "contact", "glance", "engineering"),
     "docs/lab/README.md": (

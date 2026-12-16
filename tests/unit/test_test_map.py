@@ -1,4 +1,4 @@
-"""T574: tests/README.md lists every unit test file by package (scripts/test_map.py)."""
+"""T589: tests/README.md lists every unit test file by package (scripts/test_map.py)."""
 
 from __future__ import annotations
 

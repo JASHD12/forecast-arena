@@ -1,4 +1,4 @@
-"""Search and sharing basics (T562): per-page head values, structured data, sitemap, robots.
+"""Search and sharing basics (T577): per-page head values, structured data, sitemap, robots.
 
 Structured data is a JSON data block (`application/ld+json`), which a browser never runs,
 so it passes the site's content-security policy. It is built only from published facts.

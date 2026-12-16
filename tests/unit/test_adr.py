@@ -1,4 +1,4 @@
-"""Decision records (T558): every relative link in docs/adr and docs/README.md resolves."""
+"""Decision records (T573): every relative link in docs/adr and docs/README.md resolves."""
 
 from __future__ import annotations
 

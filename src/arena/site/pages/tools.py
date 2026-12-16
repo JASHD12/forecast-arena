@@ -1,4 +1,4 @@
-"""Pages to try things: the game, open data and SQL, the JSON API, Ask, the euro value (T561)."""
+"""Pages to try things: the game, open data and SQL, the JSON API, Ask, the euro value (T576)."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ def _game(ctx: SiteContext) -> dict[str, list[dict[str, Any]]]:
 
 
 #: The play page carries the newest answered questions only, so that it stays under the page
-#: weight budget (T567); `data/game.json` keeps every one.
+#: weight budget (T582); `data/game.json` keeps every one.
 PLAY_PAGE_ITEMS = 300
 
 

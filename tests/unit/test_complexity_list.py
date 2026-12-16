@@ -1,4 +1,4 @@
-"""T570: every size-limit exception is named in pyproject.toml, so the list can only shrink.
+"""T585: every size-limit exception is named in pyproject.toml, so the list can only shrink.
 
 Ruff enforces C901 (complexity 12), PLR0913 (8 arguments) and PLR0915 (60 statements).
 A function over a limit carries an inline `# noqa: <code>` on its `def` line and an entry

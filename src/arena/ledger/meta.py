@@ -1,4 +1,4 @@
-"""Ledger metadata readers (T560: moved from `site/shaping.py`, used by scoring and the site)."""
+"""Ledger metadata readers (T575: moved from `site/shaping.py`, used by scoring and the site)."""
 
 from __future__ import annotations
 

@@ -28,7 +28,7 @@ checks. Parts A to D are otherwise as approved.
 - **All 13 CI jobs are green on `55d2b00d`** (read 2026-12-15 23:03 UTC), `a11y` and the
   full `check` job included. The pull request waits only for the owner to merge it.
 - The working tree is clean; nothing is left uncommitted.
-- Next free ids: task **T554**, owner item **H95**, explainer **28** (check `TASKS.md`,
+- Next free ids: task **T569**, owner item **H100**, explainer **28** (check `TASKS.md`,
   `HUMAN_TODO.md` and `docs/explainers/` first). `docs/adr/` does not exist yet.
 - T545 (30-day read-out) waits until 2026-12-24.
 - The owner merges pull requests with merge commits (`git log --merges origin/main`).
@@ -183,7 +183,7 @@ inside the dark hero. Nothing in this fix is left to do.
      body that the first commits belong to #114 and leave the diff once it is merged.
    - Head is no longer `55d2b00d`: someone pushed to the branch. Read the new commits and
      the check-runs before you build on it.
-2. Start with T554.
+2. Start with T569.
 
 ## Part A · README and repository front
 
@@ -370,14 +370,14 @@ inside the dark hero. Nothing in this fix is left to do.
 
 ## Part D · Owner steps (new `HUMAN_TODO` items; the agent prepares exact text)
 
-- **H95** Fill `site_content/recruiter_facts.json` (role, locations, notice period, work
+- **H100** Fill `site_content/recruiter_facts.json` (role, locations, notice period, work
   authorisation, LinkedIn, CV link) and write the "About me" text (extends H16, H90);
   optional photo.
-- **H96** Approve the first-person text on the About and role pages.
-- **H97** On GitHub: set the About text, the website link and the topics (exact text in
+- **H101** Approve the first-person text on the About and role pages.
+- **H102** On GitHub: set the About text, the website link and the topics (exact text in
   the item), pin the repository, upload `static/og.png` as the social preview, publish the
   profile README (H42).
-- **H98** When the draft PR shows the screenshots, and again after the merge: look at the
+- **H103** When the draft PR shows the screenshots, and again after the merge: look at the
   About page on a phone and say what still reads badly.
 
 ## Not in this plan
@@ -393,35 +393,35 @@ Every task is also done only when `make check` and `make a11y` are green.
 
 | Id | Part | Task | Done when |
 |---|---|---|---|
-| T554 | rules | This plan saved as `docs/project/handoff/readme-site-code-polish.md`; `DECISIONS.md` entry; H95 to H98; `scripts/golden_hash.py` | two runs with different `PYTHONHASHSEED` print the same two hashes |
-| T555 | B0 | Race chart on the common group, home and topic pages | late-joiner test passes; the chart is drawn on the e2e home page |
-| T556 | B0 | No placeholder published; chart labels clear; no sideways scroll at 390 px; one name and number format | built-site scan test passes |
-| T557 | A3 | Front files and `docs/README.md` | files exist; `docs_lint` clean |
-| T558 | A4 | About 12 decision records in `docs/adr/` | every code and test link resolves |
-| T559 | A1, A2 | README in the open, no stale numbers, badge check, `make demo` | at most 200 lines; `readme_sections.py --check` clean; badge test fails on a 20% gap; `make demo` serves the site |
-| T560 | C1 | Dependency rule, module moves, `test_architecture.py` | no core-to-site and no live-to-lab import; hashes equal |
-| T561 | C2 | `build_site` split into `arena/site/pages/` with `SiteContext` | `build_site` at most 60 lines; hashes equal |
-| T562 | B1 | Five-item menu, "All pages", breadcrumbs, sitemap, robots, canonical, descriptions, structured data | one test each; the content-security-policy test still passes |
-| T563 | B4 | `arena.site.markdown` and the six notes | number test passes; each note has one diagram |
-| T564 | B2 | "About me" page | budget 2,800 / 6,000 px; contact button on the first phone screen |
-| T565 | B3 | Four role pages and the stub | every row has a number, a page link and a code link that resolve |
-| T566 | B5 | Lab index and one page per experiment | old `#exp-<id>` links still land; lab budget met |
-| T567 | B5 | Home and the seven long pages; `tools/a11y/budget.js` | all budgets met inside `make a11y` |
-| T568 | B6 | Chart style, opening sentences, print stylesheet, screenshots | screenshots committed; colour-blind check in `DECISIONS.md` |
-| T569 | C3 | `cli/lab_cmds.py` split by area | command-tree snapshot equal |
-| T570 | C4 | Long functions; ruff `C901`, `PLR0915`, `PLR0913` | hashes equal; rules on with a named list |
-| T571 | C5 | Strict mypy for the core, typed page data, `quality_report.py`, README block "engineering in numbers" | strict mypy passes for the core; `quality_report.py --check` clean |
-| T572 | C6 | Wider ruff families | `ruff check` clean, no blanket ignore |
-| T573 | C7 | Property-based tests | the seven invariants are tested |
-| T574 | C7 | `tests/unit/` in folders, `tests/README.md` | same collected test count before and after |
-| T575 | C8 | Composite setup action, SHA pins, dry run of `morning.yml` | every workflow still runs; dry run green |
-| T576 | records | Explainer 28, `PROGRESS.md`, `ROADMAP.md`, PR body, PR ready for review | `scripts/status.py` shows no open task of this plan |
+| T569 | rules | This plan saved as `docs/project/handoff/readme-site-code-polish.md`; `DECISIONS.md` entry; H100 to H103; `scripts/golden_hash.py` | two runs with different `PYTHONHASHSEED` print the same two hashes |
+| T570 | B0 | Race chart on the common group, home and topic pages | late-joiner test passes; the chart is drawn on the e2e home page |
+| T571 | B0 | No placeholder published; chart labels clear; no sideways scroll at 390 px; one name and number format | built-site scan test passes |
+| T572 | A3 | Front files and `docs/README.md` | files exist; `docs_lint` clean |
+| T573 | A4 | About 12 decision records in `docs/adr/` | every code and test link resolves |
+| T574 | A1, A2 | README in the open, no stale numbers, badge check, `make demo` | at most 200 lines; `readme_sections.py --check` clean; badge test fails on a 20% gap; `make demo` serves the site |
+| T575 | C1 | Dependency rule, module moves, `test_architecture.py` | no core-to-site and no live-to-lab import; hashes equal |
+| T576 | C2 | `build_site` split into `arena/site/pages/` with `SiteContext` | `build_site` at most 60 lines; hashes equal |
+| T577 | B1 | Five-item menu, "All pages", breadcrumbs, sitemap, robots, canonical, descriptions, structured data | one test each; the content-security-policy test still passes |
+| T578 | B4 | `arena.site.markdown` and the six notes | number test passes; each note has one diagram |
+| T579 | B2 | "About me" page | budget 2,800 / 6,000 px; contact button on the first phone screen |
+| T580 | B3 | Four role pages and the stub | every row has a number, a page link and a code link that resolve |
+| T581 | B5 | Lab index and one page per experiment | old `#exp-<id>` links still land; lab budget met |
+| T582 | B5 | Home and the seven long pages; `tools/a11y/budget.js` | all budgets met inside `make a11y` |
+| T583 | B6 | Chart style, opening sentences, print stylesheet, screenshots | screenshots committed; colour-blind check in `DECISIONS.md` |
+| T584 | C3 | `cli/lab_cmds.py` split by area | command-tree snapshot equal |
+| T585 | C4 | Long functions; ruff `C901`, `PLR0915`, `PLR0913` | hashes equal; rules on with a named list |
+| T586 | C5 | Strict mypy for the core, typed page data, `quality_report.py`, README block "engineering in numbers" | strict mypy passes for the core; `quality_report.py --check` clean |
+| T587 | C6 | Wider ruff families | `ruff check` clean, no blanket ignore |
+| T588 | C7 | Property-based tests | the seven invariants are tested |
+| T589 | C7 | `tests/unit/` in folders, `tests/README.md` | same collected test count before and after |
+| T590 | C8 | Composite setup action, SHA pins, dry run of `morning.yml` | every workflow still runs; dry run green |
+| T591 | records | Explainer 28, `PROGRESS.md`, `ROADMAP.md`, PR body, PR ready for review | `scripts/status.py` shows no open task of this plan |
 
 ## Order and the one pull request
 
 One branch, one PR (owner's decision). Because the PR is large:
-- Step 1: T554 to T559 (cheap, seen first). Step 2: T560, T561 (structure). Step 3: T562
-  to T568 (pages). Step 4: T569 to T575 (code). Step 5: T576.
+- Step 1: T569 to T574 (cheap, seen first). Step 2: T575, T576 (structure). Step 3: T577
+  to T583 (pages). Step 4: T584 to T590 (code). Step 5: T591.
 - One commit per task (`T###: summary`), each one green on `make check`, so any step can be
   found and reverted on its own.
 - Open the PR as a **draft** after step 1 so that CI runs on every push. Put the new

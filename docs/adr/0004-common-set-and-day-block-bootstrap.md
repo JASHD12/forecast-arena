@@ -12,7 +12,7 @@ The headline board uses only questions every member of `COMMON_GROUP` answered. 
 
 ## Consequences
 
-Intervals are wide for weeks; the board says "too early to tell" until 30 days and 300 common forecasts. The site chart uses the same group (T555).
+Intervals are wide for weeks; the board says "too early to tell" until 30 days and 300 common forecasts. The site chart uses the same group (T570).
 
 ## Code and tests
 

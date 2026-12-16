@@ -1,4 +1,4 @@
-"""Four role pages for people who hire (T565): what the role asks for, and where this project
+"""Four role pages for people who hire (T580): what the role asks for, and where this project
 shows it, with a number, a page and the code for each row.
 
 Row wording follows the job postings read on 2026-12-15 (`docs/SOURCES.md`). Every number is

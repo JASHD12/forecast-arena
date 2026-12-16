@@ -84,7 +84,7 @@ def test_dates_in_text_do_not_break_but_attributes_and_head_are_untouched() -> N
 
 
 def test_long_tables_fold_and_short_ones_stay_open() -> None:
-    """T567: a table with more than MAX_OPEN_ROWS body rows starts inside a closed <details>."""
+    """T582: a table with more than MAX_OPEN_ROWS body rows starts inside a closed <details>."""
     from arena.site.toc import MAX_OPEN_ROWS, fold_tables
 
     def table(n: int) -> str:

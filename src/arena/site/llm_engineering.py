@@ -368,7 +368,7 @@ def chart_svg(arms: list[tuple[str, float, str]]) -> Markup:
     ]
     base = top + row * len(arms)
     coin = x(0.25)
-    # The reference line is drawn first, so bars and labels sit on top of it (T556).
+    # The reference line is drawn first, so bars and labels sit on top of it (T571).
     out.append(f'<line class="lc-coin" x1="{coin:.1f}" x2="{coin:.1f}" y1="{top}" y2="{base}"/>')
     label_w = 36  # "0.123" at 12 px
     for i, (name, v, cls) in enumerate(arms):

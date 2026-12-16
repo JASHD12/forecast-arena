@@ -116,7 +116,7 @@ def scatter_svg(points: list[Point], on: set[Point], width: int = 640, height: i
         parts.append(
             f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="5" fill="{fill}" stroke="currentColor"/>'
         )
-        # A label that would leave the picture on the right is put left of its point (T556).
+        # A label that would leave the picture on the right is put left of its point (T571).
         right = cx + 8 + 6.6 * len(p.variant) > width
         lx, anchor = (cx - 8, "end") if right else (cx + 8, "start")
         parts.append(

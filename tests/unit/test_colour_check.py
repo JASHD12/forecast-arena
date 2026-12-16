@@ -1,4 +1,4 @@
-"""T568: the headline chart colours stay apart for the three common colour-vision deficiencies."""
+"""T583: the headline chart colours stay apart for the three common colour-vision deficiencies."""
 
 import importlib.util
 from pathlib import Path

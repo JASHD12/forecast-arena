@@ -1,7 +1,7 @@
 """`arena site build`: render the static site from the ledger (SPEC 11).
 
 Every number on the site is computed here from the ledger by code (integrity rule I5). The
-pages live in `arena.site.pages`, one module per family (T561); this module loads the shared
+pages live in `arena.site.pages`, one module per family (T576); this module loads the shared
 `SiteContext`, renders what the families return and copies the static files.
 """
 
@@ -88,7 +88,7 @@ def _env() -> Environment:
         audit_names=AUDIT_NAMES,
         audit_class=CHART_CLASS,
     )
-    # T556: one number format on every page (scores to 3 decimals).
+    # T571: one number format on every page (scores to 3 decimals).
     env.filters.update(score=fmt_score, signed=fmt_signed, plain_ids=plain_ids)
     return env
 

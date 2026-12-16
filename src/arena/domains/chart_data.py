@@ -1,4 +1,4 @@
-"""What a question's chart shows: the plottable series from its as-of context (T560).
+"""What a question's chart shows: the plottable series from its as-of context (T575).
 
 Moved from `site/qchart.py` so that `arena.vision` (used by live forecasters) does not import
 the site. Drawing stays in `site/qchart.py`.

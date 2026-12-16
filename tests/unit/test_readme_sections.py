@@ -25,13 +25,13 @@ def test_readme_screenshot_exists_and_is_labelled() -> None:
     assert (ROOT / "docs" / "img" / "home.png").stat().st_size > 1000
     assert "Screenshot of the site built from the public ledger on 20" in text  # T213
     more = (ROOT / "docs" / "lab" / "README.md").read_text(encoding="utf-8")
-    for name in ("play", "leaderboard"):  # the other screenshots moved with the detail (T559)
+    for name in ("play", "leaderboard"):  # the other screenshots moved with the detail (T574)
         assert f"docs/img/{name}.png" in more
     assert "**backtests**" in more
 
 
 def test_readme_is_open_short_and_in_the_planned_order() -> None:
-    """T559: no long <details>; at most 200 lines; pitch, chart, answer, problem, design,
+    """T574: no long <details>; at most 200 lines; pitch, chart, answer, problem, design,
     results, run, code map, limits and authorship in that order."""
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "<details" not in text
@@ -78,7 +78,7 @@ def test_readme_commands_exist_in_the_makefile() -> None:
 
 
 def test_every_relative_link_in_the_moved_docs_resolves() -> None:
-    """T559: the README detail moved to docs/; its links were rewritten for the new folder."""
+    """T574: the README detail moved to docs/; its links were rewritten for the new folder."""
     import re
 
     for rel in (
@@ -110,7 +110,7 @@ def test_screenshot_caption_update() -> None:
 
 
 def test_detail_page_has_role_guide_lab_table_and_live_status() -> None:
-    """T283, moved by T559: the role guide, the lab table and the live status are on
+    """T283, moved by T574: the role guide, the lab table and the live status are on
     docs/lab/README.md; the lab table links its cards."""
     text = (ROOT / "docs" / "lab" / "README.md").read_text(encoding="utf-8")
     assert "## Where to look, by role" in text and "## Experiments lab" in text

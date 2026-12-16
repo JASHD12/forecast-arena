@@ -1,9 +1,9 @@
-"""The map of the unit tests by package, in tests/README.md (T574).
+"""The map of the unit tests by package, in tests/README.md (T589).
 
     python scripts/test_map.py           # rewrite the generated block
     python scripts/test_map.py --check   # fail if a test file is missing from the map
 
-The unit tests stay in one flat folder (see docs/project/DECISIONS.md, T574). Each test
+The unit tests stay in one flat folder (see docs/project/DECISIONS.md, T589). Each test
 file is listed under the `arena` package it imports most; files that import none (docs,
 workflows, scripts) are listed under "project".
 """

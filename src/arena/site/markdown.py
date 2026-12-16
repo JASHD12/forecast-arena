@@ -1,4 +1,4 @@
-"""A small Markdown subset to HTML (T563; promoted from `scripts/tech_report.py`).
+"""A small Markdown subset to HTML (T578; promoted from `scripts/tech_report.py`).
 
 Headings, paragraphs, bullet lists, pipe tables, fenced code, **bold**, *italics*, `code`
 and [links](url). Text is escaped first, so a note or report cannot inject markup.

@@ -1,4 +1,4 @@
-"""Everything the pages share, computed once per build (T561).
+"""Everything the pages share, computed once per build (T576).
 
 `SiteContext.load` reads the ledger, scores it and splits the record into the official
 part and the rehearsal days. Page modules only read from it.
@@ -192,7 +192,7 @@ class SiteContext:
         return ctx
 
     def head(self, path: str, page: str | None = None) -> dict[str, Any]:
-        """The shared values plus the head of one page (T562): its menu group, description,
+        """The shared values plus the head of one page (T577): its menu group, description,
         canonical address and structured data. `page` is the menu page when it differs."""
         page = page or path
         site_url = self.common["site_url"]

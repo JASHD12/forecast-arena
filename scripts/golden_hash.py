@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hash the ledger and the site written by the offline end-to-end run (T554).
+"""Hash the ledger and the site written by the offline end-to-end run (T569).
 
 A refactor that claims "no behaviour change" must leave both hashes equal. The run is the
 same as `scripts/build_e2e_site.py`, but the site URL is a constant, so the hash does not

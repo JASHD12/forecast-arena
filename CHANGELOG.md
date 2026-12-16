@@ -8,7 +8,7 @@ This file groups the work by the phases in `docs/project/TASKS.md` (form after
 ## Unreleased
 
 ### Changed
-- README, website and code polish for reviewers (Part 11, T554 onward): race chart on the
+- README, website and code polish for reviewers (Part 12, T569 onward): race chart on the
   headline group, one score format, no placeholders on the site, phone layout fixes, front
   files, decision records, golden hash for refactors.
 

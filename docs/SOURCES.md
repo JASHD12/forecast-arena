@@ -363,7 +363,7 @@ Each page was opened on 2026-12-07 and its title, authors and date read from the
 ## sql.js (T528, read 2026-12-07)
 - `sql.js` 1.17.0 on the npm registry, released 2026-11-19, licence MIT (`third_party/licenses/sqljs.txt`); `dist/sql-wasm.js` and `dist/sql-wasm.wasm` copied unchanged; sha256 values in `third_party/sqljs.md`.
 
-## Job postings behind the role pages (T565, read 2026-12-15)
+## Job postings behind the role pages (T580, read 2026-12-15)
 Read in the planning session of the README, website and code polish (plan in
 `docs/project/handoff/readme-site-code-polish.md`); the rows of `src/arena/site/pages/roles.py`
 paraphrase the skills these postings ask for, not their text.
@@ -372,7 +372,7 @@ paraphrase the skills these postings ask for, not their text.
 - Walmart, staff software engineer (machine learning), India: https://jobs.anitab.org/companies/walmart/jobs/88809024-staff-software-engineer-machine-learning (models in production, low latency, reusable pipelines, code quality).
 - Experiment design for data scientists was seen only in search summaries of other listings, not read in full.
 
-## GitHub Actions pinned to commit SHAs (T575)
+## GitHub Actions pinned to commit SHAs (T590)
 - Read 2026-12-16 with `git ls-remote https://github.com/<owner>/<repo> refs/tags/<tag>` (the
   peeled `^{}` commit for annotated tags). GitHub's hardening guide asks for a full-length
   commit SHA: https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions

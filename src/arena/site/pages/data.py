@@ -1,4 +1,4 @@
-"""Typed values of the three pages a reviewer opens first (T571).
+"""Typed values of the three pages a reviewer opens first (T586).
 
 Each page builder returns a `TypedDict` instead of a loose `dict[str, Any]`, so mypy
 checks the keys the templates read and the type of every value the builder computes.

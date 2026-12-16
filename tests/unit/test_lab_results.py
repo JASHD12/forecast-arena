@@ -83,7 +83,7 @@ def test_lab_page_has_the_banner_and_never_feeds_the_boards(tmp_path) -> None:
     ).out_dir
     lab = (out / "lab.html").read_text()
     assert "<strong>EVALUATION</strong>" in lab and "Demo experiment" in lab
-    # the index row keeps the old anchor and links to the experiment's own page (T566)
+    # the index row keeps the old anchor and links to the experiment's own page (T581)
     assert '<li id="exp-demo"><a href="lab/demo.html">Demo experiment</a>' in lab
     assert "no clear difference" in lab and "-0.050" in lab
     detail = (out / "lab" / "demo.html").read_text()
@@ -146,7 +146,7 @@ def test_card_renders_gate_rows_without_a_pair_label() -> None:
 
 
 def test_index_line_says_what_the_interval_says() -> None:
-    """T566: the lab index states the first paired comparison in words."""
+    """T581: the lab index states the first paired comparison in words."""
     from arena.site.pages.lab import first_comparison
 
     base = {"a": "x", "b": "y", "diff": -0.02, "n": 50}

@@ -19,7 +19,7 @@ from arena.sources.smard import ATTRIBUTION as SMARD_ATTRIBUTION
 from arena.sources.smard import LICENCE as SMARD_LICENCE
 from arena.sources.wikimedia import ATTRIBUTION as WIKI_ATTRIBUTION
 
-#: T562: five menu items; every other page sits in one of their groups (see `SITE_PAGES`).
+#: T577: five menu items; every other page sits in one of their groups (see `SITE_PAGES`).
 NAV: tuple[tuple[str, str], ...] = (
     ("index.html", "Today"),
     ("leaderboard.html", "Results"),

@@ -7,7 +7,7 @@ The files are shields.io "endpoint" JSON. The coverage badge shows whole percent
 down; the check fails when the badge claims more than CI measured, or lags it by more
 than two points. The test badge shows the passing count rounded down to a multiple of 50
 ("1800+"), so adding tests does not break CI, and must not exceed the measured count; it
-must not fall more than 20% below it either (T559: a "500+" badge sat under 1,844 tests).
+must not fall more than 20% below it either (T574: a "500+" badge sat under 1,844 tests).
 """
 
 from __future__ import annotations

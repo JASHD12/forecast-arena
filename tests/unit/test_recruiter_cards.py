@@ -101,7 +101,7 @@ def test_the_site_has_the_case_study_german_cards_and_the_skills_table_on_the_st
     assert 'id="skills"' in (site / "stack.html").read_text("utf-8")
     rec = (site / "recruiters.html").read_text("utf-8")
     assert "case-study.html" in rec
-    # the seven role cards moved to the four role pages (T564, T565)
+    # the seven role cards moved to the four role pages (T579, T580)
     roles = [p.read_text("utf-8") for p in sorted(site.glob("for-*.html"))]
     assert len(roles) == 4 and sum(r.count('class="card role-card"') for r in roles) == 7
 

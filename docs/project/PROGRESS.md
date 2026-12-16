@@ -5,7 +5,7 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
-**README, site and code polish (2026-12-16, branch `claude/site-code-polish-1797375970`, PR 115).** T554 to T576 built in one PR, one commit per task; explainer `docs/explainers/28-site-and-code-polish.md`. No change to the live record: the ledger hash from `scripts/golden_hash.py` is the same at the first and last commit. T574 took the plan's fallback (unit tests stay flat; a pre-registration cites their paths). Owner items H95 to H98 are open. Waiting for the owner to merge; after the merge check that `promote` moves `stable` and the next morning run seals before the lock.
+**README, site and code polish (2026-12-16, branch `claude/site-code-polish-1797375970`, PR 115).** T569 to T591 built in one PR, one commit per task; explainer `docs/explainers/28-site-and-code-polish.md`. No change to the live record: the ledger hash from `scripts/golden_hash.py` is the same at the first and last commit. T589 took the plan's fallback (unit tests stay flat; a pre-registration cites their paths). Owner items H100 to H103 are open. Waiting for the owner to merge; after the merge check that `promote` moves `stable` and the next morning run seals before the lock.
 
 **PR 108 CI fix (2026-12-07).** `docker`, `a11y` and `dbt` failed because `export_sqlite` fetched timestamps as Python datetimes and DuckDB then imports `pytz`, which only my local venv had. Timestamps are now cast to text inside DuckDB; a subprocess test with `pytz` blocked fails on the old code. Lesson: run new data paths with a `pytz`-less shim (`PYTHONPATH` dir with a `pytz.py` that raises) before pushing.
 
@@ -98,7 +98,7 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Done log
 
-- 2026-12-16 · T554 to T576 (README, site and code polish, one PR): golden hashes, race chart on the headline group, front files and 12 ADRs, README in the open, layer rule, `build_site` split, five-item menu and SEO basics, six notes, About and four role pages, lab index, page budgets in `make a11y`, chart style and colour-vision check, CLI split, size limits, strict core types, quality report, wider lint, invariant properties, test map, shared setup action and SHA pins.
+- 2026-12-16 · T569 to T591 (README, site and code polish, one PR): golden hashes, race chart on the headline group, front files and 12 ADRs, README in the open, layer rule, `build_site` split, five-item menu and SEO basics, six notes, About and four role pages, lab index, page budgets in `make a11y`, chart style and colour-vision check, CLI split, size limits, strict core types, quality report, wider lint, invariant properties, test map, shared setup action and SHA pins.
 
 - 2026-12-15 · T540 to T553 (big-tech plan, one PR): experienced-hire recruiter page, one-screen README, authorship page, CV drafts, grouped lab, read-out pre-registered with Holm (T545 waits for 30 official days), technical report, batch endpoint and load test (H-S2 not met), DESIGN.md, owner exercises and application kit; owner items H90 to H94.
 

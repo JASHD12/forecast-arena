@@ -1,4 +1,4 @@
-"""The dependency rule in `arena.layers` holds for every import in `src/arena` (T560)."""
+"""The dependency rule in `arena.layers` holds for every import in `src/arena` (T575)."""
 
 from __future__ import annotations
 
@@ -74,7 +74,7 @@ def test_the_rule_catches_an_upward_import() -> None:
 
 
 def test_build_site_only_orchestrates() -> None:
-    """T561: the page values live in `arena.site.pages`; `build_site` stays short."""
+    """T576: the page values live in `arena.site.pages`; `build_site` stays short."""
     path = SRC / "arena" / "site" / "build.py"
     tree = ast.parse(path.read_text(encoding="utf-8"))
     fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "build_site")

@@ -185,7 +185,7 @@ byte-identical.
 
 
 def to_html(md_text: str) -> str:
-    """The report as a standalone HTML page (converter: `arena.site.markdown`, T563)."""
+    """The report as a standalone HTML page (converter: `arena.site.markdown`, T578)."""
     from arena.site.markdown import body_html
 
     style = (

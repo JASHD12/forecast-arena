@@ -78,7 +78,7 @@ def race_data(
     the leaderboards with intervals come from `arena.scoring`.
 
     Only members of `group` are plotted (default: the headline group of the common board,
-    T555), so an experimental forecaster that joins late cannot empty the chart.
+    T570), so an experimental forecaster that joins late cannot empty the chart.
     `group=None` plots every forecaster in `scored`."""
     if group is not None:
         scored = [s for s in scored if s.forecaster_id in group]

@@ -1,4 +1,4 @@
-"""T568: "too early to tell" comes with the day of the 30th official batch, from the ledger."""
+"""T583: "too early to tell" comes with the day of the 30th official batch, from the ledger."""
 
 from datetime import date, timedelta
 

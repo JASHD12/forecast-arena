@@ -97,7 +97,7 @@ def test_forecasts_after_lock_never_verify(minutes_late: int) -> None:
         assert not verify(led).ok
 
 
-# --- T573: the seven invariants the project rests on, each as a property ---------------
+# --- T588: the seven invariants the project rests on, each as a property ---------------
 
 T0 = datetime(2026, 10, 1, tzinfo=UTC)
 hours = st.integers(min_value=0, max_value=24 * 40)

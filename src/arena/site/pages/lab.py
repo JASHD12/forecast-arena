@@ -1,4 +1,4 @@
-"""The experiments lab, the LLM evals and the LLM engineering page (T561)."""
+"""The experiments lab, the LLM evals and the LLM engineering page (T576)."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from arena.site.featured import featured_five
 from arena.site.pages.context import REPO_ROOT, Pages, SiteContext
 from arena.site.shaping import eval_runs, experimental_live
 
-#: Evaluation runs shown open on `evals.html`; older ones fold (T567).
+#: Evaluation runs shown open on `evals.html`; older ones fold (T582).
 OPEN_RUNS = 4
 
 
@@ -46,7 +46,7 @@ def lab_svgs(cards: list[dict[str, Any]], lab_docs: Path) -> list[dict[str, Any]
 
 def first_comparison(paired: list[dict[str, Any]]) -> tuple[str, str] | None:
     """The index line and verdict of an experiment: its first paired comparison with an
-    interval, in words (T566). Lower Brier is better; `None` when it has no such row."""
+    interval, in words (T581). Lower Brier is better; `None` when it has no such row."""
     for p in paired:
         if "lo" not in p or "diff" not in p:
             continue
@@ -94,7 +94,7 @@ def index_rows(lab_all: list[LabResult]) -> list[tuple[str, list[dict[str, Any]]
 
 
 def experiment_pages(cards: list[dict[str, Any]], lab_all: list[LabResult]) -> Pages:
-    """One page per experiment, `lab/<id>.html`, with its full card (T566)."""
+    """One page per experiment, `lab/<id>.html`, with its full card (T581)."""
     by = {c["experiment"]: c for c in cards}
     out: Pages = {}
     for area, rows in areas(lab_all):

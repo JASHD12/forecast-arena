@@ -1,4 +1,4 @@
-"""T571: docs/data/quality.json describes the code, and its check catches a stale file."""
+"""T586: docs/data/quality.json describes the code, and its check catches a stale file."""
 
 from __future__ import annotations
 

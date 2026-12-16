@@ -99,7 +99,7 @@ def mark_fold(html: str) -> str:
     return html.replace('<main id="main">', '<main id="main" data-fold>', 1)
 
 
-#: Pages whose long tables start folded (T567): the summary stays in view, the rows one click
+#: Pages whose long tables start folded (T582): the summary stays in view, the rows one click
 #: away. Without JavaScript a `<details>` still opens, so nothing is hidden for good.
 FOLD_TABLE_PAGES = (
     "llm.html",

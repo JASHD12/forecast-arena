@@ -1180,28 +1180,30 @@ Part 3 is mostly subtraction and storytelling; no new technology is added. Every
 - [x] T552 · Done 2026-12-15: `scores` contribution rules and open issues re-read (SOURCES), three small candidates in `docs/upstream/scores-candidate.md`; opening them is the owner's (H40).
 - [x] T553 · Done 2026-12-15: interview and application pack: `docs/interview/ml-system-design.md` (six walk-throughs), `star-stories-work.md` (owner fills the facts), `docs/owner/weekly-plan.md`, `applications.csv`, `referral-kit.md`, `targets.md` header; serving numbers in `docs/interview/numbers.md`.
 
-## Part 11 · README, website and code polish for big-tech reviewers (owner request 2026-12-15; plan `docs/project/handoff/readme-site-code-polish.md`)
+## Part 12 · README, website and code polish for big-tech reviewers (owner request 2026-12-15; plan `docs/project/handoff/readme-site-code-polish.md`)
 
-- [x] T554 · Done 2026-12-15: plan saved under `docs/project/handoff/`, DECISIONS entry, H95 to H98, `scripts/golden_hash.py` (ledger and site hash of the offline run; two seeds give the same hashes). Done when: two runs with different `PYTHONHASHSEED` print the same two hashes.
-- [x] T555 · Done 2026-12-15: `race_data` plots only the headline group (`COMMON_GROUP`), home and topic pages; texts say so; late-joiner test. Done when: late-joiner test passes; the chart is drawn on the e2e home page.
-- [x] T556 · Done 2026-12-15: owner interpretation shown only when written; e2e scan for placeholders; LLM chart labels off the reference line; long words wrap (lab was 642 px wide at 390 px); board tables use display names and 3 decimals (`score`, `signed`, `plain_ids` filters); the offline site build now includes the lab results, which surfaced and fixed in-text links without underline, Pareto chart text at 5.6 px and labels outside the picture; `golden_hash.py` pins `code_sha`. Done when: built-site scan test passes.
-- [x] T557 · Done 2026-12-15: `SECURITY.md`, `CHANGELOG.md` (by phase), PR template with the integrity checks, bug issue form, `docs/README.md` (index by reader). Done when: files exist; `docs_lint` clean.
-- [x] T558 · Done 2026-12-15: twelve records in `docs/adr/` with an index, from DECISIONS with original dates; link test `test_adr.py`. Done when: every code and test link resolves.
-- [x] T559 · Done 2026-12-15: README 160 lines, no `<details>` (pitch, chart, generated answer sentence, problem, diagram and four decisions linked to ADRs, four-row generated results table, run it with `make demo`, code map and five files, numbers, limits, authorship); detail moved to `docs/lab/README.md`, `docs/USAGE.md`, `docs/README.de.md`, `docs/DATA.md` with links rewritten; no dated live numbers; tests badge 1800+ and a check that fails on a 20% gap. Done when: at most 200 lines; `readme_sections.py --check` clean; badge check fails on a 20% gap.
-- [x] T560 · Dependency rule, module moves, `tests/unit/test_architecture.py`. Done when: no core-to-site and no live-to-lab import; golden hashes equal.
-- [x] T561 · `build_site` split into `arena/site/pages/` with `SiteContext`. Done when: `build_site` at most 60 lines; golden hashes equal.
-- [x] T562 · Five-item menu, "All pages", sitemap, robots, canonical, descriptions. Done when: one test each; CSP test passes.
-- [x] T563 · `arena.site.markdown` and the six engineering notes. Done when: number test passes.
-- [x] T564 · "About me" page. Done when: budget 2,800 / 6,000 px.
-- [x] T565 · Four role pages and the `recruiters-ml.html` stub. Done when: every row link resolves.
-- [x] T566 · Lab index and one page per experiment. Done when: old anchors land; lab budget met.
-- [x] T567 · Home and long pages; `tools/a11y/budget.js`. Done when: budgets met inside `make a11y`.
-- [x] T568 · Chart style, opening sentences, print stylesheet, screenshots.
-- [x] T569 · `cli/lab_cmds.py` split by area. Done when: command-tree snapshot equal.
-- [x] T570 · Long functions; ruff `C901`, `PLR0915`, `PLR0913` with a named list. Done when: golden hashes equal.
-- [x] T571 · Strict mypy for the core, `scripts/quality_report.py`. Done when: strict mypy passes for the core.
-- [x] T572 · Wider ruff families. Done when: `ruff check` clean, no blanket ignore.
-- [x] T573 · Property-based tests for seven invariants.
-- [x] T574 · `tests/unit/` in folders, `tests/README.md`. Done when: same collected test count. Fallback taken (DECISIONS 2026-12-16): files stay flat because a pre-registration and a result file cite their paths; `tests/README.md` has a generated map by package.
-- [ ] T575 · Composite setup action, SHA pins, dry run of `morning.yml`.
-- [ ] T576 · Explainer 28, PROGRESS, ROADMAP, PR ready.
+Renumbered on 2026-12-16 from T554 to T576 (owner items H95 to H98) to T569 to T591 (H100 to H103), because the Hugging Face part merged first with the same ids; the commits of this part keep the old numbers in their messages (old id + 15 = new id).
+
+- [x] T569 · Done 2026-12-15: plan saved under `docs/project/handoff/`, DECISIONS entry, H100 to H103, `scripts/golden_hash.py` (ledger and site hash of the offline run; two seeds give the same hashes). Done when: two runs with different `PYTHONHASHSEED` print the same two hashes.
+- [x] T570 · Done 2026-12-15: `race_data` plots only the headline group (`COMMON_GROUP`), home and topic pages; texts say so; late-joiner test. Done when: late-joiner test passes; the chart is drawn on the e2e home page.
+- [x] T571 · Done 2026-12-15: owner interpretation shown only when written; e2e scan for placeholders; LLM chart labels off the reference line; long words wrap (lab was 642 px wide at 390 px); board tables use display names and 3 decimals (`score`, `signed`, `plain_ids` filters); the offline site build now includes the lab results, which surfaced and fixed in-text links without underline, Pareto chart text at 5.6 px and labels outside the picture; `golden_hash.py` pins `code_sha`. Done when: built-site scan test passes.
+- [x] T572 · Done 2026-12-15: `SECURITY.md`, `CHANGELOG.md` (by phase), PR template with the integrity checks, bug issue form, `docs/README.md` (index by reader). Done when: files exist; `docs_lint` clean.
+- [x] T573 · Done 2026-12-15: twelve records in `docs/adr/` with an index, from DECISIONS with original dates; link test `test_adr.py`. Done when: every code and test link resolves.
+- [x] T574 · Done 2026-12-15: README 160 lines, no `<details>` (pitch, chart, generated answer sentence, problem, diagram and four decisions linked to ADRs, four-row generated results table, run it with `make demo`, code map and five files, numbers, limits, authorship); detail moved to `docs/lab/README.md`, `docs/USAGE.md`, `docs/README.de.md`, `docs/DATA.md` with links rewritten; no dated live numbers; tests badge 1800+ and a check that fails on a 20% gap. Done when: at most 200 lines; `readme_sections.py --check` clean; badge check fails on a 20% gap.
+- [x] T575 · Dependency rule, module moves, `tests/unit/test_architecture.py`. Done when: no core-to-site and no live-to-lab import; golden hashes equal.
+- [x] T576 · `build_site` split into `arena/site/pages/` with `SiteContext`. Done when: `build_site` at most 60 lines; golden hashes equal.
+- [x] T577 · Five-item menu, "All pages", sitemap, robots, canonical, descriptions. Done when: one test each; CSP test passes.
+- [x] T578 · `arena.site.markdown` and the six engineering notes. Done when: number test passes.
+- [x] T579 · "About me" page. Done when: budget 2,800 / 6,000 px.
+- [x] T580 · Four role pages and the `recruiters-ml.html` stub. Done when: every row link resolves.
+- [x] T581 · Lab index and one page per experiment. Done when: old anchors land; lab budget met.
+- [x] T582 · Home and long pages; `tools/a11y/budget.js`. Done when: budgets met inside `make a11y`.
+- [x] T583 · Chart style, opening sentences, print stylesheet, screenshots.
+- [x] T584 · `cli/lab_cmds.py` split by area. Done when: command-tree snapshot equal.
+- [x] T585 · Long functions; ruff `C901`, `PLR0915`, `PLR0913` with a named list. Done when: golden hashes equal.
+- [x] T586 · Strict mypy for the core, `scripts/quality_report.py`. Done when: strict mypy passes for the core.
+- [x] T587 · Wider ruff families. Done when: `ruff check` clean, no blanket ignore.
+- [x] T588 · Property-based tests for seven invariants.
+- [x] T589 · `tests/unit/` in folders, `tests/README.md`. Done when: same collected test count. Fallback taken (DECISIONS 2026-12-16): files stay flat because a pre-registration and a result file cite their paths; `tests/README.md` has a generated map by package.
+- [ ] T590 · Composite setup action, SHA pins, dry run of `morning.yml`.
+- [ ] T591 · Explainer 28, PROGRESS, ROADMAP, PR ready.

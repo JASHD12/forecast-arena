@@ -1,4 +1,4 @@
-"""The object-store interface shared by the lab retrain and the data lake (T560)."""
+"""The object-store interface shared by the lab retrain and the data lake (T575)."""
 
 from __future__ import annotations
 

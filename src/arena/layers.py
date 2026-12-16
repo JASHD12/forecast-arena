@@ -1,4 +1,4 @@
-"""The dependency rule (T560): which package may import which.
+"""The dependency rule (T575): which package may import which.
 
 Packages sit in layers, lowest first. A module may import from its own layer and from any
 lower layer, never from a higher one. `tests/unit/test_architecture.py` reads every import

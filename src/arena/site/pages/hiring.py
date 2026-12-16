@@ -1,4 +1,4 @@
-"""Pages for people who hire: recruiters (three variants), German summary, case study (T561)."""
+"""Pages for people who hire: recruiters (three variants), German summary, case study (T576)."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ SYSTEM_STEPS = (
     "Answers, scores and this site",
 )
 
-#: The role pages (T565) linked from the About-me page.
+#: The role pages (T580) linked from the About-me page.
 ROLE_PAGES = tuple((r.href, f"For {r.name} roles", r.line) for r in ROLES)
 
 
@@ -132,7 +132,7 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
             },
         ),
     }
-    # T565: the ML version moved to the ML engineer role page; the old address stays.
+    # T580: the ML version moved to the ML engineer role page; the old address stays.
     out["recruiters-ml.html"] = (
         "Moved: for ML engineer roles",
         {

@@ -941,7 +941,7 @@
             log.scrollTop = log.scrollHeight;
         }).catch(() => { note.textContent = 'Tier 2 failed; the answer above stands.'; });
     }
-    // The pack (several hundred KB) loads on first use, not with the page (T567): focus on the
+    // The pack (several hundred KB) loads on first use, not with the page (T582): focus on the
     // box, an example or a question starts it, and the greeting comes just before the first answer.
     function init(load) {
         const log = document.getElementById('ask-log');

@@ -1,4 +1,4 @@
-// Page budgets (T567): every top-level page stays under its height budget at laptop and phone
+// Page budgets (T582): every top-level page stays under its height budget at laptop and phone
 // width, and no page loads more than max_kb before a click. Budgets: tools/a11y/budgets.json.
 // The pages are served over a local HTTP server so that every byte the browser fetches on
 // load (HTML, CSS, scripts, images, data files) is counted.

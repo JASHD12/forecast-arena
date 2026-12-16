@@ -64,7 +64,7 @@ def test_site_without_result_files_has_no_dead_link_to_the_page(tmp_path) -> Non
 
 
 def test_value_labels_never_cross_the_reference_line() -> None:
-    """T556: a bar ending just before 0.25 used to put its label under the dashed line."""
+    """T571: a bar ending just before 0.25 used to put its label under the dashed line."""
     import re
 
     from arena.site.llm_engineering import chart_svg

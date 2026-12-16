@@ -299,7 +299,7 @@ def test_stack_page_describes_the_keyless_eu_aws_setup(tmp_path) -> None:
 
 
 def test_race_ignores_a_late_forecaster_outside_the_headline_group() -> None:
-    """T555: an experimental forecaster that answers only the last day must not shorten the
+    """T570: an experimental forecaster that answers only the last day must not shorten the
     race (it used to empty the live home page chart)."""
     from datetime import date, timedelta
     from types import SimpleNamespace

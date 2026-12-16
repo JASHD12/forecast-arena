@@ -1,4 +1,4 @@
-"""Colour-vision check of the chart palette (T568).
+"""Colour-vision check of the chart palette (T583).
 
 Reads the series colours from `src/arena/site/static/style.css` (light and dark blocks),
 simulates protanopia, deuteranopia and tritanopia with the full-severity matrices of

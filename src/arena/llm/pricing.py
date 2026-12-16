@@ -1,4 +1,4 @@
-"""Dated list prices for LLM cost estimates (moved from `site/llm_obs.py`, T560).
+"""Dated list prices for LLM cost estimates (moved from `site/llm_obs.py`, T575).
 
 The cost shown anywhere in the project is tokens times these prices: an estimate, not an
 invoice. Library code (`llm/spend.py`, `evals/run.py`, the lab) and the site read them here,

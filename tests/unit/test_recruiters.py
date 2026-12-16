@@ -49,7 +49,7 @@ def test_page_links_resolve_and_placeholder_stays_private(tmp_path) -> None:
     clock = FixedClock(datetime(2026, 11, 13, tzinfo=UTC))
     res = build_site(Ledger(tmp_path / "l"), tmp_path / "site", clock, ROOT / "site_content")
     page = _plain((res.out_dir / "recruiters.html").read_text())
-    stack = (res.out_dir / "stack.html").read_text()  # the proofs table (T562: no "More" menu)
+    stack = (res.out_dir / "stack.html").read_text()  # the proofs table (T577: no "More" menu)
     for _, _, link, _ in PROOFS:
         if link:
             assert (res.out_dir / link.split("#")[0]).exists(), link
@@ -75,7 +75,7 @@ def test_role_cards_link_to_real_pages_and_code(tmp_path) -> None:
 
     clock = FixedClock(datetime(2026, 11, 13, tzinfo=UTC))
     res = build_site(Ledger(tmp_path / "l"), tmp_path / "site", clock, ROOT / "site_content")
-    page = "".join(  # T565: the seven role cards live on the four role pages
+    page = "".join(  # T580: the seven role cards live on the four role pages
         (res.out_dir / name).read_text()
         for name in (
             "for-ai-engineer.html",
@@ -203,7 +203,7 @@ def test_experienced_page_leads_with_work_experience_and_owner_facts(tmp_path: P
 
 
 def test_about_me_first_screen_has_contact_tiles_and_a_diagram(tmp_path) -> None:
-    """T564: name, role, the CV sentence, contact and code buttons, three generated tiles and a
+    """T579: name, role, the CV sentence, contact and code buttons, three generated tiles and a
     system diagram, all inside the hero; the contact button comes before the tiles."""
     clock = FixedClock(datetime(2026, 11, 13, tzinfo=UTC))
     res = build_site(
@@ -222,7 +222,7 @@ def test_about_me_first_screen_has_contact_tiles_and_a_diagram(tmp_path) -> None
 
 
 def test_role_pages_rows_resolve(tmp_path) -> None:
-    """T565: every row of a role table has a number, a page link and a code link that resolve."""
+    """T580: every row of a role table has a number, a page link and a code link that resolve."""
     import re
 
     from arena.site.pages.roles import ROLES

@@ -79,7 +79,7 @@ def numbers() -> dict[str, str]:
     ar = _res("lab-autoresearch-r1.json")["metrics"]
     st = rs._standings()
     return {
-        "role": "Software engineer · M.Sc. Data Science student (Marburg, expected 2028)",
+        "role": "Software engineer",
         "euro_big": f"{dv['saving_eur_year']:.0f} EUR a year",
         "euro_small": f"battery plan on our forecast, {dv['capture_pct']}% of perfect foresight",
         "brier_big": f"Brier {rs._brier(power, 'ml')} vs {rs._brier(power, 'base_rate')}",

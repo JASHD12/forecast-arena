@@ -102,6 +102,7 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Done log
 
+- 2026-12-16 · T593 (owner follow-up): no purple anywhere (sky, slate, teal; agent line navy), the student and relocation phrases removed at their sources; `make a11y` green.
 - 2026-12-16 · T592 (site look): light blue look after the owner's DataPilot site, Plus Jakarta Sans and DM Sans self-hosted, new mark and og.png; `make a11y` green in both themes.
 - 2026-12-16 · T557, T559 (Hugging Face, live): the record, the fine-tuning set and three models published keylessly from `main` (Custom OIDC publisher rows; DECISIONS); T562 waits on a 60-character Space description fix.
 - 2026-12-16 · T569 to T591 (README, site and code polish, one PR): golden hashes, race chart on the headline group, front files and 12 ADRs, README in the open, layer rule, `build_site` split, five-item menu and SEO basics, six notes, About and four role pages, lab index, page budgets in `make a11y`, chart style and colour-vision check, CLI split, size limits, strict core types, quality report, wider lint, invariant properties, test map, shared setup action and SHA pins.

@@ -4,9 +4,9 @@
 
 Open to Werkstudent and full-time roles in AI/ML, data science, data engineering and software engineering in Germany.
 
-[jashdeep188@gmail.com](mailto:jashdeep188@gmail.com) · 📍 Gießen, Germany · open to relocating anywhere in Germany
+[jashdeep188@gmail.com](mailto:jashdeep188@gmail.com) · 📍 Gießen, Germany
 
-M.Sc. Data Science student and software engineer (three years): Python, Azure, data platforms, ML and LLM evaluation. I automate reporting, build APIs and CI/CD checks, and compare forecasts and text classifiers on fixed test sets, documenting how to repeat the experiments.
+Software engineer (three years): Python, Azure, data platforms, ML and LLM evaluation. I automate reporting, build APIs and CI/CD checks, and compare forecasts and text classifiers on fixed test sets, documenting how to repeat the experiments.
 
 ## Featured projects
 

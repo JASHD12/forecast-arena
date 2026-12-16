@@ -23,7 +23,7 @@ from arena.scoring.core import Scored
 
 TOPICS = ("power", "weather", "attention", "markets", "crypto")
 #: Series colours of the four headline forecasters (the light values of `site/static/style.css`).
-COLOURS = {"ml": "#2a78d6", "llm_context": "#1baf7a", "agent": "#6250d6", "base_rate": "#7b818c"}
+COLOURS = {"ml": "#2a78d6", "llm_context": "#1baf7a", "agent": "#1f2f5c", "base_rate": "#7b818c"}
 
 
 def _rows(b: Board) -> list[dict[str, Any]]:

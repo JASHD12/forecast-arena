@@ -221,6 +221,9 @@ def test_space_files_are_complete() -> None:
     pins = [r for r in reqs if r and not r.startswith("#")]
     assert pins and all("==" in r for r in pins), "every Space requirement is pinned exactly"
     assert any(r.startswith("transformers==") for r in pins)
+    # ZeroGPU accepts only these torch versions (the Space refused 2.15.0 on 2026-12-16; SOURCES).
+    torch = next(r for r in pins if r.startswith("torch=="))
+    assert torch.split("==")[1] in {"2.13.0", "2.12.1", "2.11.0", "2.10.0", "2.9.1", "2.8.0"}
     assert not any(r.startswith("gradio") for r in pins), "Spaces install gradio from sdk_version"
 
 

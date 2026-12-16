@@ -1981,3 +1981,12 @@ Performance: the T482/T485 code items (ledger index, parse cache, vectorised sco
 Load test: run in the agent's container (4 cores), not a GitHub runner; the card says so and `serve-load.yml` can repeat it. H-S2 (batching gives 3 times the throughput) was not met and is published as found.
 No new dependency: the load client uses the standard library; the PDF uses the existing Playwright print script.
 Alternatives: a second project (costs the hours Part D needs); more features (makes the breadth problem worse).
+
+## 2026-12-16 - Hugging Face: a handover is written, nothing is built (Part 11, T554 to T568)
+
+Context: the owner has a Hugging Face PRO account and asked for a plan to use it to raise the project's hiring impact for full-time AI / ML roles in India and Germany and to make it usable by live visitors, written so that another agent implements it and merged with the plan of 2026-12-15. The request said not to implement it.
+Decision: one brief, `docs/project/handoff/huggingface.md`, plus backlog lines (Part 11) and owner steps H95 to H99. Proposed scope: the public record as a Hub dataset, the QLoRA adapter, its GGUF build, the own transformer and the fine-tuning set as Hub repositories, one Gradio Space on ZeroGPU with an MCP endpoint, an open-weights arm and the GPU serving arms inside the US$2 monthly credit that PRO includes. Publishing uses Hugging Face Trusted Publishers (GitHub OIDC), so no write token is stored. The Hub holds a copy; the git `ledger` branch stays the source of truth (I2).
+Left to the owner in H95: the dataset licence, the publish list, and two new approval lines in `CLAUDE.md`. Until then only T554 (the status script reads three-digit owner ids) is ready. `CLAUDE.md` forbids pushes to any other repository, and a Hub repository is one, so no publishing workflow is committed before those lines exist.
+Sources: the Hugging Face pages named in section 2 of the brief were read on 2026-12-16. They are not in `docs/SOURCES.md` yet; T555 re-reads them and records them before any code depends on them.
+Alternatives: a Docker Space for the REST API or the Streamlit dashboard (ZeroGPU needs the Gradio SDK, and a second app is breadth without a new result); sign-in and player submissions through Hugging Face (personal data, H15 open); a stored write token (a long-lived secret where a keyless path exists); Inference Endpoints (an always-on cost); publishing the distilled student (H62 open). Each is listed in the brief as out of scope.
+Made by: agent (plan), owner (request and approval of the plan)

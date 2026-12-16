@@ -515,7 +515,10 @@ class GpuPair:
         base = load_base(base_id, revision=revision, four_bit=four_bit)
         if not four_bit:
             base = base.to("cuda")
-        self.model = PeftModel.from_pretrained(base, repo)
+        # Read the adapter on the CPU: on ZeroGPU a GPU exists only inside a @spaces.GPU call, and
+        # PEFT would otherwise load it straight onto "cuda" at start-up ("No CUDA GPUs are
+        # available", 2026-12-16). The weights then go where the base model's layers are.
+        self.model = PeftModel.from_pretrained(base, repo, torch_device="cpu")
         self.model.eval()
         self.yes_id, self.no_id = answer_token_ids(self.tok)
 

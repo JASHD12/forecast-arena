@@ -24,6 +24,32 @@ def load_base(model_id: str, *, revision: str | None = None, four_bit: bool = Fa
     return AutoModelForCausalLM.from_pretrained(model_id, **kwargs)
 
 
+def move_stragglers(model: Any, device: str) -> list[str]:
+    """Move every module that still holds a parameter or buffer off `device` onto it.
+
+    Returns the names of the modules moved. Tied weights (one parameter in several modules)
+    are tied again afterwards, since a move can replace the parameter. On ZeroGPU only tensors
+    moved to "cuda" at start-up are on the GPU inside a call; the 4-bit load there left the
+    input embedding on the CPU (2026-12-16).
+    """
+    owners: dict[int, list[tuple[Any, str]]] = {}
+    for module in model.modules():
+        for pname, p in module.named_parameters(recurse=False):
+            owners.setdefault(id(p), []).append((module, pname))
+    moved = []
+    for name, module in model.named_modules():
+        own = [*module.parameters(recurse=False), *module.buffers(recurse=False)]
+        if any(t.device.type != device for t in own):
+            module.to(device)
+            moved.append(name)
+    for group in owners.values():
+        shared = getattr(*group[0])
+        for module, pname in group[1:]:
+            if getattr(module, pname) is not shared:
+                setattr(module, pname, shared)
+    return moved
+
+
 def add_lora(
     model: Any,
     *,

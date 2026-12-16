@@ -2317,6 +2317,7 @@ Decision: `apps/hf_space/requirements.txt` is recompiled with uv for Python 3.12
 Alternatives: CPU hardware (no GPU replay); paid GPU hardware (spending, not approved).
 Addendum (same day): the next build failed on a second clash: the ZeroGPU build installs its own `spaces==0.52.1` with our file, and our lock pinned 0.53.0. The lock now carries no `spaces` pin, as it carries no Gradio pin; `uv pip compile` of the build's exact install line resolves with every one of our pins unchanged.
 Addendum 2 (same day): the build then passed and the app stopped at start-up: PEFT loaded the adapter straight onto "cuda", which ZeroGPU only provides inside a `@spaces.GPU` call. The adapter is now read on the CPU (`torch_device="cpu"`); the loaded model and the numbers it gives are the same.
+Addendum 3 (same day): the Space then ran, and a signed-in GPU call failed because the input embedding (tied to the output layer) was still on the CPU inside the call. At start-up the Space now moves every module the load left off "cuda" (`move_stragglers`, ties restored) and logs their names, so the next log shows what was moved. If 4-bit still fails inside a GPU call after this, the Space follows brief trap 5 (fp16 and a third Platt map fitted on validation rows only, on the Space's runtime); it does not reuse the 4-bit map.
 
 ## 2026-12-16 - The site in a light, blue look (T592)
 

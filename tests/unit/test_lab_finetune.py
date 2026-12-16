@@ -218,3 +218,19 @@ def test_soft_label_run_trains_only_labelled_rows_on_the_teacher_probability(tmp
             _tiny_model, lambda m: add_lora(m, r=4, alpha=8), tmp_path, cfg,
             device=torch.device("cpu"), max_len=200,
         )  # fmt: skip
+
+
+def test_move_stragglers_moves_only_what_is_off_the_device_and_keeps_ties() -> None:
+    """The Space moves what the 4-bit load left on the CPU; "meta" stands in for "cuda"."""
+    from arena.lab.finetune.load import move_stragglers
+
+    emb = torch.nn.Embedding(10, 4)
+    head = torch.nn.Linear(4, 10, bias=False)
+    head.weight = emb.weight  # tied, as in Qwen2.5-1.5B
+    body = torch.nn.Linear(4, 4).to("meta")
+    model = torch.nn.ModuleDict({"emb": emb, "body": body, "head": head})
+    moved = move_stragglers(model, "meta")
+    assert set(moved) == {"emb", "head"}
+    assert all(p.device.type == "meta" for p in model.parameters())
+    assert model["head"].weight is model["emb"].weight
+    assert move_stragglers(model, "meta") == []

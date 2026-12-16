@@ -16,6 +16,7 @@ import html
 import json
 import os
 import re
+import sys
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -507,7 +508,7 @@ class GpuPair:
         from transformers import AutoTokenizer
 
         from arena.lab.finetune.format import answer_token_ids
-        from arena.lab.finetune.load import load_base
+        from arena.lab.finetune.load import load_base, move_stragglers
 
         repo = f"{cfg['namespace']}/forecast-arena-qwen2.5-1.5b-qlora"
         base_id, revision = cfg["base_model"], cfg["base_revision"]
@@ -519,6 +520,10 @@ class GpuPair:
         # PEFT would otherwise load it straight onto "cuda" at start-up ("No CUDA GPUs are
         # available", 2026-12-16). The weights then go where the base model's layers are.
         self.model = PeftModel.from_pretrained(base, repo, torch_device="cpu")
+        # Whatever the load left on the CPU goes to "cuda" now, at start-up, where ZeroGPU tracks
+        # it; inside a GPU call the input embedding was still on the CPU (2026-12-16).
+        moved = move_stragglers(self.model, "cuda")
+        sys.stderr.write(f"moved to cuda at start-up: {', '.join(moved) or 'nothing'}\n")
         self.model.eval()
         self.yes_id, self.no_id = answer_token_ids(self.tok)
 

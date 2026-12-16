@@ -152,7 +152,7 @@ the design document: [`docs/DESIGN.md`](docs/DESIGN.md).
 <!-- built:end -->
 
 <!-- contact:start -->
-**Contact and facts:** Open to relocating anywhere in Germany · English C1 (IELTS), German A1 (learning), Hindi (native) · [jashdeep188@gmail.com](mailto:jashdeep188@gmail.com)
+**Contact and facts:** English C1 (IELTS), German A1 (learning), Hindi (native) · [jashdeep188@gmail.com](mailto:jashdeep188@gmail.com)
 <!-- contact:end -->
 
 **For recruiters:** [About me](https://jashd12.github.io/forecast-arena/recruiters.html) · [technical report](docs/report/forecast-arena-report.md) ·

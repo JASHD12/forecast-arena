@@ -1,0 +1,724 @@
+{
+ "candidates": [
+  {
+   "context": 128000,
+   "createdAt": "2025-04-16T09:40:50.000Z",
+   "id": "ByteDance-Seed/UI-TARS-1.5-7B",
+   "lastModified": "2025-04-18T01:35:38.000Z",
+   "licence": "apache-2.0",
+   "params": 8292166656,
+   "pricing": {
+    "input": 0.1,
+    "input_cache_read": 0.1,
+    "output": 0.2
+   },
+   "provider": "parasail",
+   "sha": "683d002dd99d8f95104d31e70391a39348857f4e"
+  },
+  {
+   "context": 128000,
+   "createdAt": "2024-08-19T07:40:11.000Z",
+   "id": "CohereLabs/c4ai-command-r-08-2024",
+   "lastModified": "2025-10-30T06:37:28.000Z",
+   "licence": "cc-by-nc-4.0",
+   "params": 32296476672,
+   "pricing": {
+    "input": 0.15,
+    "output": 0.6
+   },
+   "provider": "cohere",
+   "sha": "dc835b893cd3fb8f14b24970dbc2a0a6d3c22ee3"
+  },
+  {
+   "context": 128000,
+   "createdAt": "2024-12-11T15:55:05.000Z",
+   "id": "CohereLabs/c4ai-command-r7b-12-2024",
+   "lastModified": "2025-10-30T06:37:50.000Z",
+   "licence": "cc-by-nc-4.0",
+   "params": 8028033024,
+   "pricing": {
+    "input": 0.0375,
+    "output": 0.15
+   },
+   "provider": "cohere",
+   "sha": "4f3d0aa6856e322f2f4480fe65420d5d53d297b8"
+  },
+  {
+   "context": 262144,
+   "createdAt": "2026-06-02T07:49:31.000Z",
+   "id": "MiniMaxAI/MiniMax-M3",
+   "lastModified": "2026-11-19T11:38:05.000Z",
+   "licence": "other",
+   "params": 427040140160,
+   "pricing": {
+    "input": 0.23,
+    "input_cache_read": 0.05,
+    "output": 0.96
+   },
+   "provider": "coreweave",
+   "sha": "8f11016727d9e05be3ca12d45ce8ad88ccb2bafe"
+  },
+  {
+   "context": 40960,
+   "createdAt": "2025-04-27T03:42:45.000Z",
+   "id": "Qwen/Qwen3-14B",
+   "lastModified": "2025-07-26T03:49:23.000Z",
+   "licence": "apache-2.0",
+   "params": 14768307200,
+   "pricing": {
+    "input": 0.12,
+    "output": 0.24
+   },
+   "provider": "deepinfra",
+   "sha": "40c069824f4251a91eefaf281ebe4c544efd3e18"
+  },
+  {
+   "context": 262144,
+   "createdAt": "2025-07-21T06:46:56.000Z",
+   "id": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+   "lastModified": "2025-09-17T06:52:55.000Z",
+   "licence": "apache-2.0",
+   "params": 235093634560,
+   "pricing": {
+    "input": 0.09,
+    "output": 0.55
+   },
+   "provider": "deepinfra",
+   "sha": "ac9c66cc9b46af7306746a9250f23d47083d689e"
+  },
+  {
+   "context": 40960,
+   "createdAt": "2025-04-27T03:43:05.000Z",
+   "id": "Qwen/Qwen3-30B-A3B",
+   "lastModified": "2025-07-26T03:45:17.000Z",
+   "licence": "apache-2.0",
+   "params": 30532122624,
+   "pricing": {
+    "input": 0.12,
+    "output": 0.5
+   },
+   "provider": "deepinfra",
+   "sha": "ad44e777bcd18fa416d9da3bd8f70d33ebb85d39"
+  },
+  {
+   "context": 262144,
+   "createdAt": "2025-07-28T07:31:27.000Z",
+   "id": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "lastModified": "2025-09-17T06:56:43.000Z",
+   "licence": "apache-2.0",
+   "params": 30532122624,
+   "pricing": {
+    "input": 0.1,
+    "input_cache_read": 0.1,
+    "output": 0.3
+   },
+   "provider": "nebius",
+   "sha": "0d7cf23991f47feeb3a57ecb4c9cee8ea4a17bfe"
+  },
+  {
+   "context": 40960,
+   "createdAt": "2025-04-27T03:52:59.000Z",
+   "id": "Qwen/Qwen3-32B",
+   "lastModified": "2025-07-26T03:45:22.000Z",
+   "licence": "apache-2.0",
+   "params": 32762123264,
+   "pricing": {
+    "input": 0.08,
+    "output": 0.28
+   },
+   "provider": "deepinfra",
+   "sha": "9216db5781bf21249d130ec9da846c4624c16137"
+  },
+  {
+   "context": 262144,
+   "createdAt": "2025-07-31T07:04:55.000Z",
+   "id": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+   "lastModified": "2025-12-03T08:05:17.000Z",
+   "licence": "apache-2.0",
+   "params": 30532122624,
+   "pricing": {
+    "input": 0.15,
+    "output": 0.6
+   },
+   "provider": "amazon-bedrock",
+   "sha": "b2cff646eb4bb1d68355c01b18ae02e7cf42d120"
+  },
+  {
+   "context": 262144,
+   "createdAt": "2025-07-22T14:52:38.000Z",
+   "id": "Qwen/Qwen3-Coder-480B-A35B-Instruct",
+   "lastModified": "2025-08-21T10:18:07.000Z",
+   "licence": "apache-2.0",
+   "params": 480154875392,
+   "pricing": {
+    "input": 0.3,
+    "input_cache_read": 0.1,
+    "output": 1
+   },
+   "provider": "deepinfra",
+   "sha": "9d90cf8fca1bf7b7acca42d3fc9ae694a2194069"
+  },
+  {
+   "context": 262144,
+   "createdAt": "2026-01-30T15:08:18.000Z",
+   "id": "Qwen/Qwen3-Coder-Next",
+   "lastModified": "2026-02-03T16:16:38.000Z",
+   "licence": "apache-2.0",
+   "params": 79674391296,
+   "pricing": {
+    "input": 0.12,
+    "input_cache_read": 0.07,
+    "output": 0.8
+   },
+   "provider": "parasail",
+   "sha": "a7fbcb5c0e12d62a448eaa0e260346bf5dcc0feb"
+  },
+  {
+   "context": 262144,
+   "createdAt": "2025-09-22T03:54:32.000Z",
+   "id": "Qwen/Qwen3-VL-235B-A22B-Instruct",
+   "lastModified": "2025-11-26T13:18:18.000Z",
+   "licence": "apache-2.0",
+   "params": 235670022896,
+   "pricing": {
+    "input": 0.2,
+    "input_cache_read": 0.11,
+    "output": 0.88
+   },
+   "provider": "deepinfra",
+   "sha": "710c13861be6c466e66de3f484069440b8f31389"
+  },
+  {
+   "context": 262144,
+   "createdAt": "2025-09-30T10:52:01.000Z",
+   "id": "Qwen/Qwen3-VL-30B-A3B-Instruct",
+   "lastModified": "2025-11-26T13:18:04.000Z",
+   "licence": "apache-2.0",
+   "params": 31070754032,
+   "pricing": {
+    "input": 0.15,
+    "output": 0.6
+   },
+   "provider": "deepinfra",
+   "sha": "9c4b90e1e4ba969fd3b5378b57d966d725f1b86c"
+  },
+  {
+   "context": 262144,
+   "createdAt": "2025-10-11T07:23:39.000Z",
+   "id": "Qwen/Qwen3-VL-8B-Instruct",
+   "lastModified": "2025-10-15T16:16:59.000Z",
+   "licence": "apache-2.0",
+   "params": 8767123696,
+   "pricing": {
+    "input": 0.25,
+    "input_cache_read": 0.12,
+    "output": 0.75
+   },
+   "provider": "parasail",
+   "sha": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b"
+  },
+  {
+   "context": 262144,
+   "createdAt": "2026-02-24T09:39:25.000Z",
+   "id": "Qwen/Qwen3.5-35B-A3B",
+   "lastModified": "2026-11-20T06:46:32.000Z",
+   "licence": "apache-2.0",
+   "params": 35951822704,
+   "pricing": {
+    "input": 0.14,
+    "input_cache_read": 0.05,
+    "output": 1
+   },
+   "provider": "deepinfra",
+   "sha": "2508b2437e382c605eb0fc52b83f5545960f6b4a"
+  },
+  {
+   "context": 262144,
+   "createdAt": "2026-02-27T12:58:26.000Z",
+   "id": "Qwen/Qwen3.5-9B",
+   "lastModified": "2026-03-02T00:51:43.000Z",
+   "licence": "apache-2.0",
+   "params": 9653104368,
+   "pricing": {
+    "input": 0.071,
+    "input_cache_read": 0.064,
+    "output": 0.104
+   },
+   "provider": "primeintellect",
+   "sha": "c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+  },
+  {
+   "context": 262144,
+   "createdAt": "2026-04-15T05:59:19.000Z",
+   "id": "Qwen/Qwen3.6-35B-A3B",
+   "lastModified": "2026-11-07T04:41:52.000Z",
+   "licence": "apache-2.0",
+   "params": 35951822704,
+   "pricing": {
+    "input": 0.12,
+    "input_cache_read": 0.108,
+    "output": 0.9
+   },
+   "provider": "primeintellect",
+   "sha": "345d467b117d1fd5eda9b879a5988de9ae5f47a7"
+  },
+  {
+   "context": 262144,
+   "createdAt": "2026-12-03T02:45:46.000Z",
+   "id": "Qwen/Qwen4-35B-A3B",
+   "lastModified": "2026-12-08T06:25:25.000Z",
+   "licence": "apache-2.0",
+   "params": 56823261843,
+   "pricing": {
+    "input": 0.048,
+    "input_cache_read": 0.0024,
+    "output": 0.288
+   },
+   "provider": "io-net",
+   "sha": "c93e56b88723044caa5fb44d752795e41f7a0cc8"
+  },
+  {
+   "context": 16384,
+   "createdAt": "2026-03-11T12:53:50.000Z",
+   "id": "RekaAI/reka-edge-2603",
+   "lastModified": "2026-04-24T02:35:13.000Z",
+   "licence": "other",
+   "params": 7128509568,
+   "pricing": {
+    "input": 0.1,
+    "output": 0.1
+   },
+   "provider": "reka",
+   "sha": "492c81c225fbf5f3263a8245b00827721b119a13"
+  },
+  {
+   "context": 1048576,
+   "createdAt": "2026-09-21T15:39:51.000Z",
+   "id": "XiaomiMiMo/MiMo-V2.6-Flash-RL",
+   "lastModified": "2026-11-27T12:01:24.000Z",
+   "licence": "mit",
+   "params": 310756322688,
+   "pricing": {
+    "input": 0.14,
+    "input_cache_read": 0.0028,
+    "output": 0.28
+   },
+   "provider": "deepinfra",
+   "sha": "9ab15d2b55a7c40b0886b26ca22ef3b52f1d9f92"
+  },
+  {
+   "context": 163840,
+   "createdAt": "2025-08-21T02:37:52.000Z",
+   "id": "deepseek-ai/DeepSeek-V3.1",
+   "lastModified": "2025-09-05T11:30:15.000Z",
+   "licence": "mit",
+   "params": 684489845504,
+   "pricing": {
+    "input": 0.25,
+    "input_cache_read": 0.13,
+    "output": 0.95
+   },
+   "provider": "deepinfra",
+   "sha": "c0781d039fb7a1ba2abc4add0bdc293e92d2b8db"
+  },
+  {
+   "context": 163840,
+   "createdAt": "2025-12-01T02:34:49.000Z",
+   "id": "deepseek-ai/DeepSeek-V3.2",
+   "lastModified": "2025-12-01T11:04:59.000Z",
+   "licence": "mit",
+   "params": 685355329792,
+   "pricing": {
+    "input": 0.26,
+    "input_cache_read": 0.13,
+    "output": 0.38
+   },
+   "provider": "deepinfra",
+   "sha": "a7e62ac04ecb2c0a54d736dc46601c5606cf10a6"
+  },
+  {
+   "context": 1048576,
+   "createdAt": "2026-04-22T06:04:20.000Z",
+   "id": "deepseek-ai/DeepSeek-V4-Flash",
+   "lastModified": "2026-06-22T12:12:13.000Z",
+   "licence": "mit",
+   "params": 290944616402,
+   "pricing": {
+    "input": 0.07,
+    "input_cache_read": 0.014,
+    "output": 0.14
+   },
+   "provider": "cohere",
+   "sha": "60d8d70770c6776ff598c94bb586a859a38244f1"
+  },
+  {
+   "context": 1048576,
+   "createdAt": "2026-07-31T07:30:24.000Z",
+   "id": "deepseek-ai/DeepSeek-V4-Flash-0731",
+   "lastModified": "2026-08-01T03:07:41.000Z",
+   "licence": "mit",
+   "params": 304180418494,
+   "pricing": {
+    "input": 0.14,
+    "input_cache_read": 0.05,
+    "output": 0.14
+   },
+   "provider": "relace",
+   "sha": "7872f01b1d1fe23eabc4c98b48bffcef5a386062"
+  },
+  {
+   "context": 1048576,
+   "createdAt": "2026-08-31T06:16:18.000Z",
+   "id": "deepseek-ai/DeepSeek-V4-Flash-Vision-Exp",
+   "lastModified": "2026-09-01T09:22:10.000Z",
+   "licence": "mit",
+   "params": 304646824126,
+   "pricing": {
+    "input": 0.2156,
+    "input_cache_read": 0.00686,
+    "output": 0.6468
+   },
+   "provider": "deepinfra",
+   "sha": "6821d6ad3681a4b137b066b76094fa82ebd0a380"
+  },
+  {
+   "context": 1048576,
+   "createdAt": "2026-09-10T02:17:58.000Z",
+   "id": "deepseek-ai/DeepSeek-V4.1-Flash",
+   "lastModified": "2026-10-16T09:27:28.000Z",
+   "licence": "mit",
+   "params": 763205315794,
+   "pricing": {
+    "input": 0.15,
+    "input_cache_read": 0.02,
+    "output": 0.2
+   },
+   "provider": "relace",
+   "sha": "314113f8a7dadb388215396ba5fbee2c610a04d6"
+  },
+  {
+   "context": 1048576,
+   "createdAt": "2026-10-17T02:40:38.000Z",
+   "id": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "lastModified": "2026-11-10T02:22:56.000Z",
+   "licence": "mit",
+   "params": 763205315794,
+   "pricing": {
+    "input": 0.08,
+    "input_cache_read": 0.006,
+    "output": 0.1
+   },
+   "provider": "relace",
+   "sha": "08c8657f02291e11b6f6b63e0e16014f8e748518"
+  },
+  {
+   "context": 1048576,
+   "createdAt": "2026-12-12T15:40:56.000Z",
+   "id": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+   "lastModified": "2026-12-14T15:00:11.000Z",
+   "licence": "mit",
+   "params": 763205315794,
+   "pricing": {
+    "input": 0.08,
+    "input_cache_read": 0.006,
+    "output": 0.1
+   },
+   "provider": "relace",
+   "sha": "1589ebaad349c28fa53ee02584ff0b48c1728522"
+  },
+  {
+   "context": 128000,
+   "createdAt": "2025-06-12T05:29:16.000Z",
+   "id": "dphn/Dolphin-Mistral-24B-Venice-Edition",
+   "lastModified": "2026-06-12T09:16:02.000Z",
+   "licence": "apache-2.0",
+   "params": 24011361280,
+   "pricing": {
+    "input": 0.2,
+    "output": 0.9
+   },
+   "provider": "venice",
+   "sha": "b23ff40b4a25e4f93de432bd896d4464479a9f79"
+  },
+  {
+   "context": 131072,
+   "createdAt": "2025-03-01T19:11:34.000Z",
+   "id": "google/gemma-3-12b-it",
+   "lastModified": "2025-03-21T20:28:56.000Z",
+   "licence": "gemma",
+   "params": 12187325040,
+   "pricing": {
+    "input": 0.05,
+    "output": 0.15
+   },
+   "provider": "deepinfra",
+   "sha": "96b6f1eccf38110c56df3a15bffe176da04bfd80"
+  },
+  {
+   "context": 131072,
+   "createdAt": "2025-03-01T19:10:19.000Z",
+   "id": "google/gemma-3-27b-it",
+   "lastModified": "2025-03-21T20:29:02.000Z",
+   "licence": "gemma",
+   "params": 27432406640,
+   "pricing": {
+    "input": 0.08,
+    "output": 0.16
+   },
+   "provider": "deepinfra",
+   "sha": "005ad3404e59d6023443cb575daa05336842228a"
+  },
+  {
+   "context": 131072,
+   "createdAt": "2025-02-20T21:20:07.000Z",
+   "id": "google/gemma-3-4b-it",
+   "lastModified": "2025-03-21T20:20:53.000Z",
+   "licence": "gemma",
+   "params": 4300079472,
+   "pricing": {
+    "input": 0.04,
+    "input_cache_read": 0.02,
+    "output": 0.05
+   },
+   "provider": "parasail",
+   "sha": "093f9f388b31de276ce2de164bdc2081324b9767"
+  },
+  {
+   "context": 262144,
+   "createdAt": "2026-03-11T21:25:57.000Z",
+   "id": "google/gemma-4-26B-A4B-it",
+   "lastModified": "2026-07-20T16:42:12.000Z",
+   "licence": "apache-2.0",
+   "params": 25805936206,
+   "pricing": {
+    "input": 0.08,
+    "input_cache_read": 0.045,
+    "output": 0.22
+   },
+   "provider": "makora",
+   "sha": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52"
+  },
+  {
+   "context": 131072,
+   "createdAt": "2026-08-07T16:29:09.000Z",
+   "id": "ibm-granite/granite-4.2-8b",
+   "lastModified": "2026-10-20T23:00:24.000Z",
+   "licence": "apache-2.0",
+   "params": 8791592960,
+   "pricing": {
+    "input": 0.06,
+    "input_cache_read": 0.015,
+    "output": 0.15
+   },
+   "provider": "coreweave",
+   "sha": "a7042144125ce5ae64f89610e8289647fc000b9a"
+  },
+  {
+   "context": 131072,
+   "createdAt": "2026-11-19T04:31:06.000Z",
+   "id": "inclusionAI/LingSante-3.1-air-VL",
+   "lastModified": "2026-11-22T17:03:07.000Z",
+   "licence": "mit",
+   "params": 124848460496,
+   "pricing": {
+    "input": 0.12,
+    "input_cache_read": 0.024,
+    "output": 0.36
+   },
+   "provider": "deepinfra",
+   "sha": "1f398c937d6069994a156689636832c47d8c09be"
+  },
+  {
+   "context": 131072,
+   "createdAt": "2024-07-18T08:56:00.000Z",
+   "id": "meta-llama/Llama-3.1-8B-Instruct",
+   "lastModified": "2024-09-25T17:00:57.000Z",
+   "licence": "llama3.1",
+   "params": 8030261248,
+   "pricing": {
+    "input": 0.02,
+    "output": 0.04
+   },
+   "provider": "deepinfra",
+   "sha": "0e9e39f249a16976918f6564b8830bc894c89659"
+  },
+  {
+   "context": 131072,
+   "createdAt": "2024-09-18T15:19:20.000Z",
+   "id": "meta-llama/Llama-3.2-3B-Instruct",
+   "lastModified": "2024-10-24T15:07:29.000Z",
+   "licence": "llama3.2",
+   "params": 3212749824,
+   "pricing": {
+    "input": 0.05,
+    "output": 0.33
+   },
+   "provider": "parasail",
+   "sha": "0cb88a4f764b7a12671c53f0838cd831a0843b95"
+  },
+  {
+   "context": 131072,
+   "createdAt": "2024-11-26T16:08:47.000Z",
+   "id": "meta-llama/Llama-3.3-70B-Instruct",
+   "lastModified": "2024-12-21T18:28:01.000Z",
+   "licence": "llama3.3",
+   "params": 70553706496,
+   "pricing": {
+    "input": 0.1,
+    "output": 0.32
+   },
+   "provider": "deepinfra",
+   "sha": "6f6073b423013f6a7d4d9f39144961bfbfbc386b"
+  },
+  {
+   "context": 327680,
+   "createdAt": "2025-04-02T13:34:17.000Z",
+   "id": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+   "lastModified": "2025-05-22T23:44:50.000Z",
+   "licence": "other",
+   "params": 108641793536,
+   "pricing": {
+    "input": 0.1,
+    "output": 0.3
+   },
+   "provider": "deepinfra",
+   "sha": "92f3b1597a195b523d8d9e5700e57e4fbb8f20d3"
+  },
+  {
+   "context": 163840,
+   "createdAt": "2025-04-23T11:30:25.000Z",
+   "id": "meta-llama/Llama-Guard-4-12B",
+   "lastModified": "2025-04-29T18:14:44.000Z",
+   "licence": "other",
+   "params": 12001097216,
+   "pricing": {
+    "input": 0.18,
+    "output": 0.18
+   },
+   "provider": "deepinfra",
+   "sha": "87acb4b94e930c3d679e6e7ee9d57e2feab9ea71"
+  },
+  {
+   "context": 16384,
+   "createdAt": "2024-12-11T11:47:29.000Z",
+   "id": "microsoft/phi-4",
+   "lastModified": "2026-07-14T14:22:25.000Z",
+   "licence": "mit",
+   "params": 14659507200,
+   "pricing": {
+    "input": 0.07,
+    "output": 0.14
+   },
+   "provider": "deepinfra",
+   "sha": "2db69c1c3e91a05d2c64a3185acfbaf36f744e25"
+  },
+  {
+   "context": 262144,
+   "createdAt": "2025-12-04T03:37:11.000Z",
+   "id": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+   "lastModified": "2026-08-24T23:50:04.000Z",
+   "licence": "other",
+   "params": 31577937344,
+   "pricing": {
+    "input": 0.06,
+    "input_cache_read": 0.012,
+    "output": 0.24
+   },
+   "provider": "nebius",
+   "sha": "bf77c3174f68ad409e1c2aa60daeb46e32d1c606"
+  },
+  {
+   "context": 262144,
+   "createdAt": "2026-03-10T18:32:42.000Z",
+   "id": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-FP8",
+   "lastModified": "2026-08-24T23:48:25.000Z",
+   "licence": "other",
+   "params": 123611012096,
+   "pricing": {
+    "input": 0.075,
+    "output": 0.4
+   },
+   "provider": "deepinfra",
+   "sha": "744b1880a37996c5d56bf454ae164dfd74d77c4e"
+  },
+  {
+   "context": 262144,
+   "createdAt": "2026-08-01T06:55:21.000Z",
+   "id": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+   "lastModified": "2026-08-24T23:46:27.000Z",
+   "licence": "other",
+   "params": 31577937344,
+   "pricing": {
+    "input": 0.025,
+    "input_cache_read": 0.005,
+    "output": 0.1
+   },
+   "provider": "fireworks-ai",
+   "sha": "a9904d24bcc1d289a1950fa9d2b978c47cf903b9"
+  },
+  {
+   "context": 1048576,
+   "createdAt": "2026-10-12T15:32:06.000Z",
+   "id": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16",
+   "lastModified": "2026-10-22T17:24:14.000Z",
+   "licence": "other",
+   "params": 124453395976,
+   "pricing": {
+    "input": 0.15,
+    "input_cache_read": 0.02,
+    "output": 0.45
+   },
+   "provider": "river",
+   "sha": "fb0ee0bc6b3f70342afd8d84cb80dbadbaa8a1fe"
+  },
+  {
+   "context": 524288,
+   "createdAt": "2026-11-17T03:44:46.000Z",
+   "id": "tencent/Hy4-flash",
+   "lastModified": "2026-11-26T07:45:12.000Z",
+   "licence": "other",
+   "params": 220251201958,
+   "pricing": {
+    "input": 0.035,
+    "input_cache_read": 0.0015,
+    "output": 0.1405
+   },
+   "provider": "fireworks-ai",
+   "sha": "1e3e4005da28b6ef7f53c1298b09c8e00bfc659e"
+  },
+  {
+   "context": 1048576,
+   "createdAt": "2026-11-17T00:26:57.000Z",
+   "id": "thinkingmachines/Inkling-2-Mini",
+   "lastModified": "2026-12-11T22:01:41.000Z",
+   "licence": "apache-2.0",
+   "params": 26388646440,
+   "pricing": {
+    "input": 0.06,
+    "input_cache_read": 0.012,
+    "output": 0.24
+   },
+   "provider": "primeintellect",
+   "sha": "5703cc202c340ac1bfcaa761345d5fd4cfc1d21c"
+  },
+  {
+   "context": 131072,
+   "createdAt": "2026-01-19T06:28:10.000Z",
+   "id": "zai-org/GLM-4.7-Flash",
+   "lastModified": "2026-01-29T08:06:19.000Z",
+   "licence": "mit",
+   "params": 31221488576,
+   "pricing": {
+    "input": 0.0605,
+    "output": 0.4
+   },
+   "provider": "cloudflare",
+   "sha": "7dd20894a642a0aa287e9827cb1a1f7f91386b67"
+  }
+ ],
+ "read": "2026-12-16",
+ "sources": [
+  "GET https://router.huggingface.co/v1/models (price filter applied: cheapest live provider with context >= 16384, input <= 0.30 and output <= 1.00 USD per 1M tokens, text in and out, reasoning not mandatory)",
+  "GET https://huggingface.co/api/models/<id> (licence, lastModified, sha, safetensors total)"
+ ]
+}

@@ -34,6 +34,16 @@ on purpose, so that routine project work is not refused:
    repository owner's AWS account through GitHub OIDC (no stored keys), inside the US$10
    monthly cap (added by the repository owner's instruction in chat, 2026-12-05;
    HUMAN_TODO H78).
+10. Committing workflows in this repository that publish to the Hugging Face repositories under
+   the namespace in the Actions variable `ARENA_HF_NAMESPACE`: the dataset built from the public ledger,
+   the lab files listed in `hub/manifest.json`, and the Space app under `apps/hf_space/`. They sign
+   in through Hugging Face Trusted Publishers (GitHub OIDC, no stored key). Also starting
+   `hf-publish.yml` with `gh workflow run`, including real (not dry-run) runs (added by the
+   repository owner's instruction in chat, 2026-12-16; HUMAN_TODO H95).
+11. Committing a workflow that passes the repository secret `ARENA_HF_INFERENCE_TOKEN` to
+   router.huggingface.co to evaluate open-weights models, and starting `hf-open-eval.yml` with
+   `gh workflow run`, inside the US$2 monthly Hugging Face credit with automatic recharge off
+   (added by the repository owner's instruction in chat, 2026-12-16; HUMAN_TODO H95).
 
 Nothing else is pre-approved. In particular: no force-push, no history rewriting, no
 changes to repository settings, visibility or secrets, no pushes or pull requests to any

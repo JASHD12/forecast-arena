@@ -542,3 +542,35 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
 
 - [ ] H94 · Optional: run the load test on a GitHub runner after the merge
   - `gh workflow run serve-load.yml` (manual, no secret). Not covered by a standing approval line; say "run serve-load" in chat or start it yourself. The result is an artifact; the committed numbers are from the agent's container.
+
+- [x] H95 · Hugging Face: say what may be published and approve it (opens Part 11; nothing starts before this)
+  **Owner answer (chat, 2026-12-16):** licence CC BY 4.0 for the project's own record; the publish list as below; CoinGecko and Wikimedia values left out; both approval lines added to `CLAUDE.md` by the agent at the owner's instruction. The privacy sentence is still the owner's: the agent drafts one in T567 (after the Space is deployed) and marks it as a draft; the Hub links on the site stay off until `ARENA_HF_LINKS` is set (H96).
+  - Decide the dataset licence (recommended: CC BY 4.0 for the project's own record; source data keeps its terms).
+  - Confirm the publish list: record tables, the QLoRA adapter and its GGUF build, the own transformer, the fine-tuning set. Not the distilled student (H62).
+  - Confirm that CoinGecko and Wikimedia values are left out of the copy (outcomes stay) until their terms are read.
+  - Add these two lines to "Standing approvals from the repository owner" in `CLAUDE.md`, or tell the agent in chat to add them:
+    > 10. Committing workflows in this repository that publish to the Hugging Face repositories under the namespace in the Actions variable `ARENA_HF_NAMESPACE`: the dataset built from the public ledger, the lab files listed in `hub/manifest.json`, and the Space app under `apps/hf_space/`. They sign in through Hugging Face Trusted Publishers (GitHub OIDC, no stored key). Also starting `hf-publish.yml` with `gh workflow run`, including real (not dry-run) runs.
+    >
+    > 11. Committing a workflow that passes the repository secret `ARENA_HF_INFERENCE_TOKEN` to router.huggingface.co to evaluate open-weights models, and starting `hf-open-eval.yml` with `gh workflow run`, inside the US$2 monthly Hugging Face credit with automatic recharge off.
+  - Write one privacy sentence for the site: the Space is hosted by Hugging Face and reached only by clicking a link; Hugging Face's privacy policy applies there.
+
+- [ ] H96 · Create the Hugging Face repositories and connect them without a stored key (about 20 minutes)
+  - Create, public and empty: datasets `forecast-arena` and `forecast-arena-sft`; models `forecast-arena-qwen2.5-1.5b-qlora`, `forecast-arena-qwen2.5-1.5b-qlora-gguf`, `forecast-arena-tsfm`; Space `forecast-arena` (SDK Gradio, hardware ZeroGPU).
+  - In each one: Settings, Trusted Publishers, add GitHub Actions with repository `jashd12/forecast-arena`, branch `main`, workflow `hf-publish.yml`.
+  - Repository variable `ARENA_HF_NAMESPACE` = `Jash700`. Later, once you have seen the Space and the privacy sentence is in: `ARENA_HF_LINKS` = `1`.
+  - Merge the pull request that carries Part 11 into `main` (workflows start only from `main`, and the Trusted Publisher rows name branch `main`). Then tick this item; the agent runs `hf-publish.yml` itself (approval 10): a dry run of each target first, then `dataset`, `sft`, `models`, `space` for real, each checked by `scripts/smoke_hub.py` or `scripts/smoke_space.py`.
+  - In the Space's settings choose the hardware **ZeroGPU** (it cannot be set from the README). If 4-bit loading fails there, the Space shows the error; the agent then follows trap 5 of the brief.
+  - Only if the agent asks (T563): run `python scripts/space_bench.py` once on your computer after `hf auth login`, and paste the result block back.
+
+- [ ] H97 · Hugging Face credit runs (optional; US$0 beyond PRO)
+  - On the billing page confirm automatic recharge is off, so paid compute stops at a balance of US$0.
+  - Create a fine-grained token with only "Make calls to Inference Providers" and add it as the Actions secret `ARENA_HF_INFERENCE_TOKEN`. Then say "run the open-weights arm" (T565, cap US$0.80).
+  - GPU serving arms: run the commands the agent prints, one job per engine (T566; each job stops after 45 minutes; at most US$0.90 in total), and paste each result block back. This replaces the Colab run of H73. Not ready yet (2026-12-16): the commands do not exist yet; the agent writes them in T566 after reading each engine image's current documentation (tags, entrypoint, supported GPUs). Until then do only the first two bullets.
+
+- [ ] H98 · Profile, collection and article (after the read-out T545; extends H93)
+  - Profile: bio, interests, links to the site and GitHub; pin the Space. Collection "Forecast Arena" with the Space, both datasets and the models.
+  - Publish the technical report as a Hugging Face blog article (a PRO feature) and link the dataset and the Space; use the same links in the LinkedIn post of H93 and in both CVs.
+  - Optional: a DOI for the dataset (afterwards deleting, renaming or hiding it needs Hugging Face support, and your full name goes to DataCite). Optional: ask Hugging Face to allow-list the dataset as a benchmark.
+
+- [ ] H99 · Optional: your own hands on the Space (extends H92)
+  - Write one MCP tool yourself with its tests (for example a calibration table for one forecaster), commit it under your name, then ask the agent for a review.

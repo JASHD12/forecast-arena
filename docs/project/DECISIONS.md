@@ -2036,3 +2036,21 @@ Made by: agent, within the owner's H95 decisions
 - **Alternatives.** Lowering the project's pydantic pin (touches every job for one app); the
   Gradio app without MCP (drops the requirement); transformers 4.57.6 with an older Gradio (older
   Gradio has no `mcp_server`, or the same hub conflict).
+
+## 2026-12-16 - Open-weights arm: rule-picked models, same questions as the Claude comparator (T564)
+
+- **Context.** T564 asks for open models picked by a written rule, a separate Hugging Face limit,
+  and a dry run before any paid call.
+- **Decision.** The rule of `lab/prereg/hf-open-r1.md` was applied once to the public router list
+  and the Hub model API; it picked DeepSeek-V4.1-Flash (relace), Qwen3-235B-A22B-Instruct-2507
+  (deepinfra) and GLM-4.7-Flash (cloudflare), pinned in `arena.hub.open_eval.MODELS` with their Hub
+  commit and price; a test re-applies the rule to the saved snapshot. The questions are read from
+  the two Haiku result files (pinned by SHA-256) because today's sampler no longer reproduces the
+  weather sample of 2026-11-29. Spend: one `SpendController` with a US$0.80 cap and price rows for
+  the pinned `model:provider` routes only; `hf-*.json` results have their own monthly limit (the
+  US$2 PRO credit, `check_hf_budget`) and never enter the US$6.50 lab sum (`lab-*.json`). New
+  setting `ARENA_HF_INFERENCE_TOKEN`; `OpenAICompatibleLLM` gained `extra_body` for documented
+  provider fields (only DeepSeek's `reasoning_effort: none` is used).
+- **Alternatives.** The router's `:cheapest` policy (provider could change mid-run); one model only
+  (less to learn for the same cap); a fresh sample (no paired comparison with the existing Haiku
+  answers, which would have to be bought again).

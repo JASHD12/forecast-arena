@@ -61,6 +61,7 @@ class OpenAICompatibleLLM:
         temperature: float = 0.0,
         post: Post = urllib_post,
         retries: int = 2,
+        extra_body: dict[str, Any] | None = None,
     ) -> None:
         if not base_url:
             raise ValueError("ARENA_LLM_BASE_URL is required for openai_compatible")
@@ -71,10 +72,12 @@ class OpenAICompatibleLLM:
         self.post = post
         self.retries = retries
         self.max_attempts = retries + 1
+        #: extra request fields a provider documents (for example `reasoning_effort`); sent as is
+        self.extra_body = dict(extra_body or {})
 
     def sampling(self) -> dict[str, Any]:
-        """Temperature actually sent."""
-        return {"temperature": self.temperature}
+        """Temperature and any extra fields actually sent."""
+        return {"temperature": self.temperature, **self.extra_body}
 
     @staticmethod
     def to_messages(system: str, turns: Sequence[Turn]) -> list[dict[str, Any]]:
@@ -107,6 +110,7 @@ class OpenAICompatibleLLM:
             "messages": self.to_messages(system, turns),
             "max_completion_tokens": max_tokens,
             "temperature": self.temperature,
+            **self.extra_body,
         }
         if tools:
             body["tools"] = [

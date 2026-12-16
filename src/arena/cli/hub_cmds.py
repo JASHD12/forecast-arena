@@ -154,3 +154,104 @@ def hub_list_models() -> None:
 
     for entry in load_manifest()["repos"]:
         click.echo(entry["name"])
+
+
+@hub.command("open-eval")
+@click.option(
+    "--golden",
+    "goldens",
+    multiple=True,
+    default=("power-2026-11a.jsonl", "replay-weather-attention-2026-11-25.jsonl"),
+    show_default=True,
+)
+@click.option("--max-usd", type=float, default=0.80, show_default=True, help="Hard USD cap.")
+@click.option("--fake", is_flag=True, help="Canned answers through the real client (no network).")
+@click.option(
+    "--out",
+    "out_dir",
+    type=click.Path(path_type=Path, file_okay=False),
+    default=Path("evals/results"),
+    show_default=True,
+)
+@click.pass_obj
+def hub_open_eval(
+    obj: Ctx, goldens: tuple[str, ...], max_usd: float, fake: bool, out_dir: Path
+) -> None:
+    """Run the pre-registered open-weights arm (hf-open-r1) through Inference Providers."""
+    import hashlib
+    import os
+
+    from arena.hub import HubError
+    from arena.hub.open_eval import (
+        OPEN_CAP_USD,
+        OUT_TOKENS,
+        PREREG,
+        ROUTER,
+        check_hf_budget,
+        run_open_eval,
+    )
+    from arena.llm.openai_compatible import OpenAICompatibleLLM
+
+    root = Path.cwd()
+    if max_usd > OPEN_CAP_USD + 1e-9:
+        raise click.ClickException(f"refused: the pre-registered cap is {OPEN_CAP_USD:.2f} USD")
+    month = obj.clock.now().strftime("%Y-%m")
+    post: Any = None
+    if fake:
+        answer = json.dumps({"probability": 0.5, "rationale": "fake", "key_factors": []})
+
+        def post(url: str, headers: dict[str, str], body: bytes) -> tuple[int, bytes]:
+            sent = json.loads(body)
+            assert sent["max_completion_tokens"] <= OUT_TOKENS
+            reply = {
+                "choices": [
+                    {"message": {"role": "assistant", "content": answer}, "finish_reason": "stop"}
+                ],
+                "usage": {"prompt_tokens": 1000, "completion_tokens": 60},
+            }
+            return 200, json.dumps(reply).encode()
+
+        key = "fake"
+    else:
+        if os.environ.get("GITHUB_ACTIONS") != "true":
+            raise click.ClickException(
+                "refused: paid calls run only inside GitHub Actions (AGENTS.md S8)"
+            )
+        token = obj.settings.hf_inference_token
+        if token is None:
+            raise click.ClickException("model_missing: ARENA_HF_INFERENCE_TOKEN is not set")
+        key = token.get_secret_value()
+        try:
+            check_hf_budget(out_dir, month, max_usd)
+        except HubError as exc:
+            raise click.ClickException(str(exc)) from exc
+
+    def make_client(m: Any) -> OpenAICompatibleLLM:
+        kw: dict[str, Any] = {"retries": 0, "extra_body": dict(m.extra)}
+        if post is not None:
+            kw["post"] = post
+        return OpenAICompatibleLLM(m.routed, key, ROUTER, temperature=0.0, **kw)
+
+    try:
+        runs, spent = run_open_eval(root, goldens, make_client, obj.clock, cap_usd=max_usd)
+    except HubError as exc:
+        raise click.ClickException(str(exc)) from exc
+    result = {
+        "experiment": "hf-open-r1",
+        "kind": "fake" if fake else "live",
+        "created_at": obj.clock.now().isoformat(),
+        "cost_usd": 0.0 if fake else spent,
+        "cap_usd": max_usd,
+        "prereg": PREREG,
+        "prereg_sha256": hashlib.sha256((root / PREREG).read_bytes()).hexdigest(),
+        "runs": runs,
+    }
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / ("fake-hf-open-r1.json" if fake else "hf-open-r1.json")
+    path.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    skips = sum(1 for r in runs for row in r["rows"] if row.get("skip"))
+    answered = sum(1 for r in runs for row in r["rows"] if row.get("probability") is not None)
+    click.echo(
+        f"{path}: {len(runs)} runs, {answered} answers, {skips} skips, "
+        f"{'fake' if fake else f'{spent:.4f} USD'} of {max_usd:.2f} USD"
+    )

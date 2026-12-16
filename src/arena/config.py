@@ -48,6 +48,9 @@ class Settings(BaseModel):
     #: T567: show plain links to the Hugging Face Space, dataset and models on the site. Off until
     #: the owner has seen the Space and the privacy page names it (H96).
     hf_links: bool = False
+    #: T564: fine-grained Hugging Face token ("Make calls to Inference Providers" only), used by
+    #: `arena hub open-eval` inside `hf-open-eval.yml` and nowhere else (H97).
+    hf_inference_token: SecretStr | None = None
     ledger_dir: Path = Path("_ledger")
     ledger_remote: str | None = Field(None, description="Git remote of the ledger branch")
     cache_dir: Path = Path("data_cache")
@@ -150,6 +153,7 @@ class Settings(BaseModel):
         "official_start_not_before",
         "dashboard_url",
         "hf_namespace",
+        "hf_inference_token",
         mode="before",
     )
     @classmethod

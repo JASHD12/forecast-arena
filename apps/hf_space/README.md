@@ -9,7 +9,7 @@ python_version: "3.12"
 app_file: app.py
 pinned: false
 license: mit
-short_description: Live forecasting benchmark: query it, replay a tuned model
+short_description: Live forecasting benchmark; query it, replay a tuned model
 tags:
 - mcp-server
 - forecasting

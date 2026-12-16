@@ -6,11 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#10162a">
-<meta name="description" content="{{ 'Jashdeep Singh: ML / AI engineer portfolio. ' if page == 'recruiters.html' else ('Jashdeep Singh: AI / ML / Data Science Werkstudent portfolio. ' if page == 'recruiters-student.html' else '') }}Forecast Arena: a live research benchmark where simple baselines, a classical ML model and AI forecasters predict tomorrow's electricity prices, weather, Wikipedia attention and more, and are scored against reality.">
+<meta name="description" content="{{ description }}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Forecast Arena">
 <meta property="og:title" content="{{ title }} - Forecast Arena">
-<meta property="og:description" content="Can AI predict tomorrow better than a classical ML model? Forecasts published before the facts, scored in public.">
+<meta property="og:description" content="{{ description }}">
+<meta property="og:url" content="{{ canonical }}">
+<link rel="canonical" href="{{ canonical }}">
 <meta name="referrer" content="no-referrer">
 {% block csp %}<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; form-action 'self'">{% endblock %}
 <title>{{ title }} - Forecast Arena</title>
@@ -20,7 +22,8 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script src="{{ root }}static/app.js" defer></script>
-<link rel="alternate" type="application/atom+xml" title="Forecast Arena: daily questions" href="{{ root }}feed.xml">
+{% if structured %}<script type="application/ld+json">{{ structured }}</script>
+{% endif %}<link rel="alternate" type="application/atom+xml" title="Forecast Arena: daily questions" href="{{ root }}feed.xml">
 </head>
 <body>
 <header class="site-header"{% if page_lang|default('en') != 'en' %} lang="en"{% endif %}><div class="wrap">
@@ -29,16 +32,13 @@
 {% if not official_start %}<a class="phase-pill" href="{{ root }}methods.html#official-start" title="{{ start_rule }}">Rehearsal</a>{% endif %}
 <button type="button" class="theme-toggle" hidden>Theme: auto</button>
 <details class="menu-m"><summary>Menu</summary>
-<ul aria-label="All pages">
-{% for href, name in nav %}<li><a href="{{ root }}{{ href }}"{% if href == page %} aria-current="page"{% endif %}>{{ name }}</a></li>
-{% endfor %}{% for href, name in nav_more %}<li><a href="{{ root }}{{ href }}"{% if href == page %} aria-current="page"{% endif %}>{{ name }}</a></li>
-{% endfor %}<li class="menu-theme"><button type="button" class="theme-toggle" hidden>Theme: auto</button></li></ul></details>
+<ul aria-label="Menu">
+{% for href, name in nav %}<li><a href="{{ root }}{{ href }}"{% if href == group %} aria-current="{{ 'page' if href == page else 'true' }}"{% endif %}>{{ name }}</a></li>
+{% endfor %}<li><a href="{{ root }}pages.html"{% if page == 'pages.html' %} aria-current="page"{% endif %}>All pages</a></li>
+<li class="menu-theme"><button type="button" class="theme-toggle" hidden>Theme: auto</button></li></ul></details>
 <nav aria-label="Main"><ul>
-{% for href, name in nav %}<li><a href="{{ root }}{{ href }}"{% if href == page %} aria-current="page"{% endif %}>{{ name }}</a></li>
-{% endfor %}</ul>
-<details class="nav-more"><summary{% if page in nav_more|map('first') %} class="is-current"{% endif %}>More</summary><ul>
-{% for href, name in nav_more %}<li><a href="{{ root }}{{ href }}"{% if href == page %} aria-current="page"{% endif %}>{{ name }}</a></li>
-{% endfor %}</ul></details></nav>
+{% for href, name in nav %}<li><a href="{{ root }}{{ href }}"{% if href == group %} aria-current="{{ 'page' if href == page else 'true' }}"{% endif %}>{{ name }}</a></li>
+{% endfor %}</ul></nav>
 </div></header>
 <main id="main"><div class="wrap">
 {% block content %}{% endblock %}
@@ -50,6 +50,7 @@
 <p><strong>AI disclosure.</strong> Forecasters labelled "AI" are generated automatically by a large language model; their numbers and rationales are machine-generated and published without human editing.</p>
 </div>
 <nav aria-label="Footer"><ul class="footer-links">
+<li><a href="{{ root }}pages.html">All pages</a></li>
 <li><a href="{{ root }}de.html" lang="de" hreflang="de">Auf Deutsch</a></li>
 <li><a href="{{ root }}guide.html">Guide &amp; FAQ</a></li>
 <li><a href="{{ root }}imprint.html">Imprint</a></li>

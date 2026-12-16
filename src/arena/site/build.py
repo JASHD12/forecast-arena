@@ -20,9 +20,10 @@ from arena.config import DEFAULT_SITE_URL
 from arena.ledger import Ledger
 from arena.ledger.meta import official_start  # noqa: F401 (re-exported)
 from arena.naming import FORECASTER_NAMES, domain_name, forecaster_name, plain_title
+from arena.site import seo
 from arena.site.charts import forest_svg, race_svg, series_class
 from arena.site.chatpack import build_pack, write_pack
-from arena.site.content import AI_FORECASTERS, INFORMATION_SETS, NAV, NAV_MORE  # noqa: F401
+from arena.site.content import AI_FORECASTERS, INFORMATION_SETS, NAV  # noqa: F401
 from arena.site.forecast_audit import CHART_CLASS
 from arena.site.forecast_audit import NAMES as AUDIT_NAMES
 from arena.site.pages import hiring, home, lab, legal, operations, questions, results, tools
@@ -125,6 +126,7 @@ def build_site(
     pages: Pages = {}
     for family in FAMILIES:
         pages.update(family.pages(ctx, tmp))
+    pages["pages.html"] = ("All pages", {"groups": seo.all_pages(set(pages))})
     _render(env, ctx, tmp, pages)
     questions.write(ctx, env, tmp)
     operations.write(ctx, tmp)
@@ -136,6 +138,7 @@ def build_site(
         build_pack(ctx.rec, list(ctx.boards), ctx.phase(), REPO_ROOT, clock.now().date()), tmp
     )
     _copy_static(tmp)
+    seo.write_sitemap(tmp, ctx.common["site_url"])
     if out_dir.exists():
         shutil.rmtree(out_dir)
     tmp.rename(out_dir)
@@ -156,9 +159,8 @@ def _fresh_folder(out_dir: Path) -> Path:
 def _render(env: Environment, ctx: SiteContext, tmp: Path, pages: Pages) -> None:
     """Render each single page with the shared values and its own."""
     for name, (title, values) in pages.items():
-        root = "../" if "/" in name else ""
         html_text = env.get_template(name.replace("/", "_")).render(
-            title=title, page=name, **{**ctx.common, "root": root}, **values
+            {**ctx.head(name), "title": title, **values}
         )
         if name in TOC_PAGES:
             html_text = add_toc(html_text)

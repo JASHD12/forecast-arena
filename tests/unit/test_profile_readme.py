@@ -33,13 +33,13 @@ def test_contact_lines_appear_only_when_the_owner_supplied_them() -> None:
 
 
 def test_every_link_to_the_site_names_an_existing_page() -> None:
-    from arena.site.content import NAV_MORE
+    from arena.site.content import SITE_PAGES
 
     pages = {"ask.html", "recruiters.html", "status.html"}
     text = pr.render()
     for p in pages:
         assert pr.SITE + p in text
-    assert "ask.html" in {n for n, _ in NAV_MORE} and (ROOT / "examples/forecast-audit").exists()
+    assert "ask.html" in {n for n, *_ in SITE_PAGES} and (ROOT / "examples/forecast-audit").exists()
 
 
 def test_draft_is_short_and_has_no_phone_visa_or_completed_degree() -> None:

@@ -86,7 +86,7 @@ def test_lab_page_has_the_banner_and_never_feeds_the_boards(tmp_path) -> None:
     assert "interval includes zero" in lab and "US$0.30" in lab
     for page in ("index.html", "leaderboard.html", "findings.html", "evals.html"):
         assert "Demo experiment" not in (out / page).read_text(), page
-    assert "lab.html" in (out / "index.html").read_text()  # in the navigation
+    assert 'href="lab.html"' in (out / "pages.html").read_text()  # on "All pages"
 
 
 def test_empty_lab_page_says_so(tmp_path) -> None:

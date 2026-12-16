@@ -2002,3 +2002,18 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
   and `power_profile.py`; nothing else differs (`scripts/golden_hash.py --out` and `diff -r`).
 - Alternatives: keeping `chart_data` in the site with an exception for `vision` (rejected: the
   point of the rule is that no live code imports the site).
+
+## 2026-12-16 - T562 menu, "All pages" and search basics
+
+- Five menu items (Today, Results, How it works, Try it, About me); a page inside a group
+  marks its menu item with `aria-current="true"`. The "More" disclosure is gone; every page is
+  one click away through "All pages" (`pages.html`, linked from the menu on phones and from the
+  footer). The table `SITE_PAGES` in `site/content.py` is the single source for the group, the
+  name and the description of each page.
+- Structured data (schema.org) is a JSON data block, which no browser executes, so the
+  content-security policy stays `script-src 'self'`; the test of inline scripts now accepts
+  `application/ld+json` next to `application/json`. Only the name already published on the
+  site, the role and the repository go into it; never the e-mail address.
+- Tests changed on purpose: four tests that found a page "in the navigation" now find it on
+  "All pages"; the recruiter test checks "About me" only inside the main content, since it is
+  now a menu item.

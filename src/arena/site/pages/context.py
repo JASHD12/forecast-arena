@@ -24,11 +24,13 @@ from arena.naming import domain_name, forecaster_name, plain_title
 from arena.ops.official import STREAK, update_official_start
 from arena.scoring.boards import Board, all_boards, official, settling_rule
 from arena.scoring.core import Record, Scored, load
+from arena.site import seo
 from arena.site.aws_page import load_page as load_aws_page
-from arena.site.content import ATTRIBUTIONS, NAV, NAV_MORE, PLACEHOLDER
+from arena.site.content import ATTRIBUTIONS, NAV, PLACEHOLDER
 from arena.site.forecast_audit import load_case
 from arena.site.llm_engineering import load_page as load_llm_page
 from arena.site.participation import participants
+from arena.site.recruiters import load_facts
 from arena.site.shaping import _rows, phase_line, question_href, simple_markdown
 from arena.site.value_page import load_page as load_value_page
 
@@ -188,6 +190,26 @@ class SiteContext:
         ctx.common = ctx._common()
         return ctx
 
+    def head(self, path: str, page: str | None = None) -> dict[str, Any]:
+        """The shared values plus the head of one page (T562): its menu group, description,
+        canonical address and structured data. `page` is the menu page when it differs."""
+        page = page or path
+        site_url = self.common["site_url"]
+        return {
+            **self.common,
+            "root": "../" * path.count("/"),
+            "page": page,
+            "group": seo.group_of(page),
+            "description": seo.description(path),
+            "canonical": seo.canonical(site_url, path),
+            "structured": seo.structured(path, site_url, self.common["repo_url"], self.facts),
+        }
+
+    @property
+    def facts(self) -> dict[str, str]:
+        """The owner's confirmed facts (`site_content/recruiter_facts.json`)."""
+        return self.memo("facts", lambda: load_facts(self.content))
+
     def phase(self) -> str:
         """The sentence about where the official start stands."""
         return phase_line(self.decision, STREAK, self.settings.official_not_before, START_RULE)
@@ -195,17 +217,10 @@ class SiteContext:
     def _common(self) -> dict[str, Any]:
         rec, now = self.rec, self.clock.now()
         return {
-            "nav": tuple(x for x in NAV if self.value_page or x[0] != "value.html"),
+            "nav": NAV,
             "llm_page_available": self.llm_page is not None,
             "has_aws_page": self.aws_page is not None,
             "has_value_page": self.value_page is not None,
-            "nav_more": tuple(
-                x
-                for x in NAV_MORE
-                if (self.audit_case or x[0] != "audit.html")
-                and (self.llm_page or x[0] != "llm-engineering.html")
-                and (self.aws_page or x[0] != "aws.html")
-            ),
             "root": "",
             "attributions": ATTRIBUTIONS,
             "built_at": now.strftime("%Y-%m-%d %H:%M UTC"),

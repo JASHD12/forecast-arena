@@ -19,37 +19,99 @@ from arena.sources.smard import ATTRIBUTION as SMARD_ATTRIBUTION
 from arena.sources.smard import LICENCE as SMARD_LICENCE
 from arena.sources.wikimedia import ATTRIBUTION as WIKI_ATTRIBUTION
 
-#: T185: the primary links a first-time visitor needs; everything else is under "More".
+#: T562: five menu items; every other page sits in one of their groups (see `SITE_PAGES`).
 NAV: tuple[tuple[str, str], ...] = (
-    ("index.html", "Home"),
-    ("questions/index.html", "Questions"),
-    ("leaderboard.html", "Leaderboard"),
-    ("play.html", "Play"),
-    ("value.html", "Euro value"),
+    ("index.html", "Today"),
+    ("leaderboard.html", "Results"),
     ("guide.html", "How it works"),
-    ("recruiters.html", "For recruiters"),
+    ("play.html", "Try it"),
+    ("recruiters.html", "About me"),
 )
 
+#: Every top-level page: (href, menu item it belongs to, name, one-sentence description).
+#: The description is the page's meta description and share text, and the line on "All pages".
+SITE_PAGES: tuple[tuple[str, str, str, str], ...] = (
+    ("index.html", "index.html", "Today",
+     "Today's yes/no questions about tomorrow and what each forecaster said before the lock."),
+    ("questions/index.html", "index.html", "All questions",
+     "Every question ever asked, by topic, with its forecasts and its answer."),
+    ("leaderboard.html", "leaderboard.html", "Leaderboard",
+     "Who forecasts best on the same questions, scored against the base rate."),
+    ("findings.html", "leaderboard.html", "Findings",
+     "What the record shows so far, with intervals, and what it cannot show yet."),
+    ("calibration.html", "leaderboard.html", "Calibration",
+     "Said against happened: does 70% come true about 7 times in 10?"),
+    ("value.html", "leaderboard.html", "Euro value",
+     "What a better forecast is worth in euros when it schedules a battery."),
+    ("backtests.html", "leaderboard.html", "Backtests",
+     "One-year backtests of the classical models, kept apart from the live record."),
+    ("experiments.html", "leaderboard.html", "Experiments",
+     "Weekly retraining, champion against challenger, and promotion by rule."),
+    ("audit.html", "leaderboard.html", "Forecast audit",
+     "One forecast traced from raw data to published probability and score."),
+    ("topics/index.html", "leaderboard.html", "Topics",
+     "Results per topic: electricity, weather, Wikipedia attention, exchange rates."),
+    ("forecasters/index.html", "leaderboard.html", "Forecasters",
+     "One profile per forecaster: what it sees, its versions and its record."),
+    ("guide.html", "guide.html", "Guide and FAQ",
+     "How to read this site, in plain language, and how to check it yourself."),
+    ("methods.html", "guide.html", "Methods",
+     "The rules: lock before truth, the common question set, scoring and the official start."),
+    ("notes/index.html", "guide.html", "Engineering notes",
+     "Six short notes on the decisions that hold the system together."),
+    ("stack.html", "guide.html", "Tech stack",
+     "Every library and service, what it does here and where its code is."),
+    ("lab.html", "guide.html", "Experiments lab",
+     "Pre-registered experiments with their results, negative ones included."),
+    ("evals.html", "guide.html", "LLM evals",
+     "The evaluation runs of the AI forecasters, and the check that caught a silent bug."),
+    ("llm-engineering.html", "guide.html", "LLM engineering",
+     "Prompt, model and tool choices measured against each other."),
+    ("llm.html", "guide.html", "LLM observability",
+     "Tokens, cost and latency per forecast, exported as OpenTelemetry."),
+    ("aws.html", "guide.html", "Cloud (AWS)",
+     "The retraining image and the cloud jobs, inside a fixed monthly cap."),
+    ("status.html", "guide.html", "Status",
+     "Health of the daily runs, data sources and budgets."),
+    ("play.html", "play.html", "Can you beat the AI?",
+     "Answer the same questions as the forecasters and compare."),
+    ("ask.html", "play.html", "Ask the Arena",
+     "Ask a question about the record in plain language."),
+    ("data.html", "play.html", "Open data and SQL",
+     "The whole record as Parquet and SQLite, with example queries."),
+    ("api.html", "play.html", "JSON API",
+     "Static JSON endpoints for the questions, forecasts and scores."),
+    ("recruiters.html", "recruiters.html", "About me",
+     "Jashdeep Singh, ML / AI engineer: what I built here and how to reach me."),
+    ("for-ai-engineer.html", "recruiters.html", "For AI engineer roles",
+     "Evaluation, cost and agents inside a budget: where this project shows them."),
+    ("for-ml-engineer.html", "recruiters.html", "For ML engineer roles",
+     "Serving, leakage control, retraining and monitoring: where this project shows them."),
+    ("for-data-scientist.html", "recruiters.html", "For data scientist roles",
+     "Pre-registration, intervals, calibration and SQL: where this project shows them."),
+    ("for-software-engineer.html", "recruiters.html", "For software engineer roles",
+     "An append-only ledger, restartable jobs, a dependency rule and CI: where to look."),
+    ("case-study.html", "recruiters.html", "Case study",
+     "The project in one page: the question, the method, the result."),
+    ("about.html", "recruiters.html", "About this project",
+     "Who runs this research project and why."),
+    ("de.html", "recruiters.html", "Auf Deutsch",
+     "Forecast Arena auf Deutsch: worum es geht und wo man anfängt."),
+    ("pages.html", "", "All pages", "Every page of this site, grouped by the menu."),
+    ("privacy.html", "", "Privacy", "What this site stores about visitors: nothing."),
+    ("imprint.html", "", "Imprint", "Who is responsible for this site."),
+)  # fmt: skip
 
-NAV_MORE: tuple[tuple[str, str], ...] = (
-    ("stack.html", "Tech stack"),
-    ("findings.html", "Findings"),
-    ("calibration.html", "Calibration"),
-    ("backtests.html", "Backtests"),
-    ("experiments.html", "Experiments"),
-    ("evals.html", "LLM evals"),
-    ("lab.html", "Experiments lab"),
-    ("llm-engineering.html", "LLM engineering"),
-    ("aws.html", "Cloud (AWS)"),
-    ("ask.html", "Ask the Arena"),
-    ("audit.html", "Forecast audit"),
-    ("llm.html", "LLM observability"),
-    ("data.html", "Open data and SQL"),
-    ("api.html", "JSON API"),
-    ("methods.html", "Methods"),
-    ("status.html", "Status"),
-    ("about.html", "About"),
+DEFAULT_DESCRIPTION = (
+    "Forecast Arena: a live research benchmark where simple baselines, a classical ML model "
+    "and AI forecasters predict tomorrow's electricity prices, weather, Wikipedia attention "
+    "and more, and are scored against reality."
 )
+
+#: The group of each page, by href (pages not listed, such as question pages, use their index).
+PAGE_GROUP = {href: group for href, group, _, _ in SITE_PAGES}
+PAGE_NAME = {href: name for href, _, name, _ in SITE_PAGES}
+PAGE_DESCRIPTION = {href: text for href, _, _, text in SITE_PAGES}
 
 
 #: CC BY 4.0 asks to indicate changes: daily statistics, thresholds and returns are

@@ -76,16 +76,19 @@ def _write(path: Path, text: str) -> None:
 
 def write(ctx: SiteContext, env: Environment, tmp: Path) -> None:
     """The pages that exist once per question, topic or forecaster, the feed and the API."""
-    common = {**ctx.common, "root": "../"}
-    _topic_indexes(ctx, env, tmp, common)
+    _topic_indexes(ctx, env, tmp)
     _feed(ctx, env, tmp)
-    _question_pages(ctx, env, tmp, common)
+    _question_pages(ctx, env, tmp)
     ftpl = env.get_template("forecaster.html")
     for p in profiles(ctx):
         _write(
             tmp / "forecasters" / f"{p['fid']}.html",
             ftpl.render(
-                title=forecaster_name(p["fid"]), page="forecasters/index.html", **common, p=p
+                {
+                    **ctx.head(f"forecasters/{p['fid']}.html", "forecasters/index.html"),
+                    "title": forecaster_name(p["fid"]),
+                    "p": p,
+                }
             ),
         )
     head_all = [b for b in ctx.boards if b.kind == "all" and b.domain == "overall"]
@@ -103,9 +106,8 @@ def write(ctx: SiteContext, env: Environment, tmp: Path) -> None:
         _write(
             tmp / "topics" / f"{dom}.html",
             ttpl.render(
+                **ctx.head(f"topics/{dom}.html", "topics/index.html"),
                 title=domain_name(dom),
-                page="topics/index.html",
-                **common,
                 t=topic(dom, ctx.rec),
                 boards=[b for b in ctx.boards if b.domain == dom],
                 scope=ctx.scope,
@@ -114,16 +116,15 @@ def write(ctx: SiteContext, env: Environment, tmp: Path) -> None:
         )
 
 
-def _topic_indexes(ctx: SiteContext, env: Environment, tmp: Path, common: dict[str, Any]) -> None:
+def _topic_indexes(ctx: SiteContext, env: Environment, tmp: Path) -> None:
     itpl = env.get_template("questions_index.html")
     every = archive(ctx)
     for dom in ctx.domains:
         _write(
             tmp / "questions" / f"topic-{dom}.html",
             itpl.render(
+                **ctx.head(f"questions/topic-{dom}.html", "questions/index.html"),
                 title=f"Questions: {domain_name(dom)}",
-                page="questions/index.html",
-                **common,
                 archive=[q for q in every if q.domain == dom],
                 rec=ctx.rec,
                 domains=ctx.domains,
@@ -157,7 +158,7 @@ def _neighbours(ctx: SiteContext) -> dict[str, tuple[Question | None, Question |
     }
 
 
-def _question_pages(ctx: SiteContext, env: Environment, tmp: Path, common: dict[str, Any]) -> None:
+def _question_pages(ctx: SiteContext, env: Environment, tmp: Path) -> None:
     rec, now = ctx.rec, ctx.clock.now()
     qtpl = env.get_template("question.html")
     qtraces = traces_by_question(ctx.ledger)
@@ -175,10 +176,9 @@ def _question_pages(ctx: SiteContext, env: Environment, tmp: Path, common: dict[
         _write(
             tmp / "questions" / f"{q.question_id}.html",
             qtpl.render(
+                **ctx.head(f"questions/{q.question_id}.html", "questions/index.html"),
                 title=plain_title(q),
                 scores=question_scores(fs, None if res_q is None else res_q.outcome),
-                page="questions/index.html",
-                **common,
                 q=q,
                 forecasts=fs,
                 graph_samples=sample_links(rec, q),

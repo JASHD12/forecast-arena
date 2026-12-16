@@ -62,7 +62,7 @@ a:hover { text-decoration-thickness: 2px; text-decoration-color: currentColor; }
 .site-header nav a { color: var(--ink-muted); text-decoration: none; padding: .35rem .7rem;
   border-radius: 999px; font-size: .95rem; display: inline-block; }
 .site-header nav a:hover { color: var(--ink-fg); background: rgba(255, 255, 255, .08); }
-.site-header nav a[aria-current="page"] { color: var(--ink); background: var(--ink-fg);
+.site-header nav a[aria-current="page"], .site-header nav a[aria-current="true"] { color: var(--ink); background: var(--ink-fg);
   font-weight: 700; }
 .banner { background: var(--banner); color: var(--banner-fg); padding: .75rem 1rem;
   font-size: .95rem; border-radius: var(--radius); border-left: 4px solid currentColor;
@@ -736,7 +736,7 @@ details.day > summary.day-head { cursor: pointer; font-size: 1.05rem; font-weigh
   .menu-m a { display: flex; align-items: center; min-height: 2.75rem; color: var(--ink-muted); text-decoration: none;
     padding: .4rem .6rem; border-radius: 8px; font-size: 1rem; }
   .menu-m a:hover { color: var(--ink-fg); background: rgba(255, 255, 255, .08); }
-  .menu-m a[aria-current="page"] { color: var(--ink); background: var(--ink-fg); font-weight: 700; }
+  .menu-m a[aria-current="page"], .menu-m a[aria-current="true"] { color: var(--ink); background: var(--ink-fg); font-weight: 700; }
   .site-header .wrap { flex-wrap: nowrap; gap: .5rem; }
   .phase-pill { margin-right: auto; }
 }
@@ -909,3 +909,9 @@ svg text { font-variant-numeric: normal; }
 main p, main li, main dd, main figcaption { overflow-wrap: break-word; }
 /* T556: the Pareto charts are drawn 640 wide; show them at that size (12 px text), scrolling on a phone. */
 .pareto-svg svg { width: 640px; max-width: none; height: auto; display: block; }
+
+/* T562: "All pages" */
+.all-pages { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+.page-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
+.page-list a { font-weight: 700; }
+.page-list .note { display: block; }

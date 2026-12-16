@@ -70,7 +70,7 @@ def test_page_states_scope_and_links_to_the_contract(tmp_path: Path) -> None:
     assert (
         page.count("audit-chart audit-") == 2 and "aria-labelledby" in page
     )  # two layouts of the one chart
-    assert 'href="audit.html"' in (res.out_dir / "index.html").read_text()  # in the More menu
+    assert 'href="audit.html"' in (res.out_dir / "pages.html").read_text()  # on "All pages"
     assert check_site(res.out_dir) == []
 
 

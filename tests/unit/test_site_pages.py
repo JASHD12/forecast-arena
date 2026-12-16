@@ -91,7 +91,9 @@ def test_no_third_party_requests_scripts_only_self_hosted(tmp_path) -> None:
         for ref in p.loaded:
             assert not re.match(r"^(https?:)?//", ref), f"{page} loads {ref}"
         for kind, src in p.scripts:
-            assert kind in ("src", "application/json"), f"inline script in {page}"
+            assert kind in ("src", "application/json", "application/ld+json"), (
+                f"inline script in {page}"
+            )
             if kind == "src":
                 assert src.endswith(
                     (

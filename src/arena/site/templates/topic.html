@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "macros.html" import page_head, board_table with context %}
 {% block content %}
+<p class="crumbs"><a href="{{ root }}leaderboard.html">Results</a> › <a href="{{ root }}topics/index.html">Topics</a></p>
 {{ page_head("Topic", dname(t.domain), t.about) }}
 <div class="kpis">
 <div class="kpi"><span class="kpi-n">{{ t.n_questions }}</span><span class="kpi-l">questions</span></div>

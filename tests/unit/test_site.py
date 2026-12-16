@@ -36,6 +36,7 @@ def test_empty_ledger_builds_every_page(tmp_path) -> None:
         "llm-engineering.html",
         "llm.html",
         "methods.html",
+        "pages.html",
         "play.html",
         "privacy.html",
         "questions/index.html",

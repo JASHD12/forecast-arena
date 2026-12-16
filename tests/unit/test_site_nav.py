@@ -5,29 +5,67 @@ from pathlib import Path
 
 from arena.clock import FixedClock
 from arena.ledger import Ledger
-from arena.site.build import NAV, NAV_MORE, build_site
+from arena.site.build import NAV, build_site
+from arena.site.content import SITE_PAGES
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_every_nav_target_is_built_and_nothing_is_listed_twice(tmp_path) -> None:
+def test_five_menu_items_and_every_page_on_all_pages(tmp_path) -> None:
+    """T562: five menu items; every built top-level page is linked from "All pages"."""
     clock = FixedClock(datetime(2026, 11, 13, tzinfo=UTC))
     res = build_site(Ledger(tmp_path / "l"), tmp_path / "site", clock, ROOT / "site_content")
-    hrefs = [h for h, _ in NAV + NAV_MORE]
-    assert len(hrefs) == len(set(hrefs)) and len(NAV) <= 7
-    for h in hrefs:
-        assert (res.out_dir / h).exists(), h
+    assert [h for h, _ in NAV] == [
+        "index.html",
+        "leaderboard.html",
+        "guide.html",
+        "play.html",
+        "recruiters.html",
+    ]
+    hrefs = [h for h, *_ in SITE_PAGES]
+    assert len(hrefs) == len(set(hrefs))
+    listing = (res.out_dir / "pages.html").read_text()
+    stubs = {"recruiters-ml.html", "recruiters-student.html", "404.html", "pages.html"}
+    for page in sorted(res.out_dir.glob("*.html")):
+        if page.name not in stubs:
+            assert f'href="{page.name}"' in listing, page.name
     for h in ("backtests.html", "experiments.html", "evals.html", "llm.html", "data.html"):
-        assert h in hrefs  # the strongest pages are reachable from every page
+        assert f'href="{h}"' in listing  # the strongest pages are one click from every page
     home = (res.out_dir / "index.html").read_text()
-    assert '<details class="nav-more">' in home and 'class="phase-pill"' in home
-    assert 'class="banner"' not in home  # the full-width band is gone
+    assert 'href="pages.html"' in home and 'class="phase-pill"' in home
+    assert 'class="nav-more"' not in home and 'class="banner"' not in home
     board = (res.out_dir / "leaderboard.html").read_text()
     assert "Rehearsal phase." in board  # the full sentence where it matters
     methods = (res.out_dir / "methods.html").read_text()
     assert 'id="official-start"' in methods
+    # a page inside a group marks its menu item
     exp = (res.out_dir / "experiments.html").read_text()
-    assert 'class="is-current"' in exp and 'href="experiments.html" aria-current="page"' in exp
+    assert 'href="leaderboard.html" aria-current="true"' in exp
+    assert 'href="leaderboard.html" aria-current="page"' in board
+    for deep in res.out_dir.glob("topics/*.html"):
+        if deep.name != "index.html":
+            assert 'class="crumbs"' in deep.read_text()
+
+
+def test_search_basics(tmp_path) -> None:
+    """T562: sitemap, robots, one canonical link and a page's own description."""
+    clock = FixedClock(datetime(2026, 11, 13, tzinfo=UTC))
+    url = "https://example.invalid/fa/"
+    res = build_site(
+        Ledger(tmp_path / "l"), tmp_path / "site", clock, ROOT / "site_content", site_url=url
+    )
+    sitemap = (res.out_dir / "sitemap.xml").read_text()
+    assert f"<loc>{url}</loc>" in sitemap and f"<loc>{url}leaderboard.html</loc>" in sitemap
+    assert "404.html" not in sitemap
+    assert (res.out_dir / "robots.txt").read_text().endswith(f"Sitemap: {url}sitemap.xml\n")
+    board = (res.out_dir / "leaderboard.html").read_text()
+    assert board.count('rel="canonical"') == 1
+    assert f'<link rel="canonical" href="{url}leaderboard.html">' in board
+    assert "scored against the base rate" in board.split("</head>")[0]
+    assert "application/ld+json" in (res.out_dir / "index.html").read_text()
+    me = (res.out_dir / "recruiters.html").read_text()
+    assert '"@type": "Person"' in me and "@gmail" not in me.split("</head>")[0]
+    assert "application/ld+json" not in board
 
 
 def test_official_start_rule_names_the_not_before_date() -> None:

@@ -49,11 +49,13 @@ def test_page_links_resolve_and_placeholder_stays_private(tmp_path) -> None:
     clock = FixedClock(datetime(2026, 11, 13, tzinfo=UTC))
     res = build_site(Ledger(tmp_path / "l"), tmp_path / "site", clock, ROOT / "site_content")
     page = _plain((res.out_dir / "recruiters.html").read_text())
+    stack = (res.out_dir / "stack.html").read_text()  # the proofs table (T562: no "More" menu)
     for _, _, link, _ in PROOFS:
         if link:
             assert (res.out_dir / link.split("#")[0]).exists(), link
-            assert f'href="{link}"' in page
-    assert "FILL IN" not in page and "About me" not in page  # H16 not done yet
+            assert f'href="{link}"' in stack
+    main = page.split('id="main"', 1)[1].split("<footer", 1)[0]  # "About me" is also a menu item
+    assert "FILL IN" not in page and "About me" not in main  # H16 not done yet
     assert 'href="recruiters.html"' in (res.out_dir / "index.html").read_text()  # in the nav
 
 

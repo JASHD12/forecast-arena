@@ -8,6 +8,9 @@ This file groups the work by the phases in `docs/project/TASKS.md` (form after
 ## Unreleased
 
 ### Changed
+- New site look (Part 13, T592): light and blue after the owner's DataPilot site, light
+  tinted heroes, white header, Plus Jakarta Sans and DM Sans self-hosted, new brand mark,
+  favicon and social card.
 - README, website and code polish for reviewers (Part 12, T569 onward): race chart on the
   headline group, one score format, no placeholders on the site, phone layout fixes, front
   files, decision records, golden hash for refactors.

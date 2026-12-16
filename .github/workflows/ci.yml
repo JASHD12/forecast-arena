@@ -265,6 +265,27 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://localhost:6333/healthz && break; sleep 2; done
           .venv/bin/python -m pytest tests/unit/test_vectorstore.py -q
 
+  space:
+    # T561: the Hugging Face Space app (apps/hf_space) on its own CPU pins, with a fake model:
+    # no torch, no GPU, no network beyond pip. gradio[mcp] needs pydantic<=2.12.5, so this job
+    # does not share the project lock (DECISIONS 2026-12-16).
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/space.txt
+      - name: Install the Space pins and the package without its own pins
+        run: |
+          python -m venv .venv-space
+          .venv-space/bin/pip install -r requirements/space.txt pytest==9.1.1 hypothesis==6.170.15
+          .venv-space/bin/pip install --no-deps -e .
+      - name: Space app and core tests (handlers, MCP schema of five tools, notices)
+        run: .venv-space/bin/python -m pytest -q tests/unit/test_hf_space.py tests/unit/test_hub_space_core.py tests/unit/test_hub_dataset.py
+
   observability:
     # T295: Prometheus scrapes the API's /metrics and Jaeger receives OTLP traces (both real servers).
     runs-on: ubuntu-latest

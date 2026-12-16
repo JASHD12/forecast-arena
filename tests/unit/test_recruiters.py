@@ -21,6 +21,7 @@ CI_COVERED = (
     "tools/site-ts",
     "scripts",  # smoke_observability.sh runs in the CI job `observability`
     "apps/dashboard",
+    "apps/hf_space",  # CI job `space` runs its handlers and MCP schema (T561)
     "tools/a11y",
     "examples/forecast-audit",  # CI job `forecast-audit` runs its self-check and report diff
     "Dockerfile",

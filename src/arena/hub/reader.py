@@ -67,6 +67,11 @@ class HubBenchmark:
             "official_start": m.get("official_start"),
         }
 
+    def standings(self) -> dict[str, Any]:
+        """The headline board with the reading of each difference (`standings/summary.json`)."""
+        data: dict[str, Any] = _load(self.folder / "standings" / "summary.json")
+        return data
+
     def list_questions(
         self,
         domain: str | None = None,

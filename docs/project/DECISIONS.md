@@ -2013,3 +2013,26 @@ Made by: agent, within the owner's H95 decisions
 - **Alternatives.** MIT for everything (the code licence; but the weights derive from an Apache base
   and the data rows from CC BY sources); publishing the `.pt` file (pickle format; safetensors is
   the Hub's safe default).
+
+## 2026-12-16 - The Space has its own pins and carries a copy of the package (T561)
+
+- **Context.** `gradio[mcp]==6.33.1` (the current release) requires `pydantic<=2.12.5` and
+  `mcp<2`; the project pins `pydantic==2.13.5` (`pyproject.toml` asks for `>=2.13`) and
+  `mcp==2.3.0`. The recorded QLoRA run used `transformers==4.57.6`, which requires
+  `huggingface-hub<1.0`; Gradio 6 requires `huggingface-hub>=1.16`.
+- **Decision.** Two new pin files, compiled with uv: `requirements/space.txt` (Gradio with its MCP
+  extra and the arena runtime, CPU only; installed by the new CI job `space`) and
+  `apps/hf_space/requirements.txt` (the same plus `spaces==0.53.0`, `torch==2.15.0` (the
+  project's version, CUDA wheel), `transformers==5.22.2` (the project's `requirements/ts.txt`
+  pin), `peft==0.22.0`, `bitsandbytes==0.50.2`, `accelerate==1.15.0` (the Colab run's)). The Space
+  gets a copy of `src/arena` at one commit from the deploy step (T562) instead of a pip install,
+  because pip would enforce the package's own `pydantic>=2.13`. The package code runs under
+  pydantic 2.12.5: the CI job runs the Space core and dataset tests with those pins. The newer
+  transformers may move the margins slightly against the recorded run; that is exactly what the
+  pre-registered parity check of T563 measures, and the Space shows "not yet checked" until then.
+- **Also.** UI events are `api_visibility="private"`; only the five read-only tools are API and
+  MCP endpoints (`gr.api`). The GPU replay is not a tool. Gradio analytics are off; the app logs
+  no input. Each arm's Platt map is read back from the recorded validation scores, never fitted.
+- **Alternatives.** Lowering the project's pydantic pin (touches every job for one app); the
+  Gradio app without MCP (drops the requirement); transformers 4.57.6 with an older Gradio (older
+  Gradio has no `mcp_server`, or the same hub conflict).

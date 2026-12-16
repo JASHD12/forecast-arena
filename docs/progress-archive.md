@@ -2,6 +2,32 @@
 
 Older "Done log" lines moved from docs/project/PROGRESS.md (newest first).
 
+- 2026-11-22 T298/T299: self-consistency eval variant (paid run waits for H36); DPO loss, prereg and Colab notebook ready (H35).
+- 2026-11-22 T301: pandas frames over the scored record (equal to the leaderboard by test) and a Pipeline stacking study; live replay waits for 5 test days.
+- 2026-11-22 T292: Terraform for AWS (not applied), S3 publish command with moto tests, CI jobs cloud and terraform; also fixed a YAML error in ci.yml from T296.
+- 2026-11-22 T296: site script moved to TypeScript (strict) compiled to the same app.js; CI checks it is current.
+- 2026-11-22 T295: Prometheus /metrics on the API and a CI job with real Prometheus and Jaeger servers.
+- 2026-11-22 T291: Qdrant vector store with the leakage filter inside the store, parity study (identical to brute force), CI server job.
+- 2026-11-22 T294: unsupervised learning: anomaly check on Status (z-score beats Isolation Forest on short windows) and a regime-clustering study (no gain).
+- 2026-11-22 T290/T293: Phase 16 governance; `bandit_hedge` forecaster, replay study and card (flag ARENA_BANDIT off).
+- 2026-11-22 T246b: first lab-eval run failed in 1 s (shard jobs have no PyTorch; ft_gguf imported the training module); torch import made lazy, test imports the scoring path with torch blocked. Re-dispatch after merge.
+- 2026-11-22 README for hiring managers: at-a-glance table, generated fine-tune/conformal/docs-assistant bullets, new skills rows, stale text fixed, screenshots refreshed from a fresh ledger.
+- 2026-11-22 T271: `llm_local_ft` switched on by default in morning.yml (owner decision); T246b will add a GGUF-calibrated map as a new version.
+- 2026-11-22 T246b prepared: `lab-eval.yml` (4 shards), `arena lab ft-score` and `ft-calibrate`; to dispatch from main after the merge.
+- 2026-11-22 T245/T246: QLoRA run pinned (release lab-qlora-r1), evaluated on both test sets: tuned beats untuned, worse than the base rate, far from ml; GGUF parity missed the 0.005 limit on 31 rows (Brier +0.0123). H32 asks for a decision.
+- 2026-11-21 T260: occlusion-based explanations and card (three replayed questions, effects about 1 point).
+- 2026-11-21 T284: CI check job timeout raised to 25 min after the post-merge run hit the 15 min limit (promote was skipped).
+- 2026-11-21 T259/T275b: Chronos-2 backtest: Brier 0.2073, better than Chronos-Bolt and persistence but worse than the champion (+0.0143); not made a live challenger.
+- 2026-11-24 · T325 `llm-engineering.html` built from result files, T255b dropped, H11 steps written, profile README accepts the owner's work-experience file (H42).
+- 2026-11-24 · Checked the red runs (morning #35, resolve #56/#57, evening #22): real cause is the missed 2026-11-24 batch; fixed two misleading health results (evening before 16:00 UTC, coverage message). The day stays failed and unclean by rule.
+- 2026-11-24 · Stale-text sweep: README and all site pages re-read from a fresh ledger build; Status/Lab/Privacy/Stack/About/Home and the recruiter page corrected (see DECISIONS).
+- 2026-11-26 · T340-T343 built: `agent_quant` and `agent_analyst` (experimental, off), numeric tools, eval variants and replayed ml probabilities; T344 (paid eval) and T345 (launch) wait for merge and the owner's OK.
+- 2026-11-26 · T350-T354 built: six forecasting skills, `load_skill` tool and `agent_skills` (experimental, off) in PR #49; T355 (paid eval) and T356 (launch) wait for merge and the owner's OK.
+- 2026-11-26 · T357-T358 built: `agent_graph_skills` and `agent_hybrid_skills` (experimental, off); T355 (paid eval) waits for PR #50, T359 for the evaluation result.
+- 2026-11-26 · T360-T364, T366a built: A2A layer on `a2a-sdk` 1.3.1 (`src/arena/a2a/`), `agent_committee` (chair + four specialist agents, experimental, off, flag `ARENA_AGENT_COMMITTEE`), `arena-oracle` served at `/a2a` by the REST API and fetched by the Docker and kind jobs; T365 (paid evaluation) is prepared (eval variant, workflow choice) and waits for merge and the owner's OK with an exact estimate.
+- 2026-11-26 · T355 and T365 evaluated (run 45883972017, US$0.41, budget 1.50 of 2.00): skills rule not met (interval includes zero, cost 1.31x vs 1.30x), committee r1 answered 37 of 90 (skeptic JSON failed, 119 of 316 calls hit the output limit) and is worse than agent_skills on those 37; both stay off; T366b built (committee section on the LLM engineering page); README and site pages refreshed for A2A.
+- 2026-11-26 · T368a built: committee r2 (output budget 1,024, tolerant reply parsing, H-C5) pre-registered before any run; the paid r2 run (committee arm only, about US$0.15-0.25) waits for this PR to be merged.
+- 2026-11-27 · T368b: committee r2 evaluated (run 45905311845, US$0.18, budget 1.68 of 2.00): answered 87 of 90 (fix worked), but +0.0060 [-0.0036, +0.0152] against agent_skills at 1.44x the cost, so it stays off; the committee evaluation is closed.
 - 2026-11-12 T029: static site v1 (Home, Methods, Status, About), disclaimer/attribution on every page, light/dark, link check
 - 2026-11-12 T028: scoring v1 (clip, Brier, log, skill vs base_rate, counts), property tests, `arena score show`
 - 2026-11-12 T027: daily morning/resolve jobs (lock enforced, idempotent, error skips, revisions), replay history, 5-day e2e

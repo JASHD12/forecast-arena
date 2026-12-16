@@ -5,6 +5,8 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
+**README, site and code polish (2026-12-16, branch `claude/site-code-polish-1797375970`, PR 115).** T554 to T576 built in one PR, one commit per task; explainer `docs/explainers/28-site-and-code-polish.md`. No change to the live record: the ledger hash from `scripts/golden_hash.py` is the same at the first and last commit. T574 took the plan's fallback (unit tests stay flat; a pre-registration cites their paths). Owner items H95 to H98 are open. Waiting for the owner to merge; after the merge check that `promote` moves `stable` and the next morning run seals before the lock.
+
 **PR 108 CI fix (2026-12-07).** `docker`, `a11y` and `dbt` failed because `export_sqlite` fetched timestamps as Python datetimes and DuckDB then imports `pytz`, which only my local venv had. Timestamps are now cast to text inside DuckDB; a subprocess test with `pytz` blocked fails on the old code. Lesson: run new data paths with a `pytz`-less shim (`PYTHONPATH` dir with a `pytz.py` that raises) before pushing.
 
 **Six left-overs (2026-12-07, branch `claude/six-left-overs-1796710000`).** T524 to T528 and T518 built: model-health panel, industry-mirror table, what-if sliders, tiny forecasting GPT (worse than the base rate), residual transformer (no gain over LightGBM), SQL explorer (sql.js, in the browser). Explainer 27. Lesson: the `lab residual-tx` and `lab nanoforecaster` real runs each take about 5 to 15 minutes on 4 CPUs; run them one at a time.
@@ -96,6 +98,8 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Done log
 
+- 2026-12-16 · T554 to T576 (README, site and code polish, one PR): golden hashes, race chart on the headline group, front files and 12 ADRs, README in the open, layer rule, `build_site` split, five-item menu and SEO basics, six notes, About and four role pages, lab index, page budgets in `make a11y`, chart style and colour-vision check, CLI split, size limits, strict core types, quality report, wider lint, invariant properties, test map, shared setup action and SHA pins.
+
 - 2026-12-15 · T540 to T553 (big-tech plan, one PR): experienced-hire recruiter page, one-screen README, authorship page, CV drafts, grouped lab, read-out pre-registered with Holm (T545 waits for 30 official days), technical report, batch endpoint and load test (H-S2 not met), DESIGN.md, owner exercises and application kit; owner items H90 to H94.
 
 - 2026-12-05 · T480 closed from real morning runs on merged main (batch sealed 02:26 UTC before the 09:30 lock; no cancelled run). T482 and T485 remainders re-measured on a real run: ledger and site work is about 2 percent of a 2208 s job, so nothing built; the 221 s local-runtime install is proposed in DECISIONS.
@@ -103,54 +107,53 @@ move older "Done log" lines to `docs/progress-archive.md`.
 - 2026-12-05 · Left-over tasks: T481 sysmon coverage core on in CI (72 s to 29 s on a subset, same totals), T483 decision (scoped CloudFront/Guardrail rights not safe to build blind), T483b bootstrap variable for the Lambda roles (owner applies, H74), T484 opt-in `RetryOnceLLM` (not wired live), T485 re-checked and left as proposals with reasons.
 
 - 2026-12-05 · T498 + H84 paid runs: improvement round r1 (run 47560009320, US$0.1767) found no candidate that passed the validation gate, test set unused, nothing merged; SQL analyst api arm (run 47561653664, US$0.0079) 34 of 40 correct (85.0%), 3 guard rejections. Card generator fixed for gate rows without an interval. Lab budget now US$5.62 of 6.50.
+
 - 2026-12-04: owner chose Claude Haiku 5.5 on Bedrock (`eu.anthropic.claude-haiku-5-5`) after the Ergo refusal; pre-registration `haiku-bedrock-r1`, role policy and price row written; waiting for H77 (owner applies the bootstrap), then the smoke run.
+
 - 2026-12-04: approved Ergo smoke (`ergo-eval.yml`, run 47415967426, 3 questions) ran end to end through OIDC; Bedrock refused the model for this account (H76). US$0 spent; T465 and T466b blocked on H76.
+
 - README and site refresh (handoff readme-site-refresh, PR #99): lab table no longer links to None, cloud and inference in "What I built", generated at-a-glance row, engine-sim and horizon highlights, two new role cards, stack inference section, LLM page inference section, methods beyond-tomorrow rule, code tour, screenshot of 2026-12-04. Left open: the case-study PDF (needs a layout decision for a one-pager; run `scripts/case_study_pdf.py` after adding a paragraph) and the optional home "Built with" chip row.
+
 - 2026-12-04: T444c threshold augmentation built (off by default); inference-engine brief for the next agent (`docs/project/handoff/inference-engines.md`, T477-T479b) and a ranked project review (`docs/project/REVIEW-2026-12-04.md`, T480-T486); H73, H74 added. T092, T435, T470 next on the same branch.
+
 - 2026-12-04: T092a (human panel behind `ARENA_PANEL`, off), T435 (estimates 2 to 7 steps ahead for crypto and currencies; backtest met, site gate closed while the live next-day check is `not met`), T470 (shadow runner and image workflow, `ml` only) built on PR #97. Paid Ergo runs not started.
+
 - 2026-12-04: second `aws-apply` (run 47312313477) created the bucket, ECR and OAC, then failed on `budgets:ModifyBudget`; the deploy role gets that right on `forecast-arena-monthly` only (branch `claude/aws-budget-perm`); needs H71 (bootstrap re-apply by the owner), then a third apply. Scheduled committee check: skeptic-r4 live but `out-1024`, 4 skeptic skips (DECISIONS).
+
 - 2026-12-04: owner chose to skip H71: the duplicate 80 percent budget is removed from the main stack (branch `claude/aws-no-dup-budget`); the bootstrap hard-cap budget (50/80/100 percent mail and deny-all) is the cost cap. Next: merge, third `aws-apply`.
+
 - 2026-12-04: first `aws-apply` (run 47253261361) planned 12 resources, then failed on `ec2:DescribeVpcs`; the default VPC is now read only when `enable_container_api` is on (branch `claude/aws-apply-vpc-fix`, PR open); re-run `aws-apply` after the merge.
+
 - 2026-11-28: T279 dry run (run 46087721346) clean but could not measure tokens (dry runs make no Claude calls); `agent_skills` goes live as an experiment by owner decision with a 500,000-token daily cap (one PR); check its first live morning run the next day.
+
 - 2026-11-24: the morning batch was missed (GitHub started the first scheduled run at 09:52 UTC, after the lock); nothing written late. agent_hybrid dry run could not measure (past the lock), flag stays off. Home and leaderboard now show rehearsal standings with a note until the first official questions resolve.
+
 - T328 second judge (Sonnet, US$0.134): kappa 0.75-0.80 with the first judge; stale README/site text refreshed (official record started 2026-11-23); branch `claude/judge-second` waits for the agent_hybrid dry run (2026-11-24 00:05 UTC) before the single PR is opened.
+
 - T279 first live measurement (2026-11-23 morning run): sealed 08:02 UTC, 21 min run, llm_local_ft 15 forecasts, 199,608 of 300,000 tokens, health all pass, official start 2026-11-23; agent_hybrid still off.
+
 - T316: Ask the Arena tier 2 (opt-in in-browser model, rewords facts only, grounded check, pinned library hash); untested on a real WebGPU browser, owner check in H41.
+
 - T326: GitHub profile README draft generated (`docs/profile/PROFILE_README.md`), owner steps in H42.
+
 - T247 (distillation) evaluated from release `lab-distill-r1`: student Brier 0.2365 vs teacher 0.1802, QLoRA 0.2378, base rate 0.2182; not live.
+
 - T310-T315 (Ask the Arena): knowledge pack, TypeScript orchestrator, `ask.html`, golden evaluation (refusals 100%, no invented numbers 100%), explainer 10; T252b judge result (US$0.04); T247 labels complete (1,198 of 1,200, US$0.64 total); lab budget US$0.96 of 2.00.
+
 - T322, T323, T324 (forecast-audit): case page `audit.html`, `recruiters-ml.html`, German proof line, README block, CONTRIBUTING, issue form, release note, archive test, explainer 09, pilot/upstream notes, H40. T325 deferred.
+
 - 2026-11-22 T320-T321 (forecast-audit, owner brief): standard-library audit engine with contract, golden four-case fixture and error matrix; German electricity case reproduces the planning table exactly (46 cases, 29 YES; base rate 0.2337, GGUF 0.2499, same 46 decisions, loss 17); DuckDB agrees; CI job on a bare Python 3.12.
+
 - 2026-11-22 T297 done: prompt optimisation search and final phase (free CPU); winner beats the live prompt by -0.0076 [-0.0135, -0.0017] on 276 test questions, still worse than the base rate; card and README row added.
+
 - 2026-11-22 T247, T250, T252b (code), T299 (run): owner approved all paid lab runs (H27, H31, H36); pre-registrations, capped workflows, commands and tests for the judge, routing study and distillation labels; DPO evaluated (no gain over QLoRA, better than untuned); race chart axis and label fixed; prompt optimisation final phase running.
+
 - 2026-11-22 T248, T297 (framework): lineage record of the fine-tuned model tied to the pin and the evaluation by a test; prompt-optimisation pre-registration, code, CLI and manual workflow (run pending, free). Site redeployed from main (resolve run 45049332360, smoke green). morning dry run 45035992475 could not measure (batch already sealed; first real measurement is the 2026-11-23 scheduled morning run, check-in scheduled).
+
 - 2026-11-22 T246b: GGUF calibrated on its own validation margins (lab-eval run 45011720244); new Platt (0.5903, 0.1730) pinned; evaluation arm `gguf_q4` added to `lab-qlora-r1` (Brier 0.2474 on 276 test questions: no measurable gain over the untuned model, H-FT3 not met); card and model card updated. PR #31 merged earlier the same day, CI and promote green.
+
 - 2026-11-22 Pollen declined by the owner; crypto assessed under EU/German rules with go-live steps in H12 and COMPLIANCE.md.
+
 - 2026-11-22 T300: Phase 16 showcase: skills rows, recruiter links, explainer 08.
+
 - 2026-11-22 T302: DWD terms read (CC BY 4.0, pollen forecast qualifies); four other sources unreadable until H38.
-- 2026-11-22 T298/T299: self-consistency eval variant (paid run waits for H36); DPO loss, prereg and Colab notebook ready (H35).
-- 2026-11-22 T301: pandas frames over the scored record (equal to the leaderboard by test) and a Pipeline stacking study; live replay waits for 5 test days.
-- 2026-11-22 T292: Terraform for AWS (not applied), S3 publish command with moto tests, CI jobs cloud and terraform; also fixed a YAML error in ci.yml from T296.
-- 2026-11-22 T296: site script moved to TypeScript (strict) compiled to the same app.js; CI checks it is current.
-- 2026-11-22 T295: Prometheus /metrics on the API and a CI job with real Prometheus and Jaeger servers.
-- 2026-11-22 T291: Qdrant vector store with the leakage filter inside the store, parity study (identical to brute force), CI server job.
-- 2026-11-22 T294: unsupervised learning: anomaly check on Status (z-score beats Isolation Forest on short windows) and a regime-clustering study (no gain).
-- 2026-11-22 T290/T293: Phase 16 governance; `bandit_hedge` forecaster, replay study and card (flag ARENA_BANDIT off).
-- 2026-11-22 T246b: first lab-eval run failed in 1 s (shard jobs have no PyTorch; ft_gguf imported the training module); torch import made lazy, test imports the scoring path with torch blocked. Re-dispatch after merge.
-- 2026-11-22 README for hiring managers: at-a-glance table, generated fine-tune/conformal/docs-assistant bullets, new skills rows, stale text fixed, screenshots refreshed from a fresh ledger.
-- 2026-11-22 T271: `llm_local_ft` switched on by default in morning.yml (owner decision); T246b will add a GGUF-calibrated map as a new version.
-- 2026-11-22 T246b prepared: `lab-eval.yml` (4 shards), `arena lab ft-score` and `ft-calibrate`; to dispatch from main after the merge.
-- 2026-11-22 T245/T246: QLoRA run pinned (release lab-qlora-r1), evaluated on both test sets: tuned beats untuned, worse than the base rate, far from ml; GGUF parity missed the 0.005 limit on 31 rows (Brier +0.0123). H32 asks for a decision.
-- 2026-11-21 T260: occlusion-based explanations and card (three replayed questions, effects about 1 point).
-- 2026-11-21 T284: CI check job timeout raised to 25 min after the post-merge run hit the 15 min limit (promote was skipped).
-- 2026-11-21 T259/T275b: Chronos-2 backtest: Brier 0.2073, better than Chronos-Bolt and persistence but worse than the champion (+0.0143); not made a live challenger.
-- 2026-11-24 · T325 `llm-engineering.html` built from result files, T255b dropped, H11 steps written, profile README accepts the owner's work-experience file (H42).
-- 2026-11-24 · Checked the red runs (morning #35, resolve #56/#57, evening #22): real cause is the missed 2026-11-24 batch; fixed two misleading health results (evening before 16:00 UTC, coverage message). The day stays failed and unclean by rule.
-- 2026-11-24 · Stale-text sweep: README and all site pages re-read from a fresh ledger build; Status/Lab/Privacy/Stack/About/Home and the recruiter page corrected (see DECISIONS).
-- 2026-11-26 · T340-T343 built: `agent_quant` and `agent_analyst` (experimental, off), numeric tools, eval variants and replayed ml probabilities; T344 (paid eval) and T345 (launch) wait for merge and the owner's OK.
-- 2026-11-26 · T350-T354 built: six forecasting skills, `load_skill` tool and `agent_skills` (experimental, off) in PR #49; T355 (paid eval) and T356 (launch) wait for merge and the owner's OK.
-- 2026-11-26 · T357-T358 built: `agent_graph_skills` and `agent_hybrid_skills` (experimental, off); T355 (paid eval) waits for PR #50, T359 for the evaluation result.
-- 2026-11-26 · T360-T364, T366a built: A2A layer on `a2a-sdk` 1.3.1 (`src/arena/a2a/`), `agent_committee` (chair + four specialist agents, experimental, off, flag `ARENA_AGENT_COMMITTEE`), `arena-oracle` served at `/a2a` by the REST API and fetched by the Docker and kind jobs; T365 (paid evaluation) is prepared (eval variant, workflow choice) and waits for merge and the owner's OK with an exact estimate.
-- 2026-11-26 · T355 and T365 evaluated (run 45883972017, US$0.41, budget 1.50 of 2.00): skills rule not met (interval includes zero, cost 1.31x vs 1.30x), committee r1 answered 37 of 90 (skeptic JSON failed, 119 of 316 calls hit the output limit) and is worse than agent_skills on those 37; both stay off; T366b built (committee section on the LLM engineering page); README and site pages refreshed for A2A.
-- 2026-11-26 · T368a built: committee r2 (output budget 1,024, tolerant reply parsing, H-C5) pre-registered before any run; the paid r2 run (committee arm only, about US$0.15-0.25) waits for this PR to be merged.
-- 2026-11-27 · T368b: committee r2 evaluated (run 45905311845, US$0.18, budget 1.68 of 2.00): answered 87 of 90 (fix worked), but +0.0060 [-0.0036, +0.0152] against agent_skills at 1.44x the cost, so it stays off; the committee evaluation is closed.

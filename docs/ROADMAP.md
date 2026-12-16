@@ -1,5 +1,7 @@
 # Forecast Arena: roadmap
 
+**Latest (2026-12-16):** the README, site and code polish (T554 to T576, `docs/project/handoff/readme-site-code-polish.md`, explainer 28) is built in one PR; it adds no feature. Next on the record: the day-30 read-out (T545, not before 2026-12-24).
+
 **Current plan (2026-12-15):** full-time ML / AI engineer interviews at big tech in India and Germany (experienced hire). Tasks T540 to T553 in `docs/project/TASKS.md` (Part 10), owner steps H90 to H94 in `docs/project/HUMAN_TODO.md`, the weekly routine in `docs/owner/weekly-plan.md`. The Werkstudent plan below is kept as history; its recruiter page lives on as `recruiters-student.html`.
 
 ## Earlier plan (v2): roadmap to win Werkstudent AI/ML/DS interviews in Germany (v2)

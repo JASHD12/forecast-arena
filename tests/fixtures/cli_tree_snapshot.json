@@ -211,7 +211,7 @@
  },
  "arena daily evening": {
   "group": false,
-  "help": "Publish tomorrow's questions tonight (T160): the batch is the day after --date.\n\n    No forecasts are written; the morning job answers them before the usual lock.\n    ",
+  "help": "Publish tomorrow's questions tonight (T160): the batch is the day after --date.\n\nNo forecasts are written; the morning job answers them before the usual lock.",
   "hidden": false,
   "params": [
    {
@@ -320,7 +320,7 @@
  },
  "arena data smard-forecasts": {
   "group": false,
-  "help": "Report when SMARD's generation forecasts for tomorrow appear (T222b; measurement only).\n\n    Prints one line per series: when SMARD last rewrote its newest chunk, the last hour with\n    a value, and whether tomorrow's Berlin day is covered right now.",
+  "help": "Report when SMARD's generation forecasts for tomorrow appear (T222b; measurement only).\n\nPrints one line per series: when SMARD last rewrote its newest chunk, the last hour with\na value, and whether tomorrow's Berlin day is covered right now.",
   "hidden": false,
   "params": [],
   "short_help": null
@@ -334,7 +334,7 @@
  },
  "arena eval build": {
   "group": false,
-  "help": "Freeze a golden set: power questions from the SMARD cache (ARENA_CACHE_DIR), or, with\n    --from-ledger, live days of other topics (labelled \"replay of live days\", evaluation only).",
+  "help": "Freeze a golden set: power questions from the SMARD cache (ARENA_CACHE_DIR), or, with\n--from-ledger, live days of other topics (labelled \"replay of live days\", evaluation only).",
   "hidden": false,
   "params": [
    {
@@ -1274,7 +1274,7 @@
  },
  "arena lab autoresearch": {
   "group": false,
-  "help": "Capped, logged search over the transformer's configuration (autoresearch-r1).\n\n    Trials are scored on validation days only; the best one is scored once on the test year.\n    A seeded search, not an agent; nothing is committed or reset.",
+  "help": "Capped, logged search over the transformer's configuration (autoresearch-r1).\n\nTrials are scored on validation days only; the best one is scored once on the test year.\nA seeded search, not an agent; nothing is committed or reset.",
   "hidden": false,
   "params": [
    {
@@ -1386,7 +1386,7 @@
  },
  "arena lab aws-retrain": {
   "group": false,
-  "help": "Retrain the LightGBM power model, score it on a held-out window, write it (T491).\n\n    Evaluation only: nothing is promoted and the ledger is not touched.\n    ",
+  "help": "Retrain the LightGBM power model, score it on a held-out window, write it (T491).\n\nEvaluation only: nothing is promoted and the ledger is not touched.",
   "hidden": false,
   "params": [
    {
@@ -1653,7 +1653,7 @@
  },
  "arena lab decision-value": {
   "group": false,
-  "help": "Backtest the euro value of an hourly day-ahead price forecast (decision-value-r1).\n\n    Reads the SMARD day-ahead price cache (no network). A backtest: never the live record.",
+  "help": "Backtest the euro value of an hourly day-ahead price forecast (decision-value-r1).\n\nReads the SMARD day-ahead price cache (no network). A backtest: never the live record.",
   "hidden": false,
   "params": [
    {
@@ -1945,7 +1945,7 @@
  },
  "arena lab ergo-batch": {
   "group": false,
-  "help": "Send fixed public smoke questions as one Bedrock batch job and read the answers back.\n\n    Lab only, Actions only, keyless (the Bedrock role). Whether the service accepts Converse-type\n    batch jobs for this model, and how many records a job needs at least, is what this finds out.\n    ",
+  "help": "Send fixed public smoke questions as one Bedrock batch job and read the answers back.\n\nLab only, Actions only, keyless (the Bedrock role). Whether the service accepts Converse-type\nbatch jobs for this model, and how many records a job needs at least, is what this finds out.",
   "hidden": false,
   "params": [
    {
@@ -2157,7 +2157,7 @@
  },
  "arena lab ft-eval": {
   "group": false,
-  "help": "Evaluate a Colab run (QLoRA, or DPO / distillation with --experiment) on the frozen test sets\n    from its score files (T246).",
+  "help": "Evaluate a Colab run (QLoRA, or DPO / distillation with --experiment) on the frozen test sets\nfrom its score files (T246).",
   "hidden": false,
   "params": [
    {
@@ -2869,7 +2869,7 @@
  },
  "arena lab langsmith-export": {
   "group": false,
-  "help": "Send one day of LLM call spans (metadata only) to LangSmith over OTLP, if a key is set.\n\n    Off by default: without `LANGSMITH_API_KEY` nothing is sent. The endpoint defaults to\n    the EU region; `LANGSMITH_ENDPOINT` (the API URL, https only) overrides it.\n    ",
+  "help": "Send one day of LLM call spans (metadata only) to LangSmith over OTLP, if a key is set.\n\nOff by default: without `LANGSMITH_API_KEY` nothing is sent. The endpoint defaults to\nthe EU region; `LANGSMITH_ENDPOINT` (the API URL, https only) overrides it.",
   "hidden": false,
   "params": [
    {
@@ -3849,7 +3849,7 @@
  },
  "arena lab sentiment-labels-run": {
   "group": false,
-  "help": "Rate 500 current crypto headlines with the open model and with Claude (Actions only).\n\n    The headlines are fetched first and the run stops before any paid call when too few were\n    found. Titles are scored in memory and discarded; only counts and agreement are printed.\n    ",
+  "help": "Rate 500 current crypto headlines with the open model and with Claude (Actions only).\n\nThe headlines are fetched first and the run stops before any paid call when too few were\nfound. Titles are scored in memory and discarded; only counts and agreement are printed.",
   "hidden": false,
   "params": [
    {
@@ -4324,7 +4324,7 @@
  },
  "arena lab tsfm run": {
   "group": false,
-  "help": "Pretrain, mid-train and post-train the transformer, then compare it with LightGBM on the\n    test year (an evaluation, never the live record). Reads only the SMARD cache.",
+  "help": "Pretrain, mid-train and post-train the transformer, then compare it with LightGBM on the\ntest year (an evaluation, never the live record). Reads only the SMARD cache.",
   "hidden": false,
   "params": [
    {

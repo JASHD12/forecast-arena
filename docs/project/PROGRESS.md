@@ -100,6 +100,7 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Done log
 
+- 2026-12-16 · T592: CLI tree snapshot test normalises help text with `inspect.cleandoc`, so it passes on Python 3.12 (CI) and 3.13 (3.13 dedents docstrings); snapshot regenerated, only help whitespace changed.
 - 2026-12-16 · T569 to T591 (README, site and code polish, one PR): golden hashes, race chart on the headline group, front files and 12 ADRs, README in the open, layer rule, `build_site` split, five-item menu and SEO basics, six notes, About and four role pages, lab index, page budgets in `make a11y`, chart style and colour-vision check, CLI split, size limits, strict core types, quality report, wider lint, invariant properties, test map, shared setup action and SHA pins.
 - 2026-12-16 · T554 to T556, T558, T560, T561, T564 (Hugging Face, offline): status ids, ground rules, dataset builder, model folders and cards, Space core and app with MCP, open-weights prereg and dry run; workflows for T557, T559, T562, T565 committed, blocked on H96 and H97.
 - 2026-12-15 · T540 to T553 (big-tech plan, one PR): experienced-hire recruiter page, one-screen README, authorship page, CV drafts, grouped lab, read-out pre-registered with Holm (T545 waits for 30 official days), technical report, batch endpoint and load test (H-S2 not met), DESIGN.md, owner exercises and application kit; owner items H90 to H94.
@@ -156,5 +157,4 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 - 2026-11-22 Pollen declined by the owner; crypto assessed under EU/German rules with go-live steps in H12 and COMPLIANCE.md.
 
-- 2026-11-22 T300: Phase 16 showcase: skills rows, recruiter links, explainer 08.
 

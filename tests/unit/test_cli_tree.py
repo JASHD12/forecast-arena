@@ -1,10 +1,14 @@
 """T584: the whole `arena` command tree (every command and group, every parameter with its
 type, default and help) is pinned, so moving command code between modules changes nothing.
 
+Help text is normalised with `inspect.cleandoc` because Python 3.13 dedents docstrings at
+compile time and 3.12 does not (T592), so the snapshot is the same on both.
+
 Regenerate on purpose with `ARENA_UPDATE_SNAPSHOT=1 pytest tests/unit/test_cli_tree.py`."""
 
 from __future__ import annotations
 
+import inspect
 import json
 import os
 from pathlib import Path
@@ -15,6 +19,11 @@ import click
 from arena.cli import main
 
 SNAP = Path(__file__).parents[2] / "tests" / "fixtures" / "cli_tree_snapshot.json"
+
+
+def _clean(text: str | None) -> str | None:
+    """Help text with indentation normalised, so Python 3.12 and 3.13 agree."""
+    return None if text is None else inspect.cleandoc(text)
 
 
 def _type(t: click.ParamType) -> str:
@@ -39,7 +48,7 @@ def _param(p: click.Parameter) -> dict[str, Any]:
         "required": p.required,
         "multiple": p.multiple,
         "default": json.loads(json.dumps(default, default=str)),
-        "help": getattr(p, "help", None),
+        "help": _clean(getattr(p, "help", None)),
     }
 
 
@@ -48,8 +57,8 @@ def tree(cmd: click.Command, path: str = "arena") -> dict[str, Any]:
     out = {
         path: {
             "group": isinstance(cmd, click.Group),
-            "help": cmd.help,
-            "short_help": cmd.short_help,
+            "help": _clean(cmd.help),
+            "short_help": _clean(cmd.short_help),
             "hidden": cmd.hidden,
             "params": [_param(p) for p in cmd.params],
         }

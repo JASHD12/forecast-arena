@@ -97,9 +97,20 @@ def hub_check_extension(
 @hub.command("check-card")
 @click.argument("folder", type=click.Path(path_type=Path, exists=True, file_okay=False))
 def hub_check_card(folder: Path) -> None:
-    """Fail if README.md differs from the card generated from MANIFEST.json and the standings."""
-    from arena.hub.cards import dataset_card
+    """Fail if README.md differs from the card generated now (dataset or model folder)."""
+    from arena.hub.cards import dataset_card, repo_card
+    from arena.hub.models import REPO_ROOT, entry_for, load_manifest
 
+    provenance = folder / "PROVENANCE.json"
+    if provenance.is_file():
+        prov = json.loads(provenance.read_text(encoding="utf-8"))
+        readme = (folder / "README.md").read_text(encoding="utf-8")
+        entry = entry_for(prov["repo"], load_manifest())
+        if readme != repo_card(entry, prov.get("namespace"), REPO_ROOT):
+            click.echo("README.md is not the generated card", err=True)
+            sys.exit(1)
+        click.echo("card up to date")
+        return
     manifest = _read_manifest(folder / "MANIFEST.json")
     if manifest is None:
         raise click.ClickException("no MANIFEST.json")
@@ -108,3 +119,38 @@ def hub_check_card(folder: Path) -> None:
         click.echo("README.md is not the generated card", err=True)
         sys.exit(1)
     click.echo("card up to date")
+
+
+@hub.command("build-model")
+@click.option("--repo", "name", required=True, help="A repository named in hub/manifest.json.")
+@click.option(
+    "--assets",
+    type=click.Path(path_type=Path, file_okay=False),
+    default=Path("release-assets"),
+    show_default=True,
+    help="Folder holding the downloaded release assets the manifest names.",
+)
+@click.option("--out", type=click.Path(path_type=Path), required=True, help="Folder to write.")
+@click.option("--code-commit", default=None, help="Commit of this repository (recorded).")
+@click.pass_obj
+def hub_build_model(obj: Ctx, name: str, assets: Path, out: Path, code_commit: str | None) -> None:
+    """Build the folder of one model or lab-dataset repository (files checked against pins)."""
+    from arena.hub import HubError
+    from arena.hub.models import build_repo
+
+    try:
+        result = build_repo(
+            name, out, assets=assets, namespace=obj.settings.hf_namespace, code_commit=code_commit
+        )
+    except HubError as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(f"built {out}: {len(result['files'])} files, every pin matched")
+
+
+@hub.command("list-models")
+def hub_list_models() -> None:
+    """Print the repository names of hub/manifest.json, one per line (for the workflow)."""
+    from arena.hub.models import load_manifest
+
+    for entry in load_manifest()["repos"]:
+        click.echo(entry["name"])

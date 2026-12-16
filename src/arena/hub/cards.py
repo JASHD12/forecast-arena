@@ -243,3 +243,412 @@ def numbers_section(card: str) -> str:
     a = card.index(NUMBERS_START)
     b = card.index(NUMBERS_END, a)
     return card[a + len(NUMBERS_START) : b]
+
+
+# ----- model and lab-dataset repositories (T558) ---------------------------------------------
+
+GITHUB_BLOB = f"{DEFAULT_REPO_URL}/blob/main/"
+SPLITS = ["test_oct", "test_nov", "test_all"]
+
+
+def _yaml_block(meta: dict[str, Any]) -> str:
+    """A small YAML front matter (strings and lists of strings only; no PyYAML needed)."""
+    lines = ["---"]
+    for key, value in meta.items():
+        if isinstance(value, list):
+            lines.append(f"{key}:")
+            lines += [f"- {v}" for v in value]
+        elif isinstance(value, str) and "\n" in value:
+            lines.append(f"{key}:\n{value}")
+        else:
+            lines.append(f"{key}: {value}")
+    lines.append("---")
+    return "\n".join(lines) + "\n"
+
+
+def _json_file(root: Any, rel: str | None) -> dict[str, Any]:
+    import json
+
+    if not rel:
+        return {}
+    data = json.loads((root / rel).read_text(encoding="utf-8"))
+    return data if isinstance(data, dict) else {}
+
+
+def _reading(diff: float, lo: float, hi: float) -> str:
+    """The project's fixed wording for a paired Brier difference (negative = better)."""
+    if lo <= 0 <= hi:
+        return "no supported difference"
+    return "supported: better" if diff < 0 else "supported: worse"
+
+
+def _metric_table(result: dict[str, Any], arms: list[str], splits: list[str]) -> list[str]:
+    rows = [
+        "| Arm | Test split | Questions | Brier | Log score | ECE |",
+        "|---|---|---|---|---|---|",
+    ]
+    metrics = result.get("metrics") or {}
+    for split in splits:
+        for arm in arms:
+            m = metrics.get(f"{arm} / {split}")
+            if m:
+                rows.append(
+                    f"| `{arm}` | {split} | {m['n']} | {m['brier']} | {m['log_score']} | "
+                    f"{m['ece']} |"
+                )
+    return rows
+
+
+def _paired_table(result: dict[str, Any], arm: str) -> list[str]:
+    rows = [
+        "| Comparison | Test split | Questions | Days | Brier difference | 95% interval "
+        "| Reading |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for p in result.get("paired") or []:
+        if p["a"] != arm:
+            continue
+        rows.append(
+            f"| `{p['a']}` minus `{p['b']}` | {p['split']} | {p['n']} | {p['days']} | "
+            f"{p['diff']:.4f} | [{p['lo']:.4f}, {p['hi']:.4f}] | "
+            f"{_reading(p['diff'], p['lo'], p['hi'])} |"
+        )
+    return rows
+
+
+def _files_table(entry: dict[str, Any]) -> list[str]:
+    rows = ["| File | SHA-256 | Source |", "|---|---|---|"]
+    for f in entry["files"]:
+        pin = f.get("sha256") or f.get("sha256_gunzip")
+        kind = "decompressed content" if "sha256_gunzip" in f else "file"
+        rows.append(f"| `{f['path']}` | `{pin}` ({kind}) | `{f['source']}` |")
+    return rows
+
+
+def _links(entry: dict[str, Any], result: dict[str, Any]) -> list[str]:
+    out = []
+    if entry.get("lab_card"):
+        out.append(f"- Lab card: [{entry['lab_card']}]({GITHUB_BLOB}{entry['lab_card']})")
+    if entry.get("result"):
+        out.append(f"- Result file: [{entry['result']}]({GITHUB_BLOB}{entry['result']})")
+    if entry.get("lineage"):
+        out.append(f"- Lineage record: [{entry['lineage']}]({GITHUB_BLOB}{entry['lineage']})")
+    if result.get("prereg_sha256"):
+        out.append(f"- Pre-registration SHA-256: `{result['prereg_sha256']}`")
+    return out
+
+
+def _footer(result: dict[str, Any]) -> str:
+    limits = "\n".join(f"- {x}" for x in result.get("limits") or [])
+    notes = "\n".join(f"- {x}" for x in result.get("notes") or [])
+    parts = []
+    if notes:
+        parts.append("## Notes from the result file\n\n" + notes)
+    if limits:
+        parts.append("## What this does not show\n\n" + limits)
+    parts.append(
+        "## Credits\n\nTrained and evaluated on German day-ahead electricity prices: "
+        f"{ATTRIBUTIONS[0]}.\n\n{AI_NOTICE}"
+    )
+    return "\n\n".join(parts) + "\n"
+
+
+def repo_card(entry: dict[str, Any], namespace: str | None, root: Any) -> str:
+    """The README.md of a model or lab-dataset repository named in `hub/manifest.json`."""
+    ns = namespace or "<namespace>"
+    makers = {"adapter": _adapter_card, "gguf": _gguf_card, "tsfm": _tsfm_card, "sft": _sft_card}
+    return makers[entry["card"]](entry, ns, root)
+
+
+def _platt(lineage: dict[str, Any], which: int) -> tuple[list[float], str]:
+    cal = (lineage.get("calibrations") or [])[which]
+    return [float(x) for x in cal["platt"]], str(cal["fitted_on"])
+
+
+def _adapter_card(entry: dict[str, Any], ns: str, root: Any) -> str:
+    result = _json_file(root, entry.get("result"))
+    lineage = _json_file(root, entry.get("lineage"))
+    (a, b), fitted_on = _platt(lineage, 0)
+    recipe = lineage.get("recipe") or {}
+    loss = f"{recipe.get('train_loss_first', '')} and {recipe.get('train_loss_last', '')}"
+    table = _metric_table(result, ["qlora_1_5b", "base_1_5b", "base_rate", "ml"], SPLITS)
+    meta = _yaml_block(
+        {
+            "license": entry["licence"],
+            "library_name": "peft",
+            "base_model": entry["base_model"],
+            "base_model_relation": "adapter",
+            "pipeline_tag": "text-generation",
+            "language": ["en"],
+            "datasets": [f"{ns}/forecast-arena-sft"],
+            "tags": ["forecasting", "qlora", "lora", "calibration", "energy", "forecast-arena"],
+        }
+    )
+    body = f"""
+# {result.get("title", entry["name"])}
+
+{policy_notice()}
+
+**Evaluation model, not the live record.** A LoRA adapter (QLoRA, 4-bit NF4 base) for
+[`{entry["base_model"]}`](https://huggingface.co/{entry["base_model"]}) at revision
+`{entry["base_revision"]}`, trained to answer the project's next-day German electricity
+questions with one token, YES or NO. The forecast is the margin
+`logit(YES) - logit(NO)` at the answer position, mapped to a probability by a Platt map:
+`p = sigmoid({a} * margin + {b})`, clipped to [0.01, 0.99]. That map was fitted on
+{fitted_on}; it belongs to that runtime (4-bit base plus adapter) and is not valid for another.
+
+Why: {result.get("why", "")}
+
+## Training
+
+| | |
+|---|---|
+| Method | {recipe.get("method", "")} |
+| Training rows | {recipe.get("train_rows", "")} |
+| GPU | {recipe.get("gpu", "")} |
+| Training seconds | {recipe.get("seconds_training", "")} |
+| Training loss, first and last | {loss} |
+| Code commit | `{lineage.get("code_commit", "")}` |
+
+The data is [`{ns}/forecast-arena-sft`](https://huggingface.co/datasets/{ns}/forecast-arena-sft):
+replayed live prompts, splits by batch day (train before validation before test).
+
+## Test results (from `{entry.get("result")}`)
+
+{chr(10).join(table)}
+
+{chr(10).join(_paired_table(result, "qlora_1_5b"))}
+
+Brier score: lower is better. Differences are day-block bootstrap intervals; one whose interval
+includes zero is not called a difference.
+
+## Use
+
+```python
+import torch
+from peft import PeftModel
+from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+
+base_id, rev = "{entry["base_model"]}", "{entry["base_revision"]}"
+tok = AutoTokenizer.from_pretrained(base_id, revision=rev)
+base = AutoModelForCausalLM.from_pretrained(
+    base_id, revision=rev, torch_dtype=torch.float16,
+    quantization_config=BitsAndBytesConfig(
+        load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True,
+        bnb_4bit_compute_dtype=torch.float16),
+)
+model = PeftModel.from_pretrained(base, "{ns}/{entry["name"]}")
+yes_id, no_id = {lineage.get("yes_id")}, {lineage.get("no_id")}
+# prompt: the `system` and `user` text of a row, in the Qwen chat format, ending with the
+# assistant turn (arena.lab.ft_runtime.chatml); margin = logits[yes_id] - logits[no_id]
+```
+
+`eval/scores_qlora_1_5b.jsonl` holds the recorded margin and probability of every validation and
+test row, so a new run can be checked against it.
+
+## Files
+
+{chr(10).join(_files_table(entry))}
+
+## Links
+
+{chr(10).join(_links(entry, result))}
+
+"""
+    return meta + body + _footer(result)
+
+
+def _gguf_card(entry: dict[str, Any], ns: str, root: Any) -> str:
+    result = _json_file(root, entry.get("result"))
+    lineage = _json_file(root, entry.get("lineage"))
+    (a, b), fitted_on = _platt(lineage, 1)
+    gguf = lineage.get("gguf") or {}
+    table = _metric_table(result, ["gguf_q4", "qlora_1_5b", "base_rate", "ml"], SPLITS)
+    base = entry["base_model"].replace("{ns}", ns)
+    meta = _yaml_block(
+        {
+            "license": entry["licence"],
+            "base_model": base,
+            "base_model_relation": "quantized",
+            "pipeline_tag": "text-generation",
+            "language": ["en"],
+            "datasets": [f"{ns}/forecast-arena-sft"],
+            "tags": ["gguf", "llama.cpp", "forecasting", "calibration", "forecast-arena"],
+        }
+    )
+    body = f"""
+# Forecast Arena QLoRA model, GGUF Q4_K_M (the file the experimental forecaster runs)
+
+{policy_notice()}
+
+The adapter [`{base}`](https://huggingface.co/{base}) merged into its base model and quantised to
+`{gguf.get("quantisation", "")}` with llama.cpp commit `{gguf.get("llama_cpp_commit", "")}`. This
+exact file runs on a CPU in the project's daily job as the experimental forecaster
+`llm_local_ft` (outside the headline board, frozen, labelled experimental).
+
+Its probability is `sigmoid({a} * margin + {b})`, clipped to [0.01, 0.99], with
+`margin = logit(YES) - logit(NO)`; that map was fitted on {fitted_on}. Merging and quantising
+changed the margins, so the map of the 4-bit adapter run does not apply here.
+
+## Test results (from `{entry.get("result")}`)
+
+{chr(10).join(table)}
+
+{chr(10).join(_paired_table(result, "gguf_q4"))}
+
+## Files
+
+{chr(10).join(_files_table(entry))}
+
+## Links
+
+{chr(10).join(_links(entry, result))}
+
+"""
+    return meta + body + _footer(result)
+
+
+def _tsfm_card(entry: dict[str, Any], ns: str, root: Any) -> str:
+    result = _json_file(root, entry.get("result"))
+    metrics = result.get("metrics") or {}
+    size = metrics.get("tsfm_own / size") or {}
+    meta = _yaml_block(
+        {
+            "license": entry["licence"],
+            "library_name": "pytorch",
+            "pipeline_tag": "time-series-forecasting",
+            "tags": ["time-series", "transformer", "electricity-prices", "forecast-arena"],
+        }
+    )
+    rows = [
+        "| Model | Test days | Profile pinball loss | 80% band coverage (%) |",
+        "|---|---|---|---|",
+    ]
+    for key, m in metrics.items():
+        if key.startswith("profile / "):
+            cov = m.get("coverage80_pct", "")
+            rows.append(
+                f"| `{key.split(' / ', 1)[1]}` | {m['n']} | {m['profile_pinball']} | {cov} |"
+            )
+    value = ["| Device | Comparison | Days | EUR a year | 95% interval |", "|---|---|---|---|---|"]
+    for key, m in metrics.items():
+        if key.endswith("tsfm_own minus lightgbm") and not key.startswith("seed"):
+            value.append(
+                f"| {key.split(' / ')[0]} | own transformer minus LightGBM | {m['n']} | "
+                f"{m['vs_lightgbm_eur_year']} | {m['vs_lightgbm_ci']} |"
+            )
+    body = f"""
+# {result.get("title", entry["name"])}
+
+{policy_notice()}
+
+**Evaluation model, not the live record.** A small decoder-only transformer written for this
+project: the hourly German day-ahead prices of the last 21 days in, quantiles of the 24 prices of
+the next day out (EUR/MWh). {size.get("params", "")} parameters, trained on a CPU in
+{size.get("train_minutes", "")} minutes. It is compared with the project's LightGBM quantile model
+on the same test days.
+
+## Test results (from `{entry.get("result")}`)
+
+{chr(10).join(rows)}
+
+Lower pinball loss is better. In money, on the project's illustrative devices:
+
+{chr(10).join(value)}
+
+## Use
+
+```python
+from huggingface_hub import hf_hub_download
+from safetensors.torch import load_file
+
+from arena.lab.tsfm.model import Config, TSModel  # pip install "git+{DEFAULT_REPO_URL}"
+
+sd = load_file(hf_hub_download("{ns}/{entry["name"]}", "model.safetensors"))
+model = TSModel(Config(depth=len({{k.split(".")[1] for k in sd if k.startswith("blocks.")}})))
+model.load_state_dict(sd)
+model.use_calendar = True
+```
+
+`model.safetensors` is the committed `evals/tsfm/tsfm-own-r1.pt` saved in another format; the
+weights hash recorded in the result file is checked on the written file. `config.json` holds the
+size.
+
+## Files
+
+{chr(10).join(_files_table(entry))}
+
+## Links
+
+{chr(10).join(_links(entry, result))}
+
+"""
+    return meta + body + _footer(result)
+
+
+def _sft_card(entry: dict[str, Any], ns: str, root: Any) -> str:
+    data = _json_file(root, entry.get("data_manifest"))
+    splits = data.get("splits") or {}
+    names = {"train": "train", "val": "validation", "test_oct": "test_oct", "test_nov": "test_nov"}
+    files = {f["split"]: f["path"] for f in entry["files"]}
+    cfg = "\n".join(
+        f"  - split: {names[k]}\n    path: {files[names[k]]}"
+        for k in ("train", "val", "test_oct", "test_nov")
+    )
+    meta = _yaml_block(
+        {
+            "license": entry["licence"],
+            "pretty_name": "Forecast Arena fine-tuning set (replayed power questions)",
+            "language": ["en"],
+            "task_categories": ["text-classification"],
+            "tags": ["forecasting", "calibration", "energy", "evaluation", "forecast-arena"],
+            "size_categories": [_size_category(sum(int(s["rows"]) for s in splits.values()))],
+            "configs": f"- config_name: default\n  data_files:\n{cfg}",
+        }
+    )
+    rows = [
+        "| Split | Window | Rows | Days | YES rate | SHA-256 of the content |",
+        "|---|---|---|---|---|---|",
+    ]
+    for key in ("train", "val", "test_oct", "test_nov"):
+        s = splits[key]
+        rows.append(
+            f"| {names[key]} | {s['window'][0]} to {s['window'][1]} | {s['rows']} | {s['days']} | "
+            f"{s['yes_rate']} | `{s['sha256']}` |"
+        )
+    text = (root / entry["lab_card"]).read_text(encoding="utf-8")
+    paras = [
+        p.replace("\n", " ") for p in text.split("\n\n") if p.startswith(("Leakage", "Limits"))
+    ]
+    body = f"""
+# Forecast Arena fine-tuning set: replayed power questions
+
+{policy_notice()}
+
+**Evaluation and training data, not the live record.** Each row is one of the project's next-day
+German electricity questions for a past batch day, with the exact prompt the live `llm_context`
+forecaster would have received (`system`, `user`), the base rate known at that time, and the
+outcome. Built by replaying the production question, context and resolution code.
+
+{chr(10).join(rows)}
+
+Columns: `id` (question id), `split`, `batch_date`, `asof` (the as-of time of the context),
+`domain`, `template`, `system`, `user`, `outcome` (1 = YES), `base_rate`.
+
+{chr(10).join(paras)}
+
+Used to train and test [`{ns}/forecast-arena-qwen2.5-1.5b-qlora`](https://huggingface.co/{ns}/forecast-arena-qwen2.5-1.5b-qlora).
+The `.jsonl.gz` files are copied unchanged from `lab/data/forecast-sft/`; the hashes above are
+those of the decompressed files.
+
+## Files
+
+{chr(10).join(_files_table(entry))}
+
+## Credits
+
+{ATTRIBUTIONS[0]}. The rows are licensed CC BY 4.0 like the project's record.
+
+{AI_NOTICE}
+"""
+    return meta + body

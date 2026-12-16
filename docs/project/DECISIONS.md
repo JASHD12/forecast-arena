@@ -1997,3 +1997,19 @@ Context: the owner answered H95 in chat (licence CC BY 4.0, the full publish lis
 Decision: SPEC 17.z states the rules. Publishing installs `requirements/hub.txt` (the existing `huggingface-hub==1.33.0` pin and its dependencies, copied from `requirements/rag.txt`; no new package) with pip, not the piped install script the Hugging Face page shows. Two settings: `ARENA_HF_NAMESPACE` (validated as a plain name; empty reads as unset) and `ARENA_HF_LINKS` (flag, empty reads as off). ZeroGPU cannot be chosen in the Space README (the config reference has no such value), so the owner selects it once in the Space settings (H96). Redistribution of measured values is decided per domain in code from the SOURCES rows: power, weather and markets kept; crypto and attention left empty.
 Alternatives: a stored write token (a long-lived secret where a keyless path exists); `huggingface-hub` 2.x (fastembed needs below 2, and 1.33.0 already has the OIDC exchange).
 Made by: agent, within the owner's H95 decisions
+
+## 2026-12-16 - Model repositories: licences and what each card says (T558)
+
+- **Context.** Four Hub repositories come from lab files (`hub/manifest.json`): the QLoRA adapter,
+  its GGUF build, the own transformer and the fine-tuning set.
+- **Decision.** The adapter and GGUF carry `apache-2.0`, the licence of their base model
+  Qwen2.5-1.5B-Instruct (read from the Hub API at the pinned revision); the own transformer and the
+  fine-tuning set carry CC BY 4.0 like the record (H95). Every file is checked against a SHA-256 pin
+  before it is copied; `.jsonl.gz` files are pinned on their decompressed content because that is
+  what `lab/data/forecast-sft/manifest.json` records. Each card shows only the Platt map of its own
+  runtime (4-bit adapter map on the adapter, GGUF map on the GGUF). The tsfm weights are re-saved as
+  safetensors and read back; the weights hash must equal the one in the result file. A deny list
+  (`distill`, `dpo`, `lora_0_5b`) refuses any entry or source naming those artefacts.
+- **Alternatives.** MIT for everything (the code licence; but the weights derive from an Apache base
+  and the data rows from CC BY sources); publishing the `.pt` file (pickle format; safetensors is
+  the Hub's safe default).

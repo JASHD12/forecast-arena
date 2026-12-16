@@ -81,6 +81,7 @@ def site_publish_lake(obj: Ctx, out: str) -> None:
 @click.pass_obj
 def site_build(obj: Ctx, out_dir: Path, check_links: bool) -> None:
     """Build the static site from the ledger, then check internal links."""
+    from arena.hub.links import site_namespace
     from arena.site.build import build_site
     from arena.site.linkcheck import check_site
 
@@ -97,6 +98,7 @@ def site_build(obj: Ctx, out_dir: Path, check_links: bool) -> None:
         dashboard_url=obj.settings.dashboard_url,
         marts_dir=Path("analytics/dbt/models/marts"),
         official_not_before=obj.settings.official_start_not_before,
+        hf_namespace=site_namespace(obj.settings.hf_namespace, obj.settings.hf_links),
     )
     click.echo(f"site built: {len(res.pages)} pages in {res.out_dir}")
     if check_links:

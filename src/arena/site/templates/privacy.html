@@ -21,6 +21,8 @@
 <h2>Links to other sites</h2>
 <p>Links to data sources and to GitHub are ordinary links; nothing is loaded from them until you click. The site asks browsers not to send referrer information.</p>
 
-<h2>Human panel (planned)</h2>
+{% if hf_links %}<h2>Hugging Face</h2>
+<p>The links to this project's Space, dataset and models on Hugging Face are ordinary links: this site loads nothing from huggingface.co. If you open one, Hugging Face, Inc. (USA) serves that page under its own <a href="https://huggingface.co/privacy">privacy policy</a> and sees your IP address, as for any website. The Space keeps nothing you type and needs no sign-in; if you sign in to Hugging Face to get GPU time for its replay tab, that happens between you and Hugging Face.</p>
+{% endif %}<h2>Human panel (planned)</h2>
 <p>If a human forecasting panel starts, its members will be told in advance and in writing what is stored (a pseudonym, their probabilities and submission times), that it is published permanently in an append-only public record, and they must agree before taking part.</p>
 {% endblock %}

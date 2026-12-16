@@ -8,6 +8,8 @@
 
 *The live official record, rebuilt daily: Brier score (lower is better) with 95% intervals. Research project, not advice.*
 
+**Try it live:** the [site](https://jashd12.github.io/forecast-arena/), or the record on Hugging Face: a [dataset](https://huggingface.co/datasets/Jash700/forecast-arena) (Parquet, rebuilt from the ledger) and a [Space](https://huggingface.co/spaces/Jash700/forecast-arena) with read-only SQL and five MCP tools for AI clients.
+
 <!-- answer:start -->
 **The answer so far:** too early to tell. The official record started on 2026-11-23; the first pre-registered read-out is on day 30 (2026-12-22 or later), with its rules fixed in advance ([pre-registration](lab/prereg/live-readout-r1.md)).
 <!-- answer:end -->

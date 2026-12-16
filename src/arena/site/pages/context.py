@@ -16,6 +16,7 @@ from markupsafe import Markup
 
 from arena.clock import Clock
 from arena.config import DEFAULT_REPO_URL, DEFAULT_SITE_URL
+from arena.hub.links import hub_links
 from arena.ledger import Ledger
 from arena.ledger.meta import official_start
 from arena.ledger.verify import VerifyReport, verify
@@ -62,6 +63,8 @@ class SiteSettings:
     official_not_before: date | None = None
     audit_dir: Path | None = None
     ask_api_url: str | None = None
+    #: T567: Hugging Face namespace to link to; set only when the owner switched the links on.
+    hf_namespace: str | None = None
 
 
 @dataclass
@@ -235,5 +238,6 @@ class SiteContext:
             "site_url": self.settings.site_url.rstrip("/") + "/",
             "repo_url": DEFAULT_REPO_URL,
             "dashboard_url": self.settings.dashboard_url,
+            "hf_links": hub_links(self.settings.hf_namespace) if self.settings.hf_namespace else [],
             "participants": participants(rec),
         }

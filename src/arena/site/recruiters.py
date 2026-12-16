@@ -238,6 +238,14 @@ PROOFS: tuple[tuple[str, str, str, tuple[str, ...]], ...] = (
         ("src/arena/api/app.py", "src/arena/site/api.py"),
     ),
     (
+        "Hugging Face Hub: dataset, models, MCP Space",
+        "The public record published as a dataset rebuilt from the ledger, models with every file "
+        "pinned by SHA-256, and a Gradio Space serving read-only SQL and MCP tools; publishing "
+        "signs in through GitHub OIDC with no stored key",
+        "stack.html#hugging-face",
+        ("src/arena/hub", "apps/hf_space", ".github/workflows/hf-publish.yml"),
+    ),
+    (
         "Docker, Kubernetes, Airflow",
         "Image built and API smoke-tested in CI; manifests applied to a kind cluster; DAGs "
         "parsed by Airflow (validated in CI, not hosted)",

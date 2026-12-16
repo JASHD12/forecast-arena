@@ -12,6 +12,7 @@
 <p class="note">Licence: the forecasts and outcomes are this project's own data; source data stays under its source's terms (see the credits below). Read them with, for example: <code>duckdb -c "SELECT * FROM 'forecasts.parquet' LIMIT 5"</code> or <code>pandas.read_parquet("forecasts.parquet")</code>.</p>
 
 {% if dashboard_url %}<p><a class="btn btn-accent" href="{{ dashboard_url }}">Open the interactive dashboard</a> <span class="note">(Streamlit, hosted separately; reads these same files)</span></p>{% endif %}
+{% if hf_links %}<p>Also as a Hugging Face dataset, rebuilt from the ledger: <a href="{{ hf_links[1].url }}">{{ hf_links[1].url|replace("https://", "") }}</a> <span class="note">(viewer and SQL console on huggingface.co)</span></p>{% endif %}
 <p>Prefer JSON? The same data is available as a small static <a href="api.html">JSON API</a> with schemas.</p>
 
 <section class="card" id="sql-explorer" aria-labelledby="sql-h">

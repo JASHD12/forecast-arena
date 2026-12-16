@@ -41,6 +41,8 @@ jobs:
     env:
       ARENA_CONTACT: ${{ vars.ARENA_CONTACT }}
       ARENA_DASHBOARD_URL: ${{ vars.ARENA_DASHBOARD_URL }}  # T143: site links the dashboard only when set (H19)
+      ARENA_HF_NAMESPACE: ${{ vars.ARENA_HF_NAMESPACE }}  # T567: Hugging Face links on the site
+      ARENA_HF_LINKS: ${{ vars.ARENA_HF_LINKS || '0' }}  # off until the owner switches them on (H96)
       ARENA_LEDGER_REMOTE: https://github.com/${{ github.repository }}.git
       ARENA_DOMAINS: ${{ vars.ARENA_DOMAINS || 'power,weather,attention,markets,crypto' }}  # T045e: crypto live (owner, 2026-11-22)
       ARENA_COINGECKO_API_KEY: ${{ secrets.ARENA_COINGECKO_API_KEY }}  # sent only to api.coingecko.com (T045e)

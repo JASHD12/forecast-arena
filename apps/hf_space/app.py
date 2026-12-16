@@ -49,7 +49,10 @@ REFRESH_SECONDS = 600
 GPU_SECONDS = 30
 CALIBRATION_GPU_SECONDS = 120  # one GPU call per chunk of validation rows
 CALIBRATION_CHUNK = 138  # 552 validation rows in four calls
-SPACE_RUNTIME = "fp16"  # 4-bit NF4 failed inside ZeroGPU calls (brief trap 5, 2026-12-16)
+# The recorded run's runtime, so its Platt maps apply. The 4-bit failures of 2026-12-16 came from
+# passing the model into the GPU call, not from 4-bit (DECISIONS, T562 addendum 6); fp16 with its
+# own calibration run (brief trap 5) stays as the fallback.
+SPACE_RUNTIME = RECORDED_RUNTIME
 TOOLS = ("list_questions", "get_question", "leaderboard", "run_sql", "estimate_probability")
 SQL_EXAMPLES = (
     "SELECT forecaster_id, count(*) AS forecasts FROM forecasts "
@@ -621,6 +624,14 @@ def build_demo(store: Store, gpu: PairScorer, cfg: dict[str, Any] | None = None)
 # ----- the real GPU path (not run in CI) -------------------------------------------------------
 
 
+# The loaded model. A @spaces.GPU call runs in a forked worker that receives its arguments
+# pickled; ZeroGPU puts the real weights on the GPU only for the tensors the worker inherits (the
+# objects `.to("cuda")` turned into fakes at start-up). A model passed as an argument arrives as a
+# pickled copy of the fakes: zero-filled CPU tensors (spaces 0.52.1, `zero/torch/patching.py`).
+# So the GPU functions take only strings and read the model from here.
+_PAIR: GpuPair | None = None
+
+
 class GpuPair:
     """Qwen2.5-1.5B-Instruct with the QLoRA adapter switched on and off, in fp16 (the Space's
     runtime) or 4-bit NF4 (the recorded run's). Heavy imports stay inside; nothing here runs in
@@ -650,12 +661,14 @@ class GpuPair:
         self.model.eval()
         self.yes_id, self.no_id = answer_token_ids(self.tok)
         self.four_bit = four_bit
+        global _PAIR
+        _PAIR = self  # where the GPU functions find it (see `_PAIR`)
 
     def margins(self, system: str, user: str) -> dict[str, float]:
-        return _gpu_margins(self, system, user)
+        return _gpu_margins(system, user)
 
     def margins_many(self, items: list[tuple[str, str]]) -> dict[str, Any]:
-        return _gpu_margins_many(self, items)
+        return _gpu_margins_many(items)
 
     def environment(self) -> dict[str, Any]:
         import peft
@@ -670,14 +683,22 @@ class GpuPair:
         }
 
 
-def _margin_pass(pair: GpuPair, system: str, user: str) -> dict[str, float]:
+def _loaded() -> GpuPair:
+    if _PAIR is None:
+        raise RuntimeError("the model is not loaded")
+    return _PAIR
+
+
+def _margin_pass(system: str, user: str) -> dict[str, float]:
+    pair = _loaded()
     _on_gpu(pair)
     return _margins_of(pair, system, user)
 
 
-def _many_pass(pair: GpuPair, items: list[tuple[str, str]]) -> dict[str, Any]:
+def _many_pass(items: list[tuple[str, str]]) -> dict[str, Any]:
     import torch
 
+    pair = _loaded()
     _on_gpu(pair)
     return {
         "margins": [_margins_of(pair, system, user) for system, user in items],
@@ -688,9 +709,8 @@ def _many_pass(pair: GpuPair, items: list[tuple[str, str]]) -> dict[str, Any]:
 def _on_gpu(pair: GpuPair) -> None:
     from arena.lab.finetune.load import move_stragglers
 
-    # Inside the call, on the real GPU: ZeroGPU left the 4-bit model's input embedding (tied to
-    # the output layer) on the CPU here although it reported "cuda" at start-up (2026-12-16).
-    # Moving it changes no number; each call runs in its own process, so it moves every call.
+    # A guard, logged: with the model read from `_PAIR` ZeroGPU has put every weight on the GPU
+    # and this moves nothing. It moved every layer while the model was passed as an argument.
     moved = move_stragglers(pair.model, "cuda")
     if moved:
         sys.stderr.write(f"moved to cuda in the GPU call: {', '.join(moved)}\n")
@@ -705,12 +725,20 @@ def _margins_of(pair: GpuPair, system: str, user: str) -> dict[str, float]:
     x = torch.tensor([ids], device="cuda")
     out: dict[str, float] = {}
     with torch.no_grad():
-        logits = pair.model(input_ids=x, logits_to_keep=1).logits[0, -1].float()
+        logits = _checked(pair.model(input_ids=x, logits_to_keep=1).logits[0, -1].float())
         out["qlora_1_5b"] = float(logits[pair.yes_id] - logits[pair.no_id])
         with pair.model.disable_adapter():
-            logits = pair.model(input_ids=x, logits_to_keep=1).logits[0, -1].float()
+            logits = _checked(pair.model(input_ids=x, logits_to_keep=1).logits[0, -1].float())
         out["base_1_5b"] = float(logits[pair.yes_id] - logits[pair.no_id])
     return out
+
+
+def _checked(logits: Any) -> Any:
+    """All-zero logits mean zero weights (a model that never reached the GPU): an error, never a
+    margin of 0, which would read as p = 0.5 (I6; the calibration run of 2026-12-16)."""
+    if float(logits.abs().max()) == 0.0:
+        raise RuntimeError("the model returned all-zero logits; its weights are not loaded")
+    return logits
 
 
 try:  # ZeroGPU: the decorator asks for a GPU for at most GPU_SECONDS per call

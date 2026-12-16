@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SPACE_FILES = ("app.py", "README.md", "requirements.txt")
-SPACE_RUNTIME = "fp16"
+SPACE_RUNTIME = "nf4"  # the recorded run's runtime (DECISIONS, T562 addendum 6)
 
 
 def parity_verdict(root: Path) -> str | None:
@@ -48,7 +48,7 @@ def assemble(out: Path, namespace: str, code_commit: str, root: Path = ROOT) -> 
         "base_model": adapter["base_model"],
         "base_revision": adapter["base_revision"],
         "parity": parity_verdict(root),
-        # The Space runs fp16 (4-bit failed inside ZeroGPU calls, brief trap 5); its Platt maps
+        # nf4 reads the recorded Platt maps back; on fp16 (the fallback, brief trap 5) the maps
         # come from its own calibration run once that is recorded in the manifest.
         "runtime": SPACE_RUNTIME,
         "calibration": adapter.get("space_calibration"),

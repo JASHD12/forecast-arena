@@ -327,3 +327,6 @@ def test_calibration_record_is_fitted_on_validation_rows_only() -> None:
         calibration_record(rows, bad, fit, {})
     with pytest.raises(ValueError, match="one margin pair"):
         calibration_record(rows, margins[:5], fit, {})
+    zeros = [{"base_1_5b": 0.0, "qlora_1_5b": float(i)} for i in range(6)]
+    with pytest.raises(ValueError, match="degenerate"):  # the all-zero run of 2026-12-16
+        calibration_record(rows, zeros, fit, {})

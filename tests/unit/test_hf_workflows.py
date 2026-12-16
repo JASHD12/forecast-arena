@@ -128,13 +128,13 @@ def test_space_folder_holds_app_package_and_config(tmp_path: Path) -> None:
     assert cfg["base_revision"] == "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
     written = json.loads((out / "space_config.json").read_text())
     assert written["namespace"] == "Jash700"
-    # fp16 on the Space; no calibration until its own run is recorded (brief trap 5)
+    # the recorded runtime; a calibration only if the fp16 fallback ever records one
     adapter = next(
         e
         for e in json.loads((ROOT / "hub" / "manifest.json").read_text())["repos"]
         if e["card"] == "adapter"
     )
-    assert written["runtime"] == "fp16"
+    assert written["runtime"] == "nf4"  # the recorded run's runtime (T562 addendum 6)
     assert written["calibration"] == adapter.get("space_calibration")
 
 

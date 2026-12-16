@@ -139,8 +139,9 @@ def calibration_record(
 ) -> dict[str, Any]:
     """Fit each arm's Platt map on validation rows only and return the full record of the run.
 
-    Refuses a test row, a margin that is not a number, or a margin list of the wrong length: the
-    record is either complete or not written."""
+    Refuses a test row, a margin that is not a number, an arm whose margins never vary (a model
+    without weights), or a margin list of the wrong length: the record is either complete or not
+    written."""
     if not rows or len(rows) != len(margins):
         raise ValueError("one margin pair per validation row is needed")
     for row, got in zip(rows, margins, strict=True):
@@ -148,6 +149,9 @@ def calibration_record(
             raise ValueError(f"{row.id} is a {row.split} row; maps are fitted on validation only")
         if not all(math.isfinite(float(got[arm])) for arm in ARMS):
             raise ValueError(f"{row.id}: a margin is not a number")
+    for arm in ARMS:
+        if len({float(m[arm]) for m in margins}) < 2:
+            raise ValueError(f"every {arm} margin is the same: the model output is degenerate")
     outcomes = [row.outcome for row in rows]
     maps = {
         arm: [round(v, 6) for v in fit([float(m[arm]) for m in margins], outcomes)] for arm in ARMS

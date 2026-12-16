@@ -2102,3 +2102,16 @@ Golden hash detail (T556): run manifests record `code_sha` and the day chain has
 - Screenshots (first screen, 1280 and 390 px, light and dark) are in
   `docs/site-screenshots/polish/`, with `before-*` shots of the live site for the pages that
   existed before this PR.
+
+## 2026-12-16 - T569 lab commands split by area
+
+- `cli/lab_cmds.py` (1,706 lines, 44 command functions) is now the package
+  `arena/cli/labcmds/` with one module per lab area (`agents`, `classical`, `evaluation`,
+  `models`, `serving`; the areas of `LAB_GROUPS`). The plan named it `cli/lab/`, but
+  `arena.cli.lab` is already the click group every command module imports; a subpackage of
+  the same name would replace that attribute when imported. The other `lab_*` command modules
+  (paid runs, studies, fine-tuning, prompts) were already split by purpose and stay.
+- Proof that nothing moved: `tests/unit/test_cli_tree.py` pins the whole `arena` command tree
+  (129 commands and groups, every parameter with its type, default and help) in
+  `tests/fixtures/cli_tree_snapshot.json`; the snapshot was recorded before the split and is
+  equal after it.

@@ -201,12 +201,12 @@ def mcp_command(obj: Ctx) -> None:
 from arena.cli import (  # noqa: E402,F401
     a2a_cmds,
     jobs,
-    lab_cmds,
     lab_ft,
     lab_langsmith,
     lab_paid_cmds,
     lab_prompt,
     lab_study,
+    labcmds,
     llm_cmds,
     record,
     reports,

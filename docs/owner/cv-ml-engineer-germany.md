@@ -24,7 +24,7 @@ Software engineer (three years): Python, Azure, data platforms, ML and LLM evalu
 ## Project: Forecast Arena (live ML benchmark, 2026)
 
 - Priced a day-ahead electricity price forecast in euros: a home battery scheduled on it saves 481 EUR a year in a backtest (93.2% of perfect foresight; LightGBM quantile models, day-block bootstrap intervals).
-- Specified an append-only, hash-chained forecast ledger and an as-of data gateway, so no forecast can be written after its question locks; specified, reviewed and merged 102 pull requests, with the code written by AI coding agents under integrity rules enforced in CI.
+- Specified an append-only, hash-chained forecast ledger and an as-of data gateway, so no forecast can be written after its question locks; specified, reviewed and merged 119 pull requests, with the code written by AI coding agents under integrity rules enforced in CI.
 - Evaluated LLM agents against the classical model with pre-registered, paired tests and published the negative results; a read-only SQL analyst reached 34/40 execution accuracy.
 - Recruiter page with evidence: https://jashd12.github.io/forecast-arena/recruiters.html
 

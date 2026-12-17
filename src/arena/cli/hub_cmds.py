@@ -121,6 +121,28 @@ def hub_check_card(folder: Path) -> None:
     click.echo("card up to date")
 
 
+@hub.command("audit-input")
+@click.option(
+    "--data",
+    required=True,
+    help="Prefix of the Parquet tables: a folder ending in / or hf://datasets/<ns>/<repo>/data/.",
+)
+@click.option("--out", type=click.Path(path_type=Path), required=True, help="Folder to write.")
+@click.option("--since", default=None, help="Keep questions asked on or after this day.")
+@click.option("--forecasters", default=None, help="Comma-separated forecaster ids (default all).")
+def hub_audit_input(data: str, out: Path, since: str | None, forecasters: str | None) -> None:
+    """Write cases.csv and predictions.csv for examples/forecast-audit from the dataset copy."""
+    from datetime import date
+
+    from arena.hub.audit_input import write_audit_input
+
+    if not data.endswith("/"):
+        data += "/"
+    ids = [f.strip() for f in forecasters.split(",") if f.strip()] if forecasters else None
+    got = write_audit_input(data, out, date.fromisoformat(since) if since else None, ids)
+    click.echo(f"wrote {out}: {len(got.cases)} cases, {len(got.predictions)} predictions")
+
+
 @hub.command("build-model")
 @click.option("--repo", "name", required=True, help="A repository named in hub/manifest.json.")
 @click.option(

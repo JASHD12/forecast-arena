@@ -41,6 +41,9 @@ Timing is labelled `declared`, `replayed` or `ledger-verified`; the tool never u
 
 - Four-case golden fixture (this folder).
 - [German electricity case](german-electricity/README.md): 46 historical evening-price cases, a replay.
+- The live record: `arena hub audit-input` (in the project package, not in this folder) writes
+  `cases.csv` and `predictions.csv` from the Hugging Face copy of the ledger; the command is on
+  the dataset card and in the repository README.
 
 ## Checks
 

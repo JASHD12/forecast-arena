@@ -107,6 +107,14 @@ days through the real job code. `make demo` builds the site from that run and se
 git clone --branch ledger --single-branch https://github.com/JASHD12/forecast-arena.git _ledger && .venv/bin/arena --ledger-dir _ledger ledger verify --git
 ```
 
+To audit a forecaster's decisions on the record (alert costs, missed days included) with the
+standard-library tool in [`examples/forecast-audit/`](examples/forecast-audit/README.md), turn the
+Hugging Face copy into its input first:
+
+```bash
+.venv/bin/arena hub audit-input --data hf://datasets/Jash700/forecast-arena/data/ --forecasters ml,base_rate --out audit-input
+```
+
 More (Docker, the REST API, MCP and A2A access): [`docs/USAGE.md`](docs/USAGE.md).
 
 ## The code

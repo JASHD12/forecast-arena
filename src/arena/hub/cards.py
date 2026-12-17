@@ -40,6 +40,42 @@ GROUP BY ALL
 ORDER BY brier, f.forecaster_id"""  # noqa: S608
 
 
+AUDIT_PAIR = ("ml", "base_rate")
+REPO_SLUG = DEFAULT_REPO_URL.removeprefix("https://github.com/")
+
+
+def audit_commands(repo: str, official_start: str | None) -> str:
+    """The commands that turn this dataset into the audit tool's input and run the tool (T602).
+
+    `repo` is `<namespace>/forecast-arena`; the first command is `arena hub audit-input`, the
+    second the standard-library tool in `examples/forecast-audit/` of the repository."""
+    since = f" --since {official_start}" if official_start else ""
+    cand, base = AUDIT_PAIR
+    return (
+        f"arena hub audit-input --data hf://datasets/{repo}/data/{since} \\\n"
+        f"  --forecasters {cand},{base} --out audit-input\n"
+        "python3 -I examples/forecast-audit/report.py \\\n"
+        "  --cases audit-input/cases.csv --predictions audit-input/predictions.csv \\\n"
+        f"  --candidate {cand} --baseline {base} --false-alert-cost 1 --miss-cost 4 \\\n"
+        "  --on-missing no-alert --out audit-report"
+    )
+
+
+def citation(repo: str, year: str) -> str:
+    """BibTeX for the dataset copy (no personal names: the project is the author)."""
+    key = "forecast_arena_" + year
+    return (
+        f"@misc{{{key},\n"
+        "  title        = {Forecast Arena: the public forecast record},\n"
+        "  author       = {{Forecast Arena contributors}},\n"
+        f"  year         = {{{year}}},\n"
+        f"  howpublished = {{Hugging Face dataset {repo}, copied from the ledger branch of "
+        f"{REPO_SLUG}}},\n"
+        f"  url          = {{https://huggingface.co/datasets/{repo}}}\n"
+        "}"
+    )
+
+
 def _size_category(n: int) -> str:
     for limit, name in ((1_000, "n<1K"), (10_000, "1K<n<10K"), (100_000, "10K<n<100K")):
         if n < limit:
@@ -134,6 +170,7 @@ def dataset_card(manifest: dict[str, Any], summary: dict[str, Any]) -> str:
     commit = manifest.get("ledger_commit")
     commit_line = f"ledger commit `{commit}`" if commit else "a ledger checkout without git history"
     sql = brier_sql(f"hf://datasets/{repo}/data/", manifest.get("official_start"))
+    year = str(manifest.get("last_sealed_day") or manifest.get("official_start") or "")[:4]
     body = f"""
 # Forecast Arena: the public forecast record
 
@@ -214,6 +251,28 @@ git clone --branch ledger {DEFAULT_REPO_URL} ledger
 git -C ledger log -1 --format=%H   # compare with ledger_commit in MANIFEST.json
 pip install "git+{DEFAULT_REPO_URL}"
 arena --ledger-dir ledger ledger verify --git
+```
+
+## Audit a forecaster's decisions
+
+The repository ships a small standard-library tool, `examples/forecast-audit/`: if alerts are
+sent from a forecaster's probabilities, do decisions improve over a baseline, the missed days
+included? These two commands turn this dataset into its input (one row per question; voided and
+unresolved questions are `pending` and never scored) and run it with an alert when a missed event
+costs four times a false alert:
+
+```bash
+git clone {DEFAULT_REPO_URL} && cd {REPO_SLUG.split("/")[1]} && pip install .
+{audit_commands(repo, manifest.get("official_start"))}
+```
+
+The input format is in `examples/forecast-audit/SCHEMA.md`. Timing is labelled `declared`, as a
+file cannot prove its own publication time; the ledger check below is what proves it.
+
+## Citation
+
+```bibtex
+{citation(repo, year or "n.d.")}
 ```
 
 ## Credits and licence

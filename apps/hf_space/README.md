@@ -41,3 +41,26 @@ forecasting, and when does it not?
 
 No sign-in, no storage, no input kept. The app is built from `apps/hf_space/` of the repository
 by its publish workflow; the code commit is shown in the footer.
+
+## Data
+
+The Space reads the dataset
+[Jash700/forecast-arena](https://huggingface.co/datasets/Jash700/forecast-arena), a copy of the
+ledger rebuilt by code: four tables, `forecasts`, `questions`, `resolutions` and `skips`, whose
+columns are documented on the dataset card. Its `MANIFEST.json` names the ledger commit; the
+footer of the Space shows which copy it read.
+
+## Licence and citation
+
+The app's code is MIT, like the repository. The record (forecasts, outcomes, scores) is
+CC BY 4.0; source data keeps its own terms, listed on the dataset card. To cite the record:
+
+```bibtex
+@misc{forecast_arena_2026,
+  title        = {Forecast Arena: the public forecast record},
+  author       = {{Forecast Arena contributors}},
+  year         = {2026},
+  howpublished = {Hugging Face dataset Jash700/forecast-arena, copied from the ledger branch of JASHD12/forecast-arena},
+  url          = {https://huggingface.co/datasets/Jash700/forecast-arena}
+}
+```

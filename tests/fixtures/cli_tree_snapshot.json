@@ -847,6 +847,62 @@
   "params": [],
   "short_help": null
  },
+ "arena hub audit-input": {
+  "group": false,
+  "help": "Write cases.csv and predictions.csv for examples/forecast-audit from the dataset copy.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Prefix of the Parquet tables: a folder ending in / or hf://datasets/<ns>/<repo>/data/.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "data",
+    "opts": [
+     "--data"
+    ],
+    "required": true,
+    "type": "text"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Folder to write.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": true,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": null,
+    "help": "Keep questions asked on or after this day.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "since",
+    "opts": [
+     "--since"
+    ],
+    "required": false,
+    "type": "text"
+   },
+   {
+    "default": null,
+    "help": "Comma-separated forecaster ids (default all).",
+    "kind": "Option",
+    "multiple": false,
+    "name": "forecasters",
+    "opts": [
+     "--forecasters"
+    ],
+    "required": false,
+    "type": "text"
+   }
+  ],
+  "short_help": null
+ },
  "arena hub build-dataset": {
   "group": false,
   "help": "Build the dataset folder (tables, standings, estimates, MANIFEST, card) from the ledger.",

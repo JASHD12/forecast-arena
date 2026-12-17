@@ -189,6 +189,7 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
   - Do not give the token to the agent (AGENTS.md S2, S3). Done when the Status page shows
     seven days of morning runs starting before 08:30 UTC.
   - Progress (checked 2026-11-26): set up at cron-job.org (morning 05:00-08:30, evening 20:00 and 20:30, resolve every 3 hours at :20). The evening batch of 25 Nov was published by the 20:02 UTC dispatch (GitHub's own evening slots did not fire); GitHub's morning cron sealed the 25 and 26 Nov batches at 03:25 and 02:32 UTC, so the morning dispatches only record "already sealed". Two on-time mornings so far; tick this after about 2026-12-01 if it keeps up.
+  - 2026-12-17 (revision 4 of the plan): stays optional. The day without a batch (2026-11-24) was a morning run that started at 12:27 UTC, after the lock; since late November the cron-job.org dispatches start the morning job at about 05:01 UTC. If you want a second outside starter, the Worker of datapilot's F11 can also start `morning.yml`; tell the agent, and it adds here which workflow and ref to start and shows that a run started on a day that already has a batch ends without a second append.
 - [ ] H21 · `main` now rejects direct pushes (found 2026-11-19)
   - What happened: `git push origin main` was refused: "Protected branch update failed ...
     Changes must be made through a pull request. 2 of 2 required status checks are expected."
@@ -597,7 +598,7 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
   - Download the file `hf-space-r1.raw.json` it offers and attach it in the chat. If it shows an error, paste it and the container log (green **Running** badge, Logs, Container). Do not run it twice: the first run is the one that counts.
 ## Part 14 · Focus (approved 2026-12-17; plan `docs/project/handoff/focus-2026-12-17.md`)
 
-Do these first, in this order (second issue of the plan, 2026-12-17): H102; H106 (the Space check, which must be the first GPU use after the deployment) and H104; H20 (the one day without a batch, 2026-11-24, was a morning run that started at 12:27 UTC, after the lock); H88, H98 (after the first read-out); then H107 to H110.
+Do these first, in this order (revision 4 of the plan, 2026-12-17): H102; H106 (the Space check, which must be the first GPU use after the deployment) and H104; H88; H98 after the first read-out (post the read-out as a normal link); then H107 to H110. H20 and H111 are optional.
 
 - [ ] H107 · Approve the scope freeze and the retirement list (T594, T596)
   - Read T594 in `docs/project/TASKS.md`: until the second read-out, no new forecasters, lab experiments, cloud services or site pages beyond Part 14; T487 (LiteRT-LM arm), T511 (daily shadow plan) and T566 (GPU arms on Hugging Face Jobs) are closed as not built.
@@ -610,3 +611,5 @@ Do these first, in this order (second issue of the plan, 2026-12-17): H102; H106
   - Tick this item. Only then does the agent remove those paths from the public tree (git history is not rewritten, so the old versions stay readable in history).
 - [ ] H110 · Write the argument of the report "Do better forecasts lead to better decisions?" (T605)
   - After the second read-out: a few paragraphs in your own words over the numbers the page generates (own transformer against LightGBM, the electricity alert case, both read-outs, the rain-cover replay). The agent only assembles the numbers and the limits.
+- [ ] H111 · Optional: a DOI for the dataset on the Hub (after the first read-out, T545a; revision 4 of the plan)
+  - Decide whether to give the Hugging Face dataset `Jash700/forecast-arena` a DOI (the current steps are in Hugging Face's documentation on DOIs; read them first). A DOI fixes the repository's name for good: afterwards deleting, renaming or hiding the dataset needs Hugging Face support, and your full name goes to DataCite. Tell the agent your decision; it then adds the DOI to the dataset card's citation.

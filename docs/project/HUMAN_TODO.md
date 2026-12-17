@@ -595,3 +595,18 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
   - When: after the agent says the new Space version is running, and before anyone else uses the GPU tab (it must be the first GPU use after the deployment; the result records this).
   - Sign in to Hugging Face, open https://huggingface.co/spaces/Jash700/forecast-arena, tab **Fine-tuned model on a GPU**, open **Pre-registered check hf-space-r1 (owner)**, click **Run the 24 pre-registered rows** and wait (about one to two minutes; it uses that much of your daily ZeroGPU allowance, no money).
   - Download the file `hf-space-r1.raw.json` it offers and attach it in the chat. If it shows an error, paste it and the container log (green **Running** badge, Logs, Container). Do not run it twice: the first run is the one that counts.
+## Part 14 · Focus (approved 2026-12-17; plan `docs/project/handoff/focus-2026-12-17.md`)
+
+Do these first, in this order: H102, H88, H20, H98 (after the first read-out), then H107 to H110.
+
+- [ ] H107 · Approve the scope freeze and the retirement list (T594, T596)
+  - Read T594 in `docs/project/TASKS.md`: until the second read-out, no new forecasters, lab experiments, cloud services or site pages beyond Part 14; T487 (LiteRT-LM arm), T511 (daily shadow plan) and T566 (GPU arms on Hugging Face Jobs) are closed as not built.
+  - After the first read-out the agent writes the list of experimental forecasters to retire (T596), each with the line from `src/arena/forecasters/catalog.py` that says why. Tick this item when you agree with both, or write in the chat which forecaster stays and why.
+- [ ] H108 · Derive and code a simple confidence sequence by hand, then write three sentences (T597)
+  - In `exercises/`, derive and code a confidence sequence for the running mean of a bounded daily difference yourself (no agent code), with one test of your own.
+  - Then write three plain sentences for the leaderboard page: what the sequence shows, why it stays valid when the board is read every day, and how it differs from the fixed 30-day read-out. Paste them in the chat or commit them; the agent shows them as written.
+- [ ] H109 · A private repository for the owner notes (T600)
+  - Create a private repository on your own account (for example `forecast-arena-notes`) and copy `docs/owner/`, `docs/interview/`, `docs/profile/` and your personal items in this file into it. Check the copy opens.
+  - Tick this item. Only then does the agent remove those paths from the public tree (git history is not rewritten, so the old versions stay readable in history).
+- [ ] H110 · Write the argument of the report "Do better forecasts lead to better decisions?" (T605)
+  - After the second read-out: a few paragraphs in your own words over the numbers the page generates (own transformer against LightGBM, the electricity alert case, both read-outs, the rain-cover replay). The agent only assembles the numbers and the limits.

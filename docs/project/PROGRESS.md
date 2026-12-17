@@ -104,6 +104,7 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Done log
 
+- 2026-12-17 · T485 closed (Part 14): HTTP-date Retry-After and optional jitter kept; keep-alive, partial clone, incremental build, hashed assets not built by decision (DECISIONS 2026-12-17).
 - 2026-12-17 · T482 closed (Part 14): id index and one-listing verify kept; the rest not built by decision (no measurable share of the job; vectorised scoring is SPEC 10 territory), DECISIONS 2026-12-17.
 - 2026-12-16 · T562 (Space live): ZeroGPU Space deployed; the GPU replay works for signed-in visitors after the root cause was found (the model was passed into `@spaces.GPU` calls, which pickle arguments into the worker as zero-filled copies); back on the recorded 4-bit runtime; owner replay: base exact, adapter within 0.0051.
 - 2026-12-16 · T567 (Hugging Face on site and README): stack section, PROOFS row, README "try it live" line, links behind `ARENA_HF_LINKS` (H104), draft privacy section, COMPLIANCE row, RUNBOOK section.

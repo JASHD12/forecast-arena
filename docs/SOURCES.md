@@ -434,3 +434,7 @@ paraphrase the skills these postings ask for, not their text.
 - ForecastGym: https://arxiv.org/abs/2611.23045 (abstract page loads; "ForecastGym: A Live, Controlled, and Replayable Benchmark for Forecasting Agents"). Related work only.
 - ForecastBench: https://github.com/forecastingresearch/forecastbench. Not re-read: the page answered 403 from this session's network. Related work only; no number from it is used.
 - An existing German electricity price forecast for Home Assistant: https://energypriceforecast.eu/en/home-assistant-electricity-price-co2-forecast/ (page loads, title "Home Assistant: electricity price and CO2 forecast as a HACS integration"). Reason the plan builds no consumer price-forecast product.
+
+## Part 14, revision 4: sources the revised tasks cite (listed 2026-12-17, not read yet)
+
+Each is read on its official page by the task that uses it, before any code or text depends on it, and the date is added here then: Murphy (1993), "What is a good forecast?" (T605); Ehm, Gneiting, Jordan and Krüger (2016), Murphy diagrams (T604); Richardson (2000), relative value (T604); Nitka and Weron (2023), German day-ahead prices, score against profit (T605); Choe and Ramdas, Operations Research 2024 (T597; arXiv version read 2026-12-17 above); Henzi and Ziegel, Biometrika 2022 (T597); the `comparecast` package (T597); ForecastBench, Prophet Arena, FutureX, Metaculus FutureEval (T599); GitHub's artifact attestation documentation and `actions/attest` (T607).

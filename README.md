@@ -2,7 +2,7 @@
 
 **A live benchmark where an AI agent and a classical ML model forecast tomorrow, and every forecast is locked before the answer exists.**
 
-[![CI](https://github.com/JASHD12/forecast-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/JASHD12/forecast-arena/actions/workflows/ci.yml)  [![Live site](https://img.shields.io/badge/live-site-3b3fc4)](https://jashd12.github.io/forecast-arena/)  [![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FJASHD12%2Fforecast-arena%2Fmain%2Fdocs%2Fbadges%2Fcoverage.json)](.github/workflows/ci.yml)  [![Tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FJASHD12%2Fforecast-arena%2Fmain%2Fdocs%2Fbadges%2Ftests.json)](tests)
+[![CI](https://github.com/JASHD12/forecast-arena/actions/workflows/ci.yml/badge.svg)](https://github.com/JASHD12/forecast-arena/actions/workflows/ci.yml)  [![Live site](https://img.shields.io/badge/live-site-2f55d4)](https://jashd12.github.io/forecast-arena/)  [![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FJASHD12%2Fforecast-arena%2Fmain%2Fdocs%2Fbadges%2Fcoverage.json)](.github/workflows/ci.yml)  [![Tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FJASHD12%2Fforecast-arena%2Fmain%2Fdocs%2Fbadges%2Ftests.json)](tests)
 
 [![Standings of the four headline forecasters](https://jashd12.github.io/forecast-arena/standings.svg)](https://jashd12.github.io/forecast-arena/leaderboard.html)
 
@@ -37,6 +37,8 @@ flowchart LR
     S2[DWD weather via Bright Sky]
     S3[Wikimedia pageviews]
     S4[ECB reference rates]
+    S5[CoinGecko crypto prices]
+    S6[GDELT news tone]
   end
   subgraph "GitHub Actions (code from the stable branch)"
     E[Evening job: next day's questions]
@@ -51,6 +53,7 @@ flowchart LR
   Sources --> R --> L
   L --> R --> P
   L --> T --> L
+  L -. hf-publish .-> HF[Hugging Face: dataset + Space]
   L -. baked copy .-> SH[AWS shadow runner: replays ml]
   AP[Ask API: Lambda + Bedrock + kill switch] -. reads published record .- P
 ```
@@ -77,7 +80,11 @@ All results, the lab table (about 50 experiments, many negative) and every backt
 
 [![The home page](docs/img/home.png)](https://jashd12.github.io/forecast-arena/)
 
-*Screenshot of the site built from the public ledger on 2026-12-04. Research project, not advice.*
+*Screenshot of the site built from the public ledger on 2026-12-17. Research project, not advice.*
+
+The site is static HTML built from the ledger: light and dark themes, self-hosted fonts
+(Plus Jakarta Sans, DM Sans), no third-party requests and no cookies, and every page checked
+for accessibility (WCAG AA) by `make a11y`.
 
 ## Run it
 
@@ -128,7 +135,9 @@ More (Docker, the REST API, MCP and A2A access): [`docs/USAGE.md`](docs/USAGE.md
 | [`src/arena/scoring/`](src/arena/scoring/) | Brier and log scores, boards, intervals | [`stats.py`](src/arena/scoring/stats.py) |
 | [`src/arena/ops/`](src/arena/ops/) | the scheduled jobs (evening, morning, resolve, weekly) | [`jobs.py`](src/arena/ops/jobs.py) |
 | [`src/arena/site/`](src/arena/site/) | the static site built from the ledger | [`build.py`](src/arena/site/build.py) |
+| [`src/arena/hub/`](src/arena/hub/) | the Hugging Face dataset, its cards and the audit adapter | [`dataset.py`](src/arena/hub/dataset.py) |
 | [`src/arena/lab/`](src/arena/lab/) | pre-registered offline experiments | [`results.py`](src/arena/lab/results.py) |
+| [`apps/`](apps/) | deployables: the Hugging Face Space, the Ask API Lambda and others | [`hf_space/app.py`](apps/hf_space/app.py) |
 | [`.github/workflows/`](.github/workflows/) | CI, scheduled jobs, promotion to `stable` | [`promote.yml`](.github/workflows/promote.yml) |
 
 **Read these five files first:** [`ledger/store.py`](src/arena/ledger/store.py),
@@ -142,7 +151,7 @@ the design document: [`docs/DESIGN.md`](docs/DESIGN.md).
 <!-- glance:end -->
 
 <!-- engineering:start -->
-**Engineering in numbers:** 52,737 lines of Python in 325 modules · 1,631 test functions (1800+ passing), 87% coverage · strict mypy on 8 core packages · ruff rule families B, BLE, C4, C90, DTZ, E, F, I, PERF, PIE, PLR, PT, PTH, RET, RUF, S, SIM, T20, UP, W · 61 functions over 60 lines, the longest 216 · 55 named size-limit exceptions, a list that can only shrink · measured by [`scripts/quality_report.py`](scripts/quality_report.py)
+**Engineering in numbers:** 53,255 lines of Python in 329 modules · 1,663 test functions (1800+ passing), 87% coverage · strict mypy on 8 core packages · ruff rule families B, BLE, C4, C90, DTZ, E, F, I, PERF, PIE, PLR, PT, PTH, RET, RUF, S, SIM, T20, UP, W · 62 functions over 60 lines, the longest 216 · 55 named size-limit exceptions, a list that can only shrink · measured by [`scripts/quality_report.py`](scripts/quality_report.py)
 <!-- engineering:end -->
 
 ## Limits and what I would do next
@@ -158,7 +167,7 @@ the design document: [`docs/DESIGN.md`](docs/DESIGN.md).
 ## How this was built
 
 <!-- built:start -->
-**How this was built:** I wrote the specification and the rules, made the decisions and merged 102 pull requests; AI coding agents wrote the code (658 commits) under 8 integrity rules that tests and CI enforce. [The full account](docs/HOW_THIS_WAS_BUILT.md).
+**How this was built:** I wrote the specification and the rules, made the decisions and merged 119 pull requests; AI coding agents wrote the code (730 commits) under 8 integrity rules that tests and CI enforce. [The full account](docs/HOW_THIS_WAS_BUILT.md).
 <!-- built:end -->
 
 <!-- contact:start -->

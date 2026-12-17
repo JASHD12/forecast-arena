@@ -1,8 +1,8 @@
 {
- "any_uses": 1222,
+ "any_uses": 1234,
  "coverage_badge": "87%",
- "functions": 2253,
- "functions_over_60_lines": 61,
+ "functions": 2272,
+ "functions_over_60_lines": 62,
  "longest_function": {
   "lines": 216,
   "name": "src/arena/cli/lab_ft.py:lab_ft_eval"
@@ -40,11 +40,11 @@
   "W"
  ],
  "size_exceptions": 55,
- "source_files": 325,
- "source_lines": 52737,
- "test_files": 282,
- "test_functions": 1631,
- "test_lines": 29336,
+ "source_files": 329,
+ "source_lines": 53255,
+ "test_files": 285,
+ "test_functions": 1663,
+ "test_lines": 30089,
  "tests_badge": "1800+ passing",
  "workflows": 36
 }

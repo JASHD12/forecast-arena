@@ -424,3 +424,13 @@ paraphrase the skills these postings ask for, not their text.
 ## Web fonts (T592, read 2026-12-16)
 
 - npm registry, `npm view`: `@fontsource-variable/plus-jakarta-sans` 5.3.1 and `@fontsource-variable/dm-sans` 5.3.1, both licence `OFL-1.1`. Files used unchanged: `files/plus-jakarta-sans-latin-wght-normal.woff2` (weights 200 to 800) and `files/dm-sans-latin-wght-normal.woff2` (weights 100 to 1000), Latin unicode range as in each package's `wght.css`. Sizes and sha256 in `third_party/fonts.md`; licence texts copied from each package's `LICENSE` to `third_party/licenses/`.
+
+## Part 14 plan: outside facts (read 2026-12-17)
+
+- PyPI name `forecast-arena`: taken. `https://pypi.org/pypi/forecast-arena/json` answers version 1.0.0, summary "Time series models that fight each other", homepage on another GitHub account. So no package of this project is published under that name (T594 plan, "not to build").
+- Confidence sequences: Howard, Ramdas, McAuliffe, Sekhon, "Time-uniform, nonparametric, nonasymptotic confidence sequences", https://arxiv.org/abs/1810.08240 (abstract page loads). Basis of the empirical-Bernstein sequence in T597.
+- Comparing sequential forecasters: Choe and Ramdas, https://arxiv.org/abs/2110.00115 (abstract page loads; title "Comparing Sequential Forecasters"). The setting of T597: anytime-valid intervals for a running mean score difference.
+- Betting intervals for bounded means: Waudby-Smith and Ramdas, https://arxiv.org/abs/2010.09686 (abstract page loads; "Estimating means of bounded random variables by betting"). An alternative to empirical Bernstein for T597; not chosen yet.
+- ForecastGym: https://arxiv.org/abs/2611.23045 (abstract page loads; "ForecastGym: A Live, Controlled, and Replayable Benchmark for Forecasting Agents"). Related work only.
+- ForecastBench: https://github.com/forecastingresearch/forecastbench. Not re-read: the page answered 403 from this session's network. Related work only; no number from it is used.
+- An existing German electricity price forecast for Home Assistant: https://energypriceforecast.eu/en/home-assistant-electricity-price-co2-forecast/ (page loads, title "Home Assistant: electricity price and CO2 forecast as a HACS integration"). Reason the plan builds no consumer price-forecast product.

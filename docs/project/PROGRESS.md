@@ -104,6 +104,7 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Done log
 
+- 2026-12-17 · T563 (progress, not done): SQL tool latency of hf-space-r1 measured signed out (20 calls, raw file committed); the GPU half waits for the owner (H106), then finalize and card.
 - 2026-12-17 · T602: `arena hub audit-input` turns the Hub dataset into the forecast-audit tool's input; dataset and Space cards gain the audit command and a citation; tests run adapter and tool together.
 - 2026-12-17 · T485 closed (Part 14): HTTP-date Retry-After and optional jitter kept; keep-alive, partial clone, incremental build, hashed assets not built by decision (DECISIONS 2026-12-17).
 - 2026-12-17 · T482 closed (Part 14): id index and one-listing verify kept; the rest not built by decision (no measurable share of the job; vectorised scoring is SPEC 10 territory), DECISIONS 2026-12-17.

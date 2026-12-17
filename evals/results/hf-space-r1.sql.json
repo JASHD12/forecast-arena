@@ -1,0 +1,30 @@
+{
+ "url": "https://jash700-forecast-arena.hf.space/",
+ "query": "SELECT forecaster_id, count(*) AS forecasts FROM forecasts GROUP BY ALL ORDER BY forecasts DESC",
+ "calls": 20,
+ "where": "agent cloud container (Anthropic), signed out",
+ "signed_in": false,
+ "started_at": "2026-12-17T01:01:39+00:00",
+ "seconds": [
+  1.1309,
+  0.875,
+  0.7937,
+  0.9517,
+  0.7371,
+  0.7612,
+  0.7791,
+  0.7292,
+  0.8307,
+  0.705,
+  0.687,
+  0.7583,
+  0.7326,
+  0.7632,
+  0.7933,
+  0.7994,
+  0.69,
+  0.7323,
+  0.6088,
+  0.7108
+ ]
+}

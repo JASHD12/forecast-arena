@@ -2373,3 +2373,10 @@ Decision, as recorded in `docs/project/TASKS.md` on 2026-12-17:
 Also on this branch: its own run of the T563 SQL timing (02:00 UTC) was reverted, because the session that owns T563 (branch `claude/gracious-faraday-ldie1o`) had already run it at 01:47 UTC; the first run counts. T563 stays with that session.
 Alternatives: keep the first issue's T595 (a reordering inside the protected job, in the middle of the pre-registered window, without a recorded failure that calls for it).
 Made by: planning session (corrections), owner (request to apply them), agent (recording and checks)
+
+## 2026-12-17 - T563 moves to the Part 14 session
+
+Context: T563 (measure the Space, `lab/prereg/hf-space-r1.md`) was carried by the session on branch `claude/gracious-faraday-ldie1o`. Its SQL half ran there once, signed out, at 01:01 UTC (committed at 01:47 UTC as `5549f94`, not merged). The Part 14 session ran it again at 02:00 UTC and reverted that run. The owner then asked the Part 14 session to take T563 over.
+Decision: PR 132 carries the first run's file unchanged (commit `5549f94` cherry-picked, its record says where it ran), so the Hugging Face branch need not be merged for it. The remaining steps stay as pre-registered: the owner's signed-in GPU run (H106) as the first GPU use after the deployment, then `scripts/space_bench.py finalize`, the card and the serving row, verdicts published as found. One session carries T563 from now on.
+Alternatives: keep the second run (it is not the first look at the measurement); merge the other branch separately (the same file through two pull requests).
+Made by: owner (handover), agent (recording)

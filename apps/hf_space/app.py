@@ -26,6 +26,8 @@ from typing import Any, Protocol
 
 import gradio as gr
 
+from arena.hub.bench import RUN as BENCH_RUN
+from arena.hub.bench import bench_rows
 from arena.hub.reader import EstimateRefused, HubBenchmark
 from arena.hub.replay import (
     ARMS,
@@ -493,6 +495,89 @@ def make_calibration(
     return run
 
 
+def make_bench(
+    store: Store,
+    gpu: PairScorer,
+    cfg: dict[str, Any],
+    clock: Callable[[], float] = time.perf_counter,
+    now: Callable[[], str] | None = None,
+    out_dir: Path | None = None,
+) -> Callable[[], tuple[dict[str, Any], str]]:
+    """The pre-registered run of `hf-space-r1` (T563): the 24 frozen rows, one GPU call each through
+    the GPU tab's own path, timed in this process. A failed call is kept as a failure (I6)."""
+
+    def stamp() -> str:
+        if now is not None:
+            return now()
+        from datetime import UTC, datetime
+
+        return datetime.now(UTC).isoformat(timespec="seconds")
+
+    def run() -> tuple[dict[str, Any], str]:
+        rows = bench_rows(store.rows())
+        before = getattr(gpu, "calls", None)
+        started = stamp()
+        out: list[dict[str, Any]] = []
+        for row in rows:
+            t0 = clock()
+            try:
+                margins = gpu.margins(row.system, row.user)
+                entry: dict[str, Any] = {"margins": {a: float(margins[a]) for a in ARMS}}
+            except Exception as exc:  # noqa: BLE001  (recorded, never replaced by a number)
+                entry = {"error": f"{type(exc).__name__}: {exc}"}
+            out.append({"id": row.id, "seconds": round(clock() - t0, 4), **entry})
+        finished = stamp()
+        try:  # the GPU name, read by one more call after the 24 timed ones
+            device = str(gpu.margins_many([])["device"])
+        except Exception as exc:  # noqa: BLE001
+            device = f"unknown ({type(exc).__name__})"
+        raw = {
+            "schema": 1,
+            "run": BENCH_RUN,
+            "prereg": "lab/prereg/hf-space-r1.md",
+            "run_by": "the owner, signed in, from the Space's GPU tab",
+            "code_commit": cfg.get("code_commit"),
+            "runtime": cfg.get("runtime", SPACE_RUNTIME),
+            "base_model": cfg.get("base_model"),
+            "base_revision": cfg.get("base_revision"),
+            "environment": {**gpu.environment(), "device": device},
+            "gpu_calls_before": before,
+            "started_at": started,
+            "finished_at": finished,
+            "rows": out,
+        }
+        folder = out_dir or Path(tempfile.mkdtemp(prefix="bench-"))
+        path = folder / f"{BENCH_RUN}.raw.json"
+        path.write_text(json.dumps(raw, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        summary = {
+            "run": BENCH_RUN,
+            "rows": len(out),
+            "failed": sum("error" in r for r in out),
+            "seconds": [r["seconds"] for r in out],
+        }
+        return summary, str(path)
+
+    return run
+
+
+def _bench_panel(
+    store: Store, gpu: PairScorer, cfg: dict[str, Any], private: dict[str, Any]
+) -> None:
+    """The pre-registered check, shown on the recorded runtime until its result is published."""
+    if cfg.get("runtime", SPACE_RUNTIME) != RECORDED_RUNTIME or cfg.get("parity"):
+        return
+    with gr.Accordion("Pre-registered check hf-space-r1 (owner)", open=False):
+        gr.Markdown(
+            "Runs the 24 frozen test rows of `lab/prereg/hf-space-r1.md` through the GPU path "
+            "above, one GPU call each, and times them here. Run it once, signed in, as the first "
+            "GPU use after a deployment; then download the file and send it to the maintainer."
+        )
+        go = gr.Button("Run the 24 pre-registered rows")
+        summary = gr.JSON(label="Summary")
+        raw = gr.File(label="Raw result (download and send it to the maintainer)")
+        go.click(make_bench(store, gpu, cfg), None, [summary, raw], **private)
+
+
 # ----- the app ---------------------------------------------------------------------------------
 
 
@@ -567,6 +652,7 @@ def build_demo(store: Store, gpu: PairScorer, cfg: dict[str, Any] | None = None)
             )
             go.click(run_replay, [pick, prompt], result, **private)
             _calibration_panel(store, gpu, cfg, private)
+            _bench_panel(store, gpu, cfg, private)
 
         with gr.Tab("Ask the record"):
             gr.Markdown("Read-only SQL over `questions`, `forecasts`, `resolutions`, `skips`.")
@@ -661,13 +747,16 @@ class GpuPair:
         self.model.eval()
         self.yes_id, self.no_id = answer_token_ids(self.tok)
         self.four_bit = four_bit
+        self.calls = 0  # GPU calls served by this process (the check records it: 0 is cold)
         global _PAIR
         _PAIR = self  # where the GPU functions find it (see `_PAIR`)
 
     def margins(self, system: str, user: str) -> dict[str, float]:
+        self.calls += 1
         return _gpu_margins(system, user)
 
     def margins_many(self, items: list[tuple[str, str]]) -> dict[str, Any]:
+        self.calls += 1
         return _gpu_margins_many(items)
 
     def environment(self) -> dict[str, Any]:

@@ -439,3 +439,41 @@ def test_the_calibration_button_shows_only_while_the_runtime_has_no_maps(store: 
     assert label in buttons(FP16)
     done = {**FP16, "calibration": {"runtime": "fp16", "maps": MAPS}}
     assert label not in buttons(done) and label not in buttons(CFG)
+
+
+def test_the_check_runs_the_frozen_rows_once_each_and_keeps_failures(
+    store: Any, tmp_path: Path
+) -> None:
+    """T563: hf-space-r1 through the GPU tab's own path, timed in the Space process."""
+    from arena.hub.bench import bench_rows
+
+    pair = FakePair()
+    pair.calls = 3  # GPU calls served before the run are recorded (0 is a cold start)
+    ticks = iter(range(100))
+    run = app.make_bench(
+        store, pair, CFG, clock=lambda: float(next(ticks)), now=lambda: "T", out_dir=tmp_path
+    )
+    summary, path = run()
+    raw = json.loads(Path(path).read_text())
+    frozen = [r.id for r in bench_rows(store.rows())]
+    assert [r["id"] for r in raw["rows"]] == frozen and len(frozen) == 24
+    assert raw["gpu_calls_before"] == 3 and raw["environment"]["device"] == "fake GPU"
+    assert pair.seen[: len(frozen)] == [r.user for r in bench_rows(store.rows())]
+    assert all(r["seconds"] == 1.0 for r in raw["rows"]) and summary["failed"] == 0
+    for r, row in zip(raw["rows"], bench_rows(store.rows()), strict=True):
+        assert r["margins"] == {arm: _fake_margin(row.user, arm) for arm in MAPS}
+    failing = app.make_bench(store, FakePair(fail=True), CFG, out_dir=tmp_path)
+    s2, p2 = failing()
+    raw2 = json.loads(Path(p2).read_text())
+    assert s2["failed"] == 24 and all(set(r) == {"id", "seconds", "error"} for r in raw2["rows"])
+
+
+def test_the_check_panel_shows_only_until_its_result_is_published(store: Any) -> None:
+    def buttons(cfg: dict[str, Any]) -> list[str]:
+        demo = app.build_demo(store, FakePair(), cfg)
+        return [b.value for b in demo.blocks.values() if isinstance(b, gr.Button)]
+
+    label = "Run the 24 pre-registered rows"
+    assert label in buttons(CFG)
+    assert label not in buttons({**CFG, "parity": "Checked against the recorded run: met."})
+    assert label not in buttons(FP16)

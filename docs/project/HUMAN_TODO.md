@@ -590,3 +590,8 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
   - After the agent says the new Space version is running: sign in to Hugging Face, open https://huggingface.co/spaces/Jash700/forecast-arena, tab **Fine-tuned model on a GPU**, open **One-time calibration of this runtime (owner)**, click **Score the validation rows and fit the maps**, and wait (about one to three minutes).
   - Download the file `hf-space-calib-r1.json` it offers and attach it in the chat (or paste its contents). If it shows an error instead, copy the error and the container log (green **Running** badge, Logs, Container).
 
+
+- [ ] H106 · Run the pre-registered check hf-space-r1 on the Space, signed in (T563)
+  - When: after the agent says the new Space version is running, and before anyone else uses the GPU tab (it must be the first GPU use after the deployment; the result records this).
+  - Sign in to Hugging Face, open https://huggingface.co/spaces/Jash700/forecast-arena, tab **Fine-tuned model on a GPU**, open **Pre-registered check hf-space-r1 (owner)**, click **Run the 24 pre-registered rows** and wait (about one to two minutes; it uses that much of your daily ZeroGPU allowance, no money).
+  - Download the file `hf-space-r1.raw.json` it offers and attach it in the chat. If it shows an error, paste it and the container log (green **Running** badge, Logs, Container). Do not run it twice: the first run is the one that counts.

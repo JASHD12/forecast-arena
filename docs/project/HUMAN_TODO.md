@@ -463,6 +463,7 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
 - [ ] H74 · Re-apply the AWS bootstrap so the budget deny-all also covers the Lambda roles (T483b)
   After the agent's pull request for T483b is merged: in a terminal with your own AWS credentials, from the repository root, `export AWS_REGION=eu-north-1; cd infra/aws/bootstrap && terraform init && terraform apply -var budget_email=<your address>`. Add the Lambda roles that exist (for example `-var 'budget_extra_denied_roles=["forecast-arena-app-shadow"]'`; the Ask API role only if `enable_ask_api` is on). Read the plan first: it should change only the budget action's role list and the budget action role's rights.
 - [ ] H75 · Optional: run the LiteRT-LM Qwen4-35B-A3B notebook on Google Colab (T487)
+  Not needed any more (2026-12-17): T487 was dropped with the scope freeze (T594). You can tick this item without running anything.
   After the agent's pull request for T487 is merged: open `lab/notebooks/litertlm_qwen4_colab.ipynb` from GitHub in Colab and run Cell 1 on the free runtime. It measures RAM and GPU and says whether the model's stated minimums (32 GB RAM for CPU, or 24 GB GPU) are met. If not, send the JSON it prints (the task closes with that finding), or choose a paid high-memory runtime yourself and run all cells; send back `evals/results/lab-serving-r2-litertlm.json`. The agent never pays or signs up.
 - [ ] H76 · Amazon Ergo is "not available for this account" on Bedrock (T465, T466b)
   The approved smoke run of `ergo-eval.yml` (run 47415967426, 2026-12-04, 3 questions, cap 20,000 tokens) reached Bedrock through the OIDC role, and every call failed with `AccessDeniedException: amazon.ergo-1.0 is not available for this account` (0 tokens, US$0). The role and the keyless login work; the account cannot use the model. In the AWS console, region eu-north-1: Bedrock, Model access (or Model catalog), find Amazon Ergo and request or enable access; if it is not listed for your account or region, tell the agent (the model may be limited to some accounts or regions, and the pre-registration then closes with "not runnable", never with a guessed number). When access shows as granted, tick this item and the agent re-runs the 3-question smoke, then the batch smoke, then the pre-registered replay, one step at a time. The agent does not try another model or route meanwhile.
@@ -508,6 +509,7 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
   The offline harness is done. To get a real execution-accuracy number, say in chat "run the SQL analyst arm". The agent then adds a manual workflow that runs `arena lab sql-analyst --arm api` inside GitHub Actions (40 short questions, `ARENA_LLM_API_KEY`, inside the lab limit shared with T498) and records the cost in `docs/project/LAB_BUDGET.md`. The free local model is not offered yet: its backend forces the forecast JSON grammar and a SQL backend is not built.
 
 - [ ] H85 · OK for the daily shadow plan (T511, optional)
+  Not needed any more (2026-12-17): T511 was dropped with the scope freeze (T594). You can tick this item.
   What it is: a daily plan for an EV and a battery computed before the lock and scored after the auction, shown as "shadow, not part of the record". It adds a daily output outside the ledger. Say in chat "build the shadow plan" and the agent builds it behind a flag that stays off until you turn it on.
 
 - [ ] H86 · Approve the "How it was built" wording in `README.md` (one sentence added: you reviewed and merged every pull request and approved every paid run). Change it if it is not exactly true for you.
@@ -566,6 +568,7 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
   - Only if the agent asks (T563): run `python scripts/space_bench.py` once on your computer after `hf auth login`, and paste the result block back.
 
 - [ ] H97 · Hugging Face credit runs (optional; US$0 beyond PRO)
+  - 2026-12-17: the GPU serving arms (T566, third bullet) were dropped with the scope freeze (T594); the first two bullets (T565) still apply.
   - On the billing page confirm automatic recharge is off, so paid compute stops at a balance of US$0.
   - Create a fine-grained token with only "Make calls to Inference Providers" and add it as the Actions secret `ARENA_HF_INFERENCE_TOKEN`. Then say "run the open-weights arm" (T565, cap US$0.80).
   - GPU serving arms: run the commands the agent prints, one job per engine (T566; each job stops after 45 minutes; at most US$0.90 in total), and paste each result block back. This replaces the Colab run of H73. Not ready yet (2026-12-16): the commands do not exist yet; the agent writes them in T566 after reading each engine image's current documentation (tags, entrypoint, supported GPUs). Until then do only the first two bullets.
@@ -599,11 +602,11 @@ curl -X POST -H "Authorization: Bearer TOKEN" -H "Accept: application/vnd.github
   - Download the file `hf-space-r1.raw.json` it offers and attach it in the chat. If it shows an error, paste it and the container log (green **Running** badge, Logs, Container). Do not run it twice: the first run is the one that counts.
 ## Part 14 · Focus (approved 2026-12-17; plan `docs/project/handoff/focus-2026-12-17.md`)
 
-Do these first, in this order (revision 4 of the plan, 2026-12-17): H102; H106 (the Space check, which must be the first GPU use after the deployment) and H104; H88; H98 after the first read-out (post the read-out as a normal link); then H107 to H110. H20 and H111 are optional.
+Do these first, in this order (revision 4 of the plan, 2026-12-17): H102; H106 (the Space check, which must be the first GPU use after the deployment) and H104; H88; H98 after the first read-out (post the read-out as a normal link); then H108 to H110 and H112 (H106 and H107 done 2026-12-17). H20 and H111 are optional.
 
-- [ ] H107 · Approve the scope freeze and the retirement list (T594, T596)
+- [x] H107 · Approve the scope freeze (T594); the retirement list moved to H112
+  - Freeze approved by the owner in chat on 2026-12-17; T594 done. The second half of this item (the retirement list, T596) is now H112.
   - Read T594 in `docs/project/TASKS.md`: until the second read-out, no new forecasters, lab experiments, cloud services or site pages beyond Part 14; T487 (LiteRT-LM arm), T511 (daily shadow plan) and T566 (GPU arms on Hugging Face Jobs) are closed as not built.
-  - After the first read-out the agent writes the list of experimental forecasters to retire (T596), each with the line from `src/arena/forecasters/catalog.py` that says why. Tick this item when you agree with both, or write in the chat which forecaster stays and why. The list you approve is the live set after T596 (on 2026-12-17 the rule named six of the 16 forecasters that wrote forecasts that day).
 - [ ] H108 · Derive and code a simple confidence sequence by hand, then write three sentences (T597)
   - In `exercises/`, derive and code a confidence sequence for the running mean of a bounded daily difference yourself (no agent code), with one test of your own.
   - Then write three plain sentences for the leaderboard page: what the sequence shows, why it stays valid when the board is read every day, and how it differs from the fixed 30-day read-out. Paste them in the chat or commit them; the agent shows them as written.
@@ -614,3 +617,5 @@ Do these first, in this order (revision 4 of the plan, 2026-12-17): H102; H106 (
   - After the second read-out: a few paragraphs in your own words over the numbers the page generates (own transformer against LightGBM, the electricity alert case, both read-outs, the rain-cover replay). The agent only assembles the numbers and the limits.
 - [ ] H111 · Optional: a DOI for the dataset on the Hub (after the first read-out, T545a; revision 4 of the plan)
   - Decide whether to give the Hugging Face dataset `Jash700/forecast-arena` a DOI (the current steps are in Hugging Face's documentation on DOIs; read them first). A DOI fixes the repository's name for good: afterwards deleting, renaming or hiding the dataset needs Hugging Face support, and your full name goes to DataCite. Tell the agent your decision; it then adds the DOI to the dataset card's citation.
+- [ ] H112 · Approve the retirement list (T596; split from H107 on 2026-12-17)
+  - After the first read-out the agent writes the list of experimental forecasters to retire (T596), each with the line from `src/arena/forecasters/catalog.py` that says why. Tick this item when you agree with the list, or write in the chat which forecaster stays and why. The list you approve is the live set after T596 (on 2026-12-17 the rule named six of the 16 forecasters that wrote forecasts that day).

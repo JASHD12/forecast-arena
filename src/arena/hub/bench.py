@@ -18,6 +18,7 @@ from arena.hub.replay import ARMS, Row, platt_from_scores
 from arena.lab.ft_parity import compare
 
 RUN = "hf-space-r1"
+LAB_EXPERIMENT = "hub-space-r1"  # lab record `evals/results/lab-hub-space-r1.json`
 N_ROWS = 24
 BRIER_LIMIT = 0.005
 SQL_CALLS = 20
@@ -81,6 +82,7 @@ def finalize(
             "verdict": "met" if stats["brier_loss"] < BRIER_LIMIT else "not met",
         }
     sql_seconds = [float(s) for s in sql["seconds"]]
+    cold = raw.get("gpu_calls_before") == 0
     result = {
         "schema": 1,
         "run": RUN,
@@ -97,7 +99,11 @@ def finalize(
         "brier_limit": BRIER_LIMIT,
         "arms": arms,
         "latency_seconds": {
-            "cold_start": round(seconds[0], 3),
+            # The first call is a cold start only when the process had served no GPU call before
+            # (prereg "Who and where": 0 means a cold start); otherwise it is reported as found
+            # under its own name and the cold start stays unmeasured, never relabelled.
+            "cold_start": round(seconds[0], 3) if cold else None,
+            "first_call": round(seconds[0], 3),
             "warm": _latency(seconds[1:]),
             "sql_first_call": round(sql_seconds[0], 3),
             "sql": _latency(sql_seconds),
@@ -121,3 +127,80 @@ def parity_sentence(arms: Mapping[str, Mapping[str, Any]]) -> str:
                 f"limit {BRIER_LIMIT})"
             )
     return "; ".join(parts)
+
+
+def to_lab_result(result: Mapping[str, Any], prereg_sha256: str) -> Any:
+    """The lab record of `hf-space-r1` (`evals/results/lab-hub-space-r1.json`), from which the card
+    `docs/lab/hf-space-r1.md` and the lab index row are generated. Every figure is copied."""
+    from arena.lab.results import LabResult
+
+    lat = result["latency_seconds"]
+    metrics: dict[str, dict[str, float | int | str | None]] = {}
+    for arm in ("qlora_1_5b", "base_1_5b"):
+        a = result["arms"][arm]
+        metrics[f"{ARM_NAMES[arm]} ({arm})"] = {
+            k: a.get(k)
+            for k in (
+                "n",
+                "brier_loss",
+                "verdict",
+                "max_probability_diff",
+                "margin_mean_abs_diff",
+                "margin_correlation",
+            )
+        }
+    metrics["GPU call, first of the run"] = {"first_call_s": lat["first_call"]}
+    metrics["GPU call, the other 23"] = {
+        "latency_p50_s": lat["warm"]["p50"],
+        "latency_p95_s": lat["warm"]["p95"],
+    }
+    metrics["SQL tool, from outside"] = {
+        "latency_p50_s": lat["sql"]["p50"],
+        "latency_p95_s": lat["sql"]["p95"],
+    }
+    env = result.get("environment") or {}
+    before = result.get("gpu_calls_before")
+    sql_run = result.get("sql_run") or {}
+    cold = (
+        f"The cold start was not measured: the Space process had served {before} GPU calls "
+        "before the run (the pre-registration counts only 0 as a cold start), so the first call "
+        f"({lat['first_call']} s) is reported as the first call of the run, not as a cold start. "
+        "The Space records the count, not what the earlier calls were; one full run of this check "
+        "makes 25 (24 rows and one device read)."
+        if lat.get("cold_start") is None
+        else f"Cold start (first GPU call of a fresh process): {lat['cold_start']} s."
+    )
+    return LabResult(
+        # not "hf-...": that prefix is the Hugging Face credit ledger, kept apart from the lab's
+        experiment=LAB_EXPERIMENT,
+        title="The Hugging Face Space's GPU replay checked against the recorded run",
+        created_at=str(result["finished_at"]),
+        why="A model served on new hardware (here ZeroGPU's shared, sliced GPUs; "
+        "huggingface.co/docs/hub/spaces-zerogpu, read 2026-12-16) must first be shown to give "
+        "the numbers it gave where it was evaluated.",
+        prereg_sha256=prereg_sha256,
+        artefacts={
+            "result": "evals/results/hf-space-r1.json",
+            "code_commit": str(result.get("code_commit")),
+            "versions": "; ".join(f"{k} {v}" for k, v in env.items()),
+        },
+        metrics=metrics,
+        notes=[
+            f"Verdicts: {result['parity_verdict']}.",
+            f"{result['n_rows']} frozen test rows of `lab-qlora-r1` (the smallest SHA-256 of the "
+            "id), one GPU call each through the GPU tab's own path; recorded margins and Platt "
+            "maps from the adapter repository's scores file, checked against its SHA-256 pin.",
+            f"Run by {result.get('run_by')}, {result.get('started_at')} to "
+            f"{result.get('finished_at')}; Space code commit `{result.get('code_commit')}`.",
+            cold,
+            f"SQL timings: {sql_run.get('calls')} calls of one fixed query, "
+            f"{sql_run.get('where')}, from {sql_run.get('started_at')}.",
+        ],
+        limits=[
+            "24 rows, one run: parity on these rows, not a new measurement of accuracy.",
+            "Latency is one ZeroGPU slice (shared hardware) at one time of day; it is reported, "
+            "not tested.",
+            "Evaluation only: nothing launches or changes in the live record (I4, I8).",
+        ],
+        card="docs/lab/hf-space-r1.md",
+    )

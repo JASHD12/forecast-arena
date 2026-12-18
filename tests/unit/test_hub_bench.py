@@ -112,12 +112,25 @@ def test_identical_margins_meet_both_and_latency_is_reported() -> None:
         assert res["arms"][arm]["n"] == 24
     lat = res["latency_seconds"]
     assert lat["cold_start"] == 9.0 and lat["warm"]["p50"] == 1.12 and lat["warm"]["p95"] == 1.22
+    assert lat["first_call"] == 9.0
     assert lat["sql_first_call"] == 0.8 and lat["sql"]["p95"] == 0.38  # 19th of 20
     assert (
         res["parity_verdict"].startswith("adapter met (Brier loss 0")
         and "base met" in res["parity_verdict"]
     )
     assert res["brier_limit"] == BRIER_LIMIT
+
+
+def test_a_process_that_served_gpu_calls_before_has_no_cold_start() -> None:
+    """Prereg "Who and where": only `gpu_calls_before == 0` is a cold start. Otherwise the first
+    call is reported as `first_call` and the cold start stays empty (hf-space-r1 found 25)."""
+    ids = [f"q{k}" for k in range(24)]
+    scores = _scores(ids)
+    for before in (25, None):
+        raw = {**_raw(ids, scores), "gpu_calls_before": before}
+        lat = finalize(raw, SQL, scores, ids)["latency_seconds"]
+        assert lat["cold_start"] is None and lat["first_call"] == 9.0
+        assert lat["warm"]["p50"] == 1.12
 
 
 def test_a_worse_space_is_not_met() -> None:
@@ -160,3 +173,23 @@ def test_sql_timing_and_the_scores_pin(tmp_path: Path) -> None:
     bad.write_text(json.dumps({"id": "x"}) + "\n")
     with pytest.raises(SystemExit, match="SHA-256"):
         space_bench.pinned_scores(path=bad)
+
+
+def test_the_lab_record_copies_the_result() -> None:
+    """T563: the card and the lab index row are generated from this record."""
+    from arena.hub.bench import to_lab_result
+
+    ids = [f"q{k}" for k in range(24)]
+    scores = _scores(ids)
+    res = finalize(
+        {**_raw(ids, scores), "gpu_calls_before": 25, "finished_at": "2026-12-17T23:49:58+00:00"},
+        SQL,
+        scores,
+        ids,
+    )
+    lab = to_lab_result(res, "0" * 64)
+    assert lab.experiment == "hub-space-r1" and lab.card == "docs/lab/hf-space-r1.md"
+    assert lab.metrics["adapter (qlora_1_5b)"]["verdict"] == "met"
+    assert lab.metrics["GPU call, first of the run"]["first_call_s"] == 9.0
+    assert any("cold start was not measured" in n and "25 GPU calls" in n for n in lab.notes)
+    assert lab.cost_usd == 0.0

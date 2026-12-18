@@ -109,6 +109,7 @@ Each technique is tried against the project's baselines on questions it never sa
 | How the local model's tokenizer reads our prompts (measurement) | evaluated (not a live score) | [docs/lab/tokenizer-study-r1.md](../../docs/lab/tokenizer-study-r1.md) |
 | **Serving and products** | | |
 | Serving an open model with vLLM against llama.cpp (CPU runner) | evaluated (not a live score) | [docs/lab/vllm-serving-r1.md](../../docs/lab/vllm-serving-r1.md) |
+| The Hugging Face Space's GPU replay checked against the recorded run | evaluated (not a live score) | [docs/lab/hf-space-r1.md](../../docs/lab/hf-space-r1.md) |
 | Ask the Arena: tiered chat over the published record | evaluated (not a live score) | [docs/lab/ask-arena.md](../../docs/lab/ask-arena.md) |
 | Ask the project: cited answers over the project documents | evaluated (not a live score) | [docs/lab/docs-assistant.md](../../docs/lab/docs-assistant.md) |
 | Read-only SQL analyst over the public ledger | evaluated (not a live score) | [docs/lab/sql-analyst-r1.md](../../docs/lab/sql-analyst-r1.md) |

@@ -124,7 +124,10 @@ LAB_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
             "tokenizer-study-r1",
         ),
     ),
-    ("Serving and products", ("vllm-serving-r1", "ask-arena", "docs-assistant", "sql-analyst-r1")),
+    (
+        "Serving and products",
+        ("vllm-serving-r1", "hub-space-r1", "ask-arena", "docs-assistant", "sql-analyst-r1"),
+    ),
     (
         "Evaluation method",
         (
@@ -259,6 +262,14 @@ COLUMNS: dict[str, str] = {
     "val_pinball": "Validation pinball (EUR/MWh)",
     "train_minutes": "Training minutes (CPU)",
     "brier_with_contradiction": "Brier with a contradiction",
+    "brier_loss": "Brier loss against the record",
+    "verdict": "Verdict (limit 0.005)",
+    "max_probability_diff": "Largest probability difference",
+    "margin_mean_abs_diff": "Mean margin difference",
+    "margin_correlation": "Margin correlation",
+    "first_call_s": "First call (s)",
+    "latency_p50_s": "p50 (s)",
+    "latency_p95_s": "p95 (s)",
     "brier_without": "Brier without",
 }
 

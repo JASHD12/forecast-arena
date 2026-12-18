@@ -1,0 +1,214 @@
+{
+ "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+ "base_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+ "code_commit": "011d52db4195d1dedac3a91945acc9588c474fd3",
+ "environment": {
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+  "dtype": "nf4",
+  "peft": "0.22.0",
+  "torch": "2.13.0+cu130",
+  "transformers": "5.22.2"
+ },
+ "finished_at": "2026-12-17T23:49:58+00:00",
+ "gpu_calls_before": 25,
+ "prereg": "lab/prereg/hf-space-r1.md",
+ "rows": [
+  {
+   "id": "power-mean_gt-DE_LU-2026-11-12-v1",
+   "margins": {
+    "base_1_5b": 1.1484375,
+    "qlora_1_5b": -0.1875
+   },
+   "seconds": 3.7805
+  },
+  {
+   "id": "power-min_lt-DE_LU-2026-10-03-v1",
+   "margins": {
+    "base_1_5b": 1.4140625,
+    "qlora_1_5b": -0.40625
+   },
+   "seconds": 0.5658
+  },
+  {
+   "id": "power-min_lt-DE_LU-2026-10-31-v1",
+   "margins": {
+    "base_1_5b": 1.078125,
+    "qlora_1_5b": -0.4140625
+   },
+   "seconds": 0.5546
+  },
+  {
+   "id": "power-up_vs_today-DE_LU-2026-10-28-v1",
+   "margins": {
+    "base_1_5b": 1.2265625,
+    "qlora_1_5b": -0.1875
+   },
+   "seconds": 0.4132
+  },
+  {
+   "id": "power-min_lt-DE_LU-2026-10-20-v1",
+   "margins": {
+    "base_1_5b": 1.109375,
+    "qlora_1_5b": -0.390625
+   },
+   "seconds": 0.4708
+  },
+  {
+   "id": "power-max_gt-DE_LU-2026-11-06-v1",
+   "margins": {
+    "base_1_5b": 1.203125,
+    "qlora_1_5b": -0.3359375
+   },
+   "seconds": 0.5311
+  },
+  {
+   "id": "power-spread_gt-DE_LU-2026-11-04-v1",
+   "margins": {
+    "base_1_5b": 1.015625,
+    "qlora_1_5b": -0.078125
+   },
+   "seconds": 0.5469
+  },
+  {
+   "id": "power-evening_gt-DE_LU-2026-11-05-v1",
+   "margins": {
+    "base_1_5b": 2.0234375,
+    "qlora_1_5b": -0.203125
+   },
+   "seconds": 0.5379
+  },
+  {
+   "id": "power-spread_gt-DE_LU-2026-10-13-v1",
+   "margins": {
+    "base_1_5b": 1.3203125,
+    "qlora_1_5b": -0.0625
+   },
+   "seconds": 0.4408
+  },
+  {
+   "id": "power-max_gt-DE_LU-2026-10-31-v1",
+   "margins": {
+    "base_1_5b": 1.265625,
+    "qlora_1_5b": -0.2890625
+   },
+   "seconds": 0.4128
+  },
+  {
+   "id": "power-spread_gt-DE_LU-2026-10-29-v1",
+   "margins": {
+    "base_1_5b": 1.015625,
+    "qlora_1_5b": -0.0625
+   },
+   "seconds": 0.4191
+  },
+  {
+   "id": "power-min_lt-DE_LU-2026-11-16-v1",
+   "margins": {
+    "base_1_5b": 0.8984375,
+    "qlora_1_5b": -0.40625
+   },
+   "seconds": 0.5192
+  },
+  {
+   "id": "power-spread_gt-DE_LU-2026-10-20-v1",
+   "margins": {
+    "base_1_5b": 1.2109375,
+    "qlora_1_5b": -0.0703125
+   },
+   "seconds": 0.5829
+  },
+  {
+   "id": "power-spread_gt-DE_LU-2026-10-15-v1",
+   "margins": {
+    "base_1_5b": 1.46875,
+    "qlora_1_5b": -0.0234375
+   },
+   "seconds": 0.417
+  },
+  {
+   "id": "power-min_lt-DE_LU-2026-10-17-v1",
+   "margins": {
+    "base_1_5b": 1.3515625,
+    "qlora_1_5b": -0.40625
+   },
+   "seconds": 0.3719
+  },
+  {
+   "id": "power-evening_gt-DE_LU-2026-10-17-v1",
+   "margins": {
+    "base_1_5b": 1.7421875,
+    "qlora_1_5b": -0.203125
+   },
+   "seconds": 0.4326
+  },
+  {
+   "id": "power-spread_gt-DE_LU-2026-11-03-v1",
+   "margins": {
+    "base_1_5b": 1.15625,
+    "qlora_1_5b": -0.0859375
+   },
+   "seconds": 0.3612
+  },
+  {
+   "id": "power-up_vs_today-DE_LU-2026-10-30-v1",
+   "margins": {
+    "base_1_5b": 1.6328125,
+    "qlora_1_5b": -0.2265625
+   },
+   "seconds": 0.3925
+  },
+  {
+   "id": "power-min_lt-DE_LU-2026-10-23-v1",
+   "margins": {
+    "base_1_5b": 0.9609375,
+    "qlora_1_5b": -0.3828125
+   },
+   "seconds": 0.393
+  },
+  {
+   "id": "power-evening_gt-DE_LU-2026-10-14-v1",
+   "margins": {
+    "base_1_5b": 1.7421875,
+    "qlora_1_5b": -0.1796875
+   },
+   "seconds": 0.6217
+  },
+  {
+   "id": "power-min_lt-DE_LU-2026-10-29-v1",
+   "margins": {
+    "base_1_5b": 1.078125,
+    "qlora_1_5b": -0.375
+   },
+   "seconds": 0.5989
+  },
+  {
+   "id": "power-evening_gt-DE_LU-2026-11-08-v1",
+   "margins": {
+    "base_1_5b": 1.375,
+    "qlora_1_5b": -0.203125
+   },
+   "seconds": 0.4061
+  },
+  {
+   "id": "power-up_vs_today-DE_LU-2026-10-25-v1",
+   "margins": {
+    "base_1_5b": 1.296875,
+    "qlora_1_5b": -0.1953125
+   },
+   "seconds": 0.4709
+  },
+  {
+   "id": "power-max_gt-DE_LU-2026-10-20-v1",
+   "margins": {
+    "base_1_5b": 1.0625,
+    "qlora_1_5b": -0.2890625
+   },
+   "seconds": 0.372
+  }
+ ],
+ "run": "hf-space-r1",
+ "run_by": "the owner, signed in, from the Space's GPU tab",
+ "runtime": "nf4",
+ "schema": 1,
+ "started_at": "2026-12-17T23:49:43+00:00"
+}

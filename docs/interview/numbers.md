@@ -1253,6 +1253,18 @@ Paired Brier differences (95% day-block interval):
 - stacking minus equal_mean (all, n=472): -0.0324 [-0.0490, -0.0192]
 - stacking minus ml (all, n=472): -0.0018 [-0.0087, +0.0047]
 
+### The Hugging Face Space's GPU replay checked against the recorded run
+
+Source: `evals/results/lab-hub-space-r1.json`; card `docs/lab/hf-space-r1.md`
+
+| Arm | Questions | Brier loss against the record | Verdict (limit 0.005) | Largest probability difference | Mean margin difference | Margin correlation | First call (s) | p50 (s) | p95 (s) |
+|---|---|---|---|---|---|---|---|---|---|
+| GPU call, first of the run | - | - | - | - | - | - | 3.78 | - | - |
+| GPU call, the other 23 | - | - | - | - | - | - | - | 0.441 | 0.599 |
+| SQL tool, from outside | - | - | - | - | - | - | - | 0.758 | 0.952 |
+| adapter (qlora_1_5b) | 24 | 0.0007 | met | 0.0051 | 0.0042 | 0.999 | - | - | - |
+| base (base_1_5b) | 24 | 0.0 | met | 0.0009 | 0.0137 | 0.9989 | - | - | - |
+
 ### The committee, version r2 (output budget and reply parsing fixed), against one agent with skills
 
 Source: `evals/results/lab-agent-committee-r2.json`; card `docs/lab/agent-committee-r2.md`

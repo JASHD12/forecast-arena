@@ -25,8 +25,15 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from arena.hub.bench import SQL_CALLS, SQL_QUERY, bench_rows, finalize  # noqa: E402
+from arena.hub.bench import (  # noqa: E402
+    SQL_CALLS,
+    SQL_QUERY,
+    bench_rows,
+    finalize,
+    to_lab_result,
+)
 from arena.hub.replay import load_rows, load_scores  # noqa: E402
+from arena.lab.results import card_markdown  # noqa: E402
 
 RESULTS = ROOT / "evals" / "results"
 SPACE_URL = "https://jash700-forecast-arena.hf.space/"
@@ -110,6 +117,12 @@ def main() -> None:
     sql = json.loads(a.sql.read_text(encoding="utf-8"))
     result = finalize(raw, sql, pinned_scores(path=a.scores), frozen_ids())
     a.out.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    prereg = hashlib.sha256((ROOT / result["prereg"]).read_bytes()).hexdigest()
+    lab = to_lab_result(result, prereg)
+    (RESULTS / f"lab-{lab.experiment}.json").write_text(
+        lab.model_dump_json(indent=1) + "\n", encoding="utf-8"
+    )
+    (ROOT / str(lab.card)).write_text(card_markdown(lab), encoding="utf-8")
     print(result["parity_verdict"])
 
 

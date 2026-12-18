@@ -1,0 +1,66 @@
+{
+ "arms": {
+  "base_1_5b": {
+   "brier_colab": 0.2467,
+   "brier_gguf": 0.2467,
+   "brier_loss": 0.0,
+   "margin_correlation": 0.9989,
+   "margin_max_abs_diff": 0.0312,
+   "margin_mean_abs_diff": 0.0137,
+   "max_probability_diff": 0.0009,
+   "n": 24,
+   "verdict": "met"
+  },
+  "qlora_1_5b": {
+   "brier_colab": 0.2393,
+   "brier_gguf": 0.24,
+   "brier_loss": 0.0007,
+   "margin_correlation": 0.999,
+   "margin_max_abs_diff": 0.0078,
+   "margin_mean_abs_diff": 0.0042,
+   "max_probability_diff": 0.0051,
+   "n": 24,
+   "verdict": "met"
+  }
+ },
+ "brier_limit": 0.005,
+ "code_commit": "011d52db4195d1dedac3a91945acc9588c474fd3",
+ "environment": {
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+  "dtype": "nf4",
+  "peft": "0.22.0",
+  "torch": "2.13.0+cu130",
+  "transformers": "5.22.2"
+ },
+ "failed": [],
+ "finished_at": "2026-12-17T23:49:58+00:00",
+ "gpu_calls_before": 25,
+ "label": "Evaluation of the Space's replay, not the live record. Research project, not advice.",
+ "latency_seconds": {
+  "cold_start": null,
+  "first_call": 3.78,
+  "sql": {
+   "p50": 0.758,
+   "p95": 0.952
+  },
+  "sql_first_call": 1.131,
+  "warm": {
+   "p50": 0.441,
+   "p95": 0.599
+  }
+ },
+ "n_rows": 24,
+ "parity_verdict": "adapter met (Brier loss 0.0007 on 24 rows, limit 0.005); base met (Brier loss 0.0 on 24 rows, limit 0.005)",
+ "prereg": "lab/prereg/hf-space-r1.md",
+ "run": "hf-space-r1",
+ "run_by": "the owner, signed in, from the Space's GPU tab",
+ "schema": 1,
+ "sql_run": {
+  "calls": 20,
+  "query": "SELECT forecaster_id, count(*) AS forecasts FROM forecasts GROUP BY ALL ORDER BY forecasts DESC",
+  "started_at": "2026-12-17T01:01:39+00:00",
+  "url": "https://jash700-forecast-arena.hf.space/",
+  "where": "agent cloud container (Anthropic), signed out"
+ },
+ "started_at": "2026-12-17T23:49:43+00:00"
+}

@@ -1,0 +1,47 @@
+{
+  "as_of": "2026-12-05",
+  "cap_usd": 10.0,
+  "kind": "aws-cost",
+  "month": "2026-12",
+  "note": "Unblended cost from Cost Explorer; month to date; not a bill.",
+  "services": [
+    {
+      "service": "Amazon Simple Storage Service",
+      "usd": 0.0
+    },
+    {
+      "service": "AWS Budgets",
+      "usd": 0.0
+    },
+    {
+      "service": "AWS Glue",
+      "usd": 0.0
+    },
+    {
+      "service": "AWS Key Management Service",
+      "usd": 0.0
+    },
+    {
+      "service": "AWS Secrets Manager",
+      "usd": 0.0
+    },
+    {
+      "service": "Amazon Simple Notification Service",
+      "usd": 0.0
+    },
+    {
+      "service": "Amazon Simple Queue Service",
+      "usd": 0.0
+    },
+    {
+      "service": "Tax",
+      "usd": 0.0
+    },
+    {
+      "service": "AWS Data Transfer",
+      "usd": 0.0
+    }
+  ],
+  "share_of_cap": 0.0,
+  "total_usd": 0.0
+}

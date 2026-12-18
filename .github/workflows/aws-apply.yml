@@ -1,0 +1,118 @@
+name: aws-apply
+
+# T461: `terraform apply` of infra/aws, started by hand only (workflow_dispatch) and only for the
+# GitHub environment `aws`, whose deploy role trusts nothing else. Keyless (OIDC). The owner sets the
+# repository variables first (HUMAN_TODO H65 to H67); a hard US$10 monthly cap and its deny-all budget
+# action live in infra/aws/bootstrap. Every optional part is off unless an input switches it on.
+
+on:
+  workflow_dispatch:
+    inputs:
+      enable_ask_api:
+        description: "Create the opt-in Ask API (needs the owner's SPEC decision H68)"
+        type: boolean
+        default: false
+      enable_watchdog:
+        description: "Create the hourly site-freshness watchdog Lambda and its alarm (needs the S3 mirror filled)"
+        type: boolean
+        default: false
+      enable_retrain:
+        description: "Create the monthly retrain task on Fargate Spot (needs retrain_image)"
+        type: boolean
+        default: false
+      retrain_image:
+        description: "Retrain image URI (printed by retrain-image; only with enable_retrain)"
+        type: string
+        default: ""
+      enable_llm_lambda:
+        description: "Create the serverless llama.cpp Lambda (needs llm_lambda_image from llm-lambda-bench)"
+        type: boolean
+        default: false
+      llm_lambda_image:
+        description: "Serverless llama.cpp image URI (only with enable_llm_lambda)"
+        type: string
+        default: ""
+      enable_lake:
+        description: "Create the Parquet data lake, Glue catalog and Athena workgroup"
+        type: boolean
+        default: false
+      enable_pipeline:
+        description: "Start the shadow day through a Step Functions state machine (needs enable_shadow)"
+        type: boolean
+        default: false
+      enable_shadow:
+        description: "Create the shadow morning job (needs the shadow image to be pushed first)"
+        type: boolean
+        default: false
+      shadow_image:
+        description: "Shadow image URI (only with enable_shadow)"
+        type: string
+        default: ""
+      ask_model_id:
+        description: "EU inference profile for the Ask API (eu.*; only with enable_ask_api)"
+        type: string
+        default: ""
+      ask_price_in_usd_per_m:
+        description: "Its input price, US$ per 1M tokens (Bedrock pricing page)"
+        type: string
+        default: "0"
+      ask_price_out_usd_per_m:
+        description: "Its output price, US$ per 1M tokens"
+        type: string
+        default: "0"
+
+permissions:
+  id-token: write   # OIDC token for the deploy role
+  contents: read
+
+concurrency:
+  group: aws-apply
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    if: ${{ vars.AWS_ROLE_DEPLOY != '' && vars.AWS_STATE_BUCKET != '' }}
+    runs-on: ubuntu-latest
+    environment: aws
+    timeout-minutes: 30
+    env:
+      TF_VAR_enable_ask_api: ${{ inputs.enable_ask_api }}
+      TF_VAR_enable_shadow: ${{ inputs.enable_shadow }}
+      TF_VAR_enable_watchdog: ${{ inputs.enable_watchdog }}
+      TF_VAR_enable_retrain: ${{ inputs.enable_retrain }}
+      TF_VAR_enable_llm_lambda: ${{ inputs.enable_llm_lambda }}
+      TF_VAR_llm_lambda_image: ${{ inputs.llm_lambda_image }}
+      TF_VAR_enable_lake: ${{ inputs.enable_lake }}
+      TF_VAR_enable_pipeline: ${{ inputs.enable_pipeline }}
+      TF_VAR_retrain_image: ${{ inputs.retrain_image }}
+      TF_VAR_shadow_image: ${{ inputs.shadow_image }}
+      TF_VAR_ask_model_id: ${{ inputs.ask_model_id }}
+      TF_VAR_ask_price_in_usd_per_m: ${{ inputs.ask_price_in_usd_per_m }}
+      TF_VAR_ask_price_out_usd_per_m: ${{ inputs.ask_price_out_usd_per_m }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      - name: Build the Ask API package
+        run: bash scripts/build_ask_api.sh build/ask_api.zip
+      - name: Hash of the package (a variable, so validate needs no file)
+        run: echo "TF_VAR_ask_api_hash=$(openssl dgst -sha256 -binary build/ask_api.zip | base64)" >> "$GITHUB_ENV"
+      - name: Build the watchdog package and its hash
+        run: |
+          bash scripts/build_watchdog.sh build/watchdog.zip
+          echo "TF_VAR_watchdog_hash=$(openssl dgst -sha256 -binary build/watchdog.zip | base64)" >> "$GITHUB_ENV"
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739  # v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_DEPLOY }}
+          aws-region: ${{ vars.AWS_REGION || 'eu-north-1' }}
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e  # v4
+        with:
+          terraform_version: "1.17.2"
+      - name: Init, plan and apply
+        working-directory: infra/aws
+        run: |
+          set -o pipefail
+          terraform init -input=false -backend-config="bucket=${{ vars.AWS_STATE_BUCKET }}"
+          terraform plan -input=false -lock-timeout=60s -no-color -out=tfplan | tee plan.txt
+          terraform apply -input=false -lock-timeout=60s -no-color tfplan | tee apply.txt
+          { echo "## terraform apply"; echo '```'; tail -n 60 apply.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

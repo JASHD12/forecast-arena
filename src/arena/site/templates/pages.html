@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block content %}
+{{ page_head("Site map", "All pages", "Every page of this site, grouped the way the menu is.") }}
+<div class="all-pages">
+{% for label, items in groups %}
+<section aria-labelledby="g-{{ loop.index }}">
+<h2 id="g-{{ loop.index }}">{{ label }}</h2>
+<ul class="page-list">
+{% for href, name, text in items %}<li><a href="{{ root }}{{ href }}">{{ name }}</a><span class="note"> {{ text }}</span></li>
+{% endfor %}</ul>
+</section>
+{% endfor %}
+</div>
+{% endblock %}

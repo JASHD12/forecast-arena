@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block content %}
+{{ page_head("MLOps", "Experiments", "Champion/challenger retraining every Sunday, with promotion decisions, drift reports and feature importance, published to the public ledger.") }}
+{% if timeline %}<section class="card" aria-labelledby="tl-h"><h2 id="tl-h">Model timeline</h2>
+<p class="note">Which model has been the live <code>ml</code> forecaster for each topic, and when it changed. A version change is always visible here and in the forecasts' version strings.</p>
+<ol class="timeline">{% for t in timeline %}<li><time>{{ t.day }}</time><span><strong>{{ dname(t.domain) }}</strong>: {% if t.promoted %}<span class="yes">promoted</span> <code>{{ t.promoted }}</code>{% if t.family %} ({{ t.family }}){% endif %}{% else %}kept the current model{% endif %}. <span class="note">{{ t.reason }}</span></span></li>{% endfor %}</ol></section>{% endif %}
+<p>Every weekly retraining run, newest first. Each run trains a candidate model per domain, scores it next to the current model on the last 28 days of real questions, and promotes it only if it is not worse (rule in <code>src/arena/ops/weekly.py</code>). The runs are logged with MLflow to a file; this page shows the summaries that each run publishes to the public ledger.</p>
+{% if not runs %}{% if challengers %}<section class="card" aria-labelledby="ch-h"><h2 id="ch-h">Challengers against the champion <span class="label label-warn">backtest</span></h2>
+<p>Until the weekly job has run on the live record, these are the challengers' results in the one-year electricity backtest: past days replayed through the production code, <strong>not the live record</strong>. Paired Brier difference against the champion <code>ml</code> (negative means the challenger is better), with its 95% day-block interval. The weekly job promotes a challenger only by the written rule.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Challenger backtests (scrolls sideways on small screens)"><table>
+<thead><tr><th scope="col">Challenger</th><th scope="col">Brier</th><th scope="col">Champion</th><th scope="col">Difference</th><th scope="col">95% interval</th><th scope="col">Verdict</th></tr></thead>
+<tbody>{% for c in challengers %}<tr><th scope="row">{{ c.name }}<br><code class="muted">{{ c.challenger }}</code></th><td class="num">{{ c.brier or "-" }}</td><td class="num">{{ c.champion or "-" }}</td><td class="num">{{ c.diff }}</td><td class="num">{{ c.interval }}</td><td>{% if c.supported and c.better %}<span class="yes">better than the champion</span>{% elif c.supported %}<span class="no">worse than the champion</span>{% else %}<span class="muted">no supported difference</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<p class="note">From the model cards on <a href="backtests.html">Backtests</a>. The first weekly run on the live record replaces this table with its own champion/challenger results.</p></section>
+{% endif %}<p class="empty">No weekly runs on the live record yet. The first runs on Sunday at 02:00 UTC.</p>{% endif %}
+{% for r in runs %}
+<h2>{{ r.day }}{% if r.dry_run %} (dry run){% endif %}</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Weekly run {{ r.day }}"><table>
+<thead><tr><th scope="col">Domain</th><th scope="col">Window</th><th scope="col" class="num">Questions</th><th scope="col" class="num">Candidate Brier</th><th scope="col" class="num">Current Brier</th><th scope="col">Decision</th></tr></thead>
+<tbody>{% for d in r.decisions %}<tr><th scope="row">{{ d.domain }}</th><td>{{ d.window_first }} to {{ d.window_last }}</td><td class="num">{{ d.n }}</td><td class="num">{{ "%.4f"|format(d.brier_candidate) if d.brier_candidate is not none else "-" }}</td><td class="num">{{ "%.4f"|format(d.brier_current) if d.brier_current is not none else "-" }}</td><td>{{ d.reason }}</td></tr>{% endfor %}</tbody></table></div>
+<details class="fold-table"><summary>Candidates, features, bands and drift of the run of {{ r.day }}</summary>
+{% for d in r.decisions %}{% if d.candidates and d.candidates|length > 1 %}
+<h3>Champion vs challengers: {{ dname(d.domain) }} ({{ r.day }})</h3>
+<p class="note">Every candidate model family is scored on the same {{ d.n }} questions; the best is promoted only if it is not worse than the current champion.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Candidates {{ d.domain }} {{ r.day }}"><table>
+<thead><tr><th scope="col">Family</th><th scope="col">Version</th><th scope="col" class="num">Brier</th><th scope="col">Result</th><th scope="col">Tuned settings</th></tr></thead>
+<tbody>{% for c in d.candidates|sort(attribute="family") %}<tr><th scope="row">{{ c.family }}{% if c.family == d.best_family %} <span class="label">best</span>{% endif %}</th><td><code>{{ c.version or "-" }}</code></td><td class="num">{{ "%.4f"|format(c.brier) if c.brier is not none else "-" }}</td><td>{% if c.error %}<span class="no">{{ c.error }}</span>{% elif d.promoted and c.family == d.best_family %}<span class="yes">selected; refitted artifact promoted: {{ d.promoted }}</span>{% else %}<span class="muted">not promoted</span>{% endif %}</td><td>{% if c.params %}<code>{% for k, v in c.params.items() %}{{ k }}={{ v }}{% if not loop.last %}, {% endif %}{% endfor %}</code>{% else %}<span class="muted">defaults</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}{% endfor %}
+{% set imp = (r.importance or {}).get("power") if r.importance is defined else none %}
+{% if imp %}<h3>What drives the electricity model ({{ r.day }})</h3>
+<p class="note">Permutation feature importance (scikit-learn): how much the mean absolute error of the median forecast of tomorrow's average price (EUR/MWh) grows when one input is shuffled, averaged over 10 shuffles (± one standard deviation), on the evaluation window.</p>
+{% set top = imp[0].mae_increase if imp[0].mae_increase > 0 else 1 %}
+<ul class="bars bars-wide imp" aria-label="Feature importance">
+{% for f in imp %}<li><span class="who"><code>{{ f.feature }}</code></span><span class="track" aria-hidden="true"><span class="fill" style="width: {{ '%.1f'|format([[f.mae_increase / top, 0]|max, 1]|min * 100) }}%"></span></span><span class="val">{{ "%+.2f"|format(f.mae_increase) }}</span><span class="score">± {{ "%.2f"|format(f.std) }}</span></li>
+{% endfor %}</ul>{% endif %}
+{% set sh = (r.shap or {}).get("power") if r.shap is defined else none %}
+{% if sh %}<h3>SHAP explanation of the electricity model ({{ r.day }})</h3>
+<p class="note">Mean absolute SHAP value per input (EUR/MWh) for the median forecast of tomorrow's average price, from SHAP's TreeExplainer on the promoted LightGBM model: how far, on average, each input moves a single prediction away from the model's average prediction.</p>
+{% set stop = sh[0].mean_abs_shap if sh[0].mean_abs_shap > 0 else 1 %}
+<ul class="bars bars-wide imp" aria-label="SHAP values">
+{% for f in sh %}<li><span class="who"><code>{{ f.feature }}</code></span><span class="track" aria-hidden="true"><span class="fill" style="width: {{ '%.1f'|format([f.mean_abs_shap / stop, 1]|min * 100) }}%"></span></span><span class="val">{{ "%.2f"|format(f.mean_abs_shap) }}</span></li>
+{% endfor %}</ul>{% endif %}
+{% set qd =(r.quantile_diagnostics or {}).get("power") if r.quantile_diagnostics is defined else none %}
+{% if qd %}<h3>Probabilistic accuracy of the electricity model ({{ r.day }})</h3>
+<p class="note">The model predicts a full distribution (13 quantiles) for each daily price statistic. Pinball loss scores that distribution (EUR/MWh, lower is better; about half the CRPS). Coverage shows how often the real value fell inside the central 80% and 90% bands: a well-calibrated model is close to 0.80 and 0.90.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Quantile diagnostics"><table>
+<thead><tr><th scope="col">Statistic</th><th scope="col" class="num">Days</th><th scope="col" class="num">Pinball loss</th><th scope="col" class="num">80% band coverage</th><th scope="col" class="num">90% band coverage</th></tr></thead>
+<tbody>{% for d in qd %}<tr><th scope="row">{{ d.stat }}</th><td class="num">{{ d.n }}</td><td class="num">{{ "%.2f"|format(d.pinball) }}</td><td class="num">{{ "%.2f"|format(d.coverage80) }}</td><td class="num">{{ "%.2f"|format(d.coverage90) }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% set cf = (r.conformal or {}).get("power") if r.conformal is defined else none %}
+{% if cf %}<h3>Conformal prediction intervals ({{ r.day }})</h3>
+<p class="note">Conformalized quantile regression: the margin that makes the 80% and 90% bands hold their coverage on the previous 28 days is added to both ends, then coverage is measured on the evaluation window. Target: 0.80 and 0.90. The promoted model has been refitted on recent days, so coverage on this window can look better than on truly unseen days.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Conformal coverage"><table>
+<thead><tr><th scope="col">Statistic</th><th scope="col" class="num">80% raw</th><th scope="col" class="num">80% conformal</th><th scope="col" class="num">margin (EUR/MWh)</th><th scope="col" class="num">90% raw</th><th scope="col" class="num">90% conformal</th><th scope="col" class="num">margin (EUR/MWh)</th></tr></thead>
+<tbody>{% for d in cf %}<tr><th scope="row">{{ d.stat }}</th><td class="num">{{ "%.2f"|format(d.raw80) }}</td><td class="num">{{ "%.2f"|format(d.conformal80) }}</td><td class="num">{{ "%+.1f"|format(d.margin80) }}</td><td class="num">{{ "%.2f"|format(d.raw90) }}</td><td class="num">{{ "%.2f"|format(d.conformal90) }}</td><td class="num">{{ "%+.1f"|format(d.margin90) }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% if r.drift %}<h3>Drift ({{ r.day }}){% set b = drift_badge(r.drift) %}{% if b %} <span class="label {{ 'label-warn' if b.alert else '' }}">{{ "⚠ " if b.alert else "✓ " }}{{ b.text }}</span>{% endif %}</h3>
+<p class="note">Computed with Evidently: share of drifted columns and per-column drift test p-values (current window vs. training reference). Small p-values mean the distribution changed.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Drift {{ r.day }}"><table>
+<thead><tr><th scope="col">Domain</th><th scope="col">Metric</th><th scope="col" class="num">Value</th></tr></thead>
+<tbody>{% for m in r.drift %}<tr><td>{{ m.domain }}</td><td><code>{{ m.metric }}</code></td><td class="num">{{ m.value }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+</details>
+{% endfor %}
+{% endblock %}

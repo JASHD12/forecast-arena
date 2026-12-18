@@ -1,0 +1,800 @@
+{
+  "kind": "evaluation",
+  "experiment": "vision-charts-r1",
+  "title": "Do models forecast better when they can see a chart of the data? (replay)",
+  "created_at": "2026-11-29T11:07:56.150914+00:00",
+  "why": "Letting a model look at a chart of the same data it already reads as numbers is the simplest multimodal forecaster; whether it helps, and whether the model reads the picture at all, is the test. (anthropic-vision)",
+  "prereg_sha256": "c5e559cd8a5bea7ce031624c39e425aeea9409279032dd9640926b4a771f28ec",
+  "dataset_sha256": {
+    "golden:power": "fd31d14b6c5123b30e1c95c18063b28dd41718414af7826d1de02da48801ceac",
+    "golden:weather-attention": "4bd18abc3c0bf65560959ed464eaf2fe003575ff8d617765f36242036f68fd0a",
+    "golden:crypto-markets": "98f101841613a43d622f1a37a480eaf3174e86e3e3bf3bc7ecf277dafdb982ce"
+  },
+  "artefacts": {
+    "eval_runs": "eval-20261129T105754, eval-20261129T110756, eval-20261129T110108"
+  },
+  "metrics": {
+    "llm_context / all": {
+      "n": 330,
+      "brier": 0.1737,
+      "log_score": 0.5102,
+      "ece": 0.0625
+    },
+    "llm_vision / all": {
+      "n": 330,
+      "brier": 0.1719,
+      "log_score": 0.5057,
+      "ece": 0.0744
+    },
+    "llm_vision_only / all": {
+      "n": 330,
+      "brier": 0.1994,
+      "log_score": 0.574,
+      "ece": 0.0504
+    },
+    "agent / all": {
+      "n": 330,
+      "brier": 0.1668,
+      "log_score": 0.4922,
+      "ece": 0.0769
+    },
+    "agent_vision / all": {
+      "n": 330,
+      "brier": 0.1663,
+      "log_score": 0.4924,
+      "ece": 0.0509
+    },
+    "ml (replayed model) / all": {
+      "n": 330,
+      "brier": 0.1603,
+      "log_score": 0.4784,
+      "ece": 0.0517
+    },
+    "base_rate / all": {
+      "n": 330,
+      "brier": 0.244,
+      "log_score": 0.6798,
+      "ece": 0.0639
+    },
+    "llm_context / electricity": {
+      "n": 90,
+      "brier": 0.1359,
+      "log_score": 0.4304,
+      "ece": 0.093
+    },
+    "llm_vision / electricity": {
+      "n": 90,
+      "brier": 0.1294,
+      "log_score": 0.4149,
+      "ece": 0.093
+    },
+    "llm_vision_only / electricity": {
+      "n": 90,
+      "brier": 0.1419,
+      "log_score": 0.4471,
+      "ece": 0.1116
+    },
+    "agent / electricity": {
+      "n": 90,
+      "brier": 0.1277,
+      "log_score": 0.4095,
+      "ece": 0.1042
+    },
+    "agent_vision / electricity": {
+      "n": 90,
+      "brier": 0.1343,
+      "log_score": 0.4242,
+      "ece": 0.0998
+    },
+    "ml (replayed model) / electricity": {
+      "n": 90,
+      "brier": 0.1352,
+      "log_score": 0.4376,
+      "ece": 0.1741
+    },
+    "base_rate / electricity": {
+      "n": 90,
+      "brier": 0.203,
+      "log_score": 0.588,
+      "ece": 0.0564
+    },
+    "llm_context / weather": {
+      "n": 60,
+      "brier": 0.1404,
+      "log_score": 0.4333,
+      "ece": 0.1123
+    },
+    "llm_vision / weather": {
+      "n": 60,
+      "brier": 0.1655,
+      "log_score": 0.4959,
+      "ece": 0.1553
+    },
+    "llm_vision_only / weather": {
+      "n": 60,
+      "brier": 0.2953,
+      "log_score": 0.813,
+      "ece": 0.17
+    },
+    "agent / weather": {
+      "n": 60,
+      "brier": 0.1304,
+      "log_score": 0.406,
+      "ece": 0.098
+    },
+    "agent_vision / weather": {
+      "n": 60,
+      "brier": 0.1183,
+      "log_score": 0.3903,
+      "ece": 0.1
+    },
+    "ml (replayed model) / weather": {
+      "n": 60,
+      "brier": 0.0765,
+      "log_score": 0.2574,
+      "ece": 0.0517
+    },
+    "base_rate / weather": {
+      "n": 60,
+      "brier": 0.2762,
+      "log_score": 0.7546,
+      "ece": 0.1706
+    },
+    "llm_context / attention": {
+      "n": 60,
+      "brier": 0.0978,
+      "log_score": 0.3111,
+      "ece": 0.0633
+    },
+    "llm_vision / attention": {
+      "n": 60,
+      "brier": 0.0794,
+      "log_score": 0.2617,
+      "ece": 0.0728
+    },
+    "llm_vision_only / attention": {
+      "n": 60,
+      "brier": 0.0757,
+      "log_score": 0.2557,
+      "ece": 0.0978
+    },
+    "agent / attention": {
+      "n": 60,
+      "brier": 0.0975,
+      "log_score": 0.3065,
+      "ece": 0.0702
+    },
+    "agent_vision / attention": {
+      "n": 60,
+      "brier": 0.0848,
+      "log_score": 0.2733,
+      "ece": 0.0858
+    },
+    "ml (replayed model) / attention": {
+      "n": 60,
+      "brier": 0.0999,
+      "log_score": 0.3252,
+      "ece": 0.0389
+    },
+    "base_rate / attention": {
+      "n": 60,
+      "brier": 0.25,
+      "log_score": 0.6931,
+      "ece": 0.0167
+    },
+    "llm_context / crypto": {
+      "n": 60,
+      "brier": 0.2335,
+      "log_score": 0.6589,
+      "ece": 0.1043
+    },
+    "llm_vision / crypto": {
+      "n": 60,
+      "brier": 0.2265,
+      "log_score": 0.6441,
+      "ece": 0.099
+    },
+    "llm_vision_only / crypto": {
+      "n": 60,
+      "brier": 0.2275,
+      "log_score": 0.6462,
+      "ece": 0.0765
+    },
+    "agent / crypto": {
+      "n": 60,
+      "brier": 0.2371,
+      "log_score": 0.6653,
+      "ece": 0.1217
+    },
+    "agent_vision / crypto": {
+      "n": 60,
+      "brier": 0.237,
+      "log_score": 0.6653,
+      "ece": 0.1267
+    },
+    "ml (replayed model) / crypto": {
+      "n": 60,
+      "brier": 0.2308,
+      "log_score": 0.6533,
+      "ece": 0.1146
+    },
+    "base_rate / crypto": {
+      "n": 60,
+      "brier": 0.2593,
+      "log_score": 0.7119,
+      "ece": 0.1312
+    },
+    "llm_context / currencies": {
+      "n": 60,
+      "brier": 0.2799,
+      "log_score": 0.7572,
+      "ece": 0.099
+    },
+    "llm_vision / currencies": {
+      "n": 60,
+      "brier": 0.2797,
+      "log_score": 0.7576,
+      "ece": 0.1703
+    },
+    "llm_vision_only / currencies": {
+      "n": 60,
+      "brier": 0.2854,
+      "log_score": 0.7712,
+      "ece": 0.1532
+    },
+    "agent / currencies": {
+      "n": 60,
+      "brier": 0.2608,
+      "log_score": 0.715,
+      "ece": 0.134
+    },
+    "agent_vision / currencies": {
+      "n": 60,
+      "brier": 0.2731,
+      "log_score": 0.7431,
+      "ece": 0.125
+    },
+    "ml (replayed model) / currencies": {
+      "n": 60,
+      "brier": 0.2719,
+      "log_score": 0.7386,
+      "ece": 0.0909
+    },
+    "base_rate / currencies": {
+      "n": 60,
+      "brier": 0.252,
+      "log_score": 0.6971,
+      "ece": 0.058
+    },
+    "llm_context / cost": {
+      "n": 330,
+      "asked": 330,
+      "cost_usd_per_1k": 0.4662,
+      "parse_failure_rate": 0.0
+    },
+    "llm_vision / cost": {
+      "n": 330,
+      "asked": 330,
+      "cost_usd_per_1k": 0.486,
+      "parse_failure_rate": 0.0
+    },
+    "llm_vision_only / cost": {
+      "n": 330,
+      "asked": 330,
+      "cost_usd_per_1k": 0.3439,
+      "parse_failure_rate": 0.0
+    },
+    "agent / cost": {
+      "n": 330,
+      "asked": 330,
+      "cost_usd_per_1k": 0.6572,
+      "parse_failure_rate": 0.0
+    },
+    "agent_vision / cost": {
+      "n": 330,
+      "asked": 330,
+      "cost_usd_per_1k": 0.6961,
+      "parse_failure_rate": 0.0
+    },
+    "agent_vision / charts": {
+      "n": 330,
+      "share_called": 0.0
+    }
+  },
+  "paired": [
+    {
+      "a": "llm_vision (all)",
+      "b": "llm_context (all)",
+      "split": "all",
+      "diff": -0.0019,
+      "lo": -0.0117,
+      "hi": 0.0083,
+      "n": 330,
+      "days": 100
+    },
+    {
+      "a": "agent_vision (all)",
+      "b": "agent (all)",
+      "split": "all",
+      "diff": -0.0005,
+      "lo": -0.0102,
+      "hi": 0.0083,
+      "n": 330,
+      "days": 100
+    },
+    {
+      "a": "llm_vision_only (all)",
+      "b": "base_rate (all)",
+      "split": "all",
+      "diff": -0.0446,
+      "lo": -0.0601,
+      "hi": -0.0248,
+      "n": 330,
+      "days": 100
+    },
+    {
+      "a": "llm_vision_only (all)",
+      "b": "llm_context (all)",
+      "split": "all",
+      "diff": 0.0257,
+      "lo": 0.006,
+      "hi": 0.0458,
+      "n": 330,
+      "days": 100
+    },
+    {
+      "a": "llm_vision (all)",
+      "b": "ml (all)",
+      "split": "all",
+      "diff": 0.0115,
+      "lo": -0.0084,
+      "hi": 0.0302,
+      "n": 330,
+      "days": 100
+    },
+    {
+      "a": "agent_vision (all)",
+      "b": "ml (all)",
+      "split": "all",
+      "diff": 0.006,
+      "lo": -0.0133,
+      "hi": 0.0257,
+      "n": 330,
+      "days": 100
+    },
+    {
+      "a": "llm_vision (all)",
+      "b": "base_rate (all)",
+      "split": "all",
+      "diff": -0.0721,
+      "lo": -0.095,
+      "hi": -0.0437,
+      "n": 330,
+      "days": 100
+    },
+    {
+      "a": "agent_vision (all)",
+      "b": "base_rate (all)",
+      "split": "all",
+      "diff": -0.0777,
+      "lo": -0.106,
+      "hi": -0.0454,
+      "n": 330,
+      "days": 100
+    },
+    {
+      "a": "llm_vision (electricity)",
+      "b": "llm_context (electricity)",
+      "split": "electricity",
+      "diff": -0.0065,
+      "lo": -0.016,
+      "hi": 0.0019,
+      "n": 90,
+      "days": 15
+    },
+    {
+      "a": "agent_vision (electricity)",
+      "b": "agent (electricity)",
+      "split": "electricity",
+      "diff": 0.0067,
+      "lo": -0.0024,
+      "hi": 0.0156,
+      "n": 90,
+      "days": 15
+    },
+    {
+      "a": "llm_vision_only (electricity)",
+      "b": "base_rate (electricity)",
+      "split": "electricity",
+      "diff": -0.0611,
+      "lo": -0.0903,
+      "hi": -0.0277,
+      "n": 90,
+      "days": 15
+    },
+    {
+      "a": "llm_vision_only (electricity)",
+      "b": "llm_context (electricity)",
+      "split": "electricity",
+      "diff": 0.006,
+      "lo": -0.0139,
+      "hi": 0.0266,
+      "n": 90,
+      "days": 15
+    },
+    {
+      "a": "llm_vision (electricity)",
+      "b": "ml (electricity)",
+      "split": "electricity",
+      "diff": -0.0057,
+      "lo": -0.0485,
+      "hi": 0.0401,
+      "n": 90,
+      "days": 15
+    },
+    {
+      "a": "agent_vision (electricity)",
+      "b": "ml (electricity)",
+      "split": "electricity",
+      "diff": -0.0008,
+      "lo": -0.0471,
+      "hi": 0.0437,
+      "n": 90,
+      "days": 15
+    },
+    {
+      "a": "llm_vision (electricity)",
+      "b": "base_rate (electricity)",
+      "split": "electricity",
+      "diff": -0.0735,
+      "lo": -0.1093,
+      "hi": -0.035,
+      "n": 90,
+      "days": 15
+    },
+    {
+      "a": "agent_vision (electricity)",
+      "b": "base_rate (electricity)",
+      "split": "electricity",
+      "diff": -0.0686,
+      "lo": -0.1047,
+      "hi": -0.0319,
+      "n": 90,
+      "days": 15
+    },
+    {
+      "a": "llm_vision (weather)",
+      "b": "llm_context (weather)",
+      "split": "weather",
+      "diff": 0.0251,
+      "lo": -0.0039,
+      "hi": 0.0626,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "agent_vision (weather)",
+      "b": "agent (weather)",
+      "split": "weather",
+      "diff": -0.0121,
+      "lo": -0.034,
+      "hi": 0.0067,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "llm_vision_only (weather)",
+      "b": "base_rate (weather)",
+      "split": "weather",
+      "diff": 0.0192,
+      "lo": -0.0259,
+      "hi": 0.0687,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "llm_vision_only (weather)",
+      "b": "llm_context (weather)",
+      "split": "weather",
+      "diff": 0.1549,
+      "lo": 0.0829,
+      "hi": 0.2266,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "llm_vision (weather)",
+      "b": "ml (weather)",
+      "split": "weather",
+      "diff": 0.089,
+      "lo": 0.0387,
+      "hi": 0.1364,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "agent_vision (weather)",
+      "b": "ml (weather)",
+      "split": "weather",
+      "diff": 0.0419,
+      "lo": 0.0029,
+      "hi": 0.0821,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "llm_vision (weather)",
+      "b": "base_rate (weather)",
+      "split": "weather",
+      "diff": -0.1107,
+      "lo": -0.1794,
+      "hi": -0.0424,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "agent_vision (weather)",
+      "b": "base_rate (weather)",
+      "split": "weather",
+      "diff": -0.1578,
+      "lo": -0.2641,
+      "hi": -0.0649,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "llm_vision (attention)",
+      "b": "llm_context (attention)",
+      "split": "attention",
+      "diff": -0.0184,
+      "lo": -0.0544,
+      "hi": 0.0152,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "agent_vision (attention)",
+      "b": "agent (attention)",
+      "split": "attention",
+      "diff": -0.0127,
+      "lo": -0.0441,
+      "hi": 0.0105,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "llm_vision_only (attention)",
+      "b": "base_rate (attention)",
+      "split": "attention",
+      "diff": -0.1743,
+      "lo": -0.2022,
+      "hi": -0.1439,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "llm_vision_only (attention)",
+      "b": "llm_context (attention)",
+      "split": "attention",
+      "diff": -0.0221,
+      "lo": -0.0608,
+      "hi": 0.0131,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "llm_vision (attention)",
+      "b": "ml (attention)",
+      "split": "attention",
+      "diff": -0.0205,
+      "lo": -0.0571,
+      "hi": 0.0169,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "agent_vision (attention)",
+      "b": "ml (attention)",
+      "split": "attention",
+      "diff": -0.0151,
+      "lo": -0.0606,
+      "hi": 0.0305,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "llm_vision (attention)",
+      "b": "base_rate (attention)",
+      "split": "attention",
+      "diff": -0.1706,
+      "lo": -0.1953,
+      "hi": -0.1446,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "agent_vision (attention)",
+      "b": "base_rate (attention)",
+      "split": "attention",
+      "diff": -0.1652,
+      "lo": -0.1866,
+      "hi": -0.1471,
+      "n": 60,
+      "days": 9
+    },
+    {
+      "a": "llm_vision (crypto)",
+      "b": "llm_context (crypto)",
+      "split": "crypto",
+      "diff": -0.007,
+      "lo": -0.0178,
+      "hi": 0.0032,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "agent_vision (crypto)",
+      "b": "agent (crypto)",
+      "split": "crypto",
+      "diff": -0.0002,
+      "lo": -0.0129,
+      "hi": 0.0127,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "llm_vision_only (crypto)",
+      "b": "base_rate (crypto)",
+      "split": "crypto",
+      "diff": -0.0318,
+      "lo": -0.0553,
+      "hi": -0.0077,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "llm_vision_only (crypto)",
+      "b": "llm_context (crypto)",
+      "split": "crypto",
+      "diff": -0.006,
+      "lo": -0.0235,
+      "hi": 0.0104,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "llm_vision (crypto)",
+      "b": "ml (crypto)",
+      "split": "crypto",
+      "diff": -0.0042,
+      "lo": -0.018,
+      "hi": 0.0088,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "agent_vision (crypto)",
+      "b": "ml (crypto)",
+      "split": "crypto",
+      "diff": 0.0062,
+      "lo": -0.0069,
+      "hi": 0.0201,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "llm_vision (crypto)",
+      "b": "base_rate (crypto)",
+      "split": "crypto",
+      "diff": -0.0328,
+      "lo": -0.0562,
+      "hi": -0.0073,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "agent_vision (crypto)",
+      "b": "base_rate (crypto)",
+      "split": "crypto",
+      "diff": -0.0224,
+      "lo": -0.0437,
+      "hi": -0.0002,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "llm_vision (currencies)",
+      "b": "llm_context (currencies)",
+      "split": "currencies",
+      "diff": -0.0003,
+      "lo": -0.0136,
+      "hi": 0.0145,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "agent_vision (currencies)",
+      "b": "agent (currencies)",
+      "split": "currencies",
+      "diff": 0.0123,
+      "lo": -0.003,
+      "hi": 0.0286,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "llm_vision_only (currencies)",
+      "b": "base_rate (currencies)",
+      "split": "currencies",
+      "diff": 0.0335,
+      "lo": -0.0138,
+      "hi": 0.081,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "llm_vision_only (currencies)",
+      "b": "llm_context (currencies)",
+      "split": "currencies",
+      "diff": 0.0055,
+      "lo": -0.0165,
+      "hi": 0.0301,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "llm_vision (currencies)",
+      "b": "ml (currencies)",
+      "split": "currencies",
+      "diff": 0.0078,
+      "lo": -0.011,
+      "hi": 0.0261,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "agent_vision (currencies)",
+      "b": "ml (currencies)",
+      "split": "currencies",
+      "diff": 0.0012,
+      "lo": -0.0177,
+      "hi": 0.0192,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "llm_vision (currencies)",
+      "b": "base_rate (currencies)",
+      "split": "currencies",
+      "diff": 0.0277,
+      "lo": -0.0154,
+      "hi": 0.0677,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "agent_vision (currencies)",
+      "b": "base_rate (currencies)",
+      "split": "currencies",
+      "diff": 0.0211,
+      "lo": -0.0157,
+      "hi": 0.0569,
+      "n": 60,
+      "days": 60
+    }
+  ],
+  "cost_usd": 0.874299,
+  "notes": [
+    "Runs: power eval-20261129T105754 on power-2026-11a.jsonl (90 questions); weather-attention eval-20261129T110756 on replay-weather-attention-2026-11-25.jsonl (120 questions); crypto-markets eval-20261129T110108 on replay-crypto-markets-history.jsonl (120 questions); replays, labelled evaluation, never the live record.",
+    "Charts are drawn from the stored as-of context (renderer `chart-r1`); `llm_vision_only` sees the chart, the question and the rule and no numbers. The replay has no news backend and no retriever; the replayed `ml` is a reference, not an arm.",
+    "Versions: llm_context `claude-haiku-5-5|prompt-v1-b60acd4b5b85|out-1024`; llm_vision `claude-haiku-5-5|prompt-v1-5a5c9a3e1bd5|out-1024|vision-r1|render-chart-r1-pillow13.0.0`; llm_vision_only `claude-haiku-5-5|prompt-v1-274522c19352|out-1024|vision-r1|render-chart-r1-pillow13.0.0`; agent `claude-haiku-5-5|prompt-v1-c431eac3ad4a|tools-4|out-1024`; agent_vision `claude-haiku-5-5|prompt-v1-ee754f4ffe14|tools-4|out-1024|agent-vision-r1|render-chart-r1-pillow13.0.0`.",
+    "Skips per arm (all runs): llm_context 0; llm_vision 0; llm_vision_only 0; agent 0; agent_vision 0. Tokens used 5,173,637.",
+    "Paired differences are Brier(first) minus Brier(second) with day-block 95% intervals on the questions every arm answered; negative means the first is better. The pooled block is `all`; a batch day of one set is a block of its own."
+  ],
+  "limits": [
+    "330 questions from three frozen sets over one model, one chart style and one regime; four confirmatory tests without multiplicity correction; effects of about 0.005 Brier cannot be separated from zero.",
+    "Replayed tools only; the questions were seen by the live forecasters but no arm or chart was tuned on them.",
+    "A replay result alone launches or switches off nothing."
+  ],
+  "card": "docs/lab/vision-charts-r1.md"
+}

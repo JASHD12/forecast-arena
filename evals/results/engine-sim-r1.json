@@ -1,0 +1,38 @@
+{
+  "block_size": 16,
+  "chars_per_token_proxy": 4,
+  "label": "simulation, not a measurement",
+  "policies": [
+    {
+      "hit_rate": 0.0,
+      "peak_blocks": 1268,
+      "policy": "none",
+      "prefill_computed": 27868,
+      "prefill_saved": 0,
+      "prompt_tokens": 27868,
+      "requests": 24,
+      "steps": 221
+    },
+    {
+      "hit_rate": 0.19,
+      "peak_blocks": 1515,
+      "policy": "hash_chain",
+      "prefill_computed": 22572,
+      "prefill_saved": 5296,
+      "prompt_tokens": 27868,
+      "requests": 24,
+      "steps": 218
+    },
+    {
+      "hit_rate": 0.2001,
+      "peak_blocks": 1515,
+      "policy": "radix",
+      "prefill_computed": 22293,
+      "prefill_saved": 5575,
+      "prompt_tokens": 27868,
+      "requests": 24,
+      "steps": 218
+    }
+  ],
+  "source": "power-2026-11a.jsonl"
+}

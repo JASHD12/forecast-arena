@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block content %}
+{{ page_head("Auf Deutsch", "Forecast Arena auf einen Blick", "Ein öffentlicher Forschungs-Benchmark: Können KI-Agenten den morgigen Tag besser vorhersagen als ein klassisches Modell des maschinellen Lernens?") }}
+<p class="note">Diese Zusammenfassung wurde vom Projekt erstellt; eine Durchsicht durch eine Muttersprachlerin oder einen Muttersprachler steht noch aus. Die ausführlichen Seiten sind auf Englisch.</p>
+<div class="kpis">
+<div class="kpi"><span class="kpi-n">{{ k.questions }}</span><span class="kpi-l">Fragen gestellt</span></div>
+<div class="kpi"><span class="kpi-n">{{ k.forecasts }}</span><span class="kpi-l">Prognosen vor der Antwort veröffentlicht</span></div>
+<div class="kpi"><span class="kpi-n">{{ k.forecasters }}</span><span class="kpi-l">Prognosemodelle im Vergleich</span></div>
+</div>
+{% if audit %}<section class="card" aria-labelledby="de-fall"><h2 id="de-fall">Ein Entscheidungsfall aus den Strompreisen</h2>
+<p>{{ audit.headline_de }} Die Kosten sind angenommen (Fehlalarm {{ "%g"|format(audit.false_cost) }}, verpasstes Ereignis {{ "%g"|format(audit.miss_cost) }}), die Fälle sind ein historischer Nachlauf und keine Live-Ergebnisse. <a href="audit.html">Der Fall auf Englisch, mit Daten und Code</a>.</p>
+</section>
+{% endif %}
+<section class="roles" aria-label="Fünf Rollen">
+<h2>Wo man je nach Rolle hinschauen kann</h2>
+{% for c in role_cards %}<article class="card role-card">
+{% if c.role == "AI engineering" %}<h3>KI- und LLM-Entwicklung</h3>
+<ul class="plain"><li><strong>Was:</strong> LLM- und Agenten-Prognosen mit Budget, Tracing und einer Evaluation, die einen echten Fehler gefunden hat.</li>
+{% if c.values %}<li><strong>Eine Zahl:</strong> Erste Antwort als gültiges JSON: {{ c.values.before }} → {{ c.values.after }}, nachdem eine eingefrorene Testmenge eine stille Ausgabegrenze aufgedeckt hat.</li>{% endif %}
+{% elif c.role == "ML and MLOps" %}<h3>ML und MLOps</h3>
+<ul class="plain"><li><strong>Was:</strong> Wöchentliches Nachtrainieren, Beförderung nach Regel, gehashte Modell-Artefakte, CI-geprüfte Releases.</li>
+{% if c.values %}<li><strong>Eine Zahl:</strong> Brier {{ c.values.ml }} gegenüber {{ c.values.persistence }} für „morgen wie heute“ über {{ c.values.days }} Backtest-Tage ({{ c.values.diff }} {{ c.values.interval }}).</li>{% endif %}
+{% elif c.role == "Cloud and platform" %}<h3>Cloud und Plattform</h3>
+<ul class="plain"><li><strong>Was:</strong> AWS als Code ohne gespeicherte Schlüssel, eine harte Kostenbremse und Prüfungen, die laut scheitern.</li>
+{% elif c.role == "LLM inference" %}<h3>LLM-Inferenz</h3>
+<ul class="plain"><li><strong>Was:</strong> Was eine Inferenz-Engine mit Token macht: ein als Simulation gekennzeichneter Simulator und ein vorab registrierter Server-Vergleich.</li>
+{% if c.values %}<li><strong>Eine Zahl:</strong> In der Simulation (keine Messung) spart Präfix-Caching {{ c.values.hash_pct }} bis {{ c.values.radix_pct }} der Prompt-Token von {{ c.values.requests }} echten Prompts; die Läufe des Server-Vergleichs stehen noch aus.</li>{% endif %}
+{% else %}<h3>Data Science</h3>
+<ul class="plain"><li><strong>Was:</strong> Proper Scores, Day-Block-Intervalle und ein ehrlicher Vergleich mit der Basisrate.</li>
+{% if c.values %}<li><strong>Eine Zahl:</strong> {{ c.values.questions }} Fragen und {{ c.values.forecasts }} Prognosen, jeweils vor der Antwort gesperrt, bewertet mit Day-Block-Bootstrap-Intervallen.</li>{% endif %}
+{% endif %}<li><strong>Code:</strong> <a href="{{ repo_url ~ "/blob/main/" ~ c.code[1] }}">{{ c.code[0] }}</a> (englisch)</li></ul>
+</article>
+{% endfor %}</section>
+<section class="card" aria-labelledby="de-was"><h2 id="de-was">Worum es geht</h2>
+<p>Jeden Abend veröffentlicht das System Ja/Nein-Fragen über die nächsten Tage aus öffentlichen Daten, zunächst zu den deutschen Day-Ahead-Strompreisen (Bundesnetzagentur, SMARD). Beispiel: „Liegt der durchschnittliche Strompreis morgen über 80 €/MWh?“ Am nächsten Morgen geben mehrere Prognosemodelle jeweils eine Wahrscheinlichkeit ab, <strong>bevor</strong> die Antwort feststeht. Am nächsten Tag kommen die echten Daten, jede Prognose wird bewertet, und diese Website zeigt die Ergebnisse.</p>
+</section>
+<section class="card" aria-labelledby="de-wer"><h2 id="de-wer">Wer prognostiziert</h2>
+<ul>
+<li><strong>Basisrate</strong>: wie oft die Antwort früher „Ja“ war – der Maßstab, den alle schlagen müssen.</li>
+<li><strong>Persistenz</strong>: „morgen wie heute“.</li>
+<li><strong>ML-Modell</strong>: Gradient Boosting, trainiert auf vergangenen Daten, mit kalibrierten Wahrscheinlichkeiten.</li>
+<li><strong>Sprachmodelle (LLM)</strong>: Claude mit nur der Frage oder zusätzlich mit den aktuellen Daten.</li>
+<li><strong>KI-Agenten</strong>: ein LLM, das vor der Antwort Werkzeuge nutzt (Daten, Nachrichten, ähnliche frühere Fragen), einmal selbst geschrieben und einmal mit LangGraph.</li>
+<li><strong>Offenes Modell</strong>: ein kleines Open-Weight-Modell, das kostenlos auf der CPU läuft.</li>
+</ul>
+</section>
+<section class="card" aria-labelledby="de-vertrauen"><h2 id="de-vertrauen">Warum man den Zahlen trauen kann</h2>
+<ul>
+<li>Alle Fragen und Prognosen werden um 09:30 UTC gesperrt und in ein nur erweiterbares, öffentliches Protokoll auf einem Git-Branch geschrieben. Jeder Tag wird mit SHA-256-Hashes verkettet; jede nachträgliche Änderung wäre sichtbar.</li>
+<li>Prognosemodelle sehen nur Daten, die zum Zeitpunkt der Prognose bereits veröffentlicht waren (kein „Blick in die Zukunft“).</li>
+<li>Bewertet wird mit dem Brier-Score: (Wahrscheinlichkeit − Ergebnis)², kleiner ist besser; 0,25 erreicht, wer immer 50 % sagt. Ein Unterschied gilt erst als belegt, wenn sein 95-%-Intervall die Null ausschließt; vorher steht dort „zu früh für ein Urteil“.</li>
+<li>Fällt ein Modell aus, wird ein Auslassen mit Grund gespeichert – niemals eine erfundene Zahl.</li>
+</ul>
+</section>
+<section class="card" aria-labelledby="de-technik"><h2 id="de-technik">Technik</h2>
+<p>Python, scikit-learn, LightGBM, PyTorch, DuckDB, dbt, FastAPI, die Anthropic-API, LangGraph, RAG mit lokalen Embeddings, LLM-Evaluation und Tracing, ein MCP-Server, Docker, Kubernetes (in CI geprüft), Airflow (in CI geprüft) und GitHub Actions. Alles läuft kostenlos auf GitHub Actions und GitHub Pages; die KI-Nutzung kostet etwa einen US-Dollar im Monat. Details mit Links zum Code: <a href="recruiters.html" lang="en">For recruiters</a>.</p>
+</section>
+<p class="note"><strong>Forschungsprojekt, keine Beratung.</strong> Nichts auf dieser Website ist eine Finanz-, Anlage-, Energieeinkaufs- oder sonstige Beratung. Die Wahrscheinlichkeiten sind experimentelle Ergebnisse und können falsch sein.</p>
+{% endblock %}

@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Local data and build output
+data_cache/
+models_cache/
+_ledger/
+_ledger_report/
+backtests/
+/site/
+mlruns/
+
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+
+# OS and editors
+.DS_Store
+*.swp
+
+# Build and tooling
+build/
+dist/
+.coverage
+htmlcov/
+_tmp_*/
+
+# Node tools
+node_modules/
+_site_e2e/
+.venv-dbt/
+.venv-airflow/
+coverage.xml
+junit.xml
+.venv-cloud/
+_site_e2e.building/

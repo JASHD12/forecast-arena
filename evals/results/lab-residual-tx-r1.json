@@ -1,0 +1,125 @@
+{
+ "kind": "evaluation",
+ "experiment": "residual-tx-r1",
+ "title": "A residual transformer over LightGBM for day-ahead prices (evaluation)",
+ "created_at": "2026-12-07",
+ "why": "a learned correction on a production estimate is a common pattern; measured here",
+ "prereg_sha256": "31cde9d1e19e3df80b8fe6fa97c7751d4983f289a7beb899ba696e8b2b09e518",
+ "dataset_sha256": {
+  "smard_4169_days": "064f9d6b68d7ae7236a0ca88e849250d1e7d4acac57b1555aa0f7c29aad1e088"
+ },
+ "artefacts": {},
+ "metrics": {
+  "profile / residual_tx": {
+   "n": 348,
+   "profile_pinball": 8.331,
+   "coverage80_pct": 66.5
+  },
+  "profile / lightgbm": {
+   "n": 348,
+   "profile_pinball": 8.184,
+   "coverage80_pct": 79.5
+  },
+  "profile / persistence": {
+   "n": 348,
+   "profile_pinball": 15.211
+  },
+  "profile / last_week": {
+   "n": 348,
+   "profile_pinball": 18.964
+  },
+  "profile / climatology": {
+   "n": 348,
+   "profile_pinball": 15.591
+  },
+  "ev / model_risk (lightgbm)": {
+   "n": 348,
+   "cost_eur_day": 2.1306,
+   "saving_eur_year": 60.5,
+   "saving_ci": "[53.6, 68.1]",
+   "capture_pct": 82.2,
+   "vs_persistence_eur_year": 16.3,
+   "vs_persistence_ci": "[11.8, 21.1]"
+  },
+  "ev / model_risk (residual_tx)": {
+   "n": 348,
+   "cost_eur_day": 2.1314,
+   "saving_eur_year": 60.2,
+   "saving_ci": "[53.7, 67.5]",
+   "capture_pct": 81.8,
+   "vs_persistence_eur_year": 16.0,
+   "vs_persistence_ci": "[11.3, 21.1]"
+  },
+  "ev / residual_tx minus lightgbm": {
+   "n": 348,
+   "vs_lightgbm_eur_year": -0.3,
+   "vs_lightgbm_ci": "[-2.2, 1.8]"
+  },
+  "battery / model_risk (lightgbm)": {
+   "n": 348,
+   "cost_eur_day": -1.3169,
+   "saving_eur_year": 480.7,
+   "saving_ci": "[444.3, 514.8]",
+   "capture_pct": 93.2,
+   "vs_persistence_eur_year": 32.1,
+   "vs_persistence_ci": "[23.8, 42.1]"
+  },
+  "battery / model_risk (residual_tx)": {
+   "n": 348,
+   "cost_eur_day": -1.2375,
+   "saving_eur_year": 451.7,
+   "saving_ci": "[418.2, 484.1]",
+   "capture_pct": 87.6,
+   "vs_persistence_eur_year": 3.2,
+   "vs_persistence_ci": "[-10.9, 16.2]"
+  },
+  "battery / residual_tx minus lightgbm": {
+   "n": 348,
+   "vs_lightgbm_eur_year": -29.0,
+   "vs_lightgbm_ci": "[-37.9, -21.3]"
+  },
+  "heatpump / model_risk (lightgbm)": {
+   "n": 348,
+   "cost_eur_day": 0.3321,
+   "saving_eur_year": 115.1,
+   "saving_ci": "[105.0, 125.8]",
+   "capture_pct": 96.2,
+   "vs_persistence_eur_year": 0.7,
+   "vs_persistence_ci": "[-0.4, 1.9]"
+  },
+  "heatpump / model_risk (residual_tx)": {
+   "n": 348,
+   "cost_eur_day": 0.3387,
+   "saving_eur_year": 112.7,
+   "saving_ci": "[103.1, 122.4]",
+   "capture_pct": 94.2,
+   "vs_persistence_eur_year": -1.7,
+   "vs_persistence_ci": "[-5.0, 0.8]"
+  },
+  "heatpump / residual_tx minus lightgbm": {
+   "n": 348,
+   "vs_lightgbm_eur_year": -2.4,
+   "vs_lightgbm_ci": "[-5.5, -0.3]"
+  },
+  "residual_tx / size": {
+   "params": 70541,
+   "n": 348
+  },
+  "pinball gain (lightgbm minus residual_tx)": {
+   "n": 348,
+   "profile_pinball": "-0.147 [-0.475, 0.174]"
+  }
+ },
+ "paired": [],
+ "cost_usd": 0.0,
+ "notes": [
+  "EVALUATION, not the live record (I4). Same splits as decision-value-r1; the test year was scored once. The correction was trained on the first 128 validation days; the last 25 were the early-stopping holdout.",
+  "H-RX1 (residual beats LightGBM, interval above 0): gain -0.147 [-0.475, 0.174], not met.",
+  "The euro rows use a risk weight chosen on validation days where the correction was trained, so they are optimistic for the residual arm."
+ ],
+ "limits": [
+  "One seed, about 150 training days, one market.",
+  "Says nothing about residual models trained on a longer history."
+ ],
+ "card": "docs/lab/residual-tx-r1.md"
+}

@@ -1,0 +1,27 @@
+{
+ "experiment": "ledger-timing-r1",
+ "hardware": {
+  "cores": 4,
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "os": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "where": "container (not a GitHub runner)"
+ },
+ "label": "measurement",
+ "ledger": {
+  "batch_days": 32,
+  "bytes": 64186684,
+  "files": 2527,
+  "forecasts": 7657,
+  "questions": 1265,
+  "skips": 8389
+ },
+ "omp_threads": "1",
+ "run_at": "2026-12-15T13:35:11+00:00",
+ "seconds": {
+  "load_and_score": 0.88,
+  "readout_r1": 0.0,
+  "site_build": 13.46,
+  "verify_chain": 1.24
+ }
+}

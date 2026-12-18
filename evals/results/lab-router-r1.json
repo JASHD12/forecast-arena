@@ -1,0 +1,52 @@
+{
+ "kind": "evaluation",
+ "experiment": "router-r1",
+ "title": "Router for Ask any question: rules against a trained intent classifier",
+ "created_at": "2026-12-03T19:43:32Z",
+ "why": "Routing each request to the right path or model, with a hard guard in front, is the common pattern of production LLM applications.",
+ "prereg_sha256": "3986527b75eefd09a7afc30637b29e6cb472c40ee65b762474a0fca19cb89b33",
+ "dataset_sha256": {
+  "ask-router-v1": "a3a2a8d782cbb101a7cc5bf72f9c956a3455d1cb0413c6fd07cca8c9fdde623c"
+ },
+ "artefacts": {},
+ "metrics": {
+  "rules": {
+   "n": 107,
+   "accuracy": 0.6822,
+   "macro_f1": 0.5406,
+   "missed_refusals": 0,
+   "wrong_estimate_rate": 0.0
+  },
+  "rules+classifier": {
+   "n": 107,
+   "accuracy": 0.785,
+   "macro_f1": 0.701,
+   "missed_refusals": 0,
+   "wrong_estimate_rate": 0.1389
+  },
+  "classifier alone": {
+   "n": 107,
+   "accuracy": 0.785,
+   "macro_f1": 0.701,
+   "missed_refusals": 0,
+   "wrong_estimate_rate": 0.1389
+  },
+  "decision": {
+   "use": "rules"
+  }
+ },
+ "paired": [],
+ "cost_usd": 0.0,
+ "notes": [
+  "Intent accuracy, macro-F1, missed refusals, wrong-estimate rate on the test split: rules: 0.6822, 0.5406, 0, 0.0; rules+classifier: 0.785, 0.701, 0, 0.1389; classifier alone: 0.785, 0.701, 0, 0.1389.",
+  "H-RT1 not met (accuracy difference +0.1028, 95% interval [-0.0729, +0.3186]). H-RT2 met. H-RT3 met (model 57 KB, median 0.07 ms). H-RT4 met (same data as H-SEL3).",
+  "Decision rule applied: the page routes with rules.",
+  "Classifier fitted on 197 training texts, C=10.0 chosen on 78 validation questions; test split of 107 questions scored once on the offline fixture pack."
+ ],
+ "limits": [
+  "Synthetic template questions: real visitors may phrase things differently.",
+  "Scored on the offline fixture pack (one topic), not the live pack.",
+  "Measures the intent, not the quality of the final answer."
+ ],
+ "card": "docs/lab/router-r1.md"
+}

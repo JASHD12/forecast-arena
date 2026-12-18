@@ -1,0 +1,73 @@
+{
+  "kind": "evaluation",
+  "experiment": "vllm-serving-r1",
+  "title": "Serving an open model with vLLM against llama.cpp (CPU runner)",
+  "created_at": "2026-11-30T19:52:27.418811+00:00",
+  "why": "vLLM is a widely used open-source inference server (continuous batching, an OpenAI-compatible API); whether it beats the one-question-at-a-time llama.cpp setup on a CPU runner is the test. (vllm-docs)",
+  "prereg_sha256": "1adb9f96e5c9b8022c45225c9b6c520150d582104c14f15acf8ca3425b94f59f",
+  "dataset_sha256": {
+    "golden:power-2026-11a.jsonl": "fd31d14b6c5123b30e1c95c18063b28dd41718414af7826d1de02da48801ceac"
+  },
+  "artefacts": {
+    "versions": "vllm 0.34.0+cpu; llama-cpp-python 0.3.36; vllm model Qwen/Qwen2.5-1.5B-Instruct@989aa79; llama model qwen2.5-1.5b-instruct-q4_k_m@91cad51"
+  },
+  "metrics": {
+    "llama / c1": {
+      "n": 24,
+      "answered": 24,
+      "wall_s": 680.239,
+      "req_per_s": 0.0353,
+      "out_tokens_per_s": 4.794,
+      "p50_s": 28.12,
+      "p95_s": 30.488,
+      "brier": 0.2498
+    },
+    "vllm / c1": {
+      "n": 24,
+      "answered": 24,
+      "wall_s": 624.16,
+      "req_per_s": 0.0385,
+      "out_tokens_per_s": 4.55,
+      "p50_s": 27.179,
+      "p95_s": 32.352,
+      "brier": 0.2321
+    },
+    "vllm / c4": {
+      "n": 24,
+      "answered": 24,
+      "wall_s": 119.057,
+      "req_per_s": 0.2016,
+      "out_tokens_per_s": 22.661,
+      "p50_s": 18.62,
+      "p95_s": 27.706,
+      "brier": 0.2321
+    },
+    "vllm / c16": {
+      "n": 24,
+      "answered": 24,
+      "wall_s": 76.843,
+      "req_per_s": 0.3123,
+      "out_tokens_per_s": 35.111,
+      "p50_s": 41.205,
+      "p95_s": 62.479,
+      "brier": 0.2321
+    },
+    "vllm / startup": {
+      "seconds": 120.0
+    }
+  },
+  "paired": [],
+  "cost_usd": 0.0,
+  "notes": [
+    "24 frozen questions of `power-2026-11a.jsonl`, the `llm_context` prompts and answer contract, greedy decoding; llama.cpp one request at a time (as in the live job), vLLM at 1, 4, 16 concurrent requests.",
+    "Throughput is requests answered per wall-clock second over the whole batch; latency percentiles are per request; the cold start is the time from process start to the first healthy answer of `/health`.",
+    "Versions: vllm `0.34.0+cpu`; llama-cpp-python `0.3.36`; vllm model `Qwen/Qwen2.5-1.5B-Instruct@989aa79`; llama model `qwen2.5-1.5b-instruct-q4_k_m@91cad51`."
+  ],
+  "limits": [
+    "One CPU runner (a few vCPUs, no GPU): absolute numbers are small and not what a GPU server would show; the comparison is of serving strategies on identical hardware.",
+    "The models differ in precision (bf16 in vLLM, Q4_K_M in llama.cpp), so Brier scores are descriptive, not a test of accuracy.",
+    "llama.cpp is measured sequentially because the live job runs it that way; its own server mode was not tried.",
+    "Evaluation only: nothing launches or changes in the live record (I4, I8)."
+  ],
+  "card": "docs/lab/vllm-serving-r1.md"
+}

@@ -1,0 +1,38 @@
+{
+  "architecture": "arm64",
+  "cells": {
+    "1": {
+      "answered": 15,
+      "brier": 0.206,
+      "n": 24,
+      "out_tokens_per_s": 0.612,
+      "p50_s": 214.125,
+      "p95_s": 221.374,
+      "req_per_s": 0.0074,
+      "wall_s": 3253.99
+    }
+  },
+  "cold_start": {
+    "cold_invocations": 1,
+    "init_s": 0.25,
+    "model_load_s": 6.64
+  },
+  "cost": {
+    "billed_gb_s": 10940.008,
+    "free_tier_ignored": true,
+    "invocations": 18,
+    "price_basis": "x86 GB-second and request price: an upper bound for arm64 (SOURCES.md)",
+    "usd_per_1000_answers": 10.1299,
+    "usd_upper_bound": 0.182337
+  },
+  "function": "forecast-arena-llm",
+  "golden": "power-2026-11a.jsonl",
+  "golden_sha256": "fd31d14b6c5123b30e1c95c18063b28dd41718414af7826d1de02da48801ceac",
+  "kind": "lambda-bench",
+  "label": "measurement on the stated Lambda configuration; not a live forecast",
+  "memory_mb": 3008,
+  "model": "qwen2.5-1.5b-instruct-q4_k_m@91cad51",
+  "n": 24,
+  "parse_rate": 0.625,
+  "status": "ran"
+}

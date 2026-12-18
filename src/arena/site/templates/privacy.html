@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block content %}
+{{ page_head("Your data", "Privacy", "This site sets no cookies, runs no trackers and loads nothing from third parties.") }}
+{% if owner_privacy %}<section class="card prose">{{ owner_privacy }}</section>
+{% else %}<p class="notice"><strong>Pending:</strong> the project owner's privacy notice (who is responsible, how to contact them, your rights) has not been added yet. The facts below describe what the site does technically.</p>{% endif %}
+
+<h2>What this site does and does not do</h2>
+<ul class="checks">
+<li><strong>No cookies</strong>, no local storage, no analytics, no tracking pixels.</li>
+<li><strong>Ask the Arena</strong> runs in your browser: what you type is matched against a data file of this site and {% if ask_api_on %}is sent nowhere unless you tick the opt-in box for the cloud answer (next point){% else %}is never sent anywhere or stored{% endif %}. If you click the optional "Load the in-browser model" button, your browser downloads about 290 MB from jsDelivr, Hugging Face and GitHub (they see your IP address as for any download) and keeps the files in its cache; without that click nothing is loaded from them.</li>
+{% if ask_api_on %}<li><strong>Optional cloud answer (opt-in, your consent)</strong>: only if you tick the box and click the button, the text of your question is sent over HTTPS to a serverless function on Amazon Web Services in EU Regions (Stockholm), which asks an Amazon Bedrock model using an EU inference profile to word a short answer from this site's published facts. Purpose: that one answer. Legal basis: your consent (GDPR Art. 6(1)(a)), which you can decline without losing anything. The question is not stored and not written to logs; only counters (number of calls, cost) are kept, and logs are deleted after 7 days. Do not type personal data. Amazon Web Services EMEA SARL acts as processor. The project owner's notice above names who is responsible.</li>
+{% endif %}<li><strong>No third-party requests by default</strong>: no external fonts, scripts, images or embeds; every file comes from this site. The one exception is the optional in-browser model on Ask the Arena, which downloads from the hosts named below only after you click its button.</li>
+<li><strong>No forms and no accounts</strong>: the site does not ask you for any data.</li>
+<li><strong>No personal data in the content</strong>: questions are about prices, weather, exchange rates and Wikipedia articles; articles about people are excluded by design.</li>
+</ul>
+
+<h2>Hosting</h2>
+<p>The site is a static website served by <strong>GitHub Pages</strong> (GitHub, Inc.). According to GitHub's documentation, when a GitHub Pages site is visited, the visitor's IP address is logged and stored for security purposes. This happens on GitHub's side; this project has no access to those logs. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>.</p>
+
+<h2>Links to other sites</h2>
+<p>Links to data sources and to GitHub are ordinary links; nothing is loaded from them until you click. The site asks browsers not to send referrer information.</p>
+
+{% if hf_links %}<h2>Hugging Face</h2>
+<p>The links to this project's Space, dataset and models on Hugging Face are ordinary links: this site loads nothing from huggingface.co. If you open one, Hugging Face, Inc. (USA) serves that page under its own <a href="https://huggingface.co/privacy">privacy policy</a> and sees your IP address, as for any website. The Space keeps nothing you type and needs no sign-in; if you sign in to Hugging Face to get GPU time for its replay tab, that happens between you and Hugging Face.</p>
+{% endif %}<h2>Human panel (planned)</h2>
+<p>If a human forecasting panel starts, its members will be told in advance and in writing what is stored (a pseudonym, their probabilities and submission times), that it is published permanently in an append-only public record, and they must agree before taking part.</p>
+{% endblock %}

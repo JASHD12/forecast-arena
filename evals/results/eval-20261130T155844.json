@@ -1,0 +1,3159 @@
+{
+ "caps": {
+  "max_requests": 1980,
+  "max_tokens": 4000000
+ },
+ "created_at": "2026-11-30T15:58:44.112631+00:00",
+ "golden": "power-2026-11a.jsonl",
+ "golden_sha256": "fd31d14b6c5123b30e1c95c18063b28dd41718414af7826d1de02da48801ceac",
+ "kind": "evaluation",
+ "metrics": {
+  "agent": {
+   "answered": 90,
+   "base_rate_brier_same_items": 0.2029733774417139,
+   "brier": 0.1357722222222222,
+   "by_topic": {
+    "power": {
+     "answered": 90,
+     "base_rate_brier_same_items": 0.2029733774417139,
+     "brier": 0.1357722222222222,
+     "n": 90
+    }
+   },
+   "cache_read_tokens": 0,
+   "cache_write_tokens": 0,
+   "calls": 97,
+   "cost_usd": 0.0573292,
+   "cost_usd_per_answered": 0.000636991111111111,
+   "ece": 0.09988888888888887,
+   "input_tokens": 317247,
+   "json_valid_first_try": 1.0,
+   "log_score": 0.42954081840006486,
+   "model": "claude-haiku-5-5",
+   "n": 90,
+   "output_tokens": 51209,
+   "repair_rate": 0.0,
+   "skill_vs_base_rate": 0.33108359365399664,
+   "skips": {},
+   "stop_reasons": {
+    "end_turn": 90,
+    "tool_use": 7
+   }
+  },
+  "agent_memory": {
+   "answered": 90,
+   "base_rate_brier_same_items": 0.2029733774417139,
+   "brier": 0.12986555555555557,
+   "by_topic": {
+    "power": {
+     "answered": 90,
+     "base_rate_brier_same_items": 0.2029733774417139,
+     "brier": 0.12986555555555557,
+     "n": 90
+    }
+   },
+   "cache_read_tokens": 0,
+   "cache_write_tokens": 0,
+   "calls": 177,
+   "cost_usd": 0.1292833,
+   "cost_usd_per_answered": 0.001436481111111111,
+   "ece": 0.08700000000000004,
+   "input_tokens": 1008758,
+   "json_valid_first_try": 0.9666666666666667,
+   "log_score": 0.41246985740095715,
+   "model": "claude-haiku-5-5",
+   "n": 90,
+   "output_tokens": 56815,
+   "repair_rate": 0.03333333333333333,
+   "skill_vs_base_rate": 0.3601842902138832,
+   "skips": {},
+   "stop_reasons": {
+    "end_turn": 93,
+    "tool_use": 84
+   }
+  },
+  "agent_skills": {
+   "answered": 90,
+   "base_rate_brier_same_items": 0.2029733774417139,
+   "brier": 0.1265588888888889,
+   "by_topic": {
+    "power": {
+     "answered": 90,
+     "base_rate_brier_same_items": 0.2029733774417139,
+     "brier": 0.1265588888888889,
+     "n": 90
+    }
+   },
+   "cache_read_tokens": 0,
+   "cache_write_tokens": 0,
+   "calls": 180,
+   "cost_usd": 0.1239545,
+   "cost_usd_per_answered": 0.001377272222222222,
+   "ece": 0.09033333333333332,
+   "input_tokens": 971815,
+   "json_valid_first_try": 1.0,
+   "log_score": 0.40566655270952584,
+   "model": "claude-haiku-5-5",
+   "n": 90,
+   "output_tokens": 53546,
+   "repair_rate": 0.0,
+   "skill_vs_base_rate": 0.37647542508262344,
+   "skips": {},
+   "stop_reasons": {
+    "end_turn": 90,
+    "tool_use": 90
+   }
+  }
+ },
+ "n_items": 90,
+ "paired": [
+  {
+   "a": "agent",
+   "b": "agent_skills",
+   "days": 15,
+   "diff": 0.009213333333333332,
+   "hi": 0.031078833333333312,
+   "lo": -0.013472722222222226,
+   "n": 90
+  },
+  {
+   "a": "agent",
+   "b": "agent_memory",
+   "days": 15,
+   "diff": 0.005906666666666665,
+   "hi": 0.025514527777777782,
+   "lo": -0.015810777777777778,
+   "n": 90
+  },
+  {
+   "a": "agent_skills",
+   "b": "agent_memory",
+   "days": 15,
+   "diff": -0.0033066666666666652,
+   "hi": 0.008993861111111117,
+   "lo": -0.014570361111111105,
+   "n": 90
+  }
+ ],
+ "paired_by_topic": [],
+ "rows": [
+  {
+   "day": "2026-11-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.85,
+   "question_id": "power-mean_gt-DE_LU-2026-11-02-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "power-max_gt-DE_LU-2026-11-02-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-01",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.07,
+   "question_id": "power-min_lt-DE_LU-2026-11-02-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-01",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.35,
+   "question_id": "power-spread_gt-DE_LU-2026-11-02-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.7,
+   "question_id": "power-evening_gt-DE_LU-2026-11-02-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.62,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-02-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-02",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.85,
+   "question_id": "power-mean_gt-DE_LU-2026-11-03-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-02",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-max_gt-DE_LU-2026-11-03-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-02",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "power-min_lt-DE_LU-2026-11-03-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-02",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.47,
+   "question_id": "power-spread_gt-DE_LU-2026-11-03-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-02",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.75,
+   "question_id": "power-evening_gt-DE_LU-2026-11-03-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-02",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-03-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.87,
+   "question_id": "power-mean_gt-DE_LU-2026-11-04-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-max_gt-DE_LU-2026-11-04-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-03",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "power-min_lt-DE_LU-2026-11-04-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-03",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.4,
+   "question_id": "power-spread_gt-DE_LU-2026-11-04-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-evening_gt-DE_LU-2026-11-04-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-03",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.47,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-04-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.85,
+   "question_id": "power-mean_gt-DE_LU-2026-11-05-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.7,
+   "question_id": "power-max_gt-DE_LU-2026-11-05-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-04",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "power-min_lt-DE_LU-2026-11-05-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.38,
+   "question_id": "power-spread_gt-DE_LU-2026-11-05-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.75,
+   "question_id": "power-evening_gt-DE_LU-2026-11-05-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-05-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.85,
+   "question_id": "power-mean_gt-DE_LU-2026-11-06-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-max_gt-DE_LU-2026-11-06-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-05",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "power-min_lt-DE_LU-2026-11-06-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.3,
+   "question_id": "power-spread_gt-DE_LU-2026-11-06-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.78,
+   "question_id": "power-evening_gt-DE_LU-2026-11-06-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.45,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-06-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-06",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.82,
+   "question_id": "power-mean_gt-DE_LU-2026-11-07-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-06",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.55,
+   "question_id": "power-max_gt-DE_LU-2026-11-07-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-06",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "power-min_lt-DE_LU-2026-11-07-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-06",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.25,
+   "question_id": "power-spread_gt-DE_LU-2026-11-07-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-06",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.63,
+   "question_id": "power-evening_gt-DE_LU-2026-11-07-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-06",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.2,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-07-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-07",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.68,
+   "question_id": "power-mean_gt-DE_LU-2026-11-08-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-07",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.42,
+   "question_id": "power-max_gt-DE_LU-2026-11-08-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-07",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.14,
+   "question_id": "power-min_lt-DE_LU-2026-11-08-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-07",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "power-spread_gt-DE_LU-2026-11-08-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-07",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.63,
+   "question_id": "power-evening_gt-DE_LU-2026-11-08-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-07",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.42,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-08-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.85,
+   "question_id": "power-mean_gt-DE_LU-2026-11-09-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.75,
+   "question_id": "power-max_gt-DE_LU-2026-11-09-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-08",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.05,
+   "question_id": "power-min_lt-DE_LU-2026-11-09-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.42,
+   "question_id": "power-spread_gt-DE_LU-2026-11-09-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.85,
+   "question_id": "power-evening_gt-DE_LU-2026-11-09-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.68,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-09-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-mean_gt-DE_LU-2026-11-10-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.73,
+   "question_id": "power-max_gt-DE_LU-2026-11-10-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-09",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "power-min_lt-DE_LU-2026-11-10-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.42,
+   "question_id": "power-spread_gt-DE_LU-2026-11-10-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-evening_gt-DE_LU-2026-11-10-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.4,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-10-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-10",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-mean_gt-DE_LU-2026-11-11-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-10",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.75,
+   "question_id": "power-max_gt-DE_LU-2026-11-11-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-10",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.05,
+   "question_id": "power-min_lt-DE_LU-2026-11-11-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-10",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.52,
+   "question_id": "power-spread_gt-DE_LU-2026-11-11-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-10",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-evening_gt-DE_LU-2026-11-11-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-10",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.35,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-11-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.73,
+   "question_id": "power-mean_gt-DE_LU-2026-11-12-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.75,
+   "question_id": "power-max_gt-DE_LU-2026-11-12-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "power-min_lt-DE_LU-2026-11-12-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "power-spread_gt-DE_LU-2026-11-12-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.77,
+   "question_id": "power-evening_gt-DE_LU-2026-11-12-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.4,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-12-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "power-mean_gt-DE_LU-2026-11-13-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.6,
+   "question_id": "power-max_gt-DE_LU-2026-11-13-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.06,
+   "question_id": "power-min_lt-DE_LU-2026-11-13-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-12",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "power-spread_gt-DE_LU-2026-11-13-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.42,
+   "question_id": "power-evening_gt-DE_LU-2026-11-13-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.6,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-13-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.35,
+   "question_id": "power-mean_gt-DE_LU-2026-11-14-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "power-max_gt-DE_LU-2026-11-14-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.2,
+   "question_id": "power-min_lt-DE_LU-2026-11-14-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.27,
+   "question_id": "power-spread_gt-DE_LU-2026-11-14-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.35,
+   "question_id": "power-evening_gt-DE_LU-2026-11-14-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-13",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.37,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-14-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "power-mean_gt-DE_LU-2026-11-15-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.35,
+   "question_id": "power-max_gt-DE_LU-2026-11-15-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "power-min_lt-DE_LU-2026-11-15-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.25,
+   "question_id": "power-spread_gt-DE_LU-2026-11-15-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.35,
+   "question_id": "power-evening_gt-DE_LU-2026-11-15-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.35,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-15-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.4,
+   "question_id": "power-mean_gt-DE_LU-2026-11-16-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.25,
+   "question_id": "power-max_gt-DE_LU-2026-11-16-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.25,
+   "question_id": "power-min_lt-DE_LU-2026-11-16-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-15",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.45,
+   "question_id": "power-spread_gt-DE_LU-2026-11-16-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "power-evening_gt-DE_LU-2026-11-16-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-15",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.72,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-16-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-11-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.86,
+   "question_id": "power-mean_gt-DE_LU-2026-11-02-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.68,
+   "question_id": "power-max_gt-DE_LU-2026-11-02-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-01",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "power-min_lt-DE_LU-2026-11-02-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-01",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.25,
+   "question_id": "power-spread_gt-DE_LU-2026-11-02-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.76,
+   "question_id": "power-evening_gt-DE_LU-2026-11-02-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-02-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-02",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.86,
+   "question_id": "power-mean_gt-DE_LU-2026-11-03-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-02",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.78,
+   "question_id": "power-max_gt-DE_LU-2026-11-03-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-02",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "power-min_lt-DE_LU-2026-11-03-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-02",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.4,
+   "question_id": "power-spread_gt-DE_LU-2026-11-03-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-02",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-evening_gt-DE_LU-2026-11-03-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-02",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.46,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-03-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.92,
+   "question_id": "power-mean_gt-DE_LU-2026-11-04-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.77,
+   "question_id": "power-max_gt-DE_LU-2026-11-04-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-03",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "power-min_lt-DE_LU-2026-11-04-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-03",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "power-spread_gt-DE_LU-2026-11-04-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-evening_gt-DE_LU-2026-11-04-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-03",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-04-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "power-mean_gt-DE_LU-2026-11-05-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.75,
+   "question_id": "power-max_gt-DE_LU-2026-11-05-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-04",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "power-min_lt-DE_LU-2026-11-05-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.37,
+   "question_id": "power-spread_gt-DE_LU-2026-11-05-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-evening_gt-DE_LU-2026-11-05-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.45,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-05-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.87,
+   "question_id": "power-mean_gt-DE_LU-2026-11-06-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.87,
+   "question_id": "power-max_gt-DE_LU-2026-11-06-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-05",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "power-min_lt-DE_LU-2026-11-06-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.35,
+   "question_id": "power-spread_gt-DE_LU-2026-11-06-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.85,
+   "question_id": "power-evening_gt-DE_LU-2026-11-06-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.45,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-06-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-06",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-mean_gt-DE_LU-2026-11-07-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-06",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "power-max_gt-DE_LU-2026-11-07-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-06",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.08,
+   "question_id": "power-min_lt-DE_LU-2026-11-07-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-06",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.33,
+   "question_id": "power-spread_gt-DE_LU-2026-11-07-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-06",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.72,
+   "question_id": "power-evening_gt-DE_LU-2026-11-07-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-06",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.14,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-07-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-07",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.72,
+   "question_id": "power-mean_gt-DE_LU-2026-11-08-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-07",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.45,
+   "question_id": "power-max_gt-DE_LU-2026-11-08-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-07",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "power-min_lt-DE_LU-2026-11-08-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-07",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "power-spread_gt-DE_LU-2026-11-08-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-07",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "power-evening_gt-DE_LU-2026-11-08-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-07",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.35,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-08-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-mean_gt-DE_LU-2026-11-09-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.68,
+   "question_id": "power-max_gt-DE_LU-2026-11-09-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-08",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "power-min_lt-DE_LU-2026-11-09-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.45,
+   "question_id": "power-spread_gt-DE_LU-2026-11-09-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.85,
+   "question_id": "power-evening_gt-DE_LU-2026-11-09-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.83,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-09-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.88,
+   "question_id": "power-mean_gt-DE_LU-2026-11-10-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-max_gt-DE_LU-2026-11-10-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-09",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "power-min_lt-DE_LU-2026-11-10-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.4,
+   "question_id": "power-spread_gt-DE_LU-2026-11-10-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.85,
+   "question_id": "power-evening_gt-DE_LU-2026-11-10-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.3,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-10-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-10",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.88,
+   "question_id": "power-mean_gt-DE_LU-2026-11-11-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-10",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-max_gt-DE_LU-2026-11-11-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-10",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "power-min_lt-DE_LU-2026-11-11-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-10",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "power-spread_gt-DE_LU-2026-11-11-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-10",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.87,
+   "question_id": "power-evening_gt-DE_LU-2026-11-11-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-10",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.36,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-11-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.85,
+   "question_id": "power-mean_gt-DE_LU-2026-11-12-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.82,
+   "question_id": "power-max_gt-DE_LU-2026-11-12-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "power-min_lt-DE_LU-2026-11-12-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.7,
+   "question_id": "power-spread_gt-DE_LU-2026-11-12-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.8,
+   "question_id": "power-evening_gt-DE_LU-2026-11-12-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.45,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-12-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.33,
+   "question_id": "power-mean_gt-DE_LU-2026-11-13-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "power-max_gt-DE_LU-2026-11-13-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.07,
+   "question_id": "power-min_lt-DE_LU-2026-11-13-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-12",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.52,
+   "question_id": "power-spread_gt-DE_LU-2026-11-13-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.33,
+   "question_id": "power-evening_gt-DE_LU-2026-11-13-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-13-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.2,
+   "question_id": "power-mean_gt-DE_LU-2026-11-14-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.25,
+   "question_id": "power-max_gt-DE_LU-2026-11-14-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.4,
+   "question_id": "power-min_lt-DE_LU-2026-11-14-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.4,
+   "question_id": "power-spread_gt-DE_LU-2026-11-14-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.27,
+   "question_id": "power-evening_gt-DE_LU-2026-11-14-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-13",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.2,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-14-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.15,
+   "question_id": "power-mean_gt-DE_LU-2026-11-15-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.22,
+   "question_id": "power-max_gt-DE_LU-2026-11-15-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.2,
+   "question_id": "power-min_lt-DE_LU-2026-11-15-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.36,
+   "question_id": "power-spread_gt-DE_LU-2026-11-15-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.35,
+   "question_id": "power-evening_gt-DE_LU-2026-11-15-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-15-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.25,
+   "question_id": "power-mean_gt-DE_LU-2026-11-16-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.1,
+   "question_id": "power-max_gt-DE_LU-2026-11-16-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.2,
+   "question_id": "power-min_lt-DE_LU-2026-11-16-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-15",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.4,
+   "question_id": "power-spread_gt-DE_LU-2026-11-16-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.2,
+   "question_id": "power-evening_gt-DE_LU-2026-11-16-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-15",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-16-v1",
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-11-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.78,
+   "question_id": "power-evening_gt-DE_LU-2026-11-02-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.65,
+   "question_id": "power-max_gt-DE_LU-2026-11-02-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.91,
+   "question_id": "power-mean_gt-DE_LU-2026-11-02-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-01",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.05,
+   "question_id": "power-min_lt-DE_LU-2026-11-02-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-01",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.22,
+   "question_id": "power-spread_gt-DE_LU-2026-11-02-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-02-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-02",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.78,
+   "question_id": "power-evening_gt-DE_LU-2026-11-03-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-02",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.73,
+   "question_id": "power-max_gt-DE_LU-2026-11-03-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-02",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.92,
+   "question_id": "power-mean_gt-DE_LU-2026-11-03-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-02",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "power-min_lt-DE_LU-2026-11-03-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-02",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.42,
+   "question_id": "power-spread_gt-DE_LU-2026-11-03-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-02",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.6,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-03-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-evening_gt-DE_LU-2026-11-04-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.78,
+   "question_id": "power-max_gt-DE_LU-2026-11-04-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "power-mean_gt-DE_LU-2026-11-04-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-03",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "power-min_lt-DE_LU-2026-11-04-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-03",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "power-spread_gt-DE_LU-2026-11-04-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-03",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-04-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-evening_gt-DE_LU-2026-11-05-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.72,
+   "question_id": "power-max_gt-DE_LU-2026-11-05-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "power-mean_gt-DE_LU-2026-11-05-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-04",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "power-min_lt-DE_LU-2026-11-05-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.25,
+   "question_id": "power-spread_gt-DE_LU-2026-11-05-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-05-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "power-evening_gt-DE_LU-2026-11-06-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.86,
+   "question_id": "power-max_gt-DE_LU-2026-11-06-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "power-mean_gt-DE_LU-2026-11-06-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-05",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "power-min_lt-DE_LU-2026-11-06-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.35,
+   "question_id": "power-spread_gt-DE_LU-2026-11-06-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.42,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-06-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-06",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.68,
+   "question_id": "power-evening_gt-DE_LU-2026-11-07-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-06",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.62,
+   "question_id": "power-max_gt-DE_LU-2026-11-07-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-06",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.77,
+   "question_id": "power-mean_gt-DE_LU-2026-11-07-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-06",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.06,
+   "question_id": "power-min_lt-DE_LU-2026-11-07-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-06",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.35,
+   "question_id": "power-spread_gt-DE_LU-2026-11-07-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-06",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.2,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-07-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-07",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.7,
+   "question_id": "power-evening_gt-DE_LU-2026-11-08-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-07",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.42,
+   "question_id": "power-max_gt-DE_LU-2026-11-08-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-07",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.75,
+   "question_id": "power-mean_gt-DE_LU-2026-11-08-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-07",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "power-min_lt-DE_LU-2026-11-08-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-07",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.25,
+   "question_id": "power-spread_gt-DE_LU-2026-11-08-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-07",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-08-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.82,
+   "question_id": "power-evening_gt-DE_LU-2026-11-09-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.68,
+   "question_id": "power-max_gt-DE_LU-2026-11-09-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-mean_gt-DE_LU-2026-11-09-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-08",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "power-min_lt-DE_LU-2026-11-09-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "power-spread_gt-DE_LU-2026-11-09-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.76,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-09-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.86,
+   "question_id": "power-evening_gt-DE_LU-2026-11-10-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.82,
+   "question_id": "power-max_gt-DE_LU-2026-11-10-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.85,
+   "question_id": "power-mean_gt-DE_LU-2026-11-10-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-09",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "power-min_lt-DE_LU-2026-11-10-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "power-spread_gt-DE_LU-2026-11-10-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.35,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-10-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-10",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.85,
+   "question_id": "power-evening_gt-DE_LU-2026-11-11-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-10",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-max_gt-DE_LU-2026-11-11-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-10",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.87,
+   "question_id": "power-mean_gt-DE_LU-2026-11-11-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-10",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "power-min_lt-DE_LU-2026-11-11-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-10",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.4,
+   "question_id": "power-spread_gt-DE_LU-2026-11-11-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-10",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.4,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-11-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.82,
+   "question_id": "power-evening_gt-DE_LU-2026-11-12-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.8,
+   "question_id": "power-max_gt-DE_LU-2026-11-12-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.85,
+   "question_id": "power-mean_gt-DE_LU-2026-11-12-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "power-min_lt-DE_LU-2026-11-12-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.75,
+   "question_id": "power-spread_gt-DE_LU-2026-11-12-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.45,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-12-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.35,
+   "question_id": "power-evening_gt-DE_LU-2026-11-13-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "power-max_gt-DE_LU-2026-11-13-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.25,
+   "question_id": "power-mean_gt-DE_LU-2026-11-13-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.07,
+   "question_id": "power-min_lt-DE_LU-2026-11-13-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-12",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.4,
+   "question_id": "power-spread_gt-DE_LU-2026-11-13-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.57,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-13-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.18,
+   "question_id": "power-evening_gt-DE_LU-2026-11-14-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.18,
+   "question_id": "power-max_gt-DE_LU-2026-11-14-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "power-mean_gt-DE_LU-2026-11-14-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.45,
+   "question_id": "power-min_lt-DE_LU-2026-11-14-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.36,
+   "question_id": "power-spread_gt-DE_LU-2026-11-14-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-13",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.3,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-14-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "power-evening_gt-DE_LU-2026-11-15-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.2,
+   "question_id": "power-max_gt-DE_LU-2026-11-15-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.25,
+   "question_id": "power-mean_gt-DE_LU-2026-11-15-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "power-min_lt-DE_LU-2026-11-15-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.36,
+   "question_id": "power-spread_gt-DE_LU-2026-11-15-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-15-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "power-evening_gt-DE_LU-2026-11-16-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.2,
+   "question_id": "power-max_gt-DE_LU-2026-11-16-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.15,
+   "question_id": "power-mean_gt-DE_LU-2026-11-16-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.25,
+   "question_id": "power-min_lt-DE_LU-2026-11-16-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-15",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.42,
+   "question_id": "power-spread_gt-DE_LU-2026-11-16-v1",
+   "recalls": 0,
+   "skills_loaded": [
+    "electricity-day-ahead"
+   ],
+   "skip": null,
+   "variant": "agent_memory"
+  },
+  {
+   "day": "2026-11-15",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-16-v1",
+   "recalls": 0,
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_memory"
+  }
+ ],
+ "run_id": "eval-20261130T155844",
+ "versions": {
+  "agent": "claude-haiku-5-5|prompt-v1-c431eac3ad4a|tools-4|out-1024",
+  "agent_memory": "claude-haiku-5-5|prompt-v1-8e10e15e6fbe|tools-4|out-1024|quant-r2|skills-r2-9fd4d88f|memory-r1",
+  "agent_skills": "claude-haiku-5-5|prompt-v1-03d70e91e0e5|tools-4|out-1024|quant-r2|skills-r2-9fd4d88f"
+ }
+}

@@ -1,0 +1,3764 @@
+{
+ "caps": {
+  "max_requests": 2400,
+  "max_tokens": 3500000
+ },
+ "created_at": "2026-11-28T20:25:27.996308+00:00",
+ "golden": "replay-crypto-markets-history.jsonl",
+ "golden_sha256": "98f101841613a43d622f1a37a480eaf3174e86e3e3bf3bc7ecf277dafdb982ce",
+ "kind": "evaluation",
+ "metrics": {
+  "agent": {
+   "answered": 119,
+   "base_rate_brier_same_items": 0.25588705553968816,
+   "brier": 0.25470420168067226,
+   "by_topic": {
+    "crypto": {
+     "answered": 59,
+     "base_rate_brier_same_items": 0.25985136757165456,
+     "brier": 0.24151186440677966,
+     "n": 60
+    },
+    "markets": {
+     "answered": 60,
+     "base_rate_brier_same_items": 0.25198881537492124,
+     "brier": 0.2676766666666667,
+     "n": 60
+    }
+   },
+   "cache_read_tokens": 0,
+   "cache_write_tokens": 0,
+   "calls": 141,
+   "cost_usd": 0.079022,
+   "cost_usd_per_answered": 0.0006640504201680672,
+   "ece": 0.062352941176470625,
+   "input_tokens": 435720,
+   "json_valid_first_try": 0.9,
+   "log_score": 0.704395569497024,
+   "model": "claude-haiku-5-5",
+   "n": 120,
+   "output_tokens": 70900,
+   "repair_rate": 0.1,
+   "skill_vs_base_rate": 0.0046225623118025805,
+   "skips": {
+    "parse_failure": 1
+   },
+   "stop_reasons": {
+    "end_turn": 122,
+    "max_tokens": 10,
+    "tool_use": 9
+   }
+  },
+  "agent_analyst": {
+   "answered": 120,
+   "base_rate_brier_same_items": 0.2556607755715014,
+   "brier": 0.24996970833333335,
+   "by_topic": {
+    "crypto": {
+     "answered": 60,
+     "base_rate_brier_same_items": 0.25933273576808163,
+     "brier": 0.22995678333333333,
+     "n": 60
+    },
+    "markets": {
+     "answered": 60,
+     "base_rate_brier_same_items": 0.25198881537492124,
+     "brier": 0.26998263333333333,
+     "n": 60
+    }
+   },
+   "cache_read_tokens": 0,
+   "cache_write_tokens": 0,
+   "calls": 242,
+   "cost_usd": 0.107082,
+   "cost_usd_per_answered": 0.00089235,
+   "ece": 0.06915833333333335,
+   "input_tokens": 796565,
+   "json_valid_first_try": 1.0,
+   "log_score": 0.6930924917523135,
+   "model": "claude-haiku-5-5",
+   "n": 120,
+   "output_tokens": 54851,
+   "repair_rate": 0.0,
+   "skill_vs_base_rate": 0.022260228325781783,
+   "skips": {},
+   "stop_reasons": {
+    "end_turn": 120,
+    "tool_use": 122
+   }
+  },
+  "agent_skills": {
+   "answered": 120,
+   "base_rate_brier_same_items": 0.2556607755715014,
+   "brier": 0.2522975,
+   "by_topic": {
+    "crypto": {
+     "answered": 60,
+     "base_rate_brier_same_items": 0.25933273576808163,
+     "brier": 0.23402166666666666,
+     "n": 60
+    },
+    "markets": {
+     "answered": 60,
+     "base_rate_brier_same_items": 0.25198881537492124,
+     "brier": 0.27057333333333333,
+     "n": 60
+    }
+   },
+   "cache_read_tokens": 0,
+   "cache_write_tokens": 0,
+   "calls": 231,
+   "cost_usd": 0.148447,
+   "cost_usd_per_answered": 0.0012370583333333332,
+   "ece": 0.09958333333333329,
+   "input_tokens": 1078720,
+   "json_valid_first_try": 0.9083333333333333,
+   "log_score": 0.6995759659030639,
+   "model": "claude-haiku-5-5",
+   "n": 120,
+   "output_tokens": 81150,
+   "repair_rate": 0.09166666666666666,
+   "skill_vs_base_rate": 0.013155227132449876,
+   "skips": {},
+   "stop_reasons": {
+    "end_turn": 123,
+    "max_tokens": 8,
+    "tool_use": 100
+   }
+  }
+ },
+ "n_items": 120,
+ "paired": [
+  {
+   "a": "agent",
+   "b": "agent_skills",
+   "days": 76,
+   "diff": 0.0040588235294117675,
+   "hi": 0.014505483996877434,
+   "lo": -0.005924738700564969,
+   "n": 119
+  },
+  {
+   "a": "agent",
+   "b": "agent_analyst",
+   "days": 76,
+   "diff": 0.0069902100840336144,
+   "hi": 0.015827661904527557,
+   "lo": -0.0012462901922281981,
+   "n": 119
+  },
+  {
+   "a": "agent_skills",
+   "b": "agent_analyst",
+   "days": 76,
+   "diff": 0.0023277916666666638,
+   "hi": 0.012599798799435024,
+   "lo": -0.007923714442496494,
+   "n": 120
+  }
+ ],
+ "paired_by_topic": [
+  {
+   "a": "agent",
+   "b": "agent_skills",
+   "days": 59,
+   "diff": 0.011132203389830514,
+   "hi": 0.02052614406779661,
+   "lo": 0.0015141525423728898,
+   "n": 59,
+   "topic": "crypto"
+  },
+  {
+   "a": "agent",
+   "b": "agent_analyst",
+   "days": 59,
+   "diff": 0.016443949152542374,
+   "hi": 0.02620761186440678,
+   "lo": 0.007464812711864409,
+   "n": 59,
+   "topic": "crypto"
+  },
+  {
+   "a": "agent_skills",
+   "b": "agent_analyst",
+   "days": 60,
+   "diff": 0.004064883333333332,
+   "hi": 0.01574295249999999,
+   "lo": -0.006561664166666666,
+   "n": 60,
+   "topic": "crypto"
+  },
+  {
+   "a": "agent",
+   "b": "agent_skills",
+   "days": 60,
+   "diff": -0.0028966666666666646,
+   "hi": 0.014682916666666669,
+   "lo": -0.020515333333333326,
+   "n": 60,
+   "topic": "markets"
+  },
+  {
+   "a": "agent",
+   "b": "agent_analyst",
+   "days": 60,
+   "diff": -0.0023059666666666655,
+   "hi": 0.013159389999999988,
+   "lo": -0.017907352916666664,
+   "n": 60,
+   "topic": "markets"
+  },
+  {
+   "a": "agent_skills",
+   "b": "agent_analyst",
+   "days": 60,
+   "diff": 0.0005906999999999963,
+   "hi": 0.019384090833333308,
+   "lo": -0.018527497499999997,
+   "n": 60,
+   "topic": "markets"
+  }
+ ],
+ "rows": [
+  {
+   "day": "2026-07-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.27,
+   "question_id": "crypto-bigmove-binancecoin-2026-07-26-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-04",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-bigmove-binancecoin-2026-08-05-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-08",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.47,
+   "question_id": "crypto-bigmove-binancecoin-2026-08-09-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.4,
+   "question_id": "crypto-bigmove-binancecoin-2026-08-20-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-26",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.68,
+   "question_id": "crypto-bigmove-binancecoin-2026-08-27-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-14",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.68,
+   "question_id": "crypto-bigmove-binancecoin-2026-09-15-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "crypto-bigmove-binancecoin-2026-09-17-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "crypto-bigmove-binancecoin-2026-09-18-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-07-31",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.45,
+   "question_id": "crypto-bigmove-bitcoin-2026-08-01-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.58,
+   "question_id": "crypto-bigmove-bitcoin-2026-08-22-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-31",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.62,
+   "question_id": "crypto-bigmove-bitcoin-2026-09-01-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-bigmove-bitcoin-2026-09-04-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.58,
+   "question_id": "crypto-bigmove-bitcoin-2026-09-10-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-07-30",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.45,
+   "question_id": "crypto-bigmove-ethereum-2026-07-31-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-10",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.36,
+   "question_id": "crypto-bigmove-ethereum-2026-08-11-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.62,
+   "question_id": "crypto-bigmove-ethereum-2026-08-26-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-10",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.47,
+   "question_id": "crypto-bigmove-ethereum-2026-09-11-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.4,
+   "question_id": "crypto-bigmove-ripple-2026-08-02-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.48,
+   "question_id": "crypto-bigmove-ripple-2026-08-16-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.77,
+   "question_id": "crypto-bigmove-ripple-2026-08-24-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-07-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.44,
+   "question_id": "crypto-bigmove-solana-2026-07-24-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-07",
+   "detail": "two unparseable answers: rationale longer than 80 words",
+   "outcome": 1,
+   "probability": null,
+   "question_id": "crypto-bigmove-solana-2026-08-08-v1",
+   "skip": "parse_failure",
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.44,
+   "question_id": "crypto-bigmove-solana-2026-08-19-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-22",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "crypto-bigmove-solana-2026-08-23-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-27",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "crypto-bigmove-solana-2026-08-28-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-28",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.68,
+   "question_id": "crypto-bigmove-solana-2026-08-29-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-30",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.7,
+   "question_id": "crypto-bigmove-solana-2026-08-31-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-04",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.6,
+   "question_id": "crypto-bigmove-solana-2026-09-05-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.56,
+   "question_id": "crypto-bigmove-solana-2026-09-09-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-07-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-binancecoin-2026-07-23-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-07-24",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "crypto-up-binancecoin-2026-07-25-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-07-26",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-binancecoin-2026-07-27-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "crypto-up-binancecoin-2026-08-04-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-05",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-binancecoin-2026-08-06-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-09",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-binancecoin-2026-08-10-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-02",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-binancecoin-2026-09-03-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-13",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-binancecoin-2026-09-14-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-07-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-bitcoin-2026-07-22-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "crypto-up-bitcoin-2026-08-12-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-14",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "crypto-up-bitcoin-2026-08-15-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-24",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-bitcoin-2026-08-25-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-01",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-bitcoin-2026-09-02-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-06",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-bitcoin-2026-09-07-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-15",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-bitcoin-2026-09-16-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-07-29",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-ethereum-2026-07-30-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-02",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.47,
+   "question_id": "crypto-up-ethereum-2026-08-03-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-06",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-ethereum-2026-08-07-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-12",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-ethereum-2026-08-13-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-ethereum-2026-08-14-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-ethereum-2026-08-18-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-29",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "crypto-up-ethereum-2026-08-30-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "crypto-up-ethereum-2026-09-06-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "crypto-up-ethereum-2026-09-19-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-07-27",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-ripple-2026-07-28-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-07-28",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "crypto-up-ripple-2026-07-29-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.47,
+   "question_id": "crypto-up-ripple-2026-08-21-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-07",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.47,
+   "question_id": "crypto-up-ripple-2026-09-08-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-11",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.45,
+   "question_id": "crypto-up-ripple-2026-09-12-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "crypto-up-solana-2026-08-17-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-solana-2026-09-13-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.65,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-08-04-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-10",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.72,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-08-11-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.7,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-08-14-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.68,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-08-21-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-24",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.75,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-08-25-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.55,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-08-26-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.78,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-09-07-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.7,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-09-09-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.75,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-09-14-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.7,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-09-15-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-16",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.67,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-09-17-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-29",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.63,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-09-30-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-30",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.65,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-10-01-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-10-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.76,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-10-02-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-10-09",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.8,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-10-12-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-07-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.52,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-07-23-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-07-24",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.4,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-07-27-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-07-27",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.55,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-07-28-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-07-28",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.45,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-07-29-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-07-29",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.52,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-07-30-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-07-30",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.42,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-07-31-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-07-31",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-08-03-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-06",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.56,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-08-07-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-28",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.66,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-08-31-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-09-10-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-10",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.7,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-09-11-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.62,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-09-24-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-10-07",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.65,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-10-08-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-10-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.68,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-10-13-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-07-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_JPY-2026-07-22-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-07-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_JPY-2026-07-24-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_JPY-2026-08-05-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_JPY-2026-08-06-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-12",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_JPY-2026-08-13-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-14",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-08-17-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_JPY-2026-08-18-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-08-19-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_JPY-2026-08-20-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_JPY-2026-08-24-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-26",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_JPY-2026-08-27-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-27",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_JPY-2026-08-28-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-01",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-09-02-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-09-22-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-24",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-09-25-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-28",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_JPY-2026-09-29-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-10-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-10-06-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-10-06",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_JPY-2026-10-07-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-07",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_USD-2026-08-10-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-11",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_USD-2026-08-12-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-08-31",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_USD-2026-09-01-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-02",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-09-03-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-09-04-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-07",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-09-08-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-09-16-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-17",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_USD-2026-09-18-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_USD-2026-09-21-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_USD-2026-09-23-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-09-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-09-28-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-10-02",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_USD-2026-10-05-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-10-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-10-09-v1",
+   "skip": null,
+   "variant": "agent"
+  },
+  {
+   "day": "2026-07-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.17,
+   "question_id": "crypto-bigmove-binancecoin-2026-07-26-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-04",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.42,
+   "question_id": "crypto-bigmove-binancecoin-2026-08-05-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-08",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.45,
+   "question_id": "crypto-bigmove-binancecoin-2026-08-09-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.43,
+   "question_id": "crypto-bigmove-binancecoin-2026-08-20-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-26",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.6,
+   "question_id": "crypto-bigmove-binancecoin-2026-08-27-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-14",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.72,
+   "question_id": "crypto-bigmove-binancecoin-2026-09-15-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "crypto-bigmove-binancecoin-2026-09-17-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.66,
+   "question_id": "crypto-bigmove-binancecoin-2026-09-18-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-07-31",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.35,
+   "question_id": "crypto-bigmove-bitcoin-2026-08-01-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.75,
+   "question_id": "crypto-bigmove-bitcoin-2026-08-22-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-31",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.55,
+   "question_id": "crypto-bigmove-bitcoin-2026-09-01-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.52,
+   "question_id": "crypto-bigmove-bitcoin-2026-09-04-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-bigmove-bitcoin-2026-09-10-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-07-30",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.45,
+   "question_id": "crypto-bigmove-ethereum-2026-07-31-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-10",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.36,
+   "question_id": "crypto-bigmove-ethereum-2026-08-11-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.55,
+   "question_id": "crypto-bigmove-ethereum-2026-08-26-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-10",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-bigmove-ethereum-2026-09-11-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-bigmove-ripple-2026-08-02-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.45,
+   "question_id": "crypto-bigmove-ripple-2026-08-16-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.65,
+   "question_id": "crypto-bigmove-ripple-2026-08-24-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-07-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.4,
+   "question_id": "crypto-bigmove-solana-2026-07-24-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-07",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.33,
+   "question_id": "crypto-bigmove-solana-2026-08-08-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.4,
+   "question_id": "crypto-bigmove-solana-2026-08-19-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-22",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "crypto-bigmove-solana-2026-08-23-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-27",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.68,
+   "question_id": "crypto-bigmove-solana-2026-08-28-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-28",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.7,
+   "question_id": "crypto-bigmove-solana-2026-08-29-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-30",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.65,
+   "question_id": "crypto-bigmove-solana-2026-08-31-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-04",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.6,
+   "question_id": "crypto-bigmove-solana-2026-09-05-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "crypto-bigmove-solana-2026-09-09-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-07-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "crypto-up-binancecoin-2026-07-23-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-07-24",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "crypto-up-binancecoin-2026-07-25-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-07-26",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.48,
+   "question_id": "crypto-up-binancecoin-2026-07-27-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-binancecoin-2026-08-04-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-05",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-binancecoin-2026-08-06-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-09",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-binancecoin-2026-08-10-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-02",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-binancecoin-2026-09-03-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-13",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-binancecoin-2026-09-14-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-07-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-bitcoin-2026-07-22-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-bitcoin-2026-08-12-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-14",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "crypto-up-bitcoin-2026-08-15-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-24",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.48,
+   "question_id": "crypto-up-bitcoin-2026-08-25-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-01",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-bitcoin-2026-09-02-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-06",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-bitcoin-2026-09-07-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-15",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-bitcoin-2026-09-16-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-07-29",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-ethereum-2026-07-30-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-02",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "crypto-up-ethereum-2026-08-03-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-06",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-ethereum-2026-08-07-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-12",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-ethereum-2026-08-13-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-ethereum-2026-08-14-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "crypto-up-ethereum-2026-08-18-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-29",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-ethereum-2026-08-30-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-ethereum-2026-09-06-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-ethereum-2026-09-19-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-07-27",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "crypto-up-ripple-2026-07-28-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-07-28",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-ripple-2026-07-29-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.47,
+   "question_id": "crypto-up-ripple-2026-08-21-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-07",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-ripple-2026-09-08-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-11",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "crypto-up-ripple-2026-09-12-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-solana-2026-08-17-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-solana-2026-09-13-v1",
+   "skills_loaded": [
+    "crypto-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.65,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-08-04-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-10",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.66,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-08-11-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.68,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-08-14-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.6,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-08-21-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-24",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.48,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-08-25-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.46,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-08-26-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.7,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-09-07-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.72,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-09-09-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.66,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-09-14-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.66,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-09-15-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-16",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.64,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-09-17-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-29",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.72,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-09-30-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-30",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.65,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-10-01-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-10-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-10-02-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-10-09",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.85,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-10-12-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-07-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.46,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-07-23-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-07-24",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.55,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-07-27-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-07-27",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.4,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-07-28-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-07-28",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-07-29-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-07-29",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.47,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-07-30-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-07-30",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.4,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-07-31-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-07-31",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.57,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-08-03-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-06",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.66,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-08-07-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-28",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-08-31-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-09-10-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-10",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.56,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-09-11-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.56,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-09-24-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-10-07",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.6,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-10-08-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-10-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.72,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-10-13-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-07-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.52,
+   "question_id": "markets-up-EUR_JPY-2026-07-22-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-07-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_JPY-2026-07-24-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_JPY-2026-08-05-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_JPY-2026-08-06-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-12",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_JPY-2026-08-13-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-14",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_JPY-2026-08-17-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_JPY-2026-08-18-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.52,
+   "question_id": "markets-up-EUR_JPY-2026-08-19-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.52,
+   "question_id": "markets-up-EUR_JPY-2026-08-20-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.52,
+   "question_id": "markets-up-EUR_JPY-2026-08-24-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-26",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.52,
+   "question_id": "markets-up-EUR_JPY-2026-08-27-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-27",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_JPY-2026-08-28-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-01",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.52,
+   "question_id": "markets-up-EUR_JPY-2026-09-02-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-09-22-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-24",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_JPY-2026-09-25-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-28",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_JPY-2026-09-29-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-10-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_JPY-2026-10-06-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-10-06",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_JPY-2026-10-07-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-07",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_USD-2026-08-10-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-11",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-08-12-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-08-31",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-09-01-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-02",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.47,
+   "question_id": "markets-up-EUR_USD-2026-09-03-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-09-04-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-07",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_USD-2026-09-08-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-09-16-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-17",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.47,
+   "question_id": "markets-up-EUR_USD-2026-09-18-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-09-21-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-09-23-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-09-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_USD-2026-09-28-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-10-02",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.47,
+   "question_id": "markets-up-EUR_USD-2026-10-05-v1",
+   "skills_loaded": [
+    "fx-ecb-moves"
+   ],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-10-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-10-09-v1",
+   "skills_loaded": [],
+   "skip": null,
+   "variant": "agent_skills"
+  },
+  {
+   "day": "2026-07-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.31,
+   "question_id": "crypto-bigmove-binancecoin-2026-07-26-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-04",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.42,
+   "question_id": "crypto-bigmove-binancecoin-2026-08-05-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-08",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.405,
+   "question_id": "crypto-bigmove-binancecoin-2026-08-09-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.404,
+   "question_id": "crypto-bigmove-binancecoin-2026-08-20-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-26",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.61,
+   "question_id": "crypto-bigmove-binancecoin-2026-08-27-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-14",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.65,
+   "question_id": "crypto-bigmove-binancecoin-2026-09-15-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.62,
+   "question_id": "crypto-bigmove-binancecoin-2026-09-17-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.62,
+   "question_id": "crypto-bigmove-binancecoin-2026-09-18-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-07-31",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.38,
+   "question_id": "crypto-bigmove-bitcoin-2026-08-01-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.67,
+   "question_id": "crypto-bigmove-bitcoin-2026-08-22-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-31",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.646,
+   "question_id": "crypto-bigmove-bitcoin-2026-09-01-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.66,
+   "question_id": "crypto-bigmove-bitcoin-2026-09-04-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.66,
+   "question_id": "crypto-bigmove-bitcoin-2026-09-10-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-07-30",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.44,
+   "question_id": "crypto-bigmove-ethereum-2026-07-31-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-10",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.39,
+   "question_id": "crypto-bigmove-ethereum-2026-08-11-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.725,
+   "question_id": "crypto-bigmove-ethereum-2026-08-26-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-10",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.59,
+   "question_id": "crypto-bigmove-ethereum-2026-09-11-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.38,
+   "question_id": "crypto-bigmove-ripple-2026-08-02-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.39,
+   "question_id": "crypto-bigmove-ripple-2026-08-16-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.82,
+   "question_id": "crypto-bigmove-ripple-2026-08-24-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-07-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.375,
+   "question_id": "crypto-bigmove-solana-2026-07-24-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-07",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.28,
+   "question_id": "crypto-bigmove-solana-2026-08-08-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.46,
+   "question_id": "crypto-bigmove-solana-2026-08-19-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-22",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.63,
+   "question_id": "crypto-bigmove-solana-2026-08-23-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-27",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.64,
+   "question_id": "crypto-bigmove-solana-2026-08-28-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-28",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.66,
+   "question_id": "crypto-bigmove-solana-2026-08-29-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-30",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.67,
+   "question_id": "crypto-bigmove-solana-2026-08-31-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-04",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.62,
+   "question_id": "crypto-bigmove-solana-2026-09-05-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.59,
+   "question_id": "crypto-bigmove-solana-2026-09-09-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-07-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-binancecoin-2026-07-23-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-07-24",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-binancecoin-2026-07-25-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-07-26",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-binancecoin-2026-07-27-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-binancecoin-2026-08-04-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-05",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-binancecoin-2026-08-06-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-09",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-binancecoin-2026-08-10-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-02",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-binancecoin-2026-09-03-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-13",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-binancecoin-2026-09-14-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-07-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-bitcoin-2026-07-22-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-bitcoin-2026-08-12-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-14",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-bitcoin-2026-08-15-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-24",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-bitcoin-2026-08-25-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-01",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-bitcoin-2026-09-02-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-06",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-bitcoin-2026-09-07-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-15",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-bitcoin-2026-09-16-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-07-29",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-ethereum-2026-07-30-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-02",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-ethereum-2026-08-03-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-06",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-ethereum-2026-08-07-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-12",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-ethereum-2026-08-13-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-ethereum-2026-08-14-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-ethereum-2026-08-18-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-29",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-ethereum-2026-08-30-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-ethereum-2026-09-06-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-ethereum-2026-09-19-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-07-27",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-ripple-2026-07-28-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-07-28",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-ripple-2026-07-29-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-ripple-2026-08-21-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-07",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-ripple-2026-09-08-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-11",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-ripple-2026-09-12-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-solana-2026-08-17-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-solana-2026-09-13-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.689,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-08-04-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-10",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.73,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-08-11-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.71,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-08-14-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.675,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-08-21-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-24",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.647,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-08-25-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.63,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-08-26-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.75,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-09-07-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.73,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-09-09-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.67,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-09-14-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.68,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-09-15-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-16",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.68,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-09-17-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-29",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.69,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-09-30-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-30",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.68,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-10-01-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-10-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.67,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-10-02-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-10-09",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.675,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-10-12-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-07-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.51,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-07-23-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-07-24",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.53,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-07-27-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-07-27",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.53,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-07-28-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-07-28",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.55,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-07-29-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-07-29",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.487,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-07-30-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-07-30",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.46,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-07-31-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-07-31",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.57,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-08-03-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-06",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.56,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-08-07-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-28",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.56,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-08-31-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.57,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-09-10-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-10",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.52,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-09-11-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.45,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-09-24-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-10-07",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.51,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-10-08-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-10-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.547,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-10-13-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-07-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-07-22-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-07-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_JPY-2026-07-24-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_JPY-2026-08-05-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_JPY-2026-08-06-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-12",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-08-13-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-14",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-08-17-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-08-18-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_JPY-2026-08-19-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-08-20-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-08-24-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-26",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_JPY-2026-08-27-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-27",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-08-28-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-01",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-09-02-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-09-22-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-24",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-09-25-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-28",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-09-29-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-10-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_JPY-2026-10-06-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-10-06",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-10-07-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-07",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_USD-2026-08-10-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-11",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_USD-2026-08-12-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-08-31",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-09-01-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-02",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_USD-2026-09-03-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-09-04-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-07",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_USD-2026-09-08-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_USD-2026-09-16-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-17",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_USD-2026-09-18-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_USD-2026-09-21-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-09-23-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-09-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "markets-up-EUR_USD-2026-09-28-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-10-02",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-10-05-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  },
+  {
+   "day": "2026-10-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_USD-2026-10-09-v1",
+   "skip": null,
+   "variant": "agent_analyst"
+  }
+ ],
+ "run_id": "eval-20261128T202527",
+ "versions": {
+  "agent": "claude-haiku-5-5|prompt-v1-c431eac3ad4a|tools-4|out-1024",
+  "agent_analyst": "claude-haiku-5-5|prompt-v1-c34fe4efced0|tools-4|out-1024|analyst-r1",
+  "agent_skills": "claude-haiku-5-5|prompt-v1-03d70e91e0e5|tools-4|out-1024|quant-r2|skills-r2-9fd4d88f"
+ }
+}

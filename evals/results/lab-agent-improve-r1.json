@@ -1,0 +1,86 @@
+{
+ "kind": "evaluation",
+ "experiment": "agent-improve-r1",
+ "title": "A gated improvement loop for the agent forecaster's system prompt",
+ "created_at": "2026-12-05T19:46:28.674580+00:00",
+ "why": "Companies close the loop from traces to a changed agent; here a change is accepted only if it beats the current prompt on questions it was not found on. (openai-agent-improvement-loop)",
+ "prereg_sha256": "b086f2c59da227ff56fef22f5a802306f8d6c78ac619d09adc2ed957de83cef1",
+ "dataset_sha256": {
+  "power-2026-10.jsonl": "29939ca9268558fc6e153e3859fa57924536d00ed5530a83808d26a8bdcf8194",
+  "power-2026-11a.jsonl": "fd31d14b6c5123b30e1c95c18063b28dd41718414af7826d1de02da48801ceac",
+  "replay-weather-attention-2026-11-25.jsonl": "4bd18abc3c0bf65560959ed464eaf2fe003575ff8d617765f36242036f68fd0a"
+ },
+ "artefacts": {
+  "agent_versions": "{\"current\": \"claude-haiku-5-5|prompt-v1-c431eac3ad4a|tools-4|out-1024\"}"
+ },
+ "metrics": {
+  "train_current": {
+   "n": 90,
+   "answered": 90,
+   "brier": 0.2016211111111111,
+   "parse_rate": 1.0,
+   "tokens_per_question": 4402.8,
+   "cost_usd": 0.06250520000000001,
+   "version": "claude-haiku-5-5|prompt-v1-c431eac3ad4a|tools-4|out-1024"
+  },
+  "validation_current": {
+   "n": 90,
+   "answered": 90,
+   "brier": 0.13410111111111112,
+   "parse_rate": 1.0,
+   "tokens_per_question": 4080.9333333333334,
+   "cost_usd": 0.0567104,
+   "version": "claude-haiku-5-5|prompt-v1-c431eac3ad4a|tools-4|out-1024"
+  },
+  "test_current": {
+   "n": 0
+  },
+  "test_candidate": {
+   "n": 0
+  }
+ },
+ "paired": [
+  {
+   "split": "validation",
+   "iteration": 1,
+   "version": null,
+   "status": "invalid_proposal"
+  },
+  {
+   "split": "validation",
+   "iteration": 2,
+   "version": null,
+   "status": "invalid_proposal"
+  },
+  {
+   "split": "validation",
+   "iteration": 3,
+   "version": "v10",
+   "status": "rejected",
+   "accepted": false,
+   "reasons": [
+    "Brier difference +0.0041 is not at most -0.005",
+    "interval upper bound +0.0131 is not below 0.005"
+   ],
+   "n": 90,
+   "diff": 0.004091111111111115,
+   "lo": -0.004911194444444446,
+   "hi": 0.013073527777777774,
+   "parse_rate_current": 1.0,
+   "parse_rate_candidate": 1.0,
+   "tokens_ratio": 0.9430141253090252
+  }
+ ],
+ "cost_usd": 0.1767,
+ "notes": [
+  "No proposed prompt passed the validation gate; the test set was not used. (no candidate passed the gate)",
+  "iterations: 3; invalid proposals: 2; stop: no candidate passed the gate",
+  "Evaluation on frozen sets, not a live score (I4). The live agent is unchanged (I8)."
+ ],
+ "limits": [
+  "90 validation questions over 15 days cannot resolve small effects; the gate is conservative.",
+  "Up to three candidates are looked at on the same validation set; the test set is a different topic family.",
+  "One model, replayed tools only (no news, Wikipedia or retrieval); provider sampling noise remains."
+ ],
+ "card": null
+}

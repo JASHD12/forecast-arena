@@ -1,0 +1,74 @@
+{
+ "kind": "evaluation",
+ "experiment": "ope-r1",
+ "title": "Off-policy evaluation and a contextual bandit for choosing a forecaster",
+ "created_at": "2026-12-06T22:39:42Z",
+ "why": "experimentation platforms evaluate a new policy from logged bandit feedback with IPS, SNIPS and doubly robust estimators; here they are checked against known truth",
+ "prereg_sha256": "358c2d82d3183a5cb58a6e9df632820fe476c638935ee7fe1b47a4b4ca41324f",
+ "dataset_sha256": {
+  "ledger_question_ids": "0d5c596897b7120d027f92a2235180de29ec5e240059b8881ce778c6861964d3"
+ },
+ "artefacts": {},
+ "metrics": {
+  "estimator / ips": {
+   "n": 376,
+   "bias": -0.00066,
+   "rmse": 0.01674
+  },
+  "estimator / snips": {
+   "n": 376,
+   "bias": -0.00079,
+   "rmse": 0.01274
+  },
+  "estimator / dm": {
+   "n": 376,
+   "bias": -0.00066,
+   "rmse": 0.01184
+  },
+  "estimator / dr": {
+   "n": 376,
+   "bias": -0.00049,
+   "rmse": 0.01241
+  },
+  "policy / linucb": {
+   "n": 714,
+   "brier": 0.1472
+  },
+  "policy / base_rate": {
+   "n": 714,
+   "brier": 0.2395
+  },
+  "policy / persistence": {
+   "n": 714,
+   "brier": 0.2361
+  },
+  "policy / ml": {
+   "n": 714,
+   "brier": 0.1382
+  },
+  "policy / equal_mean": {
+   "n": 714,
+   "brier": 0.1817
+  },
+  "policy / uniform_random": {
+   "n": 714,
+   "brier": 0.2045
+  }
+ },
+ "paired": [],
+ "cost_usd": 0.0,
+ "notes": [
+  "EVALUATION, not the live record (I4). 714 questions over 20 batch days answered by every arm (base_rate, persistence, ml); the first half of the days fits the target policy, the 376 questions of the second half are the evaluation set. True value of the target policy: 0.14923 (mean Brier).",
+  "Target policy (best arm per domain on the first half): power ml, weather ml, attention ml, crypto base_rate, markets ml.",
+  "H-OPE1 (DR RMSE < IPS RMSE): 0.01241 vs 0.01674, met.",
+  "H-OPE2 (SNIPS RMSE < IPS RMSE): 0.01274 vs 0.01674, met.",
+  "H-OPE3 (LinUCB beats uniform random, paired): gain 0.0574 [0.0447, 0.0711], met.",
+  "LinUCB chose: base_rate 0.144, persistence 0.097, ml 0.759."
+ ],
+ "limits": [
+  "A few weeks of record: every interval is wide; this checks the mechanism.",
+  "Simulated logs choose arms uniformly at random; real logging policies are not uniform and need propensities.",
+  "LinUCB sees one arm's loss per question; the references see all arms."
+ ],
+ "card": "docs/lab/ope-r1.md"
+}

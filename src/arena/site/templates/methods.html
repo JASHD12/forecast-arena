@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block content %}
+{{ page_head("How it works, precisely", "Methods", "The principles the system enforces in code, how scoring works, what each forecaster may see, and every model version that ever ran.") }}
+<h2>The pipeline</h2>
+{% include "_arch.html" %}
+<h2>Principles and where they are enforced</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Principles table"><table>
+<thead><tr><th scope="col">Principle</th><th scope="col">Rule</th><th scope="col">Enforced in</th></tr></thead>
+<tbody>{% for k, name, rule, code in principles %}<tr><th scope="row">{{ k }} {{ name }}</th><td>{{ rule }}</td><td><code>{{ code }}</code></td></tr>{% endfor %}</tbody></table></div>
+<h2>Scoring</h2>
+<p>Brier and log scores on probabilities clipped to [0.01, 0.99]; skill against the base rate on shared questions; calibration diagrams with expected calibration error and the Murphy decomposition; 95% day-block bootstrap intervals for every score and paired difference. A difference is called supported only when its interval excludes zero.</p>
+<section class="card" aria-labelledby="worked-h"><h2 id="worked-h">A worked example</h2>
+<p>Three questions, two forecasters (made-up numbers, real arithmetic). Outcome 1 = YES, 0 = NO; Brier = (p − outcome)², averaged.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Worked scoring example"><table>
+<thead><tr><th scope="col">Question</th><th scope="col" class="num">Outcome</th><th scope="col" class="num">Base rate p</th><th scope="col" class="num">Brier</th><th scope="col" class="num">Model p</th><th scope="col" class="num">Brier</th></tr></thead>
+<tbody>
+<tr><th scope="row">A</th><td class="num">1</td><td class="num">0.50</td><td class="num">0.2500</td><td class="num">0.80</td><td class="num">0.0400</td></tr>
+<tr><th scope="row">B</th><td class="num">0</td><td class="num">0.60</td><td class="num">0.3600</td><td class="num">0.30</td><td class="num">0.0900</td></tr>
+<tr><th scope="row">C</th><td class="num">0</td><td class="num">0.40</td><td class="num">0.1600</td><td class="num">0.995 → clipped 0.99</td><td class="num">0.9801</td></tr>
+<tr><th scope="row">Mean</th><td><span aria-label="not applicable">–</span></td><td><span aria-label="not applicable">–</span></td><td class="num">0.2567</td><td><span aria-label="not applicable">–</span></td><td class="num">0.3700</td></tr>
+</tbody></table></div>
+<p>The model was better on A and B, but one overconfident miss (C) makes its average worse than the base rate: skill = 1 − 0.3700 / 0.2567 = −0.44. Clipping to 0.99 keeps a single answer from being infinitely bad on the log score, but confident mistakes still cost a lot. With three questions no interval could exclude zero, so the site would say "too early to tell".</p>
+<p id="base-rate-note"><strong>Why a base rate can score worse than 0.25.</strong> A constant 50% always scores 0.25. The base rate here is the share of "yes" in past questions of the same template, so it can score above 0.25 when a template or a domain is new, has too few past instances, or its yes-rate shifts, and it can score below 0.25 when a template is lopsided. Early live rehearsal days (a few dozen questions) are therefore noisy for every forecaster; that is why the site keeps the "too early to tell" label until there are enough days.</p>
+</section>
+<h2>Forecasters</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table>
+<thead><tr><th scope="col">Id</th><th scope="col">Sees</th><th scope="col">Answers</th><th scope="col">Status</th></tr></thead>
+<tbody>{% for f in information_sets %}<tr><th scope="row">{{ fname(f[0]) }}{% if is_ai(f[0]) %} <span class="label">AI</span>{% endif %}<br><code class="muted">{{ f[0] }}</code></th><td>{{ f[1] }}</td><td>{{ f[2] }}</td><td>{% if status[f[0]] %}<strong>{{ status[f[0]].label }}</strong>: {{ status[f[0]].why }}{% if status[f[0]].card %} (<a href="lab.html">cards on the Lab page</a>){% endif %}{% else %}<span class="muted">core forecaster</span>{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div>
+<h2>Version changelog</h2>
+<p>Every forecaster version, with the first batch that used it. A version changes whenever a model artefact, an LLM model id or a prompt changes.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table (scrolls sideways on small screens)"><table><thead><tr><th scope="col">Since batch</th><th scope="col">Forecaster</th><th scope="col">Version</th></tr></thead>
+<tbody>{% for r in changelog %}<tr><td>{{ r.since }}</td><td>{{ fname(r.forecaster) }}</td><td><code>{{ r.version }}</code></td></tr>{% else %}<tr><td colspan="3" class="muted">No forecasts yet.</td></tr>{% endfor %}</tbody></table></div>
+<h2>Question template versions</h2>
+<p>A template's meaning never changes once questions use it; a change is a new version, and old questions keep theirs. The version is the last part of every question id.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Template versions (scrolls sideways on small screens)"><table><thead><tr><th scope="col">Batches</th><th scope="col">Topic</th><th scope="col">Template</th><th scope="col">Version</th><th scope="col">What it means</th></tr></thead>
+<tbody>{% for r in template_changelog %}<tr><td>{{ r.since }}{% if r.until != r.since %} to {{ r.until }}{% endif %}</td><td>{{ r.domain }}</td><td><code>{{ r.template }}</code></td><td>v{{ r.version }}</td><td>{{ r.note }}</td></tr>{% else %}<tr><td colspan="5" class="muted">No questions yet.</td></tr>{% endfor %}</tbody></table></div>
+<h2 id="official-start">Rehearsal and the official start</h2>
+<p>The first days are a rehearsal: results are shown but don't count towards headline scores. The official record starts automatically after five clean days in a row (a successful morning run, no failed job or health check, the day sealed), and not before a date fixed in advance, so early changes never enter it.{% if official_start %} It started on {{ official_start }}.{% endif %}</p>
+<h2 id="beyond-tomorrow">Estimates beyond the next day</h2>
+<p>The question set stays the same: every forecast of record is for the next day. A visitor may ask the site for a lead of two to seven steps for crypto or currencies; that is an <strong>estimate computed in the browser</strong>, never a forecast of record and never written to the ledger. It uses the live model's own return distribution with the scale multiplied by the square root of the lead (nothing is fitted). A lead is offered only when a pre-registered backtest check on calibration is met for that topic and lead and the live next-day check is not "not met"; every other lead is declined with the reason. Weather, electricity and attention are not offered beyond the next day.</p>
+<h2 id="eu-ai-act">EU AI Act and GDPR</h2>
+<p>This is a research benchmark, not a deployed decision system. It identifies, scores and ranks no person and decides access to nothing, so it is not in any high-risk area of Annex III of the AI Act. Model-written text is labelled as AI-generated and may be wrong; every model call is logged without prompt or answer text; no personal data is collected or shown. A company that built the electricity model into grid operation as a safety component would be in a different class and would need the high-risk obligations. The reading is the author's, not legal advice: <a href="{{ repo_url }}/blob/main/docs/EU_AI_ACT.md">the full note</a>.</p>
+<h2>Limits</h2>
+<p>Git timestamps are evidence, not cryptographic proof. The public branch history, the hash chain and the GitHub Actions run logs together make silent edits detectable by anyone who has cloned the ledger branch.</p>
+<ul>{% for l in limitations %}<li>{{ l }}</li>{% endfor %}</ul>
+{% endblock %}

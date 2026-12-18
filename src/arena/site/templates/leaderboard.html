@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "macros.html" import board_table, page_head with context %}
+{% block content %}
+{{ page_head("Who forecasts best?", "Leaderboard", "Lower is better. A forecaster that always says 50% scores 0.25 (the line on each bar). The base rate is the yardstick to beat.") }}
+{% if not official_start %}<p class="rehearsal-note" role="note"><strong>Rehearsal phase.</strong> {{ start_rule }}</p>{% endif %}
+{% set official_ready = official_start and headline[0] and headline[0].rows %}
+{% set main = headline[0] if official_ready else rehearsal[0] %}
+{% if official_start and not official_ready %}<p class="rehearsal-note" role="note"><strong>The official record started on {{ official_start }}</strong>, but none of its questions has resolved yet. The standings below are rehearsal results and do not count towards the headline; official standings appear here as its questions resolve.</p>{% endif %}
+{% if main and main.rows %}
+{% set ranked = main.rows|sort(attribute="brier.estimate") %}
+<section class="lb-hero" aria-labelledby="lb-top">
+<div class="section-head"><h2 id="lb-top">{{ "Official standings" if official_ready else "Rehearsal standings" }}</h2>{% if main.label %}<span class="label">{{ main.label }}</span>{% endif %}</div>
+{% if main.label == too_early %}<p class="note too-early">Too early to tell: differences are called only after {{ min_days }} official days with at least {{ "{:,}".format(min_common) }} common answers; there are {{ official_days }} days so far.{% if readout_from %} The first pre-registered read-out uses the first {{ min_days }} official batch days; the {{ min_days }}th is {{ readout_from }} at the earliest, and the read-out follows once its questions resolve.{% endif %}</p>{% endif %}
+<ol class="podium">
+{% for r in ranked[:3] %}<li class="podium-{{ loop.index }}"><span class="medal-n" aria-hidden="true">{{ loop.index }}</span><span class="podium-name"><span class="dot-key {{ series_class(r.forecaster_id) }}" aria-hidden="true"></span><strong>{{ fname(r.forecaster_id) }}</strong>{% if is_ai(r.forecaster_id) %} <span class="label">AI</span>{% endif %}</span><span class="podium-score">{{ "%.3f"|format(r.brier.estimate) }}</span><span class="note">95% interval {{ "%.3f"|format(r.brier.low) }}–{{ "%.3f"|format(r.brier.high) }}</span></li>
+{% endfor %}</ol>
+<figure class="race-card">
+<figcaption class="note">Each dot is a forecaster's average Brier score on the same {{ main.questions }} questions ({{ main.days }} days); the line is its 95% day-block bootstrap interval. If two lines overlap, the data cannot yet tell them apart. Hover for exact values.</figcaption>
+{{ forest_svg(main.rows, all_names) }}
+</figure>
+</section>
+{% endif %}
+{% macro boards(list, note, suffix="", overall=True) %}
+{% for b in list if (b.domain == "overall") == overall %}
+{% if not b.questions and not b.rows %}<p class="note board-empty">{{ "Same questions for everyone" if b.kind == "common" else "All questions" }} · {{ "All topics" if b.domain == "overall" else dname(b.domain) }}{{ suffix }}: no question has resolved yet, so there is nothing to score. The board fills in as answers arrive.{% if b.missing_forecasters %} Incomplete common set: no scored forecasts from {{ b.missing_forecasters|join(", ") }} in this scope. All registered members are required for the headline comparison.{% endif %}</p>{% else %}
+<h3>{{ "Same questions for everyone" if b.kind == "common" else "All questions" }} · {{ "All topics" if b.domain == "overall" else dname(b.domain) }}{{ suffix }}</h3>
+{{ board_table(b, note if note else ("Common set: only questions answered by every forecaster in the group" if b.kind == "common" else "All questions: forecasters that answer everything")) }}
+{% endif %}
+{% endfor %}
+{% endmacro %}
+{% if official_start %}
+<h2>Official record (since {{ official_start }}, {{ official_days }} days)</h2>
+{{ boards(headline, None) }}
+<details class="lb-more"><summary>Official scores by topic</summary>{{ boards(headline, None, "", False) }}</details>
+<h2>Rehearsal days (excluded from the headline)</h2>
+<details class="lb-more"><summary>Rehearsal scores</summary>{{ boards(rehearsal, "Rehearsal days, shown for transparency and not part of the official record", " (rehearsal)") }}
+<details class="lb-more"><summary>Rehearsal scores by topic</summary>{{ boards(rehearsal, "Rehearsal days, shown for transparency and not part of the official record", " (rehearsal)", False) }}</details></details>
+{% else %}
+<h2>Rehearsal scores</h2>
+{{ boards(rehearsal, "Rehearsal days, shown for transparency and not part of the official record") }}
+<details class="lb-more"><summary>Scores by topic</summary>{{ boards(rehearsal, "Rehearsal days, shown for transparency and not part of the official record", "", False) }}</details>
+{% endif %}
+<details class="lb-more"><summary>Skill by topic (which forecaster is good at what)</summary>
+{% if heat.fids %}
+<section aria-labelledby="hm-title">
+{% if experimental %}<p class="note" id="exp-status">Experimental forecasters are outside the headline board and the ensemble. Status: {% for x in experimental %}<strong>{{ x.name }}</strong>: {{ x.status.label if x.status else "experimental" }}{% if x.status %}, {{ x.status.why }}{% endif %}{{ "; " if not loop.last else "." }}{% endfor %}</p>{% endif %}
+<div class="section-head"><h2 id="hm-title">Skill by topic</h2><span class="note">{{ matrix_scope|capitalize }}</span></div>
+<p class="note">Brier skill against the base rate on the questions both answered: +0.10 means 10% lower (better) Brier score than the base rate, negative means worse. Blue is better, red is worse, gray is within ±0.02 or fewer than {{ min_n }} questions (marked "few"). Display only; whether a difference is real is decided by the intervals below.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Skill by topic"><table class="heatmap sortable">
+<thead><tr><th scope="col">Forecaster</th>{% for d in heat.domains %}<th scope="col" class="num">{{ dname(d) }}</th>{% endfor %}</tr></thead>
+<tbody>{% for f in heat.fids %}<tr><th scope="row"><a href="{{ root }}forecasters/{{ f }}.html">{{ fname(f) }}</a></th>{% for d in heat.domains %}{% set c = heat.cells[f][d] %}<td class="num hm {{ c.tone }}" data-sort="{{ c.skill if c.skill is not none else '' }}">{% if c.skill is none %}–{% else %}{{ "%+.2f"|format(c.skill) }}{% if c.few %} <span class="hm-few">few</span>{% endif %}<span class="sr-only"> on {{ c.n }} questions</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+</section>
+{% endif %}
+</details>
+<details class="lb-more"><summary>Head to head (who beat whom)</summary>
+{% if h2h.fids|length > 1 %}
+<section aria-labelledby="h2h-title">
+<div class="section-head"><h2 id="h2h-title">Head to head</h2><span class="note">{{ matrix_scope|capitalize }}</span></div>
+<p class="note">Each cell: Brier score of the row minus the column on the questions both answered, with its 95% day-block interval. Negative (blue) means the row forecaster did better. Coloured only when the interval excludes zero; gray means the data cannot tell them apart yet. Pairs with fewer than {{ min_n }} shared questions are left out.</p>
+<p class="scroll-hint">Scroll the table sideways to see every column →</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Head to head"><table class="heatmap h2h">
+<thead><tr><th scope="col">Row minus column</th>{% for b in h2h.fids %}<th scope="col" class="num">{{ fname(b) }}</th>{% endfor %}</tr></thead>
+<tbody>{% for a in h2h.fids %}<tr><th scope="row">{{ fname(a) }}</th>{% for b in h2h.fids %}{% set c = h2h.cells[a][b] %}{% if c is none %}<td class="hm-self" aria-label="same forecaster">·</td>{% elif c.diff is none %}<td class="num hm-n">–<span class="sr-only"> only {{ c.n }} shared questions</span></td>{% else %}<td class="num hm {{ c.tone }}">{{ "%+.3f"|format(c.diff) }}<br><span class="hm-ci">[{{ "%+.3f"|format(c.lo) }}, {{ "%+.3f"|format(c.hi) }}]</span>{% if c.excludes_zero %}<span class="sr-only"> interval excludes zero</span>{% endif %}</td>{% endif %}{% endfor %}</tr>{% endfor %}</tbody></table></div>
+</section>
+{% endif %}
+</details>
+<details class="lb-more"><summary>Participation and score availability</summary>
+<h2>Participation and score availability</h2>
+<p>Published forecasts appear here before outcomes are available. A dash in score tables is not a zero score. Registered headline comparisons retain their fixed membership and coverage rules; LangGraph is a supplemental sampled forecaster.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Forecaster participation"><table><thead><tr><th>Forecaster</th><th>Published</th><th>Scored</th><th>Awaiting outcomes</th><th>Outside sample</th><th>Other skips</th></tr></thead><tbody>
+{% for p in participants %}<tr><th><a href="forecasters/{{ p.id }}.html">{{ fname(p.id) }}</a></th><td>{{ p.published }}</td><td>{{ p.scored }}{% if not p.scored %} · no score yet{% endif %}</td><td>{{ p.pending }}</td><td>{{ p.sampled_out }}</td><td>{{ p.failed }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="note">Counts cover all published history, rehearsal included. Old absent records are not newly classified as skips. Models lacking full reference-population coverage can remain ineligible for the all-questions board even after some forecasts resolve.</p>
+</details>
+<details class="faq"><summary>How the scores are computed</summary>
+<p>Brier and log scores are lower-is-better, on probabilities clipped to [0.01, 0.99]. Intervals are 95% day-block bootstrap intervals (questions from the same day are correlated, so days are resampled). A difference is called supported only when its interval excludes zero. With fewer than 30 official days or 300 resolved common-set forecasts every board says "too early to tell". The common set contains only the questions every forecaster in the group answered, so the comparison is fair.</p>
+</details>
+{% endblock %}

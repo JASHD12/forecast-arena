@@ -1,0 +1,231 @@
+name: hf-publish
+
+# T557, T559, T562 (SPEC 17.z; CLAUDE.md approval 10): copy the public record, the lab files of
+# hub/manifest.json and the Space app to the Hugging Face repositories of the namespace in the
+# repository variable ARENA_HF_NAMESPACE. Keyless: each upload step sets HF_OIDC_RESOURCE and the
+# `hf` CLI exchanges this job's GitHub OIDC token for a 60-minute token that can write to that one
+# repository (Hugging Face Trusted Publishers; one publisher row per repository names this file and
+# branch main, HUMAN_TODO H96). No secret is used. Does nothing until the variable is set.
+#
+# dataset: after morning, evening and resolve succeed (most evening runs write nothing: the first
+#   step stops before any install when the ledger head equals the Hub copy), and by dispatch.
+# sft, models, space: by dispatch only. A dispatch is a dry run unless dry_run is false.
+
+on:
+  workflow_run:
+    workflows: [morning, evening, resolve]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "What to publish"
+        type: choice
+        options: [dataset, sft, models, space]
+        default: dataset
+      dry_run:
+        description: "Build and check everything, upload nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write   # GitHub OIDC token for Hugging Face Trusted Publishers
+
+concurrency:
+  group: hf-publish-${{ inputs.target || 'dataset' }}
+  cancel-in-progress: false
+
+env:
+  NS: ${{ vars.ARENA_HF_NAMESPACE }}
+  DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+
+jobs:
+  dataset:
+    if: ${{ vars.ARENA_HF_NAMESPACE != '' && ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') || (github.event_name == 'workflow_dispatch' && inputs.target == 'dataset')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Stop when the Hub copy already holds the ledger head (no install)
+        id: head
+        run: |
+          set -euo pipefail
+          head=$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}.git" refs/heads/ledger | cut -f1)
+          published=""
+          code=$(curl -sSL -o "$RUNNER_TEMP/published.json" -w '%{http_code}' \
+            "https://huggingface.co/datasets/${NS}/forecast-arena/resolve/main/MANIFEST.json" || echo 000)
+          case "$code" in
+            200) published=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("ledger_commit") or "")' "$RUNNER_TEMP/published.json") ;;
+            404) : > "$RUNNER_TEMP/published.json" ;;  # the repository is empty: nothing published yet
+            *) echo "::error::the Hub answered ${code} for MANIFEST.json (repository missing or private? H96); not publishing over an unknown copy"; exit 1 ;;
+          esac
+          echo "ledger head ${head}; Hub copy ${published:-none}"
+          if [ -n "$head" ] && [ "$head" = "$published" ]; then
+            echo "::notice::the Hub copy already holds ledger ${head}; nothing to do"
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        if: steps.head.outputs.current == 'false'
+        with:
+          # the automatic path runs the code that passed CI, as the scheduled jobs do
+          ref: ${{ github.event_name == 'workflow_run' && 'stable' || github.ref }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        if: steps.head.outputs.current == 'false'
+        with:
+          ref: ledger
+          path: _ledger
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+        if: steps.head.outputs.current == 'false'
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+      - name: Install pinned dependencies and the hf CLI (own environment)
+        if: steps.head.outputs.current == 'false'
+        run: |
+          make setup
+          python -m venv .venv-hub
+          .venv-hub/bin/pip install -r requirements/hub.txt
+      - name: Verify the ledger, history included
+        if: steps.head.outputs.current == 'false'
+        env:
+          ARENA_LEDGER_DIR: _ledger
+        run: .venv/bin/arena ledger verify --git
+      - name: Build the copy and check that it only extends the published one
+        id: build
+        if: steps.head.outputs.current == 'false'
+        env:
+          ARENA_LEDGER_DIR: _ledger
+          ARENA_HF_NAMESPACE: ${{ vars.ARENA_HF_NAMESPACE }}
+        run: |
+          set -euo pipefail
+          .venv/bin/arena hub build-dataset --out hub-out/dataset --code-commit "$(git rev-parse HEAD)"
+          .venv/bin/arena hub check-card hub-out/dataset
+          .venv/bin/arena hub check-extension --published "$RUNNER_TEMP/published.json" \
+            --new hub-out/dataset/MANIFEST.json --github-output "$GITHUB_OUTPUT"
+          python3 -I scripts/hub_commit_message.py hub-out/dataset/MANIFEST.json "$RUNNER_TEMP/published.json" > "$RUNNER_TEMP/message.txt"
+          cat "$RUNNER_TEMP/message.txt"
+      - name: Upload in one commit, deleting nothing
+        if: steps.head.outputs.current == 'false' && steps.build.outputs.changed == 'true' && env.DRY_RUN == 'false'
+        env:
+          HF_OIDC_RESOURCE: datasets/${{ vars.ARENA_HF_NAMESPACE }}/forecast-arena
+        run: |
+          .venv-hub/bin/hf upload "${NS}/forecast-arena" hub-out/dataset . --repo-type dataset \
+            --commit-message "$(head -1 "$RUNNER_TEMP/message.txt")" \
+            --commit-description "$(tail -n +2 "$RUNNER_TEMP/message.txt")"
+      - name: Smoke the published copy
+        if: steps.head.outputs.current == 'false' && steps.build.outputs.changed == 'true' && env.DRY_RUN == 'false'
+        run: .venv-hub/bin/python scripts/smoke_hub.py dataset --namespace "$NS" --built hub-out/dataset
+      - name: Plan (dry run)
+        if: steps.head.outputs.current == 'false' && env.DRY_RUN == 'true'
+        run: |
+          {
+            echo "## Hugging Face dataset (dry run: nothing uploaded)"
+            echo "changed: ${{ steps.build.outputs.changed }}"
+            echo '```'
+            cat "$RUNNER_TEMP/message.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  lab:
+    # T559: the fine-tuning set (target sft) or the model repositories (target models)
+    if: ${{ vars.ARENA_HF_NAMESPACE != '' && github.event_name == 'workflow_dispatch' && (inputs.target == 'sft' || inputs.target == 'models') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TARGET: ${{ inputs.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+      - name: Install pinned dependencies (torch and safetensors for the tsfm export) and the hf CLI
+        run: |
+          make setup
+          .venv/bin/pip install -r requirements/torch.txt
+          .venv/bin/pip install -r requirements/ts.txt
+          python -m venv .venv-hub
+          .venv-hub/bin/pip install -r requirements/hub.txt
+      - name: Fetch the release assets the manifest names
+        if: inputs.target == 'models'
+        run: |
+          gh release download lab-qlora-r1 --repo "$GITHUB_REPOSITORY" \
+            --pattern outputs.zip --pattern qwen2.5-1.5b-qlora-q4_k_m.gguf --dir release-assets
+      - name: Build every folder (each file checked against its pin)
+        env:
+          ARENA_HF_NAMESPACE: ${{ vars.ARENA_HF_NAMESPACE }}
+        run: |
+          set -euo pipefail
+          for repo in $(.venv/bin/arena hub list-models); do
+            kind=$(python3 -I -c 'import json,sys; m=json.load(open("hub/manifest.json")); print([e["type"] for e in m["repos"] if e["name"]==sys.argv[1]][0])' "$repo")
+            if { [ "$TARGET" = sft ] && [ "$kind" = dataset ]; } || { [ "$TARGET" = models ] && [ "$kind" = model ]; }; then
+              .venv/bin/arena hub build-model --repo "$repo" --assets release-assets --out "hub-out/$repo" --code-commit "$(git rev-parse HEAD)"
+              .venv/bin/arena hub check-card "hub-out/$repo"
+              echo "$repo $kind" >> hub-out/list.txt
+            fi
+          done
+          cat hub-out/list.txt
+      - name: Upload each repository (one commit each, deleting nothing)
+        if: env.DRY_RUN == 'false'
+        run: |
+          set -euo pipefail
+          while read -r repo kind; do
+            if [ "$kind" = dataset ]; then resource="datasets/${NS}/${repo}"; else resource="${NS}/${repo}"; fi
+            HF_OIDC_RESOURCE="$resource" .venv-hub/bin/hf upload "${NS}/${repo}" "hub-out/${repo}" . \
+              --repo-type "$kind" --commit-message "Publish ${repo} from $(git rev-parse --short HEAD)"
+          done < hub-out/list.txt
+      - name: Smoke the published files (sha256 equals the pin)
+        if: env.DRY_RUN == 'false'
+        run: |
+          while read -r repo kind; do
+            .venv-hub/bin/python scripts/smoke_hub.py lab --namespace "$NS" --built "hub-out/${repo}" --repo-type "$kind"
+          done < hub-out/list.txt
+      - name: Plan (dry run)
+        if: env.DRY_RUN == 'true'
+        run: |
+          { echo "## Hugging Face ${TARGET} (dry run: nothing uploaded)"; echo '```'; cat hub-out/list.txt; cat hub-out/*/PROVENANCE.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  space:
+    # T562: the Space app with a copy of the package at this commit (a deployment copy: the old
+    # package files are replaced, which is the only place this workflow deletes anything)
+    if: ${{ vars.ARENA_HF_NAMESPACE != '' && github.event_name == 'workflow_dispatch' && inputs.target == 'space' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+        with:
+          python-version: "3.12"
+      - name: Install the hf CLI (own environment)
+        run: |
+          python -m venv .venv-hub
+          .venv-hub/bin/pip install -r requirements/hub.txt
+      - name: Assemble the Space folder
+        run: |
+          python3 -I scripts/hub_space_folder.py --out hub-out/space --namespace "$NS" --code-commit "$(git rev-parse HEAD)"
+          find hub-out/space -maxdepth 1 | sort
+      - name: Upload the Space
+        if: env.DRY_RUN == 'false'
+        env:
+          HF_OIDC_RESOURCE: spaces/${{ vars.ARENA_HF_NAMESPACE }}/forecast-arena
+        run: |
+          .venv-hub/bin/hf upload "${NS}/forecast-arena" hub-out/space . --repo-type space \
+            --delete "arena/**" --commit-message "Deploy the Space from $(git rev-parse --short HEAD)"
+      - name: Smoke the Space (running, notices, MCP schema, one SQL call)
+        if: env.DRY_RUN == 'false'
+        run: python3 -I scripts/smoke_space.py --namespace "$NS" --wait 900
+      - name: Plan (dry run)
+        if: env.DRY_RUN == 'true'
+        run: |
+          { echo "## Hugging Face Space (dry run: nothing uploaded)"; echo '```'; cat hub-out/space/space_config.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

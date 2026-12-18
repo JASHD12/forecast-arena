@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block content %}
+{{ page_head("How it is built", "Cloud (AWS)", "The optional cloud path, defined as code: " ~ aws.n_main ~ " Terraform resources in " ~ aws.n_files ~ " files plus " ~ aws.n_boot ~ " in a bootstrap stack.") }}
+<p class="note"><strong>The system of record stays on GitHub.</strong> The ledger, the daily jobs and this site run on GitHub Actions and GitHub Pages. The AWS path is an optional addition, every part of it switched off by default. This page lists what the code defines; it does not claim that anything is deployed.</p>
+
+<section class="card" aria-labelledby="a-feat"><h2 id="a-feat">What was built on AWS</h2>
+<p>Each part works only on this project's own public data and takes no input from visitors. Its state is read from the repository by code.</p>
+<ul>{% for c in aws.cards %}<li><strong>{{ c.title }}</strong> ({{ c.state }}{% if c.switch %}; switch <code>{{ c.switch }}</code>{% endif %}): {{ c.what }}
+{% for f in c.files %}<a href="{{ repo_url }}/blob/main/{{ f }}"><code>{{ f.rsplit("/", 1)[-1] }}</code></a> {% endfor %}{% if c.result %}<a href="{{ repo_url }}/blob/main/{{ c.result }}">result</a>{% endif %}</li>{% endfor %}</ul></section>
+{% if aws.diagram %}<section class="card" aria-labelledby="a-sm"><h2 id="a-sm">The shadow day as a state machine</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="State machine diagram">{{ aws.diagram|safe }}</div>
+<p>Dashed lines are the catch and default paths. Drawn by code from <a href="{{ repo_url }}/blob/main/infra/aws/state_machine.asl.json"><code>state_machine.asl.json</code></a>.</p></section>{% endif %}
+
+<section class="card" aria-labelledby="a-inv"><h2 id="a-inv">What the Terraform defines</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Resources by service"><table class="proof">
+<caption>Resources of the main stack by service (counted from the .tf files by code)</caption>
+<thead><tr><th scope="col">Service</th><th scope="col">Resources</th></tr></thead>
+<tbody>{% for name, n in aws.services %}<tr><th scope="row">{{ name }}</th><td>{{ n }}</td></tr>{% endfor %}</tbody></table></div>
+<p>Region: <code>{{ aws.region }}</code>. Source: <a href="{{ repo_url }}/tree/main/infra/aws"><code>infra/aws/</code></a>.</p></section>
+
+<section class="card" aria-labelledby="a-sw"><h2 id="a-sw">Switches and limits</h2>
+<ul>{% for key, why, default in aws.switches %}<li><code>{{ key }}</code> (default <code>{{ default }}</code>): {{ why }}</li>{% endfor %}</ul>
+{% if aws.limits %}<p>Hard limits on the answer API, from the variable defaults:</p>
+<ul>{% for label, value in aws.limits %}<li>{{ label }}: {{ value }}</li>{% endfor %}</ul>{% endif %}
+<p>A monthly budget action and a model allow-list in the IAM roles bound what the cloud path can spend and call. The details are in the <a href="{{ repo_url }}/blob/main/docs/explainers/18-aws-bedrock.md">explainer</a>.</p></section>
+
+<section class="card" aria-labelledby="a-wf"><h2 id="a-wf">How it is deployed</h2>
+<ul>{% for name, why in aws.workflows %}<li><code>{{ name }}</code>: {{ why }}</li>{% endfor %}</ul>
+<p>No access keys are stored in the repository: the workflows assume roles through GitHub OIDC.</p></section>
+{% if aws.cost %}<section class="card" aria-labelledby="a-cost"><h2 id="a-cost">What it cost</h2>
+<p>Month to date on {{ aws.cost.as_of }}: US${{ "%.2f"|format(aws.cost.total_usd) }} of the US${{ "%.0f"|format(aws.cost.cap_usd) }} monthly cap. Read from Cost Explorer by a manual workflow; unblended cost, not a bill.</p>
+<ul>{% for s in aws.cost.services %}<li>{{ s.service }}: US${{ "%.4f"|format(s.usd) }}</li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}

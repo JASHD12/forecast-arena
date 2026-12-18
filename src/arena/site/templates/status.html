@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block content %}
+{{ page_head("Operations", "Status", "Is the system running? Every run, every void and every skipped forecast is recorded and shown here.") }}
+{% if runs %}{% set bad = runs[:8]|selectattr("status", "ne", "ok")|list %}
+{% set hbad = health and not health.ok %}
+<div class="health {{ 'health-ok' if not bad and not hbad else 'health-bad' }}" role="status">
+<span class="health-big">{% if bad %}✗ {{ bad|length }} of the last 8 runs failed{% elif hbad %}✗ Runs finished, but the latest health check failed{% else %}✓ All recent runs succeeded{% endif %}</span>
+{% if hbad %}<span><strong>Health check</strong> ({{ health.job }} run, {{ health.at[:16]|replace("T", " ") }} UTC): {{ health.failed|join(", ") }}. A run can finish without errors and still fail a check, for example when a day's batch was never created.</span>{% endif %}
+<span>Last run: <code>{{ runs[0].run_id }}</code> at {{ runs[0].started_at.strftime("%Y-%m-%d %H:%M UTC") }}.</span>
+</div>
+{% else %}<div class="health" role="status"><span class="health-big">No runs recorded yet</span><span>The first scheduled run writes its manifest here.</span></div>{% endif %}
+
+<div class="kpis">
+<div class="kpi"><span class="kpi-n">{{ counts.questions }}</span><span class="kpi-l">questions</span></div>
+<div class="kpi"><span class="kpi-n">{{ counts.open }}</span><span class="kpi-l">waiting for an answer</span></div>
+<div class="kpi"><span class="kpi-n">{{ counts.voided.values()|sum }}</span><span class="kpi-l">voided</span></div>
+<div class="kpi"><span class="kpi-n">{{ counts.skips.values()|sum }}</span><span class="kpi-l">skipped forecasts</span></div>
+</div>
+
+<section class="card" aria-labelledby="players-title">
+<h2 id="players-title">Public players' intake</h2>
+<p>{{ players.text }}{% if players.last_run %} Last run: {{ players.last_run.strftime("%Y-%m-%d %H:%M") }} UTC.{% endif %}</p>
+</section>
+
+<section class="card" aria-labelledby="streak-title">
+<h2 id="streak-title">Road to the official record</h2>
+<p>{{ streak.summary() }}. The official record starts the day after the first {{ streak_needed }} consecutive <strong>clean days</strong>: a successful morning run, no failed run, every health check passed and the day sealed into the hash chain (SPEC 2.9).</p>
+{% if streak.statuses %}<ul class="plain clean-days">{% for st in streak.statuses[-7:]|reverse %}<li>{% if st.clean %}<span class="yes">✓ clean</span> {{ st.day }}{% else %}<span class="no">✗ not clean</span> {{ st.day }}<br><span class="note">{{ st.reasons[0] if st.reasons else "" }}</span>{% if st.reasons|length > 1 %}<details class="faq reasons"><summary>{{ st.reasons|length - 1 }} more reason{{ "s" if st.reasons|length > 2 }} (run details)</summary><ul class="plain">{% for r in st.reasons[1:] %}<li class="note">{{ r }}</li>{% endfor %}</ul></details>{% endif %}{% endif %}</li>{% endfor %}</ul>{% endif %}
+</section>
+
+<h2>Daily schedule (UTC)</h2>
+<p class="note">GitHub often starts scheduled jobs hours late, so each job is scheduled many times and a small gate lets the first run that has work do it. The lock at 09:30 UTC never moves.</p>
+<ol class="timeline">
+<li><time>From 16:00 (day before)</time><span><strong>Evening job</strong>: the next batch's questions are published so people can answer before the lock. It is attempted several times an hour until 23:59 and does its work once.</span></li>
+<li><time>Before 09:30</time><span><strong>Morning job</strong>: questions the evening job missed are created, every forecaster answers, the batch is sealed. It is attempted several times an hour from 00:00 UTC (the gate looks at the current UTC day) until the lock; a run after the lock cannot create the batch.</span></li>
+<li><time>09:30</time><span><strong>Lock</strong>: nothing can be added for the day after this.</span></li>
+<li><time>Every 3 hours</time><span><strong>Resolve job</strong>: answers collected from the official sources, finished days sealed into the hash chain, site rebuilt.</span></li>
+<li><time>Sunday 02:00</time><span><strong>Weekly job</strong>: models retrained, promoted only by a written rule, drift and feature importance published on <a href="experiments.html">Experiments</a>.</span></li>
+</ol>
+
+<div class="grid-cards">
+<section class="card"><h2>Skipped forecasts</h2>
+{% if counts.skips %}<ul class="plain">{% for k, v in counts.skips.items() %}<li><strong>{{ v }}</strong> · <code>{{ k }}</code> <span class="note">{{ skip_help.get(k, "") }}</span></li>{% endfor %}</ul>{% else %}<p class="note">None.</p>{% endif %}
+<p class="note">A skip is recorded instead of a guess; nobody fills in 50%.</p></section>
+<section class="card"><h2>Voided questions</h2>
+{% if counts.voided %}<ul class="plain">{% for k, v in counts.voided.items() %}<li><strong>{{ v }}</strong> · <code>{{ k }}</code></li>{% endfor %}</ul>{% else %}<p class="note">None. A question is voided only when its official data never arrives or is later revised.</p>{% endif %}</section>
+</div>
+
+<div class="grid-cards">
+<section class="card" aria-labelledby="missed-title"><h2 id="missed-title">Missed days</h2>
+{% if missed %}<p><strong>{{ missed|length }}</strong> day(s) without a sealed batch: no forecasts were locked in, and nothing was added afterwards.</p>
+<ul class="plain">{% for d in missed[-10:]|reverse %}<li><span class="no">✗</span> {{ d }}</li>{% endfor %}</ul>{% else %}<p class="note">None. Every day since the first batch has a sealed batch.</p>{% endif %}</section>
+<section class="card" aria-labelledby="fresh-title"><h2 id="fresh-title">Source freshness</h2>
+{% if fresh %}<ul class="plain">{% for f in fresh %}<li>{% if f.stale(now) or f.overdue %}<span class="no">✗</span>{% else %}<span class="yes">✓</span>{% endif %} <strong>{{ dname(f.domain) }}</strong>: latest batch {{ f.last_batch }}; latest answer {{ f.last_resolved_at.strftime("%Y-%m-%d %H:%M UTC") if f.last_resolved_at else "none yet" }}{% if f.overdue %}; <span class="no">{{ f.overdue }} overdue</span>{% endif %}</li>{% endfor %}</ul>
+<p class="note">Overdue: more than a day past the time the answer should be available, and neither answered nor voided.</p>{% else %}<p class="note">No questions yet.</p>{% endif %}</section>
+</div>
+<section class="card" aria-labelledby="starts-title"><h2 id="starts-title">When the scheduled jobs actually started</h2>
+{% if starts %}<div class="table-scroll" tabindex="0" role="region" aria-label="Job start times (scrolls sideways on small screens)"><table><thead><tr><th scope="col">Day (UTC)</th><th scope="col">Job</th><th scope="col">First run started</th><th scope="col">After the first slot of the day</th></tr></thead>
+<tbody>{% for r in starts %}<tr><td>{{ r.day }}</td><td>{{ r.job }}</td><td>{{ r.started.strftime("%H:%M") }} UTC</td><td class="num">{{ (r.late_by.total_seconds() // 3600)|int }} h {{ ((r.late_by.total_seconds() % 3600) // 60)|int }} min{% if r.after_lock %} <span class="no">after the 09:30 lock</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<p class="note">GitHub can start scheduled jobs hours late, so each job is scheduled many times and the first run with work does it. A run is only recorded when it did something, so this is the delay from the day's first slot (the most a run could have waited). The lock never moves.</p>{% else %}<p class="note">No runs recorded yet.</p>{% endif %}</section>
+
+<div class="grid-cards">
+<section class="card" aria-labelledby="usage-title"><h2 id="usage-title">LLM usage (last 7 days)</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="LLM usage per day"><table>
+<thead><tr><th scope="col">Day (UTC)</th><th scope="col" class="num">Requests</th><th scope="col" class="num">Input tokens</th><th scope="col" class="num">Output tokens</th><th scope="col" class="num">Cached tokens</th><th scope="col" class="num">Reserved tokens</th><th scope="col" class="num">Total</th></tr></thead>
+<tbody>{% for u in usage %}<tr><th scope="row">{{ u.day }}</th><td class="num">{{ u.requests }}</td><td class="num">{{ "{:,}".format(u.input_tokens) }}</td><td class="num">{{ "{:,}".format(u.output_tokens) }}</td><td class="num">{{ "{:,}".format(u.cached_tokens) }}</td><td class="num">{{ "{:,}".format(u.reserved_tokens) }}{% if u.unreported_requests %} <span class="note">({{ u.unreported_requests }} requests without reported usage)</span>{% endif %}</td><td class="num">{{ "{:,}".format(u.total) }}{% if token_cap %} <span class="note">({{ "%.0f"|format(100 * u.total / token_cap) }}% of cap)</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<p class="note">Summed from the run manifests in the ledger. Cached tokens count in full. Reserved tokens are conservative allowances for calls whose usage the provider did not report.{% if token_cap %} Hard daily cap: {{ "{:,}".format(token_cap) }} tokens; a call that could exceed it is skipped with <code>budget_exhausted</code>.{% endif %}</p></section>
+<section class="card" aria-labelledby="parse-title"><h2 id="parse-title">LLM parse failures</h2>
+{% if parse %}<div class="table-scroll" tabindex="0" role="region" aria-label="LLM parse failures"><table>
+<thead><tr><th scope="col">Forecaster</th><th scope="col" class="num">Forecasts</th><th scope="col" class="num">Parse failures</th><th scope="col" class="num">Rate</th><th scope="col" class="num">Other skips</th></tr></thead>
+<tbody>{% for p in parse %}<tr><th scope="row">{{ fname(p.forecaster_id) }}</th><td class="num">{{ p.forecasts }}</td><td class="num">{{ p.parse_failures }}</td><td class="num">{{ "%.1f%%"|format(100 * p.failure_rate) if p.failure_rate is not none else "–" }}</td><td class="num">{{ p.other_skips }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="note">A parse failure is recorded as a skip after one repair attempt; it is never replaced by a guess.</p>{% else %}<p class="note">No LLM forecasts yet.</p>{% endif %}</section>
+</div>
+
+{% if interval %}<section class="card" aria-labelledby="interval-title"><h2 id="interval-title">Experimental 80% price range</h2>
+<p>The ML model's conformal range for electricity prices held the observed value on <strong>{{ interval.hits }} of {{ interval.n }}</strong> resolved days ({{ '%.0f'|format(interval.share * 100) }}%; the target is 80%). Experimental: with so few days this says little yet.</p></section>{% endif %}
+{% if health_rows %}<section class="card" aria-labelledby="mh-title"><h2 id="mh-title">Model health (last 14 days against each forecaster's own history)</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Model health by forecaster"><table>
+<thead><tr><th scope="col">Forecaster</th><th scope="col" class="num">Earlier n</th><th scope="col" class="num">Recent n</th><th scope="col" class="num">Brier earlier</th><th scope="col" class="num">Brier recent</th><th scope="col" class="num">Change</th><th scope="col" class="num">PSI</th><th scope="col" class="num">Mean forecast minus observed rate</th><th scope="col">Status</th></tr></thead>
+<tbody>{% for h in health_rows %}<tr><th scope="row">{{ h.forecaster_id }}</th><td class="num">{{ h.n_ref }}</td><td class="num">{{ h.n_recent }}</td><td class="num">{{ h.brier_ref }}</td><td class="num">{{ h.brier_recent }}</td><td class="num">{{ h.brier_change }}</td><td class="num">{{ h.psi }}</td><td class="num">{{ h.gap_recent }}</td><td>{{ "warning: " ~ h.reasons|join("; ") if h.status == "warn" else "ok" }}</td></tr>
+{% endfor %}</tbody></table></div>
+<p class="note">Informational and warn-only: it never fails a run and never changes a forecaster. PSI (population stability index) compares the spread of the forecast probabilities; above 0.25 is conventionally a major shift. Needs at least 30 resolved forecasts in each window, so a forecaster with fewer is not listed. Fewer questions and a short history make every figure noisy.</p></section>{% endif %}
+{% if anomaly %}<section class="card" aria-labelledby="anomaly-title"><h2 id="anomaly-title">Data anomaly check (latest batch, {{ anomaly.batch_day }})</h2>
+<p>The newest electricity price day in the stored context ({{ anomaly.day }}) against the 27 days before it: robust z-score <strong>{{ anomaly.robust_z }}</strong> ({{ "flagged" if anomaly.robust_z_flag else "normal" }}, limit {{ anomaly.limit_z }}), Isolation Forest score <strong>{{ anomaly.isolation_score }}</strong> ({{ "flagged" if anomaly.isolation_flag else "normal" }}, limit {{ anomaly.limit_if }}).</p>
+<p class="note">Unsupervised and informational; it never fails a run. The limits give about 5% false alarms on clean history. In the lab study the simple z-score caught more injected faults than the Isolation Forest on windows this short (<a href="lab.html">Lab</a>).</p></section>{% endif %}
+{% if contracts %}<section class="card" aria-labelledby="contracts-title"><h2 id="contracts-title">Data contracts (latest batch, {{ contracts.day }})</h2>
+<p>{{ contracts.checked }} stored contexts checked for freshness, completeness and plausible ranges: <strong>{{ contracts.violations|length }} violation{{ "" if contracts.violations|length == 1 else "s" }}</strong>.</p>
+{% if contracts.violations %}<ul class="plain">{% for v in contracts.violations[:10] %}<li><code>{{ v }}</code></li>{% endfor %}</ul>{% endif %}
+<p class="note">Informational: the source parsers already reject malformed data; these checks catch stale, thin or implausible data. A violation never fails a run or a clean day. A new Wikipedia article can have fewer than 7 days of views.</p></section>{% endif %}
+{% if grounding %}<section class="card" aria-labelledby="ground-title"><h2 id="ground-title">Rationale grounding (last 7 days)</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Numbers in rationales that are not in the prompt"><table>
+<thead><tr><th scope="col">Forecaster</th><th scope="col" class="num">Rationales</th><th scope="col" class="num">Numbers checked</th><th scope="col" class="num">Not in the prompt %</th><th scope="col" class="num">Rationales with such a number %</th></tr></thead>
+<tbody>{% for g in grounding %}<tr><th scope="row">{{ g.name }}</th><td class="num">{{ g.n }}</td><td class="num">{{ g.numbers }}</td><td class="num">{{ g.not_in_prompt_pct }}</td><td class="num">{{ g.rationales_with_not_in_prompt_pct }}</td></tr>
+{% endfor %}</tbody></table></div>
+<p class="note">A number quoted in a rationale counts as "in the prompt" if it equals one in the question, the rule or the stored morning context (within rounding). Not in the prompt is an upper bound on invented figures: models also calculate, and the agents read tool results that are not stored here. Method and limits: <a href="lab.html">Experiments lab</a>.</p></section>{% endif %}
+
+<h2>Latest runs</h2>
+{% if runs %}
+<div class="table-scroll" tabindex="0" role="region" aria-label="Latest runs"><table>
+<thead><tr><th scope="col">Run</th><th scope="col">Status</th><th scope="col">Started (UTC)</th><th scope="col">What it did</th><th scope="col" class="num">Warnings</th></tr></thead>
+<tbody>{% for r in runs %}<tr><th scope="row"><span class="label">{{ r.job }}</span> <code>{{ r.run_id }}</code>{% if r.dry_run %} <span class="label">dry run</span>{% endif %}</th>
+<td>{% if r.status == "ok" %}<span class="yes">✓ ok</span>{% else %}<span class="no">✗ failed</span>{% endif %}</td>
+<td>{{ r.started_at.strftime("%Y-%m-%d %H:%M") }}</td>
+<td>{% for k, v in r.counts.items() %}{{ k|replace("_", " ") }}: {{ v }}{% if not loop.last %}, {% endif %}{% else %}<span class="muted">nothing new</span>{% endfor %}</td>
+<td class="num">{{ r.warnings|length }}{% if r.error %}; error: {{ r.error }}{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">No runs recorded yet.</p>{% endif %}
+<p><a href="backtests.html">Backtests: model cards with a year of replayed past days →</a></p>
+<p><a href="llm.html">LLM observability: every model call, tokens, latency and estimated cost →</a></p>
+<p><a href="experiments.html">Experiments: weekly retraining runs, model decisions, drift and feature importance →</a></p>
+{% endblock %}

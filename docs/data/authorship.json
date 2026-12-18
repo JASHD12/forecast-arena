@@ -1,0 +1,19 @@
+{
+  "agent_commits": 730,
+  "agent_merges": 32,
+  "as_of_commit": "de08f6ed",
+  "decisions": 257,
+  "first_day": "2026-11-12",
+  "integrity_rules": 8,
+  "lab_results": 50,
+  "last_day": "2026-12-17",
+  "other_commits": 0,
+  "owner_commits": 0,
+  "owner_items_done": 33,
+  "owner_merges": 120,
+  "preregistrations": 47,
+  "pull_requests_merged": 119,
+  "tasks_done": 475,
+  "tasks_open": 37,
+  "test_files": 274
+}

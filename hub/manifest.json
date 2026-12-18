@@ -1,0 +1,64 @@
+{
+ "schema": 1,
+ "note": "T558: what each Hugging Face repository holds and where every file comes from (SPEC 17.z). Every file is checked against its SHA-256 before it is copied (L4); `sha256_gunzip` pins the decompressed content of a .gz file.",
+ "repos": [
+  {
+   "name": "forecast-arena-qwen2.5-1.5b-qlora",
+   "type": "model",
+   "card": "adapter",
+   "licence": "apache-2.0",
+   "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "base_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+   "relation": "adapter",
+   "result": "evals/results/lab-qlora-r1.json",
+   "lineage": "docs/lab/runs/qlora-r1.json",
+   "lab_card": "docs/lab/qlora-r1.md",
+   "files": [
+    {"path": "adapter_model.safetensors", "source": "release:lab-qlora-r1/outputs.zip!outputs/adapter_qlora_1_5b/adapter_model.safetensors", "sha256": "8ae397866c7b11f5564d99ac10916438c044016e06a2ec88ad9efa9174ccfe93"},
+    {"path": "adapter_config.json", "source": "release:lab-qlora-r1/outputs.zip!outputs/adapter_qlora_1_5b/adapter_config.json", "sha256": "0ce809d24e3a7c15d8b305798951942d5aabd704dfa7d3719fdc89054f00ab86"},
+    {"path": "eval/scores_qlora_1_5b.jsonl", "source": "release:lab-qlora-r1/outputs.zip!outputs/scores_qlora_1_5b.jsonl", "sha256": "8f95d09abb18878fc18487b486252c885725fca6ad9afc6189f65edeeb016238"},
+    {"path": "eval/train_log_qlora_1_5b.json", "source": "release:lab-qlora-r1/outputs.zip!outputs/train_log_qlora_1_5b.json", "sha256": "acabb0db8bdd0ae789f4f7c0cac08029515adaab97dd4434c156423681545e1f"}
+   ]
+  },
+  {
+   "name": "forecast-arena-qwen2.5-1.5b-qlora-gguf",
+   "type": "model",
+   "card": "gguf",
+   "licence": "apache-2.0",
+   "base_model": "{ns}/forecast-arena-qwen2.5-1.5b-qlora",
+   "relation": "quantized",
+   "result": "evals/results/lab-qlora-r1.json",
+   "lineage": "docs/lab/runs/qlora-r1.json",
+   "lab_card": "docs/lab/qlora-r1.md",
+   "files": [
+    {"path": "qwen2.5-1.5b-qlora-q4_k_m.gguf", "source": "release:lab-qlora-r1/qwen2.5-1.5b-qlora-q4_k_m.gguf", "sha256": "aecc894877d19d4bacdabe3346fc2a3c36bf4f991909c3c939b88a6843521e0f"}
+   ]
+  },
+  {
+   "name": "forecast-arena-tsfm",
+   "type": "model",
+   "card": "tsfm",
+   "licence": "cc-by-4.0",
+   "result": "evals/results/lab-tsfm-own-r1.json",
+   "lab_card": "docs/lab/tsfm-own-r1.md",
+   "files": [
+    {"path": "model.safetensors", "source": "safetensors:evals/tsfm/tsfm-own-r1.pt", "sha256": "bd8cb835b6202001cb3048297ca8ac425e329c4c2bb5a765af610ab16a69ea68", "state_sha256": "dd181d4e7471d6b46bb391354cae5c293995e0554798da4a53f9dc46c9e02276"}
+   ]
+  },
+  {
+   "name": "forecast-arena-sft",
+   "type": "dataset",
+   "card": "sft",
+   "licence": "cc-by-4.0",
+   "data_manifest": "lab/data/forecast-sft/manifest.json",
+   "lab_card": "docs/lab/data-card-forecast-sft.md",
+   "files": [
+    {"path": "data/train.jsonl.gz", "source": "repo:lab/data/forecast-sft/train.jsonl.gz", "sha256_gunzip": "63d387c583ecdaaf61d1df1a9158e576ab0341f274638411e2fd857923266f7f", "split": "train"},
+    {"path": "data/validation.jsonl.gz", "source": "repo:lab/data/forecast-sft/val.jsonl.gz", "sha256_gunzip": "ffb1d23a2240f4e0de6209775406062d79c6022ebf669eb20a7229aa0a880ee5", "split": "validation"},
+    {"path": "data/test_oct.jsonl.gz", "source": "repo:lab/data/forecast-sft/test_oct.jsonl.gz", "sha256_gunzip": "f120884a109778ea0be0674f8649a50548f2668417fadd7a6ce61401ed03c4f8", "split": "test_oct"},
+    {"path": "data/test_nov.jsonl.gz", "source": "repo:lab/data/forecast-sft/test_nov.jsonl.gz", "sha256_gunzip": "b45e6a5440f9a1857e01abd82c6a6520054f994bfa261c2b2e8a2fb3a75d5eae", "split": "test_nov"}
+   ]
+  }
+ ],
+ "deny": ["distill", "dpo", "lora_0_5b"]
+}

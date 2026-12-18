@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero hero-small" aria-labelledby="stack-title">
+<p class="kicker">How it is built</p>
+<h1 id="stack-title">Tech stack</h1>
+<p>A production-style forecasting system: live data pipelines, classical ML and LLMs side by side, proper scoring and uncertainty, MLOps, and a tamper-evident public record. Everything below is in the <a href="{{ repo_url }}">open-source repository</a>.</p>
+</section>
+
+<h2 id="skills">What the postings ask for, and where to see it</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Skills and proof"><table class="proof">
+<thead><tr><th scope="col">Skill</th><th scope="col">In this project</th><th scope="col">See it</th><th scope="col">Code</th></tr></thead>
+<tbody>{% for skill, what, page, paths in proofs %}<tr><th scope="row">{{ skill }}</th><td>{{ what }}</td><td>{% if page %}<a href="{{ page }}">{{ page.split("#")[0]|replace(".html", "")|replace("questions/index", "question pages")|replace("_", " ") }}</a>{% else %}<span class="muted">in the code</span>{% endif %}</td><td>{% for p in paths %}<a href="{{ repo_url }}/{{ 'tree' if '.' not in p.split('/')[-1] else 'blob' }}/main/{{ p }}"><code>{{ p }}</code></a>{% if not loop.last %}<br>{% endif %}{% endfor %}</td></tr>{% endfor %}</tbody></table></div>
+<p class="note">Every row links to code that runs in CI on every push. Honest limits are on the <a href="methods.html">Methods</a> page; results that lose (for example the PyTorch network) are published like the ones that win.</p>
+
+<h2>Architecture</h2>
+{% include "_arch.html" %}
+<h2>Forecasters and models</h2>
+<p class="note">Status: baselines and the LLM forecasters run live; the numerical models use a separate model per topic; the table below identifies published versions and their domains. The table "Running right now" below shows exactly what is live.</p>
+<div class="grid-cards">
+<div class="card"><h3>LLM forecasters (Anthropic Claude)</h3><p>Three live designs on the same questions: data-grounded (as-of data in the prompt), a <strong>tool-using agent</strong> (news-headline search via GDELT, Wikipedia summaries; at most 4 tool calls, 90 s). The tool-using design also runs as a LangGraph state machine. A fourth, question-only design ran until 2026-11-27 and was retired (cost; its earlier forecasts stay). Eight <strong>experimental</strong> variants run live, frozen and outside the headline board and the ensemble: forecasting skills loaded on demand, an analyst that starts from the ML forecast, hybrid retrieval, skills variants, a committee of specialist agents and a learned blend, next to the fine-tuned open model. Four others (a calculator agent, two that look at a chart, a recalibrated copy) were retired on 2026-11-30 for cost and lack of an edge; their earlier forecasts and cards stay. Their pre-registered evaluations are on the Lab page. A ninth, an agent with a <strong>memory of its own track record</strong> (calibration card and closest earlier cases, built by code from questions that resolved before the forecast time), was evaluated in a pre-registered replay and stays off: the agent almost never used the memory tool, so nothing is credited to it. Beside the Claude forecasters run two open-weight designs on CPU: a stock Qwen2.5-1.5B model and an experimental QLoRA-tuned copy of it{% if llm_page_available %} (see the <a href="llm-engineering.html">LLM engineering</a> page for what the tuning did and did not achieve){% endif %}. Strict JSON output contract with one repair attempt, prompt-injection hygiene, versioned prompts, and a hard daily token and request budget enforced in code.</p></div>
+<div class="card"><h3>Multi-agent committee over A2A (experimental, live)</h3><p>A chair calls four specialist agents (reference estimate, base rate and similar past questions, news scout, skeptic) as separate agents of the <strong>Agent2Agent (A2A)</strong> protocol, using the official SDK and an in-process transport (no network socket in the daily job). A failed member is recorded; below a pre-registered quorum the committee skips instead of guessing. Its pre-registered evaluations (the second and third version) did not meet their rules against one agent with skills; it runs live by the owner's decision, outside the headline board{% if llm_page_available %} (the evaluation is on the <a href="llm-engineering.html">LLM engineering</a> page){% endif %}.</p></div>
+<div class="card"><h3>Serving the open models: vLLM against llama.cpp (benchmark)</h3><p>The open models run on llama.cpp on the runner CPU, one question at a time. A pre-registered, free benchmark served the same open model behind vLLM's OpenAI-compatible API and measured it against that setup at 1, 4 and 16 concurrent requests on one CPU runner: batching raised throughput several times, one request at a time was about even, and the cold start landed at the pre-registered 120-second limit. Evaluation only: the live models stay on llama.cpp{% if llm_page_available %} (details on the <a href="llm-engineering.html">LLM engineering</a> page){% endif %}.</p></div>
+<div class="card"><h3>Electricity: quantile gradient boosting</h3><p>scikit-learn <code>HistGradientBoostingRegressor</code> with quantile loss predicts the full distribution of tomorrow's price statistics; probabilities are read off the predicted CDF and <strong>Platt-calibrated</strong> on out-of-fold predictions from expanding windows with a gap (no shuffling, no leakage).</p></div>
+<div class="card"><h3>Wikipedia attention: boosted classifier</h3><p><code>HistGradientBoostingClassifier</code> on 7-day attention trajectories (growth, volatility, rank, presence), with time-series cross-validation and Platt calibration.</p></div>
+<div class="card"><h3>Exchange rates and crypto: volatility models</h3><p>EWMA variance (RiskMetrics, &lambda; = 0.94) with fat-tailed <strong>Student-t</strong> returns for "big move" questions; direction is held at 50% unless a backtest proves skill.</p></div>
+<div class="card"><h3>Weather: numerical-weather-prediction rules</h3><p>Transparent probabilistic rules on the DWD MOSMIX forecast (normal error models for temperature, gusts and city duels), fixed before any outcome was seen.</p></div>
+<div class="card"><h3>Baselines</h3><p>Base rate and persistence, replayed through the real question and resolver code so they are fair from day one. Every leaderboard shows them.</p></div>
+</div>
+
+<h2>Running right now</h2>
+{% if live %}
+<p class="note">Read from the latest forecasts in the public ledger; updates automatically.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Live forecaster versions"><table>
+<thead><tr><th scope="col">Forecaster</th><th scope="col">Model / version in production</th></tr></thead>
+<tbody>{% for r in live %}<tr><th scope="row">{{ fname(r.id) }} · {{ dname(r.domain) }}{% if is_ai(r.id) %} <span class="label">AI</span>{% endif %}</th><td><code>{{ r.model }}</code>{% if r.model != r.version %}<br><span class="note">{{ r.version }}</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">The first forecasts have not been published yet; this table fills in automatically.</p>{% endif %}
+{% if weekly %}<p class="note">Latest weekly retraining: {{ weekly[0].day }} (<a href="experiments.html">details</a>).</p>{% endif %}
+
+<h2>Evaluation and statistics</h2>
+<ul class="checks">
+<li><strong>Proper scoring rules:</strong> Brier and log score on clipped probabilities, skill against the base rate.</li>
+<li><strong>Calibration:</strong> reliability diagrams, expected calibration error, Murphy decomposition (reliability, resolution, uncertainty).</li>
+<li><strong>Uncertainty:</strong> day-block bootstrap confidence intervals and paired differences; a result is "supported" only if its interval excludes zero.</li>
+<li><strong>Diebold-Mariano test</strong> (Newey-West variance, Harvey-Leybourne-Newbold correction) as a second opinion on every backtest comparison.</li>
+<li><strong>Walk-forward backtests</strong> kept strictly separate from the live record.</li>
+<li><strong>No leakage by construction:</strong> every forecaster sees data only through an as-of gateway that knows when each value was published.</li>
+</ul>
+
+<h2>Agent interfaces: MCP and A2A</h2>
+<ul class="checks">
+<li><strong>MCP (agent to tool):</strong> <code>arena mcp</code> serves a local copy of the ledger to any MCP host, read-only, with four tools.</li>
+<li><strong>A2A (agent to agent):</strong> <code>arena-oracle</code> answers questions about the published record (questions, forecasts, the leaderboard, how the methods work) as an A2A agent with an Agent Card, mounted next to the REST API in the Docker image and tested there and on a local Kubernetes cluster in CI. It is built on the same code as the MCP server, refuses advice, stock and personal-data questions, and cannot write. It is <strong>not hosted publicly</strong>: this site is static.</li>
+<li><strong>REST API:</strong> FastAPI over the same snapshot, with OpenAPI docs; also local and in CI only.</li>
+</ul>
+
+<h2 id="hugging-face">Hugging Face</h2>
+<ul class="checks">
+<li><strong>The record as a dataset:</strong> a workflow rebuilds the public record as Parquet from the ledger branch and publishes it, with a manifest that names the ledger commit it was built from. It signs in through GitHub OIDC (Trusted Publishers), so no Hugging Face key is stored, and it stops at its first step when the ledger has not changed. Licence CC BY 4.0 for the project's own record; CoinGecko and Wikimedia values are left out.</li>
+<li><strong>Models with pinned files:</strong> the QLoRA adapter, its GGUF build, the project's own time-series model and the fine-tuning set, each file checked against its SHA-256 pin before upload.</li>
+<li><strong>A Space as a remote MCP server:</strong> a Gradio app on ZeroGPU reads the published copy and serves the record, read-only SQL and five read-only MCP tools to AI clients. Its GPU tab replays frozen test questions through the fine-tuned model in the recorded run's 4-bit form, for visitors signed in to Hugging Face (ZeroGPU gives signed-out visitors no GPU time); its agreement with the recorded run is a pre-registered check that has not run yet.</li>
+</ul>
+{% if hf_links %}<ul class="filelist">{% for l in hf_links %}<li>{{ l.label }}: <a href="{{ l.url }}">{{ l.url|replace("https://", "") }}</a> <span class="note">({{ l.what }})</span></li>{% endfor %}</ul>
+<p class="note">Plain links: this site loads nothing from huggingface.co.</p>{% endif %}
+
+<h2>Data analytics</h2>
+<ul class="checks">
+<li><strong>DuckDB SQL</strong> over the whole ledger at every build; the queries and their results are published on <a href="data.html">Open data &amp; SQL</a>.</li>
+<li><strong>Open data in Parquet</strong> (zstd-compressed, columnar): questions, forecasts, resolutions and skips, readable by any Parquet reader; the analysis notebook reads it with DuckDB, pandas and Polars.</li>
+</ul>
+
+<h2>MLOps</h2>
+<ul class="checks">
+<li><strong>Model registry</strong> with versioned artefacts and model cards; promotions are new records, never overwrites.</li>
+<li><strong>Weekly champion/challenger retraining</strong> with a written promotion rule, tracked in <strong>MLflow</strong>: for electricity, scikit-learn gradient boosting competes with a <strong>LightGBM</strong> challenger whose hyperparameters are tuned by <strong>Optuna</strong> on time-series folds; <strong>SHAP</strong> explains the LightGBM model when it wins.</li>
+<li><strong>Data-drift monitoring</strong> with <strong>Evidently</strong>.</li>
+<li><strong>Probabilistic forecast evaluation:</strong> pinball (quantile) loss and empirical coverage of the 80% and 90% prediction intervals for the electricity model's 13-quantile distributions, with quantile rearrangement against crossing.</li>
+<li><strong>Explainability:</strong> permutation feature importance (scikit-learn) for the promoted electricity model, published with every weekly run on <a href="experiments.html">Experiments</a>.</li>
+<li><strong>Versioning everywhere:</strong> every forecast records its model, prompt and settings, and version changes are visible on the site.</li>
+</ul>
+
+<h2>Data engineering and integrity</h2>
+<ul class="checks">
+<li><strong>Six live public data sources</strong> (SMARD, DWD via Bright Sky, Wikimedia + Wikidata, ECB, GDELT, CoinGecko), with recorded fixtures for offline tests.</li>
+<li><strong>Append-only ledger</strong> on a git branch, sealed with a SHA-256 hash chain; anyone can verify it with one command.</li>
+<li><strong>Idempotent, restartable jobs</strong> with atomic writes; time injected through a clock; Europe/Berlin day handling (23/25-hour days).</li>
+</ul>
+
+<h2 id="inference">LLM inference and serving</h2>
+<ul class="checks">
+<li><strong>Engine simulator (a simulation, not a measurement):</strong> a paged key-value block allocator, token-budget chunked prefill, and two prefix-cache designs (a vLLM-style hash chain and an SGLang-style radix tree) replayed over the project's real prompts.{% if sim %} Hash-chain caching saves {{ sim.hash_pct }} of the prompt tokens, radix caching {{ sim.radix_pct }} ({{ sim.requests }} prompts).{% endif %} Code: <a href="{{ repo_url }}/blob/main/src/arena/lab/engine_sim.py"><code>engine_sim.py</code></a>.</li>
+<li><strong>One serving harness, five engines:</strong> vLLM, SGLang, llama.cpp, TensorRT-LLM and LiteRT-LM behind one interface, with hardware checks that record <code>not_runnable</code> instead of inventing a number. Code: <a href="{{ repo_url }}/blob/main/src/arena/llm/serving_backends.py"><code>serving_backends.py</code></a>.</li>
+<li><strong>Measured so far:</strong> vLLM against llama.cpp on the same CPU runner (see the benchmark above). The wider engine comparison and a Qwen4-35B-A3B arm on LiteRT-LM are <strong>pre-registered; the runs are pending</strong> (the second needs the owner's GPU session), so no number from them is shown.</li>
+</ul>
+
+<h2 id="evaluation">Evaluation engineering</h2>
+<ul class="checks">
+<li><strong>Gated agent improvement loop:</strong> traces, feedback computed from resolved outcomes, an LLM reviewer that may only propose a prompt edit (checked by code), and an accept gate on a paired day-block Brier difference with a once-only test split. First paid round: no candidate passed the gate, so nothing changed. Code: <a href="{{ repo_url }}/blob/main/src/arena/lab/improve_loop.py"><code>improve_loop.py</code></a>.</li>
+<li><strong>Cost-quality Pareto frontier, failure clusters, tool audit, claim check:</strong> computed by code from committed result files and the public ledger, labelled as evaluations and never mixed with the live score. The claim checker's precision is shown as unknown until the owner labels a sample.</li>
+<li><strong>Read-only SQL analyst:</strong> a guard built on DuckDB's own parser (one SELECT, four tables, no file or network functions) and an execution-accuracy eval; the paid model arm has run once, and its result is on the <a href="lab.html">lab page</a>. <strong>USD spending controller:</strong> reserves the worst-case cost of each call and refuses at the cap. See the <a href="lab.html">experiments lab</a>.</li>
+</ul>
+
+<h2 id="scratch">Models from scratch</h2>
+<ul class="checks">
+<li><strong>A transformer written in plain PyTorch:</strong> a decoder-only model over day patches (24 hourly prices per patch) with a 13-quantile head, trained in three stages (pretrain, mid-train, post-train) on a CPU, with one <code>depth</code> setting. Its forward pass is also written in plain TypeScript and runs in the browser on {% if has_value_page %}<a href="value.html">the euro-value page</a>{% else %}the euro-value page{% endif %}, checked against PyTorch to 1e-4. Code: <a href="{{ repo_url }}/blob/main/src/arena/lab/tsfm/model.py"><code>tsfm/model.py</code></a>.</li>
+<li><strong>A capped, logged search (autoresearch pattern):</strong> a seeded search over a declared space with a fixed step budget, a trial cap fixed before the run, every trial published and the test year scored once. The Muon optimiser is our own implementation of the published algorithm. Code: <a href="{{ repo_url }}/blob/main/src/arena/lab/autoresearch.py"><code>autoresearch.py</code></a>.</li>
+<li><strong>Off-policy evaluation and a contextual bandit:</strong> inverse-propensity, self-normalised and doubly robust estimates of a forecaster-selection policy from logs, checked against the truth the ledger holds. Code: <a href="{{ repo_url }}/blob/main/src/arena/lab/ope.py"><code>ope.py</code></a>. Numbers and limits are on the <a href="lab.html">lab page</a>.</li>
+</ul>
+
+<h2>Infrastructure and quality</h2>
+<ul class="checks">
+<li><strong>GitHub Actions</strong> schedules (evening, morning, resolve every three hours, weekly), <strong>GitHub Pages</strong> hosting, Docker image.</li>
+<li><strong>CI:</strong> ruff lint, <strong>mypy</strong> static type checking, hundreds of unit tests, an offline end-to-end run, accessibility checks (axe-core), dependency audit; code reaches production only after a green run (a separate <code>stable</code> branch).</li>
+<li><strong>AWS (Stockholm, as code, keyless{% if has_aws_page %}; <a href="aws.html">inventory page</a>{% endif %}):</strong> GitHub Actions reach AWS through OIDC roles with no stored keys; Terraform describes an S3 + CloudFront mirror of this site (no access logs), an opt-in serverless Ask API on an EU-only Amazon Bedrock profile, and a budget action that denies spend at US$10 a month. Amazon Ergo on Bedrock is a pre-registered lab arm, not a live forecaster. Parts that use only public data: a monthly model retrain on Fargate Spot, our own open model served from a Lambda container, a Parquet data lake queried with Athena, a Step Functions state machine and a Cost Explorer report. Optional parts are off until the owner enables them; the GitHub Pages site stays the primary one.</li>
+<li><strong>Static, private-by-design site:</strong> small self-hosted JavaScript enhancements, no cookies or third-party requests.</li>
+</ul>
+
+<h2>Libraries</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Libraries"><table>
+<thead><tr><th scope="col">Library</th><th scope="col">Version</th><th scope="col">Used for</th></tr></thead>
+<tbody>{% for l in libraries %}<tr><th scope="row">{{ l.name }}</th><td><code>{{ l.version }}</code></td><td>{{ l.role }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="note">Python 3.12. Versions are read from the environment that built this page.</p>
+{% endblock %}

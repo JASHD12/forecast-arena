@@ -1,0 +1,234 @@
+{
+ "kind": "evaluation",
+ "experiment": "pareto",
+ "title": "Cost against quality: which arms are not beaten on both",
+ "created_at": "2026-12-05T17:26:18.486205+00:00",
+ "why": "Teams tune agents for cost and quality together and keep the Pareto-efficient configurations. (openai-cookbook-cost-quality)",
+ "prereg_sha256": null,
+ "dataset_sha256": {
+  "power-2026-10.jsonl, n=12": "29939ca9268558fc6e153e3859fa57924536d00ed5530a83808d26a8bdcf8194",
+  "power-2026-10.jsonl, n=186": "29939ca9268558fc6e153e3859fa57924536d00ed5530a83808d26a8bdcf8194",
+  "power-2026-10.jsonl, n=24": "29939ca9268558fc6e153e3859fa57924536d00ed5530a83808d26a8bdcf8194",
+  "power-2026-11a.jsonl, n=90": "fd31d14b6c5123b30e1c95c18063b28dd41718414af7826d1de02da48801ceac",
+  "replay-crypto-markets-history.jsonl, n=120": "98f101841613a43d622f1a37a480eaf3174e86e3e3bf3bc7ecf277dafdb982ce",
+  "replay-weather-attention-2026-11-25.jsonl, n=120": "4bd18abc3c0bf65560959ed464eaf2fe003575ff8d617765f36242036f68fd0a"
+ },
+ "artefacts": {},
+ "metrics": {
+  "power-2026-10.jsonl, n=12 / llm_plain": {
+   "n": 12,
+   "brier": 0.2255,
+   "cost_usd_per_1k_answered": 0.2992,
+   "on_frontier": "yes"
+  },
+  "power-2026-10.jsonl, n=12 / llm_context": {
+   "n": 12,
+   "brier": 0.192292,
+   "cost_usd_per_1k_answered": 0.5456,
+   "on_frontier": "yes"
+  },
+  "power-2026-10.jsonl, n=12 / agent": {
+   "n": 12,
+   "brier": 0.2056,
+   "cost_usd_per_1k_answered": 0.6936,
+   "on_frontier": "no"
+  },
+  "power-2026-10.jsonl, n=186 / llm_context": {
+   "n": 186,
+   "brier": 0.196841,
+   "cost_usd_per_1k_answered": 0.554,
+   "on_frontier": "yes"
+  },
+  "power-2026-10.jsonl, n=24 / llm_plain": {
+   "n": 24,
+   "brier": 0.330933,
+   "cost_usd_per_1k_answered": 0.2964,
+   "on_frontier": "yes"
+  },
+  "power-2026-10.jsonl, n=24 / llm_context": {
+   "n": 24,
+   "brier": 0.193746,
+   "cost_usd_per_1k_answered": 0.5361,
+   "on_frontier": "yes"
+  },
+  "power-2026-10.jsonl, n=24 / llm_context_sc5": {
+   "n": 24,
+   "brier": 0.196114,
+   "cost_usd_per_1k_answered": 2.7988,
+   "on_frontier": "no"
+  },
+  "power-2026-11a.jsonl, n=90 / llm_vision_only": {
+   "n": 90,
+   "brier": 0.141893,
+   "cost_usd_per_1k_answered": 0.3875,
+   "on_frontier": "yes"
+  },
+  "power-2026-11a.jsonl, n=90 / llm_context": {
+   "n": 90,
+   "brier": 0.135939,
+   "cost_usd_per_1k_answered": 0.4991,
+   "on_frontier": "yes"
+  },
+  "power-2026-11a.jsonl, n=90 / llm_vision": {
+   "n": 90,
+   "brier": 0.129434,
+   "cost_usd_per_1k_answered": 0.5297,
+   "on_frontier": "yes"
+  },
+  "power-2026-11a.jsonl, n=90 / agent": {
+   "n": 90,
+   "brier": 0.135772,
+   "cost_usd_per_1k_answered": 0.637,
+   "on_frontier": "no"
+  },
+  "power-2026-11a.jsonl, n=90 / agent_vision": {
+   "n": 90,
+   "brier": 0.134336,
+   "cost_usd_per_1k_answered": 0.6715,
+   "on_frontier": "no"
+  },
+  "power-2026-11a.jsonl, n=90 / agent_analyst": {
+   "n": 90,
+   "brier": 0.12566,
+   "cost_usd_per_1k_answered": 0.9755,
+   "on_frontier": "yes"
+  },
+  "power-2026-11a.jsonl, n=90 / agent_quant": {
+   "n": 90,
+   "brier": 0.125888,
+   "cost_usd_per_1k_answered": 1.162,
+   "on_frontier": "no"
+  },
+  "power-2026-11a.jsonl, n=90 / agent_skills": {
+   "n": 90,
+   "brier": 0.126559,
+   "cost_usd_per_1k_answered": 1.3773,
+   "on_frontier": "no"
+  },
+  "power-2026-11a.jsonl, n=90 / agent_memory": {
+   "n": 90,
+   "brier": 0.129866,
+   "cost_usd_per_1k_answered": 1.4365,
+   "on_frontier": "no"
+  },
+  "power-2026-11a.jsonl, n=90 / agent_committee": {
+   "n": 66,
+   "brier": 0.139088,
+   "cost_usd_per_1k_answered": 3.1837,
+   "on_frontier": "no"
+  },
+  "replay-crypto-markets-history.jsonl, n=120 / llm_vision_only": {
+   "n": 120,
+   "brier": 0.256467,
+   "cost_usd_per_1k_answered": 0.2964,
+   "on_frontier": "yes"
+  },
+  "replay-crypto-markets-history.jsonl, n=120 / llm_context": {
+   "n": 120,
+   "brier": 0.25674,
+   "cost_usd_per_1k_answered": 0.454,
+   "on_frontier": "no"
+  },
+  "replay-crypto-markets-history.jsonl, n=120 / llm_vision": {
+   "n": 120,
+   "brier": 0.253103,
+   "cost_usd_per_1k_answered": 0.4547,
+   "on_frontier": "yes"
+  },
+  "replay-crypto-markets-history.jsonl, n=120 / agent": {
+   "n": 120,
+   "brier": 0.255303,
+   "cost_usd_per_1k_answered": 0.6725,
+   "on_frontier": "no"
+  },
+  "replay-crypto-markets-history.jsonl, n=120 / agent_vision": {
+   "n": 120,
+   "brier": 0.255012,
+   "cost_usd_per_1k_answered": 0.6997,
+   "on_frontier": "no"
+  },
+  "replay-crypto-markets-history.jsonl, n=120 / agent_analyst": {
+   "n": 120,
+   "brier": 0.24997,
+   "cost_usd_per_1k_answered": 0.8923,
+   "on_frontier": "yes"
+  },
+  "replay-crypto-markets-history.jsonl, n=120 / agent_skills": {
+   "n": 120,
+   "brier": 0.249084,
+   "cost_usd_per_1k_answered": 1.2898,
+   "on_frontier": "yes"
+  },
+  "replay-crypto-markets-history.jsonl, n=120 / agent_memory": {
+   "n": 120,
+   "brier": 0.247201,
+   "cost_usd_per_1k_answered": 1.3501,
+   "on_frontier": "yes"
+  },
+  "replay-weather-attention-2026-11-25.jsonl, n=120 / llm_vision_only": {
+   "n": 120,
+   "brier": 0.185524,
+   "cost_usd_per_1k_answered": 0.3587,
+   "on_frontier": "yes"
+  },
+  "replay-weather-attention-2026-11-25.jsonl, n=120 / llm_context": {
+   "n": 120,
+   "brier": 0.11909,
+   "cost_usd_per_1k_answered": 0.4536,
+   "on_frontier": "yes"
+  },
+  "replay-weather-attention-2026-11-25.jsonl, n=120 / llm_vision": {
+   "n": 120,
+   "brier": 0.122413,
+   "cost_usd_per_1k_answered": 0.4846,
+   "on_frontier": "no"
+  },
+  "replay-weather-attention-2026-11-25.jsonl, n=120 / agent": {
+   "n": 120,
+   "brier": 0.117922,
+   "cost_usd_per_1k_answered": 0.6849,
+   "on_frontier": "yes"
+  },
+  "replay-weather-attention-2026-11-25.jsonl, n=120 / agent_vision": {
+   "n": 120,
+   "brier": 0.101576,
+   "cost_usd_per_1k_answered": 0.711,
+   "on_frontier": "yes"
+  },
+  "replay-weather-attention-2026-11-25.jsonl, n=120 / agent_analyst": {
+   "n": 120,
+   "brier": 0.079466,
+   "cost_usd_per_1k_answered": 0.9209,
+   "on_frontier": "yes"
+  },
+  "replay-weather-attention-2026-11-25.jsonl, n=120 / agent_quant": {
+   "n": 120,
+   "brier": 0.094413,
+   "cost_usd_per_1k_answered": 1.0489,
+   "on_frontier": "no"
+  },
+  "replay-weather-attention-2026-11-25.jsonl, n=120 / agent_memory": {
+   "n": 120,
+   "brier": 0.084352,
+   "cost_usd_per_1k_answered": 1.0969,
+   "on_frontier": "no"
+  },
+  "replay-weather-attention-2026-11-25.jsonl, n=120 / agent_skills": {
+   "n": 120,
+   "brier": 0.076969,
+   "cost_usd_per_1k_answered": 1.1233,
+   "on_frontier": "yes"
+  }
+ },
+ "paired": [],
+ "cost_usd": 0.0,
+ "notes": [
+  "20 of 34 points are on a frontier; points are compared only within the same question set (6 sets).",
+  "Cost is the run's cost divided by answered questions, from the run's own token counts and the price table at the time. Points left out for lack of a cost or answers: 0."
+ ],
+ "limits": [
+  "Brier on a few dozen to a few hundred questions has wide intervals; a point on the frontier is not shown to be better than its neighbours.",
+  "Evaluation runs, not the live record (I4). Prices of other days may differ."
+ ],
+ "card": "docs/lab/pareto.md"
+}

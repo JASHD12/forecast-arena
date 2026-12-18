@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block content %}
+{{ page_head("The research question", "Findings", "Four hypotheses, written down before any data was collected and never changed. Each is judged only by the official record, and only when a 95% interval excludes zero.") }}
+{% if not official_start %}<p class="rehearsal-note" role="note"><strong>Rehearsal phase.</strong> {{ start_rule }}</p>{% endif %}
+<div class="progress-card">
+<div><strong>{{ official_days }} of {{ min_days }}</strong> official days needed before any hypothesis can be judged.</div>
+<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="{{ min_days }}" aria-valuenow="{{ official_days }}" aria-label="Official days"><span style="width: {{ '%.1f'|format([official_days / min_days, 1]|min * 100) }}%"></span></div>
+</div>
+{% if power %}
+<section class="card power-card" aria-labelledby="pw-title">
+<h2 id="pw-title">How long until we know?</h2>
+<p class="note">Statistical power analysis from the day-to-day spread of paired Brier differences seen so far (all days, rehearsal included). It estimates how many days are needed to detect a true gap of 0.01 or 0.02 in Brier score with 80% power at the 5% level. Planning numbers only; they decide nothing.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Power analysis"><table>
+<thead><tr><th scope="col">Comparison</th><th scope="col" class="num">Days so far</th><th scope="col" class="num">Day-to-day spread</th><th scope="col" class="num">Days for a 0.02 gap</th><th scope="col" class="num">Days for a 0.01 gap</th></tr></thead>
+<tbody>{% for r in power %}<tr><th scope="row">{{ fname(r.a) }} vs {{ fname(r.b) }}</th><td class="num">{{ r.days }}</td><td class="num">{{ r.sd|score }}</td><td class="num">{{ r.need[0.02] if r.need[0.02] is not none else "–" }}</td><td class="num">{{ r.need[0.01] if r.need[0.01] is not none else "–" }}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endif %}
+<ol class="hyps">
+{% for f in findings %}
+<li class="hyp hyp-{{ f.status|replace(' ', '-') }}" aria-labelledby="h-{{ f.key }}">
+<div class="hyp-top"><span class="hyp-key">{{ f.key }}</span><span class="label status-pill">{{ f.status }}</span></div>
+<h2 id="h-{{ f.key }}">{{ f.text }}</h2>
+{% if f.comparisons %}<ul>{% for c in f.comparisons %}<li>{{ c.sentence() }}</li>{% endfor %}</ul>{% endif %}
+{% if f.note %}<p class="note">{{ f.note }}</p>{% endif %}
+</li>
+{% endfor %}
+</ol>
+<p class="note">No causal claims are made. Any hypothesis may turn out false; this page reports whichever way it falls. An honest "it does not" is a valid result.</p>
+{% if human %}<h2>The project owner's interpretation</h2>
+<section class="prose">{{ human }}</section>{% endif %}
+{% endblock %}

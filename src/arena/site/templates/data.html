@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block csp %}<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; form-action 'self'">{% endblock %}
+{% block content %}
+<section class="hero hero-small" aria-labelledby="data-title">
+<p class="kicker">Open data</p>
+<h1 id="data-title">Open data &amp; SQL</h1>
+<p>The whole public record as Parquet files, and the SQL behind the numbers below. Every query runs with DuckDB on each build of this site, straight from the ledger.</p>
+</section>
+
+<h2>Downloads</h2>
+<ul class="filelist">{% for f in files %}<li><a href="data/{{ f }}" download><code>{{ f }}</code></a></li>{% endfor %}</ul>
+<p class="note">Licence: the forecasts and outcomes are this project's own data; source data stays under its source's terms (see the credits below). Read them with, for example: <code>duckdb -c "SELECT * FROM 'forecasts.parquet' LIMIT 5"</code> or <code>pandas.read_parquet("forecasts.parquet")</code>.</p>
+
+{% if dashboard_url %}<p><a class="btn btn-accent" href="{{ dashboard_url }}">Open the interactive dashboard</a> <span class="note">(Streamlit, hosted separately; reads these same files)</span></p>{% endif %}
+{% if hf_links %}<p>Also as a Hugging Face dataset, rebuilt from the ledger: <a href="{{ hf_links[1].url }}">{{ hf_links[1].url|replace("https://", "") }}</a> <span class="note">(viewer and SQL console on huggingface.co)</span></p>{% endif %}
+<p>Prefer JSON? The same data is available as a small static <a href="api.html">JSON API</a> with schemas.</p>
+
+<section class="card" id="sql-explorer" aria-labelledby="sql-h">
+<h2 id="sql-h">Run your own SQL, in your browser</h2>
+<p class="note">Loads SQLite (WebAssembly, <a href="{{ repo_url }}/blob/main/third_party/sqljs.md">sql.js</a>, MIT) and the public tables ({{ "%.1f"|format(sqlite_bytes / 1048576) }} MB) from this site after you click. Read-only SELECT queries; what you type is not sent anywhere and not stored. The tables are <code>questions</code>, <code>forecasts</code>, <code>resolutions</code> and <code>skips</code>. Research data, not advice.</p>
+<div id="sql-app" hidden data-lib="{{ root }}static/sql-wasm.js" data-wasm="{{ root }}static/sql-wasm.wasm" data-db="{{ root }}data/record.sqlite">
+<button type="button" id="sql-load" class="btn btn-accent">Load the SQL engine and the data</button>
+<div id="sql-panel" hidden>
+<label for="sql-input">Query (one SELECT, up to 2,000 characters)</label>
+<textarea id="sql-input" rows="4" maxlength="2000" spellcheck="false">SELECT forecaster_id, COUNT(*) AS n FROM forecasts GROUP BY forecaster_id ORDER BY n DESC LIMIT 10</textarea>
+<p><button type="button" id="sql-run" class="btn">Run</button>
+<button type="button" class="btn" data-sql="SELECT domain, COUNT(*) AS questions FROM questions GROUP BY domain ORDER BY questions DESC">Questions per domain</button>
+<button type="button" class="btn" data-sql="SELECT forecaster_id, ROUND(AVG(probability), 3) AS mean_p FROM forecasts GROUP BY forecaster_id ORDER BY mean_p">Mean probability per forecaster</button></p>
+<p id="sql-msg" class="note" role="status" aria-live="polite"></p>
+<div id="sql-out"></div>
+</div>
+</div>
+<noscript><p class="note">This section needs JavaScript. The Parquet files above work without it.</p></noscript>
+<script src="{{ root }}static/explore.js" defer></script>
+</section>
+<h2>Data dictionary</h2>
+<p class="note">Every column of every file. Probabilities are stored exactly as published; scores clip them to [0.01, 0.99]. Questions excluded by a void have no resolution row. A source revision keeps the first resolution and its score; revision warnings remain visible on the question page and in the JSON API. The original ledger retains every resolution and void.</p>
+{% for table, cols in dictionary.items() %}<h3><code>{{ table }}.parquet</code></h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Columns of {{ table }}"><table>
+<thead><tr><th scope="col">Column</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead>
+<tbody>{% for c, meaning in cols.items() %}<tr><th scope="row"><code>{{ c }}</code></th><td><code>{{ types[table][c] }}</code></td><td>{{ meaning }}</td></tr>{% endfor %}</tbody></table></div>{% endfor %}
+<p class="note">A notebook that explores these files with pandas and DuckDB is in the repository: <a href="{{ repo_url }}/blob/main/notebooks/explore.ipynb"><code>notebooks/explore.ipynb</code></a> (it runs in CI on every push).</p>
+
+{% if marts %}<h2>dbt marts</h2>
+<p class="note">Tables defined as <a href="{{ repo_url }}/tree/main/analytics/dbt">dbt models</a> over these files. In CI, <code>dbt build</code> creates them and runs their tests (unique and non-null ids, allowed values, foreign keys); here the same model SQL runs on this build's data.</p>
+{% for m in marts %}<h3><code>{{ m.name }}</code></h3><p class="note">{{ m.doc }} Source: <a href="{{ repo_url }}/blob/main/{{ m.source }}"><code>{{ m.source }}</code></a>.</p>
+{% if m.rows %}<div class="table-scroll" tabindex="0" role="region" aria-label="{{ m.name }}"><table>
+<thead><tr>{% for c in m.columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in m.rows %}<tr>{% for v in row %}<td>{{ "%.4f"|format(v) if v is float else v }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty">No rows yet.</p>{% endif %}{% endfor %}{% endif %}
+
+{% for r in results %}
+<section class="sqlblock" id="{{ r.q.slug }}">
+<h2>{{ r.q.title }}</h2>
+<p class="note">{{ r.q.why }}</p>
+<details class="faq"><summary>Show the SQL</summary><pre class="sql"><code>{{ r.q.sql }}</code></pre></details>
+{% if r.rows %}<div class="table-scroll" tabindex="0" role="region" aria-label="{{ r.q.title }}"><table>
+<thead><tr>{% for c in r.columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in r.rows %}<tr>{% for v in row %}<td>{{ fname(v) if r.columns[loop.index0] == "forecaster_id" else (dname(v) if r.columns[loop.index0] == "domain" else v) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">No rows yet.</p>{% endif %}
+</section>
+{% endfor %}
+<p class="note">Exploratory views. The headline comparison, with confidence intervals, is on the <a href="leaderboard.html">leaderboard</a>.</p>
+{% endblock %}

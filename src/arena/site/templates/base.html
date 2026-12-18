@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="{{ page_lang|default('en') }}">
+<head>
+<meta charset="utf-8">
+{% if base_href %}<base href="{{ base_href }}">{% endif %}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
+<meta name="description" content="{{ description }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forecast Arena">
+<meta property="og:title" content="{{ title }} - Forecast Arena">
+<meta property="og:description" content="{{ description }}">
+<meta property="og:url" content="{{ canonical }}">
+<link rel="canonical" href="{{ canonical }}">
+<meta name="referrer" content="no-referrer">
+{% block csp %}<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; form-action 'self'">{% endblock %}
+<title>{{ title }} - Forecast Arena</title>
+<link rel="icon" href="{{ root }}static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{ root }}static/style.css">
+<meta property="og:image" content="{{ site_url }}static/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script src="{{ root }}static/app.js" defer></script>
+{% if structured %}<script type="application/ld+json">{{ structured }}</script>
+{% endif %}<link rel="alternate" type="application/atom+xml" title="Forecast Arena: daily questions" href="{{ root }}feed.xml">
+</head>
+<body>
+<header class="site-header"{% if page_lang|default('en') != 'en' %} lang="en"{% endif %}><div class="wrap">
+<a class="skip" href="#main">Skip to content</a>
+<a class="brand" href="{{ root }}index.html"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#2f55d4"/><circle cx="16" cy="16" r="10.5" fill="none" stroke="#ffffff" stroke-width="2.6"/><circle cx="16" cy="16" r="5.6" fill="none" stroke="#b9c8ff" stroke-width="2.6"/><circle cx="16" cy="16" r="2" fill="#ffffff"/></svg>Forecast Arena</a>
+{% if not official_start %}<a class="phase-pill" href="{{ root }}methods.html#official-start" title="{{ start_rule }}">Rehearsal</a>{% endif %}
+<button type="button" class="theme-toggle" hidden>Theme: auto</button>
+<details class="menu-m"><summary>Menu</summary>
+<ul aria-label="Menu">
+{% for href, name in nav %}<li><a href="{{ root }}{{ href }}"{% if href == group %} aria-current="{{ 'page' if href == page else 'true' }}"{% endif %}>{{ name }}</a></li>
+{% endfor %}<li><a href="{{ root }}pages.html"{% if page == 'pages.html' %} aria-current="page"{% endif %}>All pages</a></li>
+<li class="menu-theme"><button type="button" class="theme-toggle" hidden>Theme: auto</button></li></ul></details>
+<nav aria-label="Main"><ul>
+{% for href, name in nav %}<li><a href="{{ root }}{{ href }}"{% if href == group %} aria-current="{{ 'page' if href == page else 'true' }}"{% endif %}>{{ name }}</a></li>
+{% endfor %}</ul></nav>
+</div></header>
+<main id="main"><div class="wrap">
+{% block content %}{% endblock %}
+</div></main>
+<footer{% if page_lang|default('en') != 'en' %} lang="en"{% endif %}><div class="wrap">
+<div class="footer-grid">
+<div>
+<p><strong>Research project, not advice.</strong> Forecast Arena is a research benchmark. Nothing on this site is financial, investment, energy-purchasing or any other kind of advice. Probabilities are experimental outputs and may be wrong.</p>
+<p><strong>AI disclosure.</strong> Forecasters labelled "AI" are generated automatically by a large language model; their numbers and rationales are machine-generated and published without human editing.</p>
+</div>
+<nav aria-label="Footer"><ul class="footer-links">
+<li><a href="{{ root }}pages.html">All pages</a></li>
+<li><a href="{{ root }}de.html" lang="de" hreflang="de">Auf Deutsch</a></li>
+<li><a href="{{ root }}guide.html">Guide &amp; FAQ</a></li>
+<li><a href="{{ root }}imprint.html">Imprint</a></li>
+<li><a href="{{ root }}privacy.html">Privacy</a></li>
+<li><a href="{{ root }}data.html">Open data &amp; SQL</a></li>
+<li><a href="{{ root }}feed.xml">Feed (Atom)</a></li>
+<li><a href="{{ repo_url }}">Source code and ledger</a></li>
+</ul></nav>
+</div>
+<p class="attrib">Data: {% for a in attributions %}{{ a }}{% if not loop.last %}; {% endif %}{% endfor %}.{% if has_crypto %} Crypto prices: <a href="https://www.coingecko.com">Data provided by CoinGecko</a>.{% endif %}</p>
+<p>Built {{ built_at }} from the public ledger. No cookies, no trackers, no third-party requests unless you opt in on Ask the Arena.</p>
+</div></footer>
+</body>
+</html>

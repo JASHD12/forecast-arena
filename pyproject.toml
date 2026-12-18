@@ -1,0 +1,175 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "forecast-arena"
+version = "0.1.0"
+description = "A live public benchmark of forecasters on tomorrow's real-world outcomes."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.13,<3",
+    "click>=8.1,<9",
+    "jinja2>=3.1,<4",
+    "numpy>=2,<3",
+    "scikit-learn>=1.5,<2",
+    "anthropic>=2.8,<3",
+    "duckdb>=1.1,<2",
+    "pillow>=13,<14",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11", "hypothesis>=6", "pytest-cov>=5"]
+
+[project.scripts]
+arena = "arena.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+arena = ["py.typed", "site/templates/*.html", "site/templates/*.xml", "site/static/*", "llm/prompts/*.md", "agent/skills/*/SKILL.md",
+         "domains/*.txt", "site/notes/*.md"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+  "E", "F", "W", "I", "B", "UP", "DTZ", "RUF", "C901", "PLR0913", "PLR0915",
+  # T587: simplify, comprehensions, misc, returns, pathlib, performance, print, blind
+  # except, security (bandit) and pytest style.
+  "SIM", "C4", "PIE", "RET", "PTH", "PERF", "T20", "BLE", "S", "PT",
+]
+ignore = [
+  "RUF001", "RUF002", "RUF003",
+  # PT018: pytest's assertion rewriting already shows both sides of `assert a and b`;
+  # splitting 1,200 asserts would add noise, not information.
+  "PT018",
+  # S311: `random` is used only for seeded sampling, bootstraps and test data, never for
+  # anything secret.
+  "S311",
+  # PT011: the tests pin the exception type; messages are written for people and change.
+  "PT011",
+  # PERF401: a loop that filters and appends often reads better than a long comprehension;
+  # the rule is about style and a small constant factor, not correctness.
+  "PERF401",
+]
+
+# T585: size limits. A function over a limit carries an inline `# noqa: <code>` and is
+# named in [tool.arena.complexity_exceptions]; tests/unit/test_complexity_list.py keeps the
+# two equal, so the list can only shrink (RUF100 flags a noqa that is no longer needed).
+[tool.ruff.lint.mccabe]
+max-complexity = 12
+
+[tool.ruff.lint.pylint]
+max-args = 8
+max-statements = 60
+
+[tool.ruff.lint.per-file-ignores]
+# T587: each entry is a rule that is the purpose of those files, not a quiet ignore:
+# tests assert and run the project's own commands; scripts and examples are command-line
+# programs whose output is their interface.
+"tests/**" = ["DTZ001", "S101", "S603", "S607", "S105", "S106", "S108"]
+"scripts/**" = ["T201", "S603", "S607"]
+"examples/**" = ["T201"]
+"orchestration/**" = ["T201"]
+
+[tool.arena]
+# T585: functions over a ruff size limit (see [tool.ruff.lint] above). Shrink only.
+complexity_exceptions = [
+  "examples/forecast-audit/forecast_audit.py:audit:C901",
+  "examples/forecast-audit/forecast_audit.py:audit:PLR0913",
+  "examples/forecast-audit/forecast_audit.py:audit:PLR0915",
+  "examples/forecast-audit/forecast_audit.py:run:PLR0913",
+  "src/arena/a2a/cards.py:validate_card:C901",
+  "src/arena/agent/forecaster.py:__init__:PLR0913",
+  "src/arena/agent/retrieval.py:search_hybrid:PLR0913",
+  "src/arena/agent/tools.py:__init__:PLR0913",
+  "src/arena/agent/tools.py:_dispatch:C901",
+  "src/arena/backtest/power.py:run:PLR0913",
+  "src/arena/cli/lab_paid_cmds.py:lab_ergo_batch:PLR0913",
+  "src/arena/cli/lab_paid_cmds.py:lab_judge_compare:PLR0913",
+  "src/arena/cli/lab_prompt.py:lab_improve_loop:PLR0913",
+  "src/arena/cli/labcmds/classical.py:lab_decision_value:PLR0913",
+  "src/arena/cli/labcmds/models.py:lab_own_dataset:PLR0913",
+  "src/arena/cli/labcmds/serving.py:lab_serve_bench:PLR0913",
+  "src/arena/cli/llm_cmds.py:eval_run:C901",
+  "src/arena/cli/llm_cmds.py:eval_run:PLR0913",
+  "src/arena/domains/attention.py:_question:PLR0913",
+  "src/arena/domains/crypto.py:_q:PLR0913",
+  "src/arena/domains/markets.py:_q:PLR0913",
+  "src/arena/domains/power.py:_question:PLR0913",
+  "src/arena/domains/weather.py:_duel_q:PLR0913",
+  "src/arena/domains/weather.py:_q:PLR0913",
+  "src/arena/evals/run.py:run:PLR0913",
+  "src/arena/forecasters/ml_attention.py:train:PLR0913",
+  "src/arena/forecasters/ml_power.py:train:PLR0913",
+  "src/arena/forecasters/own/ft_runtime.py:__init__:PLR0913",
+  "src/arena/forecasters/own/own_features.py:build_prompt:PLR0913",
+  "src/arena/lab/engine_sim.py:simulate:C901",
+  "src/arena/lab/engine_sim.py:simulate:PLR0915",
+  "src/arena/lab/finetune/run.py:run_variant:PLR0913",
+  "src/arena/lab/finetune/train.py:train:PLR0913",
+  "src/arena/lab/improve_loop.py:run_round:PLR0913",
+  "src/arena/lab/memory_eval.py:build:C901",
+  "src/arena/lab/nanoforecaster/run.py:finetune:PLR0913",
+  "src/arena/lab/own_export.py:build_export:PLR0913",
+  "src/arena/lab/serve_bench.py:build:PLR0913",
+  "src/arena/lab/vision_eval.py:build:C901",
+  "src/arena/ledger/verify.py:verify:C901",
+  "src/arena/ledger/verify.py:verify:PLR0915",
+  "src/arena/llm/bedrock_batch_run.py:run:PLR0913",
+  "src/arena/llm/local.py:complete:C901",
+  "src/arena/llm/serving_backends.py:__init__:PLR0913",
+  "src/arena/llm/vllm_server.py:__init__:PLR0913",
+  "src/arena/naming.py:plain_title:C901",
+  "src/arena/ops/contracts.py:check_context:C901",
+  "src/arena/ops/jobs.py:resolve:C901",
+  "src/arena/ops/workflow_evidence.py:audit_reasons:C901",
+  "src/arena/site/build.py:build_site:PLR0913",
+  "src/arena/site/charts.py:_race_one:C901",
+  "src/arena/site/llm_engineering.py:_rows:C901",
+  "src/arena/site/qchart.py:_series_one:C901",
+  "src/arena/sources/http.py:__init__:PLR0913",
+  "tests/unit/test_workflow_syntax.py:_problems:C901",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+check_untyped_defs = true
+
+# T586: the core (lowest layers, see arena/layers.py) is type-checked with every --strict
+# flag. The rest of the package keeps the looser defaults above for now.
+[[tool.mypy.overrides]]
+module = [
+  "arena.models",
+  "arena.clock",
+  "arena.config",
+  "arena.ledger.*",
+  "arena.scoring.*",
+  "arena.sources.*",
+  "arena.domains.*",
+  "arena.analytics.*",
+]
+disallow_any_generics = true
+disallow_subclassing_any = true
+disallow_untyped_calls = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_decorators = true
+warn_return_any = true
+no_implicit_reexport = true
+strict_equality = true
+extra_checks = true

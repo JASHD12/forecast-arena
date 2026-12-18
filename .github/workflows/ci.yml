@@ -1,0 +1,334 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40  # T284: the suite takes 11-20 min on the runner plus 2 min install; 25 min cut a run off on 2026-11-30 (cancelled, not failed)
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: ./.github/actions/setup-arena
+      - name: Install pinned dependencies
+        run: |
+          make setup
+          .venv/bin/pip install -r requirements/tracking.txt -r requirements/ml.txt
+          .venv/bin/pip install -r requirements/torch.txt
+          .venv/bin/pip install -r requirements/ts.txt -r requirements/rag.txt -r requirements/graph.txt -r requirements/mcp.txt -r requirements/dashboard.txt -r requirements/api.txt -r requirements/lab.txt -r requirements/onnx.txt -r requirements/vectordb.txt -r requirements/a2a.txt
+      - name: make check (with test coverage)
+        env:
+          # T481: sys.monitoring core, line coverage only (no branch mode is configured); measured 72 s to 29 s on a test subset with identical totals
+          COVERAGE_CORE: sysmon
+        run: |
+          set -o pipefail
+          # T188: coverage floor; README badges must not overstate what CI measures
+          make check PYTEST_ARGS="--cov=arena --cov-report=term --cov-report=xml --junitxml=junit.xml --cov-fail-under=87 --durations=15" | tee check.log
+          .venv/bin/python scripts/badges.py --check coverage.xml junit.xml
+      - name: Coverage summary
+        if: always()
+        run: |
+          {
+            echo "### Test coverage (package \`arena\`)"
+            echo '```'
+            grep -E "^(Name|TOTAL)" check.log || echo "no coverage report"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  forecast-audit:
+    # T320: the example runs on a bare Python 3.12 (no pip install, no network): the contract for a newcomer
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: ./.github/actions/setup-arena
+        with:
+          cache: ""
+      - name: Four-case example against the documented table
+        run: python3 -I examples/forecast-audit/selfcheck.py
+      - name: German electricity case from its shipped files
+        run: >-
+          python3 -I examples/forecast-audit/report.py
+          --cases examples/forecast-audit/german-electricity/cases.csv
+          --predictions examples/forecast-audit/german-electricity/predictions.csv
+          --candidate fine_tuned_gguf --baseline base_rate --timing-label replayed
+          --false-alert-cost 1 --miss-cost 4 --out "$RUNNER_TEMP/electricity report"
+      - name: The report equals the committed expected report
+        run: diff "$RUNNER_TEMP/electricity report/report.json" examples/forecast-audit/german-electricity/expected/report.json
+
+  ml-inference:
+    # The morning environment must load every promotable artifact without training extras.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: ./.github/actions/setup-arena
+      - name: Install the morning inference runtimes
+        run: |
+          make setup
+          .venv/bin/pip install -r requirements/inference.txt
+          .venv/bin/python -c "import lightgbm, torch"
+      - name: Publish models then forecast in fresh processes
+        run: .venv/bin/python -m pytest tests/e2e/test_ml_inference.py
+
+  a11y:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: ./.github/actions/setup-arena
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7
+        with:
+          node-version: "22"
+      - name: Install pinned dependencies
+        run: make setup
+      - name: Install axe-core and Chromium
+        working-directory: tools/a11y
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+      - name: "TypeScript: type-check site_ts and verify the compiled app.js is current (T296)"
+        run: |
+          npm ci --prefix tools/site-ts
+          make site-ts
+          git diff --exit-code src/arena/site/static/app.js
+      - name: Accessibility lint (fails on serious or critical issues)
+        run: make a11y
+      - name: Run the analysis notebook on the e2e export (T138)
+        run: |
+          .venv/bin/pip install -r requirements/nb.txt
+          make notebook
+
+  docker:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - name: Build the reproducibility image (not pushed anywhere)
+        run: docker build -t forecast-arena:ci .
+      - name: Run the offline end-to-end test in the container
+        run: docker run --rm --network none forecast-arena:ci
+      - name: Serve the REST API from the image and smoke-test it (T150)
+        run: |
+          docker run -d --name arena-api -p 8000:8000 forecast-arena:ci sh -c \
+            ".venv/bin/python scripts/make_e2e_ledger.py /tmp/ledger && .venv/bin/arena --ledger-dir /tmp/ledger api --host 0.0.0.0 --port 8000"
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:8000/health && break; sleep 2; done
+          curl -fsS "http://127.0.0.1:8000/questions?limit=2" | python3 -c "import json,sys; d=json.load(sys.stdin); assert len(d)==2, d"
+          curl -fsS "http://127.0.0.1:8000/leaderboard" | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['rows'], d"
+          curl -fsS http://127.0.0.1:8000/metrics | grep -q '^arena_http_requests_total'  # T295
+          test "$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8000/sql?q=DROP%20TABLE%20skips')" = 400
+          # T277: the route exists and answers 503 (no model mounted) with onnxruntime importable in the image
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -d '{"stat":"mean","target_date":"2026-11-02","daily":[],"threshold":50}' http://127.0.0.1:8000/predict/power)" = 503
+          docker exec arena-api .venv/bin/python -c "import onnxruntime"
+          # T364: arena-oracle (A2A) is served next to the REST API: fetch its card, ask one question
+          curl -fsS http://127.0.0.1:8000/a2a/.well-known/agent-card.json | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['name']=='arena-oracle' and d['skills'], d"
+          docker exec arena-api .venv/bin/arena a2a ask --url http://127.0.0.1:8000/a2a/ --skill leaderboard | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['state']=='COMPLETED' and d['data']['result']['rows'], d"
+          docker exec arena-api .venv/bin/arena a2a ask --url http://127.0.0.1:8000/a2a/ --text "Should I buy Google stock?" | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['data']['refused'] is True, d"
+          docker logs arena-api | tail -5
+
+  dbt:
+    # T152: dbt build (models + tests) over the open-data export of the offline e2e run.
+    # dbt lives in its own virtual environment (its python-dateutil<3 pin conflicts with
+    # the main pins); duckdb is pinned to the same version as the main lock file.
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: ./.github/actions/setup-arena
+      - name: Install pinned dependencies and the e2e export
+        run: |
+          make setup
+          make site-e2e
+      - name: dbt build (models and tests)
+        run: |
+          python -m venv .venv-dbt
+          .venv-dbt/bin/pip install -r requirements/dbt.txt
+          cd analytics/dbt
+          DBT_SEND_ANONYMOUS_USAGE_STATS=false ARENA_DATA_DIR="$GITHUB_WORKSPACE/_site_e2e/data" \
+            ../../.venv-dbt/bin/dbt build --profiles-dir .
+
+  airflow:
+    # T153: parse the DAGs with Airflow's DagBag and check their shape. Airflow lives in
+    # its own virtual environment with Airflow's official constraints; nothing is deployed.
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: ./.github/actions/setup-arena
+      - name: Install Airflow (official constraints) and check the DAGs
+        env:
+          AIRFLOW_HOME: ${{ runner.temp }}/airflow
+        run: |
+          python -m venv .venv-airflow
+          .venv-airflow/bin/pip install -r orchestration/airflow/requirements.txt \
+            --constraint https://raw.githubusercontent.com/apache/airflow/constraints-3.4.0/constraints-3.12.txt
+          .venv-airflow/bin/python orchestration/airflow/check_dags.py
+
+  kubernetes:
+    # T151: apply deploy/k8s/ to a throwaway kind cluster and smoke-test it. Nothing is
+    # hosted; this only proves the manifests and the image work on Kubernetes.
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - name: Build the image
+        run: docker build -t forecast-arena:ci .
+      - uses: helm/kind-action@ef37e7f390d99f746eb8b610417061a60e82a6cc  # v1
+        with:
+          cluster_name: arena
+      - name: Load the image into kind and apply the manifests
+        run: |
+          kind load docker-image forecast-arena:ci --name arena
+          kubectl apply -f deploy/k8s/
+          kubectl rollout status deployment/arena-api --timeout=300s
+      - name: Smoke-test the API through the Service
+        run: |
+          kubectl port-forward service/forecast-arena-api 8000:80 >/tmp/pf.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/health && break; sleep 2; done
+          curl -fsS "http://127.0.0.1:8000/leaderboard" | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['rows'], d"
+          curl -fsS http://127.0.0.1:8000/metrics | grep -q '^arena_http_requests_total'  # T295
+          # T364: the A2A agent behind the same Service: its card, then one read-only question inside the pod
+          curl -fsS http://127.0.0.1:8000/a2a/.well-known/agent-card.json | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['name']=='arena-oracle', d"
+          kubectl exec deployment/arena-api -- .venv/bin/arena a2a ask --url http://127.0.0.1:8000/a2a/ --skill leaderboard | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['state']=='COMPLETED' and d['data']['result']['rows'], d"
+      - name: Run the CronJob once and check it succeeds
+        run: |
+          kubectl create job verify-once --from=cronjob/arena-verify
+          kubectl wait --for=condition=complete job/verify-once --timeout=300s
+          kubectl logs job/verify-once | tail -3
+      - name: Show cluster state on failure
+        if: failure()
+        run: |
+          kubectl get all
+          kubectl describe pods | tail -60
+          kubectl logs deployment/arena-api --previous --tail=50 || true
+          kubectl logs deployment/arena-api --tail=50 || true
+
+  vectordb:
+    # T291: the same retrieval tests against a real Qdrant server (local mode runs in `check`).
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      qdrant:
+        image: qdrant/qdrant:v1.20.2  # Apache-2.0; tag checked on Docker Hub 2026-11-22
+        ports:
+          - 6333:6333
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: ./.github/actions/setup-arena
+      - name: Install pinned dependencies
+        run: |
+          make setup
+          .venv/bin/pip install -r requirements/vectordb.txt
+      - name: Retrieval tests against the server
+        env:
+          ARENA_QDRANT_URL: http://localhost:6333
+        run: |
+          for i in $(seq 1 30); do curl -fsS http://localhost:6333/healthz && break; sleep 2; done
+          .venv/bin/python -m pytest tests/unit/test_vectorstore.py -q
+
+  space:
+    # T561: the Hugging Face Space app (apps/hf_space) on its own CPU pins, with a fake model:
+    # no torch, no GPU, no network beyond pip. gradio[mcp] needs pydantic<=2.12.5, so this job
+    # does not share the project lock (DECISIONS 2026-12-16).
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: ./.github/actions/setup-arena
+      - name: Install the Space pins and the package without its own pins
+        run: |
+          python -m venv .venv-space
+          .venv-space/bin/pip install -r requirements/space.txt pytest==9.1.1 hypothesis==6.170.15
+          .venv-space/bin/pip install --no-deps -e .
+      - name: Space app and core tests (handlers, MCP schema of five tools, notices)
+        run: .venv-space/bin/python -m pytest -q tests/unit/test_hf_space.py tests/unit/test_hub_space_core.py tests/unit/test_hub_dataset.py
+
+  observability:
+    # T295: Prometheus scrapes the API's /metrics and Jaeger receives OTLP traces (both real servers).
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: ./.github/actions/setup-arena
+      - name: Install pinned dependencies
+        run: |
+          make setup
+          .venv/bin/pip install -r requirements/api.txt
+      - name: Prometheus scrapes /metrics and Jaeger receives OTLP traces
+        run: scripts/smoke_observability.sh
+      - name: Logs on failure
+        if: failure()
+        run: |
+          docker logs arena-prom 2>&1 | tail -20 || true
+          docker logs arena-jaeger 2>&1 | tail -20 || true
+          tail -20 api.log || true
+
+  cloud:
+    # T292: the S3 upload against moto's S3 implementation, in its own environment (botocore needs
+    # python-dateutil < 3, the main pins use 4.x).
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: ./.github/actions/setup-arena
+      - name: Install the lock and the cloud requirements
+        run: |
+          make setup
+          .venv/bin/pip install -r requirements/cloud.txt pytest
+      - name: S3 upload, Bedrock adapter and Ask API tests (T463, T467)
+        env:
+          AWS_ACCESS_KEY_ID: test
+          AWS_SECRET_ACCESS_KEY: test
+          PYTHONPATH: tests/unit
+        run: .venv/bin/python -m pytest tests/unit/test_cloud_s3.py tests/unit/test_bedrock_converse.py tests/unit/test_ask_api.py -q
+
+  terraform:
+    # T292: the AWS infrastructure as code is formatted and valid (nothing is applied: no account).
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - name: terraform fmt, init (no backend) and validate
+        run: |
+          T="docker run --rm -v $PWD/infra/aws:/w -w /w hashicorp/terraform:1.17.2"  # tag checked on Docker Hub 2026-11-22
+          $T fmt -check -recursive -diff
+          $T init -backend=false -input=false
+          $T validate
+          # T460: the one-time bootstrap stack (OIDC roles, state bucket, cost cap) is validated the same way
+          TB="docker run --rm -v $PWD/infra/aws/bootstrap:/w -w /w hashicorp/terraform:1.17.2"
+          $TB init -backend=false -input=false
+          $TB validate
+
+  audit:
+    # Vulnerability report for the pinned dependencies. Non-blocking: findings appear in
+    # the job summary and are fixed through normal commits, never automatically.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: ./.github/actions/setup-arena
+      - name: pip-audit of the lock, tracking, ML, time-series, RAG, LangGraph and MCP requirement files
+        run: |
+          python -m pip install pip-audit==2.10.1
+          {
+            echo "## Dependency vulnerability audit"
+            echo '```'
+            pip-audit -r requirements/lock.txt -r requirements/tracking.txt -r requirements/ml.txt -r requirements/ts.txt -r requirements/rag.txt -r requirements/graph.txt -r requirements/mcp.txt -r requirements/nb.txt -r requirements/dashboard.txt -r requirements/api.txt -r requirements/a2a.txt --progress-spinner off 2>&1 || true
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,42 @@
+name: serve-load
+
+# T549: the pre-registered load test of the ONNX prediction service (lab/prereg/serve-load-r1.md)
+# on a GitHub runner. Manual only; no secret, no API key, no cost; evaluation only, nothing here
+# touches the live record. The committed result came from a development container; this run is
+# kept apart (serve-load-r1-runner.json) and the two machines are never compared.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-arena
+      - name: Install pinned dependencies
+        run: |
+          make setup
+          .venv/bin/pip install -r requirements/ml.txt -r requirements/api.txt -r requirements/onnx.txt
+      - name: Show the CPU
+        run: lscpu | grep -E "Model name|^CPU\(s\)" | cut -c1-200
+      - name: Run the load test
+        env:
+          OMP_NUM_THREADS: "1"
+        run: .venv/bin/python scripts/serve_load.py --suffix runner
+      - name: Print the result
+        if: always()
+        run: cat evals/results/serve-load-r1-runner.json || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        if: always()
+        with:
+          name: serve-load-r1-runner
+          path: |
+            evals/results/serve-load-r1-runner.json
+            docs/lab/serve-load-r1-runner.md
+          if-no-files-found: ignore

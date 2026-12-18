@@ -1,0 +1,620 @@
+{
+ "generated_on": "2026-12-03",
+ "official_start": "2026-11-23",
+ "official_days": 9,
+ "group": [
+  "base_rate",
+  "ml",
+  "llm_context",
+  "agent"
+ ],
+ "official": {
+  "label": "too early to tell",
+  "questions": 114,
+  "days": 9,
+  "rows": [
+   {
+    "id": "llm_context",
+    "name": "AI with data",
+    "n": 114,
+    "brier": 0.1895,
+    "lo": 0.156,
+    "hi": 0.2169,
+    "vs_base": {
+     "diff": -0.0443,
+     "lo": -0.0721,
+     "hi": -0.0184
+    }
+   },
+   {
+    "id": "agent",
+    "name": "AI agent with tools",
+    "n": 114,
+    "brier": 0.1939,
+    "lo": 0.1561,
+    "hi": 0.2254,
+    "vs_base": {
+     "diff": -0.0399,
+     "lo": -0.071,
+     "hi": -0.0114
+    }
+   },
+   {
+    "id": "ml",
+    "name": "ML model",
+    "n": 114,
+    "brier": 0.194,
+    "lo": 0.1668,
+    "hi": 0.2211,
+    "vs_base": {
+     "diff": -0.0399,
+     "lo": -0.068,
+     "hi": -0.0137
+    }
+   },
+   {
+    "id": "base_rate",
+    "name": "Base rate",
+    "n": 114,
+    "brier": 0.2338,
+    "lo": 0.2182,
+    "hi": 0.2472,
+    "vs_base": null
+   }
+  ]
+ },
+ "topics_official": {
+  "attention": {
+   "label": "too early to tell",
+   "questions": 24,
+   "days": 8,
+   "rows": [
+    {
+     "id": "llm_context",
+     "name": "AI with data",
+     "n": 24,
+     "brier": 0.1335,
+     "lo": 0.0761,
+     "hi": 0.1921,
+     "vs_base": {
+      "diff": -0.1165,
+      "lo": -0.1739,
+      "hi": -0.0579
+     }
+    },
+    {
+     "id": "agent",
+     "name": "AI agent with tools",
+     "n": 24,
+     "brier": 0.1414,
+     "lo": 0.0733,
+     "hi": 0.2161,
+     "vs_base": {
+      "diff": -0.1086,
+      "lo": -0.1767,
+      "hi": -0.0339
+     }
+    },
+    {
+     "id": "ml",
+     "name": "ML model",
+     "n": 24,
+     "brier": 0.211,
+     "lo": 0.1135,
+     "hi": 0.3137,
+     "vs_base": {
+      "diff": -0.039,
+      "lo": -0.1365,
+      "hi": 0.0637
+     }
+    },
+    {
+     "id": "base_rate",
+     "name": "Base rate",
+     "n": 24,
+     "brier": 0.25,
+     "lo": 0.25,
+     "hi": 0.25,
+     "vs_base": null
+    }
+   ]
+  },
+  "crypto": {
+   "label": "too early to tell",
+   "questions": 24,
+   "days": 8,
+   "rows": [
+    {
+     "id": "base_rate",
+     "name": "Base rate",
+     "n": 24,
+     "brier": 0.2536,
+     "lo": 0.2443,
+     "hi": 0.2626,
+     "vs_base": null
+    },
+    {
+     "id": "agent",
+     "name": "AI agent with tools",
+     "n": 24,
+     "brier": 0.2701,
+     "lo": 0.2155,
+     "hi": 0.3238,
+     "vs_base": {
+      "diff": 0.0165,
+      "lo": -0.0335,
+      "hi": 0.0653
+     }
+    },
+    {
+     "id": "llm_context",
+     "name": "AI with data",
+     "n": 24,
+     "brier": 0.2717,
+     "lo": 0.2241,
+     "hi": 0.3252,
+     "vs_base": {
+      "diff": 0.018,
+      "lo": -0.0262,
+      "hi": 0.0662
+     }
+    },
+    {
+     "id": "ml",
+     "name": "ML model",
+     "n": 24,
+     "brier": 0.2766,
+     "lo": 0.2246,
+     "hi": 0.3302,
+     "vs_base": {
+      "diff": 0.023,
+      "lo": -0.0268,
+      "hi": 0.0745
+     }
+    }
+   ]
+  },
+  "markets": {
+   "label": "too early to tell",
+   "questions": 18,
+   "days": 6,
+   "rows": [
+    {
+     "id": "llm_context",
+     "name": "AI with data",
+     "n": 18,
+     "brier": 0.237,
+     "lo": 0.2052,
+     "hi": 0.2731,
+     "vs_base": {
+      "diff": -0.0335,
+      "lo": -0.0616,
+      "hi": -0.0054
+     }
+    },
+    {
+     "id": "ml",
+     "name": "ML model",
+     "n": 18,
+     "brier": 0.2459,
+     "lo": 0.2274,
+     "hi": 0.2629,
+     "vs_base": {
+      "diff": -0.0247,
+      "lo": -0.0713,
+      "hi": 0.0258
+     }
+    },
+    {
+     "id": "agent",
+     "name": "AI agent with tools",
+     "n": 18,
+     "brier": 0.2504,
+     "lo": 0.2157,
+     "hi": 0.2914,
+     "vs_base": {
+      "diff": -0.0202,
+      "lo": -0.055,
+      "hi": 0.0102
+     }
+    },
+    {
+     "id": "base_rate",
+     "name": "Base rate",
+     "n": 18,
+     "brier": 0.2705,
+     "lo": 0.2328,
+     "hi": 0.304,
+     "vs_base": null
+    }
+   ]
+  },
+  "power": {
+   "label": "too early to tell",
+   "questions": 24,
+   "days": 8,
+   "rows": [
+    {
+     "id": "ml",
+     "name": "ML model",
+     "n": 24,
+     "brier": 0.2102,
+     "lo": 0.1541,
+     "hi": 0.2693,
+     "vs_base": {
+      "diff": -0.0173,
+      "lo": -0.0737,
+      "hi": 0.0429
+     }
+    },
+    {
+     "id": "agent",
+     "name": "AI agent with tools",
+     "n": 24,
+     "brier": 0.2163,
+     "lo": 0.1437,
+     "hi": 0.2787,
+     "vs_base": {
+      "diff": -0.0111,
+      "lo": -0.0893,
+      "hi": 0.0642
+     }
+    },
+    {
+     "id": "llm_context",
+     "name": "AI with data",
+     "n": 24,
+     "brier": 0.2251,
+     "lo": 0.1575,
+     "hi": 0.288,
+     "vs_base": {
+      "diff": -0.0024,
+      "lo": -0.0776,
+      "hi": 0.066
+     }
+    },
+    {
+     "id": "base_rate",
+     "name": "Base rate",
+     "n": 24,
+     "brier": 0.2274,
+     "lo": 0.1914,
+     "hi": 0.2606,
+     "vs_base": null
+    }
+   ]
+  },
+  "weather": {
+   "label": "too early to tell",
+   "questions": 24,
+   "days": 8,
+   "rows": [
+    {
+     "id": "ml",
+     "name": "ML model",
+     "n": 24,
+     "brier": 0.0391,
+     "lo": 0.0154,
+     "hi": 0.069,
+     "vs_base": {
+      "diff": -0.1376,
+      "lo": -0.1724,
+      "hi": -0.1107
+     }
+    },
+    {
+     "id": "llm_context",
+     "name": "AI with data",
+     "n": 24,
+     "brier": 0.0921,
+     "lo": 0.0595,
+     "hi": 0.1238,
+     "vs_base": {
+      "diff": -0.0846,
+      "lo": -0.1194,
+      "hi": -0.0572
+     }
+    },
+    {
+     "id": "agent",
+     "name": "AI agent with tools",
+     "n": 24,
+     "brier": 0.1056,
+     "lo": 0.0719,
+     "hi": 0.139,
+     "vs_base": {
+      "diff": -0.071,
+      "lo": -0.0897,
+      "hi": -0.0518
+     }
+    },
+    {
+     "id": "base_rate",
+     "name": "Base rate",
+     "n": 24,
+     "brier": 0.1766,
+     "lo": 0.1438,
+     "hi": 0.2117,
+     "vs_base": null
+    }
+   ]
+  }
+ },
+ "topics_all_days": {
+  "attention": {
+   "label": "too early to tell",
+   "questions": 45,
+   "days": 15,
+   "rows": [
+    {
+     "id": "agent",
+     "name": "AI agent with tools",
+     "n": 45,
+     "brier": 0.1041,
+     "lo": 0.0605,
+     "hi": 0.1538,
+     "vs_base": {
+      "diff": -0.1459,
+      "lo": -0.1895,
+      "hi": -0.0962
+     }
+    },
+    {
+     "id": "llm_context",
+     "name": "AI with data",
+     "n": 45,
+     "brier": 0.1043,
+     "lo": 0.067,
+     "hi": 0.1455,
+     "vs_base": {
+      "diff": -0.1457,
+      "lo": -0.183,
+      "hi": -0.1045
+     }
+    },
+    {
+     "id": "ml",
+     "name": "ML model",
+     "n": 45,
+     "brier": 0.1459,
+     "lo": 0.079,
+     "hi": 0.222,
+     "vs_base": {
+      "diff": -0.1041,
+      "lo": -0.171,
+      "hi": -0.028
+     }
+    },
+    {
+     "id": "base_rate",
+     "name": "Base rate",
+     "n": 45,
+     "brier": 0.25,
+     "lo": 0.25,
+     "hi": 0.25,
+     "vs_base": null
+    }
+   ]
+  },
+  "crypto": {
+   "label": "too early to tell",
+   "questions": 24,
+   "days": 8,
+   "rows": [
+    {
+     "id": "base_rate",
+     "name": "Base rate",
+     "n": 24,
+     "brier": 0.2536,
+     "lo": 0.2443,
+     "hi": 0.2626,
+     "vs_base": null
+    },
+    {
+     "id": "agent",
+     "name": "AI agent with tools",
+     "n": 24,
+     "brier": 0.2701,
+     "lo": 0.2155,
+     "hi": 0.3238,
+     "vs_base": {
+      "diff": 0.0165,
+      "lo": -0.0335,
+      "hi": 0.0653
+     }
+    },
+    {
+     "id": "llm_context",
+     "name": "AI with data",
+     "n": 24,
+     "brier": 0.2717,
+     "lo": 0.2241,
+     "hi": 0.3252,
+     "vs_base": {
+      "diff": 0.018,
+      "lo": -0.0262,
+      "hi": 0.0662
+     }
+    },
+    {
+     "id": "ml",
+     "name": "ML model",
+     "n": 24,
+     "brier": 0.2766,
+     "lo": 0.2246,
+     "hi": 0.3302,
+     "vs_base": {
+      "diff": 0.023,
+      "lo": -0.0268,
+      "hi": 0.0745
+     }
+    }
+   ]
+  },
+  "markets": {
+   "label": "too early to tell",
+   "questions": 32,
+   "days": 11,
+   "rows": [
+    {
+     "id": "ml",
+     "name": "ML model",
+     "n": 32,
+     "brier": 0.2458,
+     "lo": 0.2332,
+     "hi": 0.2576,
+     "vs_base": {
+      "diff": -0.014,
+      "lo": -0.0533,
+      "hi": 0.0261
+     }
+    },
+    {
+     "id": "llm_context",
+     "name": "AI with data",
+     "n": 32,
+     "brier": 0.2535,
+     "lo": 0.2283,
+     "hi": 0.2779,
+     "vs_base": {
+      "diff": -0.0063,
+      "lo": -0.0354,
+      "hi": 0.0246
+     }
+    },
+    {
+     "id": "agent",
+     "name": "AI agent with tools",
+     "n": 32,
+     "brier": 0.2591,
+     "lo": 0.2347,
+     "hi": 0.2827,
+     "vs_base": {
+      "diff": -0.0007,
+      "lo": -0.0282,
+      "hi": 0.0257
+     }
+    },
+    {
+     "id": "base_rate",
+     "name": "Base rate",
+     "n": 32,
+     "brier": 0.2598,
+     "lo": 0.2297,
+     "hi": 0.2885,
+     "vs_base": null
+    }
+   ]
+  },
+  "power": {
+   "label": "too early to tell",
+   "questions": 39,
+   "days": 13,
+   "rows": [
+    {
+     "id": "ml",
+     "name": "ML model",
+     "n": 39,
+     "brier": 0.179,
+     "lo": 0.1328,
+     "hi": 0.2323,
+     "vs_base": {
+      "diff": -0.0942,
+      "lo": -0.1685,
+      "hi": -0.0169
+     }
+    },
+    {
+     "id": "agent",
+     "name": "AI agent with tools",
+     "n": 39,
+     "brier": 0.1938,
+     "lo": 0.1382,
+     "hi": 0.2532,
+     "vs_base": {
+      "diff": -0.0793,
+      "lo": -0.1569,
+      "hi": -0.0031
+     }
+    },
+    {
+     "id": "llm_context",
+     "name": "AI with data",
+     "n": 39,
+     "brier": 0.1957,
+     "lo": 0.1386,
+     "hi": 0.2558,
+     "vs_base": {
+      "diff": -0.0774,
+      "lo": -0.1602,
+      "hi": 0.0052
+     }
+    },
+    {
+     "id": "base_rate",
+     "name": "Base rate",
+     "n": 39,
+     "brier": 0.2731,
+     "lo": 0.2311,
+     "hi": 0.3215,
+     "vs_base": null
+    }
+   ]
+  },
+  "weather": {
+   "label": "too early to tell",
+   "questions": 45,
+   "days": 15,
+   "rows": [
+    {
+     "id": "ml",
+     "name": "ML model",
+     "n": 45,
+     "brier": 0.0662,
+     "lo": 0.0403,
+     "hi": 0.0947,
+     "vs_base": {
+      "diff": -0.1576,
+      "lo": -0.2009,
+      "hi": -0.1171
+     }
+    },
+    {
+     "id": "agent",
+     "name": "AI agent with tools",
+     "n": 45,
+     "brier": 0.1229,
+     "lo": 0.0895,
+     "hi": 0.1604,
+     "vs_base": {
+      "diff": -0.1009,
+      "lo": -0.1431,
+      "hi": -0.0706
+     }
+    },
+    {
+     "id": "llm_context",
+     "name": "AI with data",
+     "n": 45,
+     "brier": 0.1463,
+     "lo": 0.1015,
+     "hi": 0.1964,
+     "vs_base": {
+      "diff": -0.0775,
+      "lo": -0.1122,
+      "hi": -0.0448
+     }
+    },
+    {
+     "id": "base_rate",
+     "name": "Base rate",
+     "n": 45,
+     "brier": 0.2238,
+     "lo": 0.1816,
+     "hi": 0.2704,
+     "vs_base": null
+    }
+   ]
+  }
+ }
+}

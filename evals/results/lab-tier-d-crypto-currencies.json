@@ -1,0 +1,280 @@
+{
+  "kind": "evaluation",
+  "experiment": "tier-d-crypto-currencies",
+  "title": "The tool-using agents on crypto and currency questions (replay from price history)",
+  "created_at": "2026-11-28T20:25:27.996308+00:00",
+  "why": "Daily crypto direction and currency moves are close to random; whether tools, skills or a reference model add anything there is a test of honesty as much as of accuracy. (anthropic-tool-use)",
+  "prereg_sha256": "41b864e8468a40133a8c738e2a7333890f3501fda92c8e749da2547b38b9ef6d",
+  "dataset_sha256": {
+    "golden": "98f101841613a43d622f1a37a480eaf3174e86e3e3bf3bc7ecf277dafdb982ce",
+    "ml_probs": "962b390ace41258ae483d3674fde71ca3c7ed9aedcf6d6246a80db253ab95bc8",
+    "coingecko_fixtures": "tests/fixtures/coingecko (five coins, 365 days)",
+    "ecb_fixture": "tests/fixtures/ecb/exr_usd_jpy_2019-01-01.csv.gz"
+  },
+  "artefacts": {
+    "eval_run": "eval-20261128T202527",
+    "subset": "60 per topic, seed 0, one question per batch day where possible"
+  },
+  "metrics": {
+    "agent / crypto": {
+      "n": 59,
+      "brier": 0.2415,
+      "log_score": 0.6753,
+      "ece": 0.1129
+    },
+    "agent_skills / crypto": {
+      "n": 59,
+      "brier": 0.2304,
+      "log_score": 0.6512,
+      "ece": 0.1163
+    },
+    "agent_analyst / crypto": {
+      "n": 59,
+      "brier": 0.2251,
+      "log_score": 0.6409,
+      "ece": 0.1028
+    },
+    "ml (replayed model) / crypto": {
+      "n": 59,
+      "brier": 0.226,
+      "log_score": 0.6432,
+      "ece": 0.1044
+    },
+    "base_rate / crypto": {
+      "n": 59,
+      "brier": 0.2599,
+      "log_score": 0.713,
+      "ece": 0.1253
+    },
+    "agent / currencies": {
+      "n": 60,
+      "brier": 0.2677,
+      "log_score": 0.733,
+      "ece": 0.094
+    },
+    "agent_skills / currencies": {
+      "n": 60,
+      "brier": 0.2706,
+      "log_score": 0.7403,
+      "ece": 0.1787
+    },
+    "agent_analyst / currencies": {
+      "n": 60,
+      "brier": 0.27,
+      "log_score": 0.7347,
+      "ece": 0.0952
+    },
+    "ml (replayed model) / currencies": {
+      "n": 60,
+      "brier": 0.2719,
+      "log_score": 0.7386,
+      "ece": 0.0909
+    },
+    "base_rate / currencies": {
+      "n": 60,
+      "brier": 0.252,
+      "log_score": 0.6971,
+      "ece": 0.058
+    },
+    "agent / all": {
+      "n": 119,
+      "asked": 120,
+      "brier": 0.2547,
+      "log_score": 0.7044,
+      "ece": 0.0624,
+      "cost_usd_per_1k": 0.6585
+    },
+    "agent_skills / all": {
+      "n": 120,
+      "asked": 120,
+      "brier": 0.2523,
+      "log_score": 0.6996,
+      "ece": 0.0996,
+      "cost_usd_per_1k": 1.2371
+    },
+    "agent_analyst / all": {
+      "n": 120,
+      "asked": 120,
+      "brier": 0.25,
+      "log_score": 0.6931,
+      "ece": 0.0692,
+      "cost_usd_per_1k": 0.8923
+    }
+  },
+  "paired": [
+    {
+      "a": "agent_skills (crypto)",
+      "b": "agent (crypto)",
+      "split": "crypto",
+      "diff": -0.0111,
+      "lo": -0.0205,
+      "hi": -0.0015,
+      "n": 59,
+      "days": 59
+    },
+    {
+      "a": "agent_analyst (crypto)",
+      "b": "agent (crypto)",
+      "split": "crypto",
+      "diff": -0.0164,
+      "lo": -0.0262,
+      "hi": -0.0075,
+      "n": 59,
+      "days": 59
+    },
+    {
+      "a": "agent (crypto)",
+      "b": "ml (crypto)",
+      "split": "crypto",
+      "diff": 0.0155,
+      "lo": 0.0062,
+      "hi": 0.0257,
+      "n": 59,
+      "days": 59
+    },
+    {
+      "a": "agent (crypto)",
+      "b": "base_rate (crypto)",
+      "split": "crypto",
+      "diff": -0.0183,
+      "lo": -0.0399,
+      "hi": 0.0024,
+      "n": 59,
+      "days": 59
+    },
+    {
+      "a": "agent_skills (crypto)",
+      "b": "ml (crypto)",
+      "split": "crypto",
+      "diff": 0.0043,
+      "lo": -0.0064,
+      "hi": 0.0168,
+      "n": 59,
+      "days": 59
+    },
+    {
+      "a": "agent_skills (crypto)",
+      "b": "base_rate (crypto)",
+      "split": "crypto",
+      "diff": -0.0295,
+      "lo": -0.0499,
+      "hi": -0.0101,
+      "n": 59,
+      "days": 59
+    },
+    {
+      "a": "agent_analyst (crypto)",
+      "b": "ml (crypto)",
+      "split": "crypto",
+      "diff": -0.001,
+      "lo": -0.0027,
+      "hi": 0.0006,
+      "n": 59,
+      "days": 59
+    },
+    {
+      "a": "agent_analyst (crypto)",
+      "b": "base_rate (crypto)",
+      "split": "crypto",
+      "diff": -0.0348,
+      "lo": -0.058,
+      "hi": -0.0131,
+      "n": 59,
+      "days": 59
+    },
+    {
+      "a": "agent_skills (currencies)",
+      "b": "agent (currencies)",
+      "split": "currencies",
+      "diff": 0.0029,
+      "lo": -0.0147,
+      "hi": 0.0205,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "agent_analyst (currencies)",
+      "b": "agent (currencies)",
+      "split": "currencies",
+      "diff": 0.0023,
+      "lo": -0.0132,
+      "hi": 0.0179,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "agent (currencies)",
+      "b": "ml (currencies)",
+      "split": "currencies",
+      "diff": -0.0042,
+      "lo": -0.0209,
+      "hi": 0.0126,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "agent (currencies)",
+      "b": "base_rate (currencies)",
+      "split": "currencies",
+      "diff": 0.0157,
+      "lo": -0.0242,
+      "hi": 0.0522,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "agent_skills (currencies)",
+      "b": "ml (currencies)",
+      "split": "currencies",
+      "diff": -0.0013,
+      "lo": -0.0209,
+      "hi": 0.0183,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "agent_skills (currencies)",
+      "b": "base_rate (currencies)",
+      "split": "currencies",
+      "diff": 0.0186,
+      "lo": -0.0161,
+      "hi": 0.0519,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "agent_analyst (currencies)",
+      "b": "ml (currencies)",
+      "split": "currencies",
+      "diff": -0.0019,
+      "lo": -0.0047,
+      "hi": 0.0007,
+      "n": 60,
+      "days": 60
+    },
+    {
+      "a": "agent_analyst (currencies)",
+      "b": "base_rate (currencies)",
+      "split": "currencies",
+      "diff": 0.018,
+      "lo": -0.0145,
+      "hi": 0.0506,
+      "n": 60,
+      "days": 60
+    }
+  ],
+  "cost_usd": 0.334551,
+  "notes": [
+    "Run eval-20261128T202527 of llm-eval.yml on replay-crypto-markets-history.jsonl (120 questions, 60 crypto and 60 currency questions built offline from the recorded CoinGecko and ECB history for batch days 2026-07-21 to 2026-11-10); a replay from price history, labelled evaluation, never the live record.",
+    "`ml` is the replayed production model of each topic (no fitted parameters, walk-forward by construction), not the live forecaster; the base rate is the production base-rate forecaster on the history before each day. The replay has no news backend and no retriever; the `ml` probabilities were passed to every arm. `agent_quant` and `agent_committee` were not run (pre-registered).",
+    "Versions: agent `claude-haiku-5-5|prompt-v1-c431eac3ad4a|tools-4|out-1024`; agent_skills `claude-haiku-5-5|prompt-v1-03d70e91e0e5|tools-4|out-1024|quant-r2|skills-r2-9fd4d88f`; agent_analyst `claude-haiku-5-5|prompt-v1-c34fe4efced0|tools-4|out-1024|analyst-r1`.",
+    "Skips per arm: agent {'parse_failure': 1}; agent_skills none; agent_analyst none. Tokens used 2,517,906 of the cap of 3,500,000.",
+    "Paired differences are Brier(first) minus Brier(second) with day-block 95% intervals on the questions both answered; negative means the first is better. Topic in brackets."
+  ],
+  "limits": [
+    "60 questions per topic, nearly one per batch day, over one year of one market regime; one run, one sample of the models' answers; eight confirmatory tests, no multiplicity correction.",
+    "Replayed tools only (no news, no retriever) and a replayed `ml`; no arm was tuned on the set.",
+    "A replay result alone launches or switches off nothing; the live comparison decides."
+  ],
+  "card": "docs/lab/tier-d-crypto-currencies.md"
+}

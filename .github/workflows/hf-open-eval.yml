@@ -1,0 +1,65 @@
+name: hf-open-eval
+
+# T565 (lab/prereg/hf-open-r1.md; CLAUDE.md approval 11): three open-weights models on the frozen
+# questions of the Claude Haiku comparator, through Hugging Face Inference Providers. The
+# repository secret ARENA_HF_INFERENCE_TOKEN ("Make calls to Inference Providers" only, H97) is
+# sent to router.huggingface.co and nowhere else. Hard cap US$0.80 a run, inside the US$2 monthly
+# credit of the PRO plan with automatic recharge off; the run is refused when the month's recorded
+# Hugging Face spend plus the cap would pass US$2. Manual only. Evaluation only (I4, I8).
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_usd:
+        description: "Hard USD cap of this run (the pre-registration allows at most 0.80)"
+        default: "0.80"
+      fake:
+        description: "Dry run with canned answers through the real client (no network, no cost)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hf-open-eval
+  cancel-in-progress: false
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ARENA_CONTACT: ${{ vars.ARENA_CONTACT }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-arena
+      - name: Install pinned dependencies
+        run: make setup
+      - name: Dry run (canned answers)
+        if: inputs.fake
+        run: .venv/bin/arena hub open-eval --fake --out "$RUNNER_TEMP/out" --max-usd "${{ inputs.max_usd }}"
+      - name: Run the open-weights arm
+        if: ${{ !inputs.fake }}
+        env:
+          ARENA_HF_INFERENCE_TOKEN: ${{ secrets.ARENA_HF_INFERENCE_TOKEN }}
+          MAX_USD: ${{ inputs.max_usd }}
+        run: |
+          set -o pipefail
+          case "$MAX_USD" in ''|*[!0-9.]*) echo "refused: max_usd must be a number" >&2; exit 2;; esac
+          .venv/bin/arena hub open-eval --max-usd "$MAX_USD" --out evals/results | tee eval.log
+          { echo "## Open-weights arm (hf-open-r1; not the live record)"; echo '```'; cat eval.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Print the result (the log is how the agent reads it back)
+        if: ${{ !inputs.fake }}
+        run: |
+          echo "::group::result json"
+          cat evals/results/hf-open-r1.json
+          echo "::endgroup::"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        if: ${{ !inputs.fake }}
+        with:
+          name: hf-open-r1
+          path: evals/results/hf-open-r1.json
+          retention-days: 30

@@ -1,0 +1,61 @@
+name: vllm-bench
+
+# T427: serving benchmark of vLLM against llama.cpp on a CPU runner (vllm-serving-r1, lab/prereg/vllm-serving-r1.md).
+# Manual only; no secret, no API key, no cost. Evaluation only: nothing here touches the live record.
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Questions of the frozen November set (the pre-registered value is 24)"
+        type: string
+        default: "24"
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150  # CPU serving is slow: llama.cpp alone took 15 minutes for 24 questions in the first full run
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-arena
+      - name: Install pinned dependencies
+        run: make setup
+      - name: Install the local LLM runtime (llama.cpp)
+        env:
+          CMAKE_ARGS: "-DGGML_NATIVE=OFF"
+        run: .venv/bin/pip install -r requirements/local.txt
+      - name: Install vLLM (x86 CPU build)
+        run: .venv/bin/pip install -r requirements/vllm.txt
+      - name: Install TCMalloc (recommended by the vLLM CPU docs)
+        run: sudo apt-get install -y --no-install-recommends libtcmalloc-minimal4
+      - name: Show the CPU and the vLLM flags this benchmark uses
+        run: |
+          lscpu | grep -E "Model name|^CPU\(s\)|Flags" | cut -c1-200
+          .venv/bin/vllm serve --help=all 2>&1 | grep -E -- "--(dtype|port|max-model-len|revision)" | head
+      - name: Download the vLLM model once (so the cold start excludes the download)
+        run: |
+          .venv/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download('Qwen/Qwen2.5-1.5B-Instruct', revision='989aa7980e4cf806f80c7fef2b1adb7bc71aa306')"
+      - name: Run the benchmark
+        run: |
+          export PATH="$PWD/.venv/bin:$PATH"
+          TC=$(find /usr/lib -name 'libtcmalloc_minimal.so.4' | head -1)
+          IOMP=$(find .venv -name 'libiomp5.so' | head -1)
+          export LD_PRELOAD="$TC:$IOMP"
+          export VLLM_CPU_KVCACHE_SPACE=2
+          .venv/bin/arena lab vllm-bench --limit "${{ inputs.limit }}" --out evals/results/lab-vllm-serving-r1.json
+      - name: Print the result
+        if: always()
+        run: |
+          echo "::group::result json"
+          cat evals/results/lab-vllm-serving-r1.json || true
+          echo "::endgroup::"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        if: always()
+        with:
+          name: lab-vllm-serving-r1
+          path: evals/results/lab-vllm-serving-r1.json
+          if-no-files-found: ignore

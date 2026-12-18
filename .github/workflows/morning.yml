@@ -1,0 +1,260 @@
+name: morning
+run-name: "morning / ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'dry-run' || 'live' }}"
+
+# Generate today's questions, run every forecaster, seal the batch before the 09:30 UTC lock.
+# Scheduled runs use the stable branch (last commit of main that passed CI); a manual
+# dispatch runs the ref it was started from. dry_run works on a throwaway copy of the
+# ledger, pushes nothing and deploys nothing.
+
+on:
+  schedule:
+    # T180 / T329: three slots an hour from 19:07 UTC the evening before to 08:47 UTC. GitHub fires
+    # only a few of them, hours late (about 07:00 UTC on most days, 09:52 on 2026-11-24, after
+    # the lock), so the more slots there are, the likelier one lands before the 09:30 UTC lock.
+    # The gate decides at the time a run actually starts: a slot that fires early the evening
+    # before finds yesterday's batch sealed and stops; one that fires late enough does the work.
+    - cron: "7,27,47 19-23,0-8 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Do everything on a throwaway copy of the ledger; push and deploy nothing"
+        type: boolean
+        default: true
+      fail_health:
+        description: "Test only: add a failing health check (opens the incident issue)"
+        type: boolean
+        default: false
+      experimental:
+        description: "Dry runs only (T279): switch the experimental agent_hybrid, agent_quant, agent_analyst, agent_skills, agent_graph_skills, agent_hybrid_skills, agent_committee, agent_vision and llm_vision forecasters on to measure runner time, installs and the index build (a dry run has no LLM client, so no tokens; T398)"
+        type: boolean
+        default: false
+      only:
+        description: "Dry runs only (T398): switch on just this one experimental forecaster (measures install, model download and index build; a dry run has no LLM client, so it cannot measure tokens). Ignored unless dry_run is true"
+        type: choice
+        options:
+          - ""
+          - agent_hybrid
+          - agent_quant
+          - agent_analyst
+          - agent_skills
+          - agent_graph_skills
+          - agent_hybrid_skills
+          - agent_committee
+          - agent_vision
+          - agent_memory
+          - llm_vision
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arena-ledger  # shared by morning, resolve and weekly: one ledger writer at a time
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    # T180: GitHub starts scheduled runs hours late, so the job is scheduled often and this
+    # small job decides from the clock and the ledger whether a run has anything to do.
+    # Manual dispatches are always due.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      due: ${{ steps.manual.outputs.due || steps.sched.outputs.due }}
+    steps:
+      - name: Manual runs are always due
+        id: manual
+        if: github.event_name != 'schedule'
+        run: echo "due=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        if: github.event_name == 'schedule'
+        with:
+          ref: stable
+          persist-credentials: false
+      - name: Is the morning job due?
+        id: sched
+        if: github.event_name == 'schedule'
+        env:
+          ARENA_LEDGER_REMOTE: https://github.com/${{ github.repository }}.git
+        # T480: no virtual environment; python and git only (same answer as `arena schedule due`)
+        run: python3 -I scripts/gate_due.py morning
+
+  run:
+    needs: gate
+    if: needs.gate.outputs.due == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90  # the experimental forecasters stop 15 minutes before the lock (EXPERIMENT_GUARD), so a long run cannot cost the core forecasters their records
+    permissions:
+      contents: write  # push to the ledger branch (built-in token)
+      issues: write  # open/update/close the `incident` issue (standing approval 5)
+    outputs:
+      dry_run: ${{ steps.mode.outputs.dry_run }}
+    env:
+      ARENA_CONTACT: ${{ vars.ARENA_CONTACT }}
+      ARENA_DASHBOARD_URL: ${{ vars.ARENA_DASHBOARD_URL }}  # T143: site links the dashboard only when set (H19)
+      ARENA_HF_NAMESPACE: ${{ vars.ARENA_HF_NAMESPACE }}  # T567: Hugging Face links on the site
+      ARENA_HF_LINKS: ${{ vars.ARENA_HF_LINKS || '0' }}  # off until the owner switches them on (H96)
+      ARENA_LEDGER_REMOTE: https://github.com/${{ github.repository }}.git
+      ARENA_DOMAINS: ${{ vars.ARENA_DOMAINS || 'power,weather,attention,markets,crypto' }}  # T045e: crypto live (owner, 2026-11-22)
+      ARENA_COINGECKO_API_KEY: ${{ secrets.ARENA_COINGECKO_API_KEY }}  # sent only to api.coingecko.com (T045e)
+      # T110: never start the official record before this date; replaced by a real date
+      # once the roadmap's model and timing changes are live.
+      ARENA_OFFICIAL_START_NOT_BEFORE: ${{ vars.ARENA_OFFICIAL_START_NOT_BEFORE || '2099-12-31' }}
+      ARENA_LLM_PROVIDER: ${{ vars.ARENA_LLM_PROVIDER }}
+      ARENA_LLM_MODEL: ${{ vars.ARENA_LLM_MODEL }}
+      ARENA_LLM_EFFORT: ${{ vars.ARENA_LLM_EFFORT || 'low' }}  # thinking must not eat the 400-token answer budget
+      ARENA_LLM_MAX_OUTPUT_TOKENS: ${{ vars.ARENA_LLM_MAX_OUTPUT_TOKENS || '1024' }}  # T124 eval: 400 cut off thinking answers
+      ARENA_LLM_MAX_TOKENS_PER_DAY: ${{ vars.ARENA_LLM_MAX_TOKENS_PER_DAY || '1500000' }}  # owner 2026-11-28: 1,500,000 with every experimental forecaster live (measured: about 1.2 million tokens a day; was 500,000; SPEC 9.4)
+      ARENA_LLM_MAX_REQUESTS_PER_DAY: ${{ vars.ARENA_LLM_MAX_REQUESTS_PER_DAY || '600' }}  # owner 2026-11-28: 600 (measured: about 360 a day; was 100; SPEC 9.4)
+      ARENA_LLM_BASE_URL: ${{ vars.ARENA_LLM_BASE_URL }}
+      ARENA_LLM_API_KEY: ${{ secrets.ARENA_LLM_API_KEY }}
+      ARENA_LLM_CACHE: ${{ vars.ARENA_LLM_CACHE || '0' }}  # T190: off; measured, it raised the cost of one-shot calls
+      ARENA_LLM_STRUCTURED: ${{ vars.ARENA_LLM_STRUCTURED || '0' }}  # T190: off live until the eval compares both contracts
+      ARENA_LLM_PLAIN: ${{ vars.ARENA_LLM_PLAIN || '0' }}  # retired 2026-11-27 (owner decision): 'AI, question only' no longer forecasts; set the variable to 1 to bring it back
+      ARENA_LLM_LOCAL: ${{ vars.ARENA_LLM_LOCAL || '1' }}  # T122: open model on the runner CPU, no API cost
+      ARENA_LLM_LOCAL_FT: ${{ vars.ARENA_LLM_LOCAL_FT || '1' }}  # T271: fine-tuned model, live since H32 (owner decision 2026-11-22); set the repository variable to 0 to switch it off
+      ARENA_AGENT_GRAPH: ${{ vars.ARENA_AGENT_GRAPH || '1' }}  # T121: LangGraph agent, 1 question per topic per day
+      ARENA_BANDIT: ${{ vars.ARENA_BANDIT || '1' }}  # T293: bandit_hedge (learned blend of the other forecasters, no tokens); live by owner decision 2026-11-28; set the repository variable to 0 to switch it off
+      ARENA_LLM_CONTEXT_CAL: ${{ vars.ARENA_LLM_CONTEXT_CAL || '0' }}  # retired by the owner 2026-11-30 (cost and no evidence of an edge; earlier forecasts stay); set the repository variable to 1 to bring it back
+      ARENA_SENTIMENT: ${{ vars.ARENA_SENTIMENT || '0' }}  # T373: archive GDELT news-tone aggregates of the five coins in the crypto morning context (no forecaster yet, no secret); off until the owner decides
+      ARENA_AGENT_HYBRID: ${{ (inputs.dry_run && (inputs.experimental || inputs.only == 'agent_hybrid')) && '1' || vars.ARENA_AGENT_HYBRID || '1' }}  # live by owner decision 2026-11-28 (experimental, frozen, outside the headline board and the ensemble); stays on for the pre-registered live comparison (owner, 2026-11-30); set the repository variable to 0 to switch it off
+      ARENA_AGENT_QUANT: ${{ (inputs.dry_run && (inputs.experimental || inputs.only == 'agent_quant')) && '1' || vars.ARENA_AGENT_QUANT || '0' }}  # retired by the owner 2026-11-30 (cost and no evidence of an edge; earlier forecasts stay); set the repository variable to 1 to bring it back
+      ARENA_AGENT_ANALYST: ${{ (inputs.dry_run && (inputs.experimental || inputs.only == 'agent_analyst')) && '1' || vars.ARENA_AGENT_ANALYST || '1' }}  # live by owner decision 2026-11-28 (experimental, frozen, outside the headline board and the ensemble); set the repository variable to 0 to switch it off
+      ARENA_AGENT_SKILLS: ${{ (inputs.dry_run && (inputs.experimental || inputs.only == 'agent_skills')) && '1' || vars.ARENA_AGENT_SKILLS || '1' }}  # T353/T356: agent_skills (agent_quant plus load_skill); live as an experiment by owner decision 2026-11-28 although its pre-registered rule was not met; set the repository variable to 0 to switch it off
+      ARENA_AGENT_GRAPH_SKILLS: ${{ (inputs.dry_run && (inputs.experimental || inputs.only == 'agent_graph_skills')) && '1' || vars.ARENA_AGENT_GRAPH_SKILLS || '1' }}  # live by owner decision 2026-11-28 (experimental, frozen, outside the headline board and the ensemble); stays on for the pre-registered live comparison (owner, 2026-11-30); set the repository variable to 0 to switch it off
+      ARENA_AGENT_HYBRID_SKILLS: ${{ (inputs.dry_run && (inputs.experimental || inputs.only == 'agent_hybrid_skills')) && '1' || vars.ARENA_AGENT_HYBRID_SKILLS || '1' }}  # live by owner decision 2026-11-28 (experimental, frozen, outside the headline board and the ensemble); stays on for the pre-registered live comparison (owner, 2026-11-30); set the repository variable to 0 to switch it off
+      ARENA_AGENT_COMMITTEE: ${{ (inputs.dry_run && (inputs.experimental || inputs.only == 'agent_committee')) && '1' || vars.ARENA_AGENT_COMMITTEE || '1' }}  # live by owner decision 2026-11-28 (experimental, frozen, outside the headline board and the ensemble); set the repository variable to 0 to switch it off
+      ARENA_AGENT_VISION: ${{ (inputs.dry_run && (inputs.experimental || inputs.only == 'agent_vision')) && '1' || vars.ARENA_AGENT_VISION || '0' }}  # retired by the owner 2026-11-30 (cost and no evidence of an edge; earlier forecasts stay); set the repository variable to 1 to bring it back
+      ARENA_AGENT_MEMORY: ${{ (inputs.dry_run && (inputs.experimental || inputs.only == 'agent_memory')) && '1' || vars.ARENA_AGENT_MEMORY || '0' }}  # T420: agent_memory (agent_skills plus a recall of its own track record); off until its pre-registered replay is read and the owner decides; set the repository variable to 1 to switch it on
+      ARENA_LLM_OWN: ${{ vars.ARENA_LLM_OWN || '0' }}  # T443: llm_own, our own trained open-weight model (CPU, no API cost); off until the owner has read the pre-registered gates (lab/prereg/llm-own-r1.md, H60); set the repository variable to 1 to switch it on
+      ARENA_PANEL: ${{ vars.ARENA_PANEL || '0' }}  # T092: human_panel (SPEC 8.7); off until the owner has recruited the panel (H06); set to 1 together with ARENA_PANEL_CSV_URL
+      ARENA_PANEL_CSV_URL: ${{ vars.ARENA_PANEL_CSV_URL }}  # the published form CSV (docs/PANEL_SETUP.md)
+      ARENA_LLM_VISION: ${{ (inputs.dry_run && (inputs.experimental || inputs.only == 'llm_vision')) && '1' || vars.ARENA_LLM_VISION || '0' }}  # retired by the owner 2026-11-30 (cost and no evidence of an edge; earlier forecasts stay); set the repository variable to 1 to bring it back
+      ARENA_AGENT_RAG: ${{ vars.ARENA_AGENT_RAG || '1' }}  # T120: similar-past-questions tool (local embeddings, no API cost)
+      OMP_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref || 'stable' }}
+          persist-credentials: false  # the ledger push sets its own header; avoid a duplicate
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+        with:
+          python-version: "3.12"
+          cache: pip  # keeps the llama-cpp-python wheel built from source (T122)
+          cache-dependency-path: requirements/*.txt
+      - name: Install pinned dependencies
+        run: |
+          make setup
+          .venv/bin/pip install -r requirements/rag.txt -r requirements/graph.txt -r requirements/inference.txt
+      - name: Install the A2A SDK (agent_committee only; the run does not depend on it otherwise)
+        if: env.ARENA_AGENT_COMMITTEE == '1'
+        run: .venv/bin/pip install -r requirements/a2a.txt
+      - name: Install the local LLM runtime (llm_local; a failure only skips llm_local)
+        continue-on-error: true
+        env:
+          CMAKE_ARGS: "-DGGML_NATIVE=OFF"  # portable build, so the cached wheel fits any runner
+        run: .venv/bin/pip install -r requirements/local.txt
+      - name: Restore cached model weights (Qwen2.5-1.5B-Instruct GGUF, pinned revision)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6
+        with:
+          path: models_cache
+          key: models-qwen2.5-1.5b-instruct-q4km-91cad51
+      - name: Restore cached fine-tuned model (llm_local_ft; keyed by the pin file)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6
+        with:
+          path: models_cache/ft
+          key: models-ft-${{ hashFiles('lab/artefacts/llm_local_ft.json') }}
+      - name: Cache key (one entry a day, not one a run)
+        id: day
+        run: echo "d=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - name: Restore cached source data
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6
+        with:
+          path: data_cache
+          key: data-cache-${{ steps.day.outputs.d }}
+          restore-keys: data-cache-
+      - name: Mode
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
+            echo "dry_run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "dry_run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Let git push the ledger branch with the built-in token
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          header=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          echo "::add-mask::$header"
+          git config --global http.https://github.com/.extraheader "AUTHORIZATION: basic $header"
+          git config --global user.name forecast-arena-bot
+          git config --global user.email forecast-arena-bot@users.noreply.github.com
+      - name: Record application execution identity
+        if: steps.mode.outputs.dry_run == 'false'
+        run: .venv/bin/arena health execution --job morning --push
+      - name: morning job
+        run: |
+          if [ "${{ steps.mode.outputs.dry_run }}" = "true" ]; then
+            .venv/bin/arena --dry-run daily morning --push
+          else
+            .venv/bin/arena daily morning --push
+          fi
+      - name: Measure when SMARD publishes tomorrow's generation forecasts (T222b, measurement only)
+        continue-on-error: true
+        run: .venv/bin/arena data smard-forecasts | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Verify the ledger
+        if: steps.mode.outputs.dry_run == 'false'
+        run: .venv/bin/arena ledger verify --git
+      - name: Build the site from the ledger
+        env:
+          # T469: empty until the owner enables the opt-in Ask API (H68, H69); then the box shows.
+          ARENA_ASK_API_URL: ${{ vars.ARENA_ASK_API_URL }}
+        run: .venv/bin/arena site build --out site
+      - name: Upload the site for Pages
+        if: steps.mode.outputs.dry_run == 'false'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5
+        with:
+          path: site
+      - name: Health check (SPEC 12)
+        id: health
+        if: always()
+        continue-on-error: true
+        run: |
+          set -o pipefail  # keep the check's exit code through tee
+          .venv/bin/arena health check --job morning --report health.json ${{ (github.event_name == 'workflow_dispatch' && inputs.fail_health) && '--force-fail' || '' }} ${{ steps.mode.outputs.dry_run == 'false' && '--record' || '' }} | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Open, update or close the incident issue
+        if: always() && steps.mode.outputs.dry_run == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          .venv/bin/arena health incident --report health.json --job-status "${{ job.status }}" \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+      - name: Official start (SPEC 2.9; records the health report, writes the start once)
+        if: always() && steps.mode.outputs.dry_run == 'false'
+        run: .venv/bin/arena official update --push
+      - name: Fail the run when a health check failed
+        if: always() && steps.health.outcome == 'failure'
+        run: exit 1
+
+  deploy:
+    needs: run
+    if: always() && needs.run.outputs.dry_run == 'false'  # deploy even when a health check failed
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref || 'stable' }}
+          sparse-checkout: scripts/smoke_site.py
+          persist-credentials: false
+      - name: Smoke-test the published site (T182)
+        run: python3 scripts/smoke_site.py "${{ steps.deployment.outputs.page_url }}"

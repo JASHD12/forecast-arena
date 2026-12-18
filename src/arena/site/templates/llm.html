@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "macros.html" import page_head %}
+{% block content %}
+{{ page_head("Operations", "LLM observability", "Every call an AI forecaster made: how many, how many tokens, how long it took, how often an answer had to be repaired or was skipped, and what it cost by list price.") }}
+<div class="kpis">
+<div class="kpi"><span class="kpi-n">{{ "{:,}".format(total.calls) }}</span><span class="kpi-l">model calls</span></div>
+<div class="kpi"><span class="kpi-n">{{ "{:,}".format(total.input_tokens + total.output_tokens + total.cache_read_tokens + total.cache_write_tokens) }}</span><span class="kpi-l">tokens</span></div>
+{% if total.cache_read_tokens %}<div class="kpi"><span class="kpi-n">{{ "{:,}".format(total.cache_read_tokens) }}</span><span class="kpi-l">tokens read from the prompt cache (billed at {{ "%.0f"|format(cache_read_mult * 100) }}% of the input price)</span></div>{% endif %}
+<div class="kpi"><span class="kpi-n">{{ "$%.4f"|format(total.cost_usd) if total.cost_usd is not none else "–" }}</span><span class="kpi-l">estimated cost</span></div>
+</div>
+<p class="note">Estimated cost = recorded tokens × list price ({{ price_source }}). Output tokens include thinking tokens. The open model (<code>llm_local</code>) runs on the runner's CPU and costs nothing per call. This is an estimate, not an invoice.{% if total.unpriced %} {{ total.unpriced }} row(s) use a model with no price on file and are left out of the total.{% endif %}</p>
+
+<h2>Answers and skips per AI forecaster</h2>
+{% if parse %}<div class="table-scroll" tabindex="0" role="region" aria-label="Answers and skips"><table>
+<thead><tr><th scope="col">Forecaster</th><th scope="col" class="num">Forecasts</th><th scope="col" class="num">Parse failures</th><th scope="col" class="num">Rate</th><th scope="col" class="num">Other skips</th></tr></thead>
+<tbody>{% for p in parse %}<tr><th scope="row">{{ fname(p.forecaster_id) }}</th><td class="num">{{ p.forecasts }}</td><td class="num">{{ p.parse_failures }}</td><td class="num">{{ "%.1f%%"|format(100 * p.failure_rate) if p.failure_rate is not none else "–" }}</td><td class="num">{{ p.other_skips }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty">No AI forecasts yet.</p>{% endif %}
+
+<h2>Tool calls per answer</h2>
+<p class="note">How often each forecaster actually used its tools, per topic, counted over answers that were written (the traces hold tool names and sizes, never text). A forecaster without tools, such as <code>llm_context</code>, is the control and shows zero. This table only reports; nothing about a forecaster changes because of it.</p>
+{% if tool_rows %}<div class="table-scroll" tabindex="0" role="region" aria-label="Tool calls per answer"><table>
+<thead><tr><th scope="col">Forecaster</th><th scope="col">Topic</th><th scope="col" class="num">Answers</th><th scope="col" class="num">Without any tool call</th><th scope="col" class="num">Tool calls</th><th scope="col" class="num">Per answer</th><th scope="col">Tools used</th></tr></thead>
+<tbody>{% for r in tool_rows %}<tr><th scope="row">{{ fname(r.forecaster_id) }}</th><td>{{ r.topic }}</td><td class="num">{{ r.answers }}</td><td class="num">{{ r.without_tools }}</td><td class="num">{{ r.tool_calls }}</td><td class="num">{{ "%.2f"|format(r.mean_calls) }}</td><td>{% for name, n in r.by_tool %}<code>{{ name }}</code> {{ n }}{% if not loop.last %}, {% endif %}{% else %}–{% endfor %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">No answers with traces yet.</p>{% endif %}
+
+<h2>Calls per day</h2>
+{% if rows %}<div class="table-scroll" tabindex="0" role="region" aria-label="Model calls per day"><table>
+<thead><tr><th scope="col">Day</th><th scope="col">Forecaster</th><th scope="col">Model</th><th scope="col" class="num">Calls</th><th scope="col" class="num">Repairs</th><th scope="col" class="num">Errors</th><th scope="col" class="num">Tokens in / out</th><th scope="col" class="num">Latency p50 / p95</th><th scope="col" class="num">Est. cost</th></tr></thead>
+<tbody>{% for r in rows %}<tr><th scope="row">{{ r.day }}</th><td>{{ fname(r.forecaster_id) }}</td><td><code>{{ r.model }}</code></td><td class="num">{{ r.calls }}</td><td class="num">{{ r.repairs }}</td><td class="num">{{ r.errors }}</td><td class="num">{{ "{:,}".format(r.input_tokens) }} / {{ "{:,}".format(r.output_tokens) }}</td><td class="num">{{ "%.1f s"|format(r.p50_ms / 1000) if r.p50_ms is not none else "–" }} / {{ "%.1f s"|format(r.p95_ms / 1000) if r.p95_ms is not none else "–" }}</td><td class="num">{{ "$%.4f"|format(r.cost_usd) if r.cost_usd is not none else "no price" }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">No model calls recorded yet. Each call is traced from the next morning run on.</p>{% endif %}
+<p class="note">Source: the spans in <code>agent_traces/</code> on the public ledger branch (one per model call: model, prompt version, tokens, latency, requested tools, repair flag, error; no prompt or answer text). The daily token cap is enforced from the run manifests, see <a href="status.html">Status</a>. Offline re-tests on past questions are on <a href="evals.html">LLM evals</a>.</p>
+{% if otlp_files %}<section class="card" aria-labelledby="otlp-h"><h2 id="otlp-h">Trace export (OpenTelemetry)</h2>
+<p>The same spans as OTLP/JSON, one file per batch day, with attribute names from the OpenTelemetry GenAI conventions. Load one into any OpenTelemetry collector, for example <code>curl -X POST -H 'Content-Type: application/json' --data @traces-DAY.json http://localhost:4318/v1/traces</code>.</p>
+<ul>{% for f in otlp_files[:14] %}<li><a href="data/otlp/{{ f }}">{{ f }}</a></li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}

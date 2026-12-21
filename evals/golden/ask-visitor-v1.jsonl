@@ -1,0 +1,30 @@
+{"id": "visitor-01", "category": "project", "q": "Who built this?", "expect": {"source": ["about.html", "recruiters.html"], "has": ["built|made"]}}
+{"id": "visitor-02", "category": "project", "q": "What is this project about?", "expect": {"source": ["index.html", "guide.html", "about.html", "methods.html", "findings.html"], "has": ["forecast", "before"]}}
+{"id": "visitor-03", "category": "project", "q": "How can I contact the author?", "expect": {"source": ["recruiters.html", "about.html", "imprint.html"], "has": ["e-?mail|contact"]}}
+{"id": "visitor-04", "category": "project", "q": "Where is the source code?", "expect": {"source": ["https://github.com/", "stack.html"], "has": ["github|repository"]}}
+{"id": "visitor-05", "category": "project", "q": "Did AI write the code?", "expect": {"source": ["recruiters.html", "about.html", "case-study.html"], "has": ["AI coding agents|AI agents"]}}
+{"id": "visitor-06", "category": "engineering", "q": "How does the agent work?", "expect": {"source": ["docs/explainers/05-", "llm-engineering.html", "llm.html", "methods.html"], "has": ["tool"]}}
+{"id": "visitor-07", "category": "engineering", "q": "What is the tech stack?", "expect": {"source": ["stack.html"], "has": ["Python", "GitHub Actions"]}}
+{"id": "visitor-08", "category": "engineering", "q": "What does it cost to run?", "expect": {"source": ["status.html", "llm.html", "llm-engineering.html"], "has": ["US\\$|USD|token"]}}
+{"id": "visitor-09", "category": "engineering", "q": "How is data leakage prevented?", "expect": {"source": ["methods.html", "docs/explainers/04-", "docs/SPEC.md", "docs/METHODS.md"], "has": ["as-of|forecast time"]}}
+{"id": "visitor-10", "category": "engineering", "q": "How do I know the forecasts were not changed afterwards?", "expect": {"source": ["guide.html", "docs/explainers/01-"], "has": ["hash|append-only"]}}
+{"id": "visitor-11", "category": "engineering", "q": "How is it tested?", "expect": {"source": ["for-software-engineer.html", "stack.html", "docs/CODE_TOUR.md"], "has": ["test"]}}
+{"id": "visitor-12", "category": "engineering", "q": "What happens if the LLM fails?", "expect": {"source": ["status.html", "guide.html", "docs/SPEC.md", "docs/explainers/05-"], "has": ["skip"]}}
+{"id": "visitor-13", "category": "engineering", "q": "Which LLM do you use?", "expect": {"source": ["llm-engineering.html", "methods.html", "stack.html", "llm.html"], "has": ["Claude"]}}
+{"id": "visitor-14", "category": "engineering", "q": "Is there an API?", "expect": {"source": ["api.html"], "has": ["JSON"]}}
+{"id": "visitor-15", "category": "engineering", "q": "Can I download the data?", "expect": {"source": ["data.html"], "has": ["Parquet|SQLite|JSON"]}}
+{"id": "visitor-16", "category": "engineering", "q": "Does it have an MCP server?", "expect": {"source": ["stack.html", "api.html", "docs/explainers/"], "has": ["MCP"]}}
+{"id": "visitor-17", "category": "engineering", "q": "How do you monitor it in production?", "expect": {"source": ["status.html", "docs/explainers/07-"], "has": ["check|health"]}}
+{"id": "visitor-18", "category": "results", "q": "Does the AI agent beat the ML model?", "expect": {"source": ["leaderboard.html", "findings.html"], "has": ["too early to tell|supported|interval"]}}
+{"id": "visitor-19", "category": "results", "q": "What went wrong so far?", "expect": {"source": ["status.html"], "has": ["missed|without a sealed batch", "2026-11-24"]}}
+{"id": "visitor-20", "category": "results", "q": "Show a question the AI got wrong", "expect": {"source": ["question "], "has": ["AI", "resolved (YES|NO)|answer was (YES|NO)"]}}
+{"id": "visitor-21", "category": "results", "q": "When is the first read-out?", "expect": {"source": ["findings.html"], "has": ["30"]}}
+{"id": "visitor-22", "category": "results", "q": "How many forecasts have been made?", "expect": {"source": ["status.html", "recruiters.html", "leaderboard.html", "data.html"], "has": ["\\d[\\d,]{2,} forecasts"]}}
+{"id": "visitor-23", "category": "results", "q": "Are the forecasts well calibrated?", "expect": {"source": ["calibration.html"], "has": ["calibrat"]}}
+{"id": "visitor-24", "category": "results", "q": "Did fine-tuning help?", "expect": {"source": ["llm-engineering.html", "evals.html", "docs/lab/"], "has": ["fine-tun"]}}
+{"id": "visitor-25", "category": "results", "q": "Why do you use the Brier score?", "expect": {"source": ["guide.html", "methods.html", "docs/explainers/06-scoring", "docs/METHODS.md", "docs/SPEC.md"], "has": ["Brier"]}}
+{"id": "visitor-26", "category": "lookup", "q": "What did the agent predict for Berlin tomorrow?", "expect": {"source": ["question weather-"], "has": ["Berlin", "\\d+%"]}}
+{"id": "visitor-27", "category": "lookup", "q": "Will it rain in Hamburg tomorrow?", "expect": {"source": ["question weather-"], "has": ["Hamburg", "\\d+%"]}}
+{"id": "visitor-28", "category": "lookup", "q": "What are today's electricity questions?", "expect": {"source": ["question power-"], "has": ["electricity|power|price", "\\d+%"]}}
+{"id": "visitor-29", "category": "lookup", "q": "How did the bitcoin forecasts do yesterday?", "expect": {"source": ["question crypto-"], "has": ["bitcoin", "YES|NO"]}}
+{"id": "visitor-30", "category": "lookup", "q": "Weather in Munich tomorrow", "expect": {"source": ["question weather-"], "has": ["Munich", "\\d+%"]}}

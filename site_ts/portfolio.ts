@@ -1,20 +1,32 @@
 // Local, progressively enhanced controls. Search stays local. Only the API example requests a same-origin file on click.
 (() => {
   type Directory = [string, [string, string, string][]][];
+  type Page = { href: string; title: string; section: string; search: string };
+  const terms = (q: string) => q.trim().toLowerCase().split(/\s+/);
+  const listPages = (directory: Directory): Page[] => directory.flatMap(([section, items]) =>
+    items.map(([href, title, about]) =>
+      ({href, title, section, search: (title+' '+about+' '+section+' '+href).toLowerCase()})));
+  /** The entries that contain every word of the query, in their given order. */
+  const matching = <T extends { search: string }>(entries: T[], query: string): T[] => {
+    const words = terms(query);
+    return entries.filter(entry => words.every(t => entry.search.includes(t)));
+  };
+  // Without a page (the Node tests) only the functions above exist.
+  if (typeof module !== 'undefined' && module && typeof document === 'undefined') {
+    module.exports = { listPages, matching };
+    return;
+  }
   const modal = document.querySelector<HTMLDialogElement>('#finder');
   const trigger = document.querySelector<HTMLButtonElement>('.finder-open');
   const input = document.querySelector<HTMLInputElement>('#find-input');
-  const terms = (q: string) => q.trim().toLowerCase().split(/\s+/);
   const root = document.querySelector<HTMLElement>('[data-root]')?.dataset.root || '';
   if (modal && input && trigger && typeof modal.showModal === 'function') {
     const directory: Directory = JSON.parse(document.getElementById('directory')?.textContent || '[]');
-    const pages = directory.flatMap(([section, items]) => items.map(([href, title, about]) =>
-      ({href, title, section, search: (title+' '+about+' '+section+' '+href).toLowerCase()})));
+    const pages = listPages(directory);
     const list = modal.querySelector<HTMLElement>('.finder-list')!;
     const counter = modal.querySelector<HTMLElement>('[role=status]')!;
     const render = () => {
-      const query = terms(input.value);
-      const matches = pages.filter(item => query.every(t => item.search.includes(t)));
+      const matches = matching(pages, input.value);
       list.textContent = '';
       for (const page of matches) {
         const a = document.createElement('a');
@@ -61,13 +73,12 @@
     search.value = query.get('experiment') || '';
     const apply = () => {
       let count = 0;
-      const keywords = terms(search.value);
       groups.forEach(group => {
         const heading = group.previousElementSibling as HTMLElement;
         let found = false;
         group.querySelectorAll('li').forEach(row => {
           const label = (heading.textContent + ' ' + row.id + ' ' + row.textContent).toLowerCase();
-          row.hidden = !keywords.every(t => label.includes(t));
+          row.hidden = !matching([{ search: label }], search.value).length;
           if (!row.hidden) { found = true; count++; }
         });
         heading.hidden = group.hidden = !found;

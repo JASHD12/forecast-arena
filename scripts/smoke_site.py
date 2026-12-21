@@ -3,6 +3,7 @@
 Checks over plain HTTP, with no browser and no third-party requests:
 - the key pages and data files answer 200 and look like Forecast Arena pages;
 - every stylesheet, script and image a page references from its own origin answers 200;
+- 20 addresses of the sitemap, those with a quoted character first, answer 200 (T618);
 - the footer's build time is recent (default: at most 26 hours old), so a stale deploy
   shows up even when every page loads;
 - the security headers or meta the site relies on are present (CSP meta tag).
@@ -34,6 +35,8 @@ PAGES = (
 )
 FILES = ("data/game.json", "api/v1/leaderboard.json", "static/app.js", "static/style.css")
 BUILT = re.compile(r"Built (\d{4}-\d{2}-\d{2} \d{2}:\d{2}) UTC")
+LOC = re.compile(r"<loc>([^<]+)</loc>")
+SITEMAP_SAMPLE = 20
 ASSET = re.compile(r'(?:href|src)="([^"#:?]+\.(?:css|js|png|svg|ico|xml))"')
 USER_AGENT = "ForecastArena-smoke/1 (+https://github.com/JASHD12/forecast-arena)"
 
@@ -46,6 +49,29 @@ def fetch(url: str, timeout: float = 20.0) -> tuple[int, str]:
             return r.status, r.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as exc:
         return exc.code, ""
+
+
+def sitemap_sample(xml: str, k: int = SITEMAP_SAMPLE) -> list[str]:
+    """`k` sitemap addresses below the site root, spread evenly over the list; half of them carry
+    a `%`, if there are enough, because a file name with a quoted character is the one that breaks
+    (T618). The home page is the shortest entry, so it names the root the sitemap was built for."""
+    urls = LOC.findall(xml)
+    root = min(urls, key=len, default="")
+    urls = [u[len(root) :] for u in urls]
+
+    def spread(items: list[str], n: int) -> list[str]:
+        return items if len(items) <= n else [items[i * len(items) // n] for i in range(n)]
+
+    quoted = spread([u for u in urls if "%" in u], k // 2)
+    return quoted + spread([u for u in urls if "%" not in u], k - len(quoted))
+
+
+def _sitemap_problems(base: str) -> list[str]:
+    status, sitemap = fetch(base + "sitemap.xml")
+    if status != 200:
+        return [f"sitemap.xml: HTTP {status}"]
+    answers = [(path, fetch(base + path)[0]) for path in sitemap_sample(sitemap)]
+    return [f"sitemap address {path}: HTTP {status}" for path, status in answers if status != 200]
 
 
 def check(base: str, now: datetime, max_age: timedelta = timedelta(hours=26)) -> list[str]:
@@ -75,6 +101,7 @@ def check(base: str, now: datetime, max_age: timedelta = timedelta(hours=26)) ->
         status, _ = fetch(url)
         if status != 200:
             problems.append(f"asset {url[len(base) :]}: HTTP {status}")
+    problems += _sitemap_problems(base)
     if built is None:
         problems.append("no build time found in the page footer")
     elif now - built > max_age:

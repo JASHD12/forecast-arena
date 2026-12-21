@@ -1,7 +1,11 @@
-"""Internal link check for the built site: every relative href/src must resolve to a file."""
+"""Internal link check for the built site.
+
+Every relative href/src must resolve to a file, and so must every public address the site gives
+to others: the sitemap, the canonical link and `og:url` of each page (T618)."""
 
 from __future__ import annotations
 
+import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -13,13 +17,48 @@ class _Links(HTMLParser):
         super().__init__()
         self.links: list[str] = []
         self.ids: set[str] = set()
+        self.public: list[str] = []  # addresses for search engines and shared links
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        named = dict(attrs)
+        if tag == "link" and named.get("rel") == "canonical":
+            self.public.append(named.get("href") or "")
+        if tag == "meta" and named.get("property") == "og:url":
+            self.public.append(named.get("content") or "")
         for k, v in attrs:
             if k in ("href", "src") and v:
                 self.links.append(v)
             if k == "id" and v:
                 self.ids.add(v)
+
+
+def _reached(url: str, base: str) -> str | None:
+    """The file a web server returns for a public address (it unquotes the path once)."""
+    if not url.startswith(base):
+        return None
+    return unquote(urlsplit(url[len(base) :]).path) or "index.html"
+
+
+def _public_addresses(root: Path, parsed: dict[Path, _Links]) -> list[str]:
+    """Sitemap entries without a file, and pages whose own address leads elsewhere."""
+    sitemap = root / "sitemap.xml"
+    home = parsed.get((root / "index.html").resolve())
+    if not sitemap.is_file() or home is None or not home.public:
+        return []
+    base = home.public[0]
+    errors = [
+        f"sitemap.xml: no page at {url}"
+        for url in re.findall(r"<loc>([^<]+)</loc>", sitemap.read_text(encoding="utf-8"))
+        if (rel := _reached(url, base)) is None or not (root / rel).is_file()
+    ]
+    for page, links in parsed.items():
+        own = page.relative_to(root.resolve()).as_posix()
+        errors += [
+            f"{own}: its address leads elsewhere: {url}"
+            for url in links.public
+            if _reached(url, base) != own
+        ]
+    return errors
 
 
 def check_site(root: Path) -> list[str]:
@@ -44,6 +83,7 @@ def check_site(root: Path) -> list[str]:
                 ids = parsed.get(target.resolve())
                 if ids is not None and parts.fragment not in ids.ids:
                     errors.append(f"{page.relative_to(root)}: missing anchor {link}")
+    errors += _public_addresses(root, parsed)
     if not pages:
         errors.append("no pages found")
     return errors

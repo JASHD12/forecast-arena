@@ -64,6 +64,24 @@ def test_missing_pages_assets_and_data_are_reported(served) -> None:
     assert "asset static/app.js: HTTP 404" in problems  # referenced by every page
 
 
+def test_sitemap_addresses_are_sampled_and_checked(served) -> None:
+    url, site = served
+    now = built_time(site) + timedelta(hours=1)
+    xml = (site / "sitemap.xml").read_text()
+    root = xml.split("<loc>")[1].split("about.html")[0]
+    many = "".join(
+        f"<loc>{root}questions/{i}{'%2526' * (i % 9 == 0)}.html</loc>" for i in range(900)
+    )
+    sample = smoke.sitemap_sample(f"<loc>{root}</loc>" + many)
+    assert len(sample) == 20 and sum("%2526" in p for p in sample) == 10
+    assert all(p == "" or p.startswith("questions/") for p in sample)
+    (site / "sitemap.xml").write_text(
+        xml.replace("</urlset>", f"<url><loc>{root}a%2526b.html</loc></url></urlset>")
+    )
+    problems = smoke.check(url, now)
+    assert problems == ["sitemap address a%2526b.html: HTTP 404"]
+
+
 def test_a_page_without_the_csp_or_the_name_is_reported(served) -> None:
     url, site = served
     now = built_time(site) + timedelta(hours=1)

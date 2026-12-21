@@ -36,6 +36,7 @@ class HomeData(TypedDict):
     verify_ok: bool
     verify_summary: str
     latest_batch: date | None
+    next_batch: dict[str, Any] | None
     no_batch_today: bool
     latest: list[dict[str, Any]]
     awaiting_forecasts: bool

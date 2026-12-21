@@ -87,10 +87,22 @@ def forecast_examples(ctx: SiteContext) -> list[dict[str, Any]]:
     return examples
 
 
+def next_batch(ctx: SiteContext) -> dict[str, Any] | None:
+    """The batch that is published but not answered yet, while its lock is still ahead (T616)."""
+    day = ctx.latest_b
+    if day is None or day == ctx.answered_b:
+        return None
+    questions = ctx.by_batch[day]
+    if ctx.clock.now() >= min(q.lock_time for q in questions):
+        return None
+    return {"day": day, "questions": len(questions)}
+
+
 def pages(ctx: SiteContext, tmp: Path) -> Pages:
     """`index.html`."""
-    rec, now, latest = ctx.rec, ctx.clock.now(), ctx.latest
-    latest_b = ctx.latest_b
+    rec, now = ctx.rec, ctx.clock.now()
+    latest_b, previous_b = ctx.answered_b, ctx.prev_b
+    latest, previous = ctx.rows_of(latest_b), ctx.rows_of(previous_b)
     examples = forecast_examples(ctx)
     spotlight_ids = {row["qid"] for row in examples}
     return {
@@ -114,6 +126,7 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
                 verify_ok=ctx.rep.ok,
                 verify_summary=ctx.rep.summary(),
                 latest_batch=latest_b,
+                next_batch=next_batch(ctx),
                 no_batch_today=bool(latest_b and latest_b < now.date() and now.time() >= LOCK_TIME),
                 latest=latest,
                 # questions are published the evening before; the morning run writes forecasts
@@ -121,15 +134,15 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
                 cards=pick_cards([r for r in latest if r["qid"] not in spotlight_ids]),
                 # the cards show three headline forecasters; the question page has every one
                 card_forecasters=CARD_FORECASTERS,
-                outcomes=split_outcomes(ctx.previous),
+                outcomes=split_outcomes(previous),
                 # a retired forecaster is listed only while the latest batch has its rows
                 forecasters=[
                     f
                     for f in forecaster_ids(ctx)
                     if f not in RETIRED_FORECASTERS or any(f in r["pn"] for r in latest)
                 ],
-                previous_batch=ctx.prev_b,
-                previous=ctx.previous,
+                previous_batch=previous_b,
+                previous=previous,
                 headline=ctx.headline[0],
                 rehearsal_board=ctx.rehearsal_boards[0],
                 official_days=ctx.off_days,

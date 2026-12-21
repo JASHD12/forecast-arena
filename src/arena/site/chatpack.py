@@ -45,13 +45,20 @@ def _json(path: Path) -> dict[str, Any] | None:
 
 
 def _estimates(rec: Record) -> list[dict[str, Any]]:
-    """The distribution each `ml` forecast of the latest batch published (T431), one per quantity.
+    """The distribution each `ml` forecast of one batch published (T431), one per quantity.
 
-    Only forecasts that carry `meta["dist"]` appear; nothing is recomputed here (I5)."""
-    batches = sorted({q.batch_date for q in rec.questions.values()})
-    if not batches:
+    The batch is the newest one whose `ml` forecasts carry `meta["dist"]` (T616): the questions of
+    the next batch are published hours before their forecasts. Nothing is recomputed here (I5)."""
+    days = {
+        rec.questions[f.question_id].batch_date
+        for f in rec.forecasts
+        if f.forecaster_id == "ml"
+        and f.question_id in rec.questions
+        and isinstance(f.meta.get("dist"), dict)
+    }
+    if not days:
         return []
-    latest = batches[-1]
+    latest = max(days)
     seen: set[tuple[str, str, str]] = set()
     out: list[dict[str, Any]] = []
     for f in sorted(rec.forecasts, key=lambda f: f.question_id):

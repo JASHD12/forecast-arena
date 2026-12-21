@@ -25,9 +25,10 @@
 {% set board = headline if official_ready else rehearsal_board %}
 {% include "_forecast.html" %}
 <p class="lock-line"><span class="lock-countdown" data-lock-utc="09:30">Forecasts lock daily at 09:30 UTC.</span></p>
-{% if no_batch_today %}<p class="note" role="note">No batch was locked for today, so this is the latest one ({{ latest_batch }}). See <a href="status.html">Status</a> for what happened.</p>{% endif %}
+{% if no_batch_today %}<p class="note" role="note">No forecasts were locked for today, so these are the latest ones ({{ latest_batch }}). See <a href="status.html">Status</a> for what happened.</p>{% endif %}
 <div class="section-head" id="today"><h2>{% if latest_batch %}Questions for {{ latest_batch }}{% else %}Today's questions{% endif %}</h2>
 <span class="note">{% if awaiting_forecasts %}No forecaster has answered yet.{% else %}Chances of YES · Open a question to compare all forecasts.{% endif %}</span></div>
+{% if next_batch %}<p class="note" role="note">{{ next_batch.questions }} question{{ "" if next_batch.questions == 1 else "s" }} for {{ next_batch.day }} {{ "is" if next_batch.questions == 1 else "are" }} already published. The forecasts follow after the morning run. <a href="questions/index.html">See them in the archive</a>.</p>{% endif %}
 {% if latest and awaiting_forecasts %}<p class="note" role="note">The {{ latest|length }} questions were published last evening. Forecasts appear after the morning run.</p>{% endif %}
 {% if latest %}
 {% if cards %}<ul class="qgrid">

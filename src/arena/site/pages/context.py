@@ -78,8 +78,6 @@ class SiteContext:
     rep: VerifyReport
     by_batch: dict[date, list[Question]]
     batches: list[date]
-    latest: list[dict[str, Any]]
-    previous: list[dict[str, Any]]
     start_s: str | None
     decision: Any
     start: date | None
@@ -107,9 +105,35 @@ class SiteContext:
         return self.batches[-1] if self.batches else None
 
     @property
+    def answered_b(self) -> date | None:
+        """The newest batch that has forecasts (T616), else the newest batch.
+
+        Questions are published the evening before and answered after midnight UTC, so for
+        some hours of every day the newest batch has no forecasts yet."""
+
+        def newest() -> date | None:
+            questions = self.rec.questions
+            days = {
+                questions[f.question_id].batch_date
+                for f in self.rec.forecasts
+                if f.question_id in questions
+            }
+            return max(days) if days else self.latest_b
+
+        return self.memo("answered_b", newest)
+
+    @property
     def prev_b(self) -> date | None:
-        """The batch before the newest one."""
-        return self.batches[-2] if len(self.batches) > 1 else None
+        """The batch before `answered_b`."""
+        earlier = [b for b in self.batches if self.answered_b is not None and b < self.answered_b]
+        return earlier[-1] if earlier else None
+
+    def rows_of(self, batch: date | None) -> list[dict[str, Any]]:
+        """The display rows of one batch, ordered by question id."""
+        if batch is None:
+            return []
+        questions = sorted(self.by_batch[batch], key=lambda q: q.question_id)
+        return _rows(questions, self.rec, self.clock.now())[0]
 
     @property
     def off_days(self) -> int:
@@ -155,11 +179,6 @@ class SiteContext:
             by_batch.setdefault(q.batch_date, []).append(q)
         batches = sorted(by_batch)
 
-        def rows(b: date | None) -> list[dict[str, Any]]:
-            if b is None:
-                return []
-            return _rows(sorted(by_batch[b], key=lambda q: q.question_id), rec, clock.now())[0]
-
         start_s = official_start(ledger)
         start = date.fromisoformat(start_s) if start_s else None
         off = official(rec.scored, start)
@@ -173,8 +192,6 @@ class SiteContext:
             rep=verify(ledger),
             by_batch=by_batch,
             batches=batches,
-            latest=rows(batches[-1] if batches else None),
-            previous=rows(batches[-2] if len(batches) > 1 else None),
             start_s=start_s,
             decision=update_official_start(
                 ledger, clock.now(), settings.official_not_before, write=False

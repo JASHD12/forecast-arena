@@ -179,7 +179,13 @@ def test_replay_matches_the_record_and_never_invents(store: Any) -> None:
     assert pair.calls == 1  # both arms in one GPU call
     edited = run(rows[0].id, rows[0].user + " edited")
     assert edited["edited"] and "recorded_probability" not in edited["arms"]["qlora_1_5b"]
-    failed = app.make_replay(store, FakePair(fail=True), CFG)(rows[0].id, "")
+    assert {"outcome", "base_rate", "parity"}.isdisjoint(edited)
+    assert "Edited prompt" in edited["label"]
+    for blank in ("", "  \n"):
+        with pytest.raises(gr.Error, match="Enter a prompt"):
+            run(rows[0].id, blank)
+    assert pair.calls == 2  # neither blank input triggers a GPU call
+    failed = app.make_replay(store, FakePair(fail=True), CFG)(rows[0].id, rows[0].user)
     for arm in MAPS:
         assert set(failed["arms"][arm]) == {"error"}
         assert "quota" in failed["arms"][arm]["error"]
@@ -477,3 +483,104 @@ def test_the_check_panel_shows_only_until_its_result_is_published(store: Any) ->
     assert label in buttons(CFG)
     assert label not in buttons({**CFG, "parity": "Checked against the recorded run: met."})
     assert label not in buttons(FP16)
+
+
+def test_front_page_uses_copy_scope_and_hides_hashes_in_details(store: Any) -> None:
+    card, menu, title, board, _, _, stamp, question = app._front_page(store, CFG["site_url"])
+    assert question is not None
+    assert menu["value"] == question["question_id"]
+    assert board and "base_rate" in {row[0] for row in board}
+    expected_scope = store.bench().standings()["scope"].title()
+    assert f"{expected_scope} standings" in title
+    assert "chain hash" in stamp
+    assert "chain hash" not in card
+    assert "Verify this forecast" in card
+    assert "code commit" not in app.footer(CFG, include_hash=False)
+    assert "No scores" in app.board_summary({"scope": "rehearsal", "rows": []})
+
+
+def test_featured_comparison_respects_batch_lock_void_and_scope(store: Any) -> None:
+    from copy import deepcopy
+
+    q = deepcopy(store.bench().get_question(store.bench().questions[0]["question_id"]))
+    q.update(
+        batch_date="2026-10-25",
+        lock_time="2026-10-25T09:30:00+00:00",
+        status="open",
+        title="<b>unsafe title</b>",
+        outcome=None,
+    )
+
+    def prediction(name: str, p: float) -> dict:
+        return {
+            "forecaster": name,
+            "name": name,
+            "probability": p,
+            "created_at": "2026-10-25T09:00:00+00:00",
+        }
+
+    q["forecasts"] = [prediction("base_rate", 0.4), prediction("ml", 0.6)]
+    late = {**prediction("late", 1.0), "created_at": "2026-10-25T11:30:00+02:00"}
+    close = [prediction("base_rate", 0.4), prediction("agent", 0.42), late]
+    wide = [prediction("ml", 0.0), prediction("agent", 1.0)]
+
+    class Demo:
+        def __init__(self) -> None:
+            self.questions = [
+                {**q, "question_id": "unready", "batch_date": "2026-10-26", "forecasts": []},
+                {**q, "question_id": "voided", "status": "void", "forecasts": wide},
+                {**q, "question_id": "only-two-in-time", "forecasts": close},
+                {**q, "question_id": "featured"},
+                {**q, "question_id": "older", "batch_date": "2026-10-24", "forecasts": wide},
+            ]
+
+        def get_question(self, qid: str) -> dict:
+            return next(row for row in self.questions if row["question_id"] == qid)
+
+    demo = Demo()
+    assert app.featured_question(demo)["question_id"] == "featured"
+    assert len(app._published(demo.questions[2])) == 2
+    card = app.comparison_card(q, None, CFG["site_url"])
+    assert "Rehearsal" in card and "Outcome pending" in card
+    assert "40.0%" in card and "60.0%" in card
+    assert "<b>unsafe" not in card and "&lt;b&gt;unsafe" in card
+    assert "Brier 0." not in card
+    resolved = {**q, "status": "resolved", "outcome": "YES", "forecasts": wide}
+    scored = app.comparison_card(resolved, "2026-10-25", CFG["site_url"])
+    assert "Official" in scored and "Outcome · YES" in scored
+    assert "Brier 0.9801" in scored and "Brier 0.0001" in scored
+    assert "voided" in app.comparison_card(demo.questions[1], None, CFG["site_url"])
+    demo.questions = demo.questions[:2]
+    assert app.featured_question(demo) is None
+
+
+def test_guided_questions_use_existing_read_only_queries(store: Any) -> None:
+    tools = app.make_tools(store)
+    for (title, help_text), query in zip(app.GUIDES, app.SQL_EXAMPLES, strict=True):
+        assert app.guided_sql(title) == (query, help_text)
+        output = tools["run_sql"](query)
+        msg, table = app.sql_result(output)
+        assert "returned" in msg
+        assert table == {"headers": output["columns"], "data": output["rows"]}
+        assert gr.Dataframe(interactive=False).postprocess(table).headers == output["columns"]
+    with pytest.raises(gr.Error):
+        app.guided_sql("unknown")
+    assert "200" in app.sql_result({**output, "truncated": True})[0]
+
+
+def test_replay_card_uses_both_arms_without_inventing_a_result(store: Any) -> None:
+    row = store.rows()[0]
+    run = app.make_replay(store, FakePair(), CFG)
+    saved = app.replay_summary(run(row.id, row.user))
+    assert "Original model" in saved and "With QLoRA adapter" in saved
+    assert saved.count("Recorded ") == 2
+    assert saved.count("change 0.00 percentage points") == 2
+    assert "Observed outcome" in saved and app.NOT_CHECKED in saved
+    edited = app.replay_summary(run(row.id, row.user + " edited"))
+    assert "Edited prompt" in edited
+    assert "Recorded " not in edited and "Observed outcome" not in edited
+    assert app.NOT_CHECKED not in edited and "GPU evaluation replay" not in edited
+    failed = app.make_replay(store, FakePair(fail=True), CFG)(row.id, row.user)
+    summary = app.replay_summary(failed)
+    assert summary.count("No score") == 2
+    assert "fa-meter" not in summary

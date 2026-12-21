@@ -140,6 +140,8 @@ def build_site(  # noqa: PLR0913
         pages.update(family.pages(ctx, tmp))
     pages.update(roles.pages(ctx, tmp, set(pages)))
     pages["pages.html"] = ("All pages", {"groups": seo.all_pages(set(pages))})
+    # Include only destinations available in this build (also works in the slim image).
+    ctx.common["directory"] = seo.all_pages(set(pages))
     _render(env, ctx, tmp, pages)
     questions.write(ctx, env, tmp)
     operations.write(ctx, tmp)

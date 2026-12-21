@@ -1,0 +1,38 @@
+<section id="verify-forecast" class="fa-proof" aria-labelledby="fa-proof-title">
+<div class="fa-meta"><h2 id="fa-proof-title">Verify this forecast</h2>
+<span class="label">{{ "Official period" if official else "Rehearsal" }} · {{ q.batch_date }}</span></div>
+<p class="fa-small">Recorded evidence · Times in UTC · <a href="{{ root }}guide.html#verify">Independent verification instructions</a></p>
+<ol class="fa-sequence">
+<li><h3>Public inputs</h3>
+<p>Question published {{ q.created_at.strftime("%Y-%m-%d %H:%M:%S") }}. {{ q.resolution_rule }}</p>
+{% if chart %}<a href="#qc-h">Inspect the forecast-time chart and data</a>{% else %}<p class="fa-small">No input chart available for this question.</p>{% endif %}</li>
+<li><h3>Submitted probabilities</h3>
+{% if forecasts %}
+<ul class="fa-submissions">
+{% for f in forecasts|sort(attribute="created_at") %}
+<li><strong>{{ fname(f.forecaster_id) }}</strong>
+<span>{% if f.probability > 0.99 %}&gt;99%{% elif f.probability < 0.01 %}&lt;1%{% else %}{{ "%.1f"|format(f.probability * 100) }}%{% endif %} YES</span>
+<time datetime="{{ f.created_at.isoformat() }}">{{ f.created_at.strftime("%Y-%m-%d %H:%M:%S") }}</time>
+{% if f.created_at >= q.lock_time %}<strong class="no">Outside the lock</strong>{% endif %}</li>
+{% endfor %}</ul>
+{% else %}<p>No forecasts recorded.</p>{% endif %}</li>
+<li><h3>Forecast lock</h3><time datetime="{{ q.lock_time.isoformat() }}">{{ q.lock_time.strftime("%Y-%m-%d %H:%M:%S") }}</time>
+<p class="fa-small">Only submissions made strictly before this cutoff are valid.</p></li>
+<li><h3>Observed outcome</h3>
+{% if resolution %}<p><strong>{{ "YES" if resolution.outcome else "NO" }}</strong> · {{ resolution.resolved_at.strftime("%Y-%m-%d %H:%M:%S") }}
+{% if resolution.observed_value is not none %} · {{ resolution.observed_value }} {{ q.unit }}{% endif %}</p>
+{% if resolution.evidence.source_url.startswith(("https://", "http://")) %}<a href="{{ resolution.evidence.source_url }}">Inspect the resolution source ↗</a>{% endif %}
+{% elif void %}<p>Void · {{ void.reason_code|replace("_", " ") }}</p>
+{% else %}<p>Waiting for the source. Expected after {{ q.resolve_after.strftime("%Y-%m-%d %H:%M") }}.</p>{% endif %}</li>
+<li><h3>Brier score</h3>
+{% if scores and resolution %}{% set best = scores[0] %}<p>The lowest score was <strong>{{ best.brier|score }}</strong> for {{ fname(best.f.forecaster_id) }}. <a href="#forecast-scores">Compare all scores</a>.</p>
+<p class="fa-small">The score squares the gap between the probability and the outcome (YES = 1, NO = 0). Scoring clips probabilities to 1–99%.</p>
+{% else %}<p>{{ "Excluded from scoring." if void else "No score available." }}</p>{% endif %}</li>
+<li><h3>Ledger evidence</h3>
+<p>{{ "Ledger checks passed" if verified else "Ledger checks failed" }} at build time. {{ "Batch seal recorded." if "Batch seal" in evidence_files else "No batch seal recorded." }}</p>
+<div class="fa-files">{% for label, file in evidence_files.items() %}
+<a href="{{ repo_url }}/blob/ledger/{{ file }}">{{ label }} ↗</a>
+{% endfor %}</div>
+{% if resolution %}<details class="fa-rule"><summary>Resolution snapshot SHA-256</summary>
+<code>{{ resolution.evidence.snapshot_sha256 }}</code></details>{% endif %}
+</li></ol></section>

@@ -29,6 +29,12 @@ TOC_PAGES = (
     "about.html",
     "evals.html",
     "llm.html",
+    "llm-engineering.html",
+    "aws.html",
+    "audit.html",
+    "calibration.html",
+    "value.html",
+    "case-study.html",
 )
 
 

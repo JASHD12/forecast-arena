@@ -22,6 +22,9 @@ class HomeData(TypedDict):
     race: dict[str, Any]
     race_scope: str
     featured: dict[str, Any] | None
+    demos: list[dict[str, Any]]
+    min_days: int
+    min_common: int
     skip_help: dict[str, str]
     topics: list[dict[str, Any]]
     forecast_count: int

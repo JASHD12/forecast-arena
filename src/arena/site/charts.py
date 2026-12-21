@@ -319,11 +319,16 @@ def _forest_one(
             f'<text class="tick" x="{x(t):.1f}" y="{h - 12}" text-anchor="middle">{t:.2f}</text>'
         )
         t = round(t + step, 10)
+    coin_x = x(0.25)
     p.append(
-        f'<line class="coinline" x1="{x(0.25):.1f}" x2="{x(0.25):.1f}" y1="{top - 14}" '
+        f'<line class="coinline" x1="{coin_x:.1f}" x2="{coin_x:.1f}" y1="{top - 14}" '
         f'y2="{h - bottom + 4}"/>'
     )
-    p.append(f'<text class="tick" x="{x(0.25) + 4:.1f}" y="{top - 16}">coin flip 0.25</text>')
+    label_x, anchor = (coin_x - 4, "end") if coin_x > width / 2 else (coin_x + 4, "start")
+    p.append(
+        f'<text class="tick" x="{label_x:.1f}" y="{top - 16}" text-anchor="{anchor}">'
+        "coin flip 0.25</text>"
+    )
     for i, r in enumerate(rows):
         cy = top + row_h * i + row_h / 2
         cls = series_class(r.forecaster_id)

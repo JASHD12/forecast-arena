@@ -5,6 +5,8 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
+**T608 release (2026-12-21).** The redesign is in PR #138. After CI and promotion to `stable`, verify the scheduled Pages deployment and publish the Space through `hf-publish.yml`.
+
 **Part 14, Focus (2026-12-17; PRs 132, 134 and 135 merged).** Plan: `docs/project/handoff/focus-2026-12-17.md` (second issue) and `focus-2026-12-17-r4.md` (revision 4): T594 to T605 and T607 (T606 is the README refresh of PR 133). Ledger read 2026-12-17 (ledger commit `9e91372`, 12:24 UTC): r1 `pending`, 23 of 30 official days resolved, so T545a stays `WAIT(until=2026-12-24)`. A daily scheduled check (12:47 UTC) resumes this session to start T545a once the window is complete and every answer in it has arrived. T563 done 2026-12-18: both parity verdicts met, and the Space shows them beside the replay after the redeploy (run 50194953533). T594 done (freeze). Next after T545a: T601, then T607, the table of T595, T603, T604; then T597 (H108), T598, T599; T596 with H112; T600 with H109; T605 after T545b with H110. `src/arena/ops/jobs.py` is not changed before T545b is published, and the forecaster set not before T545a.
 
 **Session report (2026-12-18, Part 14 session, T563 and T594).** Live: unchanged (no deploy yet; the Space still shows "not yet checked" until the redeploy after the merge). Commits: `T563` (the owner's raw file, `finalize` result, lab record `lab-hub-space-r1.json`, card `docs/lab/hf-space-r1.md`, serving row, README and interview numbers regenerated) and `T594` (freeze, three tasks dropped, H112). Checks: `make check` green locally (2,059 passed, 9 skipped; e2e 12 passed); docs lint 0 findings; `status.py` OPEN_AGENT_TASKS=0. Result: adapter met (Brier loss 0.0007, limit 0.005), base met (0.0); warm p50 0.441 s, p95 0.599 s; SQL p50 0.758 s, p95 0.952 s. Surprise, recorded as found: `gpu_calls_before` = 25, so the run was not the first GPU use after the deployment and no cold start was measured (`finalize` now follows the pre-registration's definition; DECISIONS 2026-12-17). 25 is exactly one earlier full run of the check; the owner is asked whether one happened (if so, its file counts). Running costs: none added (the GPU run used the owner's ZeroGPU quota, no money). Open owner items: H21 (merge this PR), H108, H109, H110, H112, H111 (optional), and the earlier H102, H104, H88, H98.
@@ -107,6 +109,8 @@ move older "Done log" lines to `docs/progress-archive.md`.
   output, not acted on (S11).
 
 ## Done log
+
+- 2026-12-21 T608 placed interactive forecasts and verification first, and added archive filters, research navigation and a guided Space. Local checks passed with 2,025 unit tests and 12 end-to-end tests. Production-like build passed 1,618 link checks and the question archive stayed within 600 KiB.
 
 - 2026-12-17 · T606 (owner request): README refreshed (new home screenshot, badge colour, diagram and code map, a line on the site, regenerated counts; German README follows).
 - 2026-12-17 · T602: `arena hub audit-input` turns the Hub dataset into the forecast-audit tool's input; dataset and Space cards gain the audit command and a citation; tests run adapter and tool together.

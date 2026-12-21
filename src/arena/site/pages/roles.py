@@ -314,6 +314,7 @@ def pages(ctx: SiteContext, tmp: Path, built: set[str]) -> Pages:
             {
                 "template": "role.html",
                 "role": role,
+                "numbers": nums,
                 "rows": rows_of(role, nums, built),
                 # a note is built only when its facts exist (not in the Docker image, which
                 # has no docs/): link only notes that were built, like the table rows

@@ -80,7 +80,7 @@ def test_recruiter_entries_and_the_german_line(tmp_path: Path) -> None:
     moved = (res.out_dir / "recruiters-ml.html").read_text()  # T580: the ML version moved
     assert 'href="for-ml-engineer.html"' in moved and 'name="robots" content="noindex"' in moved
     assert "Werkstudent AI / Machine Learning" in student and "Backend engineer" not in student
-    assert "Explore the electricity case" in student
+    assert "Trace an electricity forecast" in student
     assert 'href="recruiters-ml.html"' not in (res.out_dir / "recruiters.html").read_text()
     assert "AI-assisted development" not in student
     de = _text((res.out_dir / "de.html").read_text())

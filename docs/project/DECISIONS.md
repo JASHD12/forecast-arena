@@ -2411,3 +2411,11 @@ Context: the owner approved the scope freeze in this session's chat on 2026-12-1
 Decision: H107 is ticked for the freeze; the retirement-list approval moves unchanged to a new owner item, H112, and T596 now needs H112. T594 is done: until the second read-out (window r2 of `lab/prereg/live-readout-r1.md`) there are no new forecasters, lab experiments, cloud services or site pages beyond Part 14 (T594 to T607). Work already pre-registered and under way before the freeze finishes as registered (T563's card and serving row are its own Done when). T487 (LiteRT-LM arm), T511 (daily shadow plan) and T566 (GPU arms on Hugging Face Jobs) are closed as `[x] ... DROPPED by the owner 2026-12-17`; their optional owner items H75, H85 and H97 carry a note that they are no longer needed.
 Alternatives: keep one item for both approvals (T596 would read as approved before the list exists).
 Made by: owner (approval), agent (recording)
+
+## 2026-12-21 - Forecasts and evidence lead the site (T608)
+
+Context. The owner asked visitors to be able to try a real example as soon as the homepage opens and reach the engineering evidence in one step.
+
+Decision. Feature the latest eligible forecast with the widest spread, and offer a dated replay when that forecast is pending. Reuse the published probabilities and scoring rules. Make the question archive usable without JavaScript and enhance it with search, filters and pagination when scripts are available. Keep the 600 KB load budget and measure the archive separately from individual questions.
+
+Verification. The question page links to recorded inputs, submissions, timing and outcome. Each public release uses the existing Pages and Hugging Face workflows.

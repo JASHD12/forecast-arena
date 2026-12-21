@@ -98,6 +98,7 @@ def test_no_third_party_requests_scripts_only_self_hosted(tmp_path) -> None:
                 assert src.endswith(
                     (
                         "static/app.js",
+                        "static/portfolio.js",
                         "static/chat.js",
                         "static/chat-llm.js",
                         "static/charging.js",

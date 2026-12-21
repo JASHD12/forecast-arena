@@ -9,7 +9,7 @@ python_version: "3.12"
 app_file: app.py
 pinned: false
 license: mit
-short_description: Live forecasting benchmark; query it, replay a tuned model
+short_description: Compare daily forecasts, query results and replay a model
 tags:
 - mcp-server
 - forecasting
@@ -24,23 +24,25 @@ tags:
 > [JASHD12/forecast-arena](https://github.com/JASHD12/forecast-arena) is the source of truth and
 > this Space reads a copy of it.
 
-Every morning the project asks about 25 yes/no questions about the next day from live public
-data (electricity prices, weather, exchange rates, crypto, Wikipedia attention). Baselines, a
-classical ML model and LLMs each publish a probability before the answer exists, and every
-forecast is scored. The research question: when does an LLM agent beat a classical model at
-forecasting, and when does it not?
+Every morning the project asks about 25 yes/no questions using public data on electricity,
+weather, exchange rates, crypto and Wikipedia attention. Baselines, a classical ML model
+and language models publish probabilities before the outcomes are known. When does an
+AI agent beat the simpler alternatives?
 
-- **Record**: the open questions with their locked probabilities, the latest outcomes, the
-  official standings, and which ledger commit this copy is.
-- **Fine-tuned model on a GPU**: a frozen test question run through Qwen2.5-1.5B-Instruct and the
-  project's QLoRA adapter, next to the score recorded for that question and its outcome. An
-  evaluation replay, not the live record.
-- **Ask the record**: read-only SQL, and an estimate for a typed threshold (labelled, not a
-  forecast).
-- **Use it from your AI client**: this Space is an MCP server with five read-only tools.
+- **Compare forecasts** opens the question with the widest spread of timely forecasts in
+  the newest eligible batch. Search for another question, check the rule and see Brier
+  scores when the outcome arrives. Official and rehearsal standings carry separate labels.
+- **Guided SQL** pairs three questions with editable read-only DuckDB queries. Try a
+  threshold estimate separately. These estimates never enter the locked record.
+- **GPU replay** compares Qwen2.5-1.5B-Instruct with its QLoRA adapter on a frozen
+  evaluation question. Editing the prompt removes the recorded comparison. GPU
+  availability depends on quota.
+- **MCP tools** provides connection instructions for the five read-only tools. The GPU
+  stays outside MCP.
 
-No sign-in, no storage, no input kept. The app is built from `apps/hf_space/` of the repository
-by its publish workflow; the code commit is shown in the footer.
+The app keeps no input and requires no sign-in. Its publish workflow uses
+`apps/hf_space/` in the repository. Open **Technical details** to inspect the code commit,
+the ledger copy and the forecast timestamps.
 
 ## Data
 
@@ -48,7 +50,7 @@ The Space reads the dataset
 [Jash700/forecast-arena](https://huggingface.co/datasets/Jash700/forecast-arena), a copy of the
 ledger rebuilt by code: four tables, `forecasts`, `questions`, `resolutions` and `skips`, whose
 columns are documented on the dataset card. Its `MANIFEST.json` names the ledger commit; the
-footer of the Space shows which copy it read.
+**Compare forecasts** tab shows the commit and chain hash under **Technical details**.
 
 ## Licence and citation
 

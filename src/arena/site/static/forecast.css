@@ -1,0 +1,136 @@
+/* A prediction is practice. Only recorded probabilities and scores enter the board. */
+.fa-front, .fa-proof, .fa-search, .fa-pages {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.fa-front-title { margin: .5rem 0 1.15rem; }
+.fa-front-title h1 { font-size: clamp(1.75rem, 3.8vw, 2.85rem); line-height: 1.15; margin: .3rem 0 .45rem; }
+.fa-front-title p { margin: 0; color: var(--muted); }
+.fa-front-title .fa-overline {
+  color: var(--tint-blue-ink); font-size: .79rem; text-transform: uppercase; font-weight: 800; letter-spacing: .1em;
+}
+.fa-pair { display: grid; grid-template-columns: minmax(0, 1.23fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.fa-predict, .fa-standings, .fa-proof, .fa-search {
+  padding: clamp(1rem, 2.25vw, 1.55rem);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.fa-predict { background: linear-gradient(160deg, var(--tint-blue), var(--surface) 44%); border-color: var(--line-strong); }
+.fa-meta, .fa-actions, .fa-files {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .8rem;
+}
+.fa-meta { font-size: .88rem; font-weight: 600; justify-content: space-between; }
+.fa-front h2, .fa-proof h2 { font-size: 1.35rem; line-height: 1.28; margin: 0; }
+.fa-predict h2 { margin: .65rem 0 .25rem; font-size: clamp(1.2rem, 2.35vw, 1.6rem); }
+.fa-small, .fa-scale, .fa-record, .fa-standings .st-note, .fa-submissions time {
+  color: var(--muted); line-height: 1.45; font-size: .88rem; margin: .35rem 0;
+}
+.fa-standings .st-note strong { color: var(--tint-amber-ink); background: var(--tint-amber); padding: .12rem .32rem; border-radius: .3rem; }
+.fa-record { margin-top: .9rem; }
+.fa-front .fa-switch, .fa-pages { display: flex; align-items: center; gap: .45rem; justify-content: center; flex-wrap: wrap; }
+.fa-front .fa-switch { margin-bottom: 1rem; }
+.fa-switch button, .fa-again, .fa-search .fa-actions button, .fa-pages button, .fa-pages select {
+  font: inherit; font-size: .9rem; font-weight: 700; min-height: 2.65rem; padding: .35rem .65rem;
+  cursor: pointer; border: 1px solid var(--line-strong); border-radius: .6rem; color: var(--fg); background: var(--surface);
+}
+.fa-switch button { flex: 1 1 0; }
+.fa-switch button[aria-pressed="true"] { background: var(--ink); color: var(--ink-fg); border-color: var(--ink); }
+.fa-switch button:hover, .fa-again:hover, .fa-search .fa-actions button:hover, .fa-pages button:not(:disabled):hover {
+  border-color: var(--accent); text-decoration: underline;
+}
+.fa-rule summary, .fa-result summary { cursor: pointer; font-size: .9rem; color: var(--accent-strong); font-weight: 700; padding: .45rem 0; }
+.fa-rule p, .fa-mini p { font-size: .92rem; margin: .45rem 0; }
+.fa-pick { margin-top: .85rem; }
+.fa-pick label, .fa-mini label, .fa-scale { display: flex; justify-content: space-between; align-items: center; gap: .7rem; }
+.fa-pick label, .fa-mini label { font-weight: 700; }
+.fa-front output { font: 800 1.7rem var(--display); color: var(--accent-strong); }
+.fa-slider { display: block; width: 100%; margin: 0; min-height: 2.65rem; accent-color: var(--accent); cursor: pointer; }
+.fa-scale { margin: -.25rem 0 .75rem; }
+.fa-reveal { width: 100%; min-height: 2.95rem; justify-content: center; }
+.fa-predict .fa-actions, .fa-contribution { margin: .55rem 0 0; font-size: .92rem; font-weight: 700; }
+.fa-predict .fa-actions a, .fa-contribution, .fa-files a { padding-block: .35rem; margin: 0; }
+.fa-result, .fa-mini { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: .5rem; }
+.fa-feedback, .fa-verdict {
+  color: var(--tint-blue-ink); background: var(--tint-blue); border-radius: .65rem; padding: .7rem .85rem; font-size: .92rem;
+}
+.fa-feedback { font-weight: 700; }
+.fa-feedback:empty { display: none; }
+.fa-loss { white-space: pre-wrap; font-weight: 700; color: var(--tint-sky-ink); }
+.fa-board, .fa-answers, .fa-sequence, .fa-submissions {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem;
+  margin: .55rem 0; padding: 0; list-style: none;
+}
+.fa-board li, .fa-answers li, .fa-submissions li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .05rem .8rem;
+  margin: 0; padding: .4rem 0 0; border-top: 1px solid var(--line); font-size: .93rem;
+}
+.fa-board strong, .fa-board .fa-small, .fa-answers strong, .fa-answers .fa-small { justify-self: end; margin: 0; }
+.fa-board li > div, .fa-answers li > span:first-child { font-weight: 600; }
+.fa-answers .fa-meter { grid-column: 1; grid-row: 2; }
+.fa-meter { background: var(--track); height: .44rem; border-radius: 1rem; overflow: hidden; }
+.fa-meter i, .fa-meter .fill { display: block; height: 100%; border-radius: inherit; background: var(--c, var(--bar)); }
+.fa-evidence { display: grid; gap: 1.5rem; align-items: start; margin: 1.5rem 0; }
+.fa-evidence h2 { margin: 0; }
+.fa-evidence p { margin: .7rem 0 0; }
+.fa-backtest { --ink-muted: var(--muted); margin: 0; }
+@media (min-width: 56rem) {
+  .fa-evidence.with-backtest { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Forecast provenance. The text remains complete if decoration or scripts are off. */
+.fa-proof { margin: 1.5rem 0; scroll-margin-top: 5rem; }
+.fa-sequence { margin: 1.25rem 0 0; counter-reset: proof; }
+.fa-sequence > li {
+  counter-increment: proof; position: relative; margin: 0 0 0 .95rem; padding: .1rem 0 1rem 1.8rem;
+  border-left: 2px solid var(--line-strong);
+}
+.fa-sequence > li:last-child { padding-bottom: 0; border-left-color: transparent; }
+.fa-sequence > li::before {
+  content: counter(proof); position: absolute; inset: 0 auto auto calc(-.95rem - 1px);
+  display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%;
+  font-size: .9rem; font-weight: 800; background: var(--tint-blue); color: var(--tint-blue-ink);
+}
+.fa-sequence > li:last-child::before { color: var(--tint-mint-ink); background: var(--tint-mint); }
+.fa-sequence h3 { margin: 0 0 .45rem; font-size: 1.1rem; }
+.fa-sequence p { margin: .35rem 0; }
+.fa-sequence code { white-space: normal; word-break: break-all; }
+.fa-submissions { max-width: 42rem; }
+.fa-submissions li { grid-template-columns: minmax(0, 1fr) 6.5rem 11rem; }
+.fa-submissions time { margin: 0; }
+.fa-submissions .no { grid-column: 1 / -1; }
+
+/* All archive links remain in the static page. */
+.fa-search { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: .7rem 1rem; margin-top: .85rem; }
+.fa-search .qsearch, .fa-search .state-filter, .fa-search .qsearch-count { margin: 0; }
+.fa-search .state-filter, .fa-search .fa-actions { justify-content: end; }
+.fa-search .qsearch-count { align-self: center; scroll-margin-top: 5rem; }
+.fa-search .qsearch input, .fa-copy { display: block; margin-top: .35rem; max-width: none; min-width: 0; width: 100%; }
+.fa-copy { grid-column: 1 / -1; font: inherit; padding: .4rem; color: var(--fg); background: var(--surface-2); }
+.fa-pages { margin: 1.25rem 0; }
+.fa-pages button:disabled { color: var(--muted); background: var(--surface-2); cursor: default; }
+.fa-pages select { font-variant-numeric: tabular-nums; }
+@media (max-width: 820px) {
+  .fa-pair, .fa-search { grid-template-columns: minmax(0, 1fr); }
+  .fa-search .state-filter, .fa-search .fa-actions { justify-content: start; }
+}
+@media (max-width: 640px) {
+  .fa-front-title { margin: 0 0 .75rem; }
+  .fa-front-title p { font-size: .93rem; line-height: 1.42; }
+  .fa-front-title h1 { font-size: 1.65rem; }
+  .fa-front .fa-switch { margin-bottom: .65rem; }
+  .fa-switch button { padding: .35rem; font-size: .83rem; }
+  .fa-pick { margin-top: .45rem; }
+  .fa-meta { font-size: .81rem; }
+  .fa-submissions li { grid-template-columns: minmax(0, 1fr) auto; }
+  .fa-submissions time { grid-column: 1 / -1; }
+  .fa-pages label { flex-basis: 100%; text-align: center; order: -1; }
+  .fa-search .state-filter { gap: .35rem; }
+  .fa-search .state-filter button { font-size: .89rem; padding-inline: .5rem; }
+}
+@media (max-width: 380px) {
+  .fa-front-title h1 { font-size: 1.42rem; }
+  .fa-front-title .fa-overline { font-size: .73rem; letter-spacing: .06em; }
+  .fa-predict .fa-actions { gap: .15rem; }
+  .fa-predict, .fa-standings, .fa-proof, .fa-search { padding: .8rem; }
+  .fa-predict h2 { font-size: 1.1rem; }
+  .fa-switch button { line-height: 1.15; }
+}

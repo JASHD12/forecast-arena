@@ -16,7 +16,7 @@ RESULT = "evals/results/lab-decision-value-r1.json"
 DAYS = "evals/decision/decision-value-r1-days.json"
 SCENARIO_TEXT = {
     "ev": "an electric car (11 kW, 20 kWh, charging between 00:00 and 07:00)",
-    "battery": "a home battery (10 kWh, 5 kW, 90 percent round trip, one cycle a day)",
+    "battery": "a home battery (10 kWh, 5 kW, 90% round trip, empty at both day boundaries)",
     "heatpump": "a heat pump (one 3-hour block of 2 kW between 08:00 and 17:00)",
 }
 
@@ -72,6 +72,17 @@ def load_tsfm(root: Path = REPO_ROOT) -> dict[str, Any] | None:
     own, lgbm = m["profile / tsfm_own"], m["profile / lightgbm"]
     return {
         "files": {f.name: f for f in files},
+        "scenarios": [
+            {
+                "key": key,
+                "assumption": assumption,
+                "baseline": m[f"{key} / model_risk (lightgbm)"],
+                "challenger": m[f"{key} / model_risk (tsfm_own)"],
+                "paired": m[f"{key} / tsfm_own minus lightgbm"],
+            }
+            for key, assumption in SCENARIO_TEXT.items()
+            if f"{key} / tsfm_own minus lightgbm" in m
+        ],
         "pinball": own["profile_pinball"],
         "pinball_lightgbm": lgbm["profile_pinball"],
         "params": m["tsfm_own / size"]["params"],

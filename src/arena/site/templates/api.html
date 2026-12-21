@@ -2,6 +2,14 @@
 {% from "macros.html" import page_head %}
 {% block content %}
 {{ page_head("Open data", "JSON API", "The same data as the site, as static JSON files: no key, no sign-up, rebuilt after every job. Each file has a JSON Schema generated from the code that writes it.") }}
+<section class="pathway" id="sample-call" aria-labelledby="example-call">
+<p class="eyebrow">Read-only · Same origin</p>
+<h2 id="example-call">Inspect a leaderboard response</h2>
+<p>Request the current public scores and inspect the first part of the JSON. The full file includes the scoring scope.</p>
+<div class="actions"><button type="button" class="btn btn-accent" id="api-read" hidden>Run GET request</button> <a id="example-json" href="api/v1/leaderboard.json">Open full JSON</a></div>
+<p role="status" class="note"></p>
+<pre tabindex="0" aria-label="Leaderboard response preview" hidden></pre>
+</section>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Endpoints"><table>
 <thead><tr><th scope="col">File</th><th scope="col">What it holds</th><th scope="col">Schema</th></tr></thead>
 <tbody>{% for name, what in endpoints %}<tr><th scope="row"><a href="api/v1/{{ name }}.json"><code>api/v1/{{ name }}.json</code></a></th><td>{{ what }}</td><td><a href="api/v1/schema/{{ name }}.schema.json"><code>{{ name }}.schema.json</code></a></td></tr>{% endfor %}</tbody></table></div>

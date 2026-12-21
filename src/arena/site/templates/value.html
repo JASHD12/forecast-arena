@@ -2,6 +2,27 @@
 {% from "macros.html" import page_head %}
 {% block content %}
 {{ page_head("Demo", "What a forecast is worth in euros", "The forecasts of this project are locked before the next-day auction. This page prices them: what would a flexible load have saved by planning on them? A backtest, not the live record.") }}
+{% if value.tsfm and value.tsfm.scenarios %}
+<section class="battery" id="battery" aria-labelledby="battery-title">
+<p class="eyebrow">Simulation · {{ value.tsfm.n }} held-out days · German spot prices</p>
+<h2 id="battery-title">Does a better forecast save more money?</h2>
+<div class="scenario-picker" hidden><label for="device">Compare dispatch plans for </label>
+<select id="device"><option value="battery">Home battery</option><option value="ev">Electric car</option><option value="heatpump">Heat pump</option></select></div>
+<div aria-live="polite">
+{% for s in value.tsfm.scenarios|sort(attribute="key") %}
+<div class="story-split" data-scenario="{{ s.key }}">
+<div><h3>{{ s.key|replace("heatpump","Heat pump")|replace("ev","Electric car")|capitalize }}</h3>
+<p>Assume {{ s.assumption }}. Each model schedules the same device from its own next-day price forecast.</p>
+<p>The transformer reduced quantile loss by <strong>{{ "%.1f"|format((1 - value.tsfm.pinball / value.tsfm.pinball_lightgbm)*100) }}%</strong>. Its estimated annual savings changed by <strong>{{ "%+.1f"|format(s.paired.vs_lightgbm_eur_year) }} EUR</strong> versus LightGBM.</p>
+<p class="note">Paired 95% interval {{ s.paired.vs_lightgbm_ci }} EUR/year. {% if s.paired.vs_lightgbm_ci.startswith("[-") and ", -" not in s.paired.vs_lightgbm_ci %}The range includes zero. We cannot call a winner.{% endif %}</p></div>
+<div><table class="comparison"><caption>Price forecasts and simulated savings</caption>
+<thead><tr><th scope="col">Model</th><th scope="col">Loss<br>EUR/MWh</th><th scope="col">Savings<br>EUR/year</th></tr></thead>
+<tbody>{% for name, loss, run in [("LightGBM", value.tsfm.pinball_lightgbm, s.baseline), ("Transformer", value.tsfm.pinball, s.challenger)] %}
+<tr><th scope="row">{{ name }}</th><td>{{ "%.2f"|format(loss) }}</td><td>{{ "%.1f"|format(run.saving_eur_year) }}</td></tr>
+{% endfor %}</tbody></table>
+<p class="note">Lower loss means more accurate quantiles. Savings compare each plan with using no price information. The paired change uses unrounded values.</p>
+<a href="{{ repo_url }}/blob/main/docs/lab/tsfm-own-r1.md">Read the historical experiment</a></div>
+</div>{% endfor %}</div></section>{% endif %}
 <section class="card" aria-labelledby="v-h">
 <h2 id="v-h">The result</h2>
 <p>Planning a flexible load on a forecast of tomorrow's German day-ahead prices, instead of on no price information at all, would have saved (backtest, spot energy only, mean daily value times 365, 95% day-block interval):</p>

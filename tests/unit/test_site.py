@@ -102,7 +102,7 @@ def test_home_explains_questions_that_have_no_forecasts_yet(tmp_path) -> None:
     res = build_site(led, tmp_path / "site", CLOCK, tmp_path / "none")
     home = (res.out_dir / "index.html").read_text()
     assert "No forecaster has answered yet." in home
-    assert "bars appear here then" in home and "nothing has been skipped" in home
+    assert "published last evening" in home and "Forecasts appear after the morning run." in home
     assert "did not answer this one" not in home
     # once any forecast exists the usual bars come back
     led.append(layout.forecasts_path(q.batch_date), [forecast(q, "base_rate", 0.61)])

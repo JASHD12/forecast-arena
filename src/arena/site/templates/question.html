@@ -16,7 +16,7 @@
 
 {% if resolution and void and void.reason_code == "source_revised" %}<p class="note">Source revision warning: {{ void.detail }}. The first recorded outcome and its score are retained.</p>{% endif %}
 
-<h2>{% if resolution %}Who was closest?{% else %}What the forecasters said{% endif %}</h2>
+<h2 id="forecast-scores">{% if resolution %}Who was closest?{% else %}What the forecasters said{% endif %}</h2>
 {% if scores %}
 <ul class="bars bars-wide" aria-label="Forecasts">
 {% for row in scores %}{% set f = row.f %}<li class="{{ 'ai' if is_ai(f.forecaster_id) else ('base' if f.forecaster_id in ('base_rate', 'persistence') else '') }}"><span class="who">{% if resolution and loop.first %}<span class="medal" aria-label="closest">★</span> {% endif %}{{ fname(f.forecaster_id) }}{% if is_ai(f.forecaster_id) %} <span class="label">AI</span>{% endif %}</span><span class="track" aria-hidden="true"><span class="fill" style="width: {{ '%.1f'|format(f.probability * 100) }}%"></span></span><span class="val">{% if f.probability >= 0.995 %}&gt;99%{% elif f.probability <= 0.005 %}&lt;1%{% else %}{{ '%.0f'|format(f.probability * 100) }}%{% endif %}</span>{% if row.brier is not none %}<span class="score" title="Brier score for this question (lower is better)">{{ '%.3f'|format(row.brier) }}</span>{% endif %}</li>
@@ -25,6 +25,8 @@
 {% elif before_lock %}<p class="empty">No forecasts yet: the machine forecasters answer on the morning of {{ q.batch_date }}, before the lock.</p>
 {% else %}<p class="empty">No forecasts were recorded for this question.</p>{% endif %}
 {% if skips %}<p class="note">Skipped: {% for s in skips %}{{ fname(s.forecaster_id) }} (<code>{{ s.reason_code }}</code>){% if not loop.last %}, {% endif %}{% endfor %}. A skip is recorded instead of a guess.</p>{% endif %}
+
+{% include "_verify_forecast.html" %}
 
 {% if chart %}<section class="card" aria-labelledby="qc-h">
 <h2 id="qc-h">The data at forecast time</h2>
@@ -76,7 +78,7 @@
 <tr><th scope="row">Source</th><td>{{ q.resolution_source }}</td></tr>
 <tr><th scope="row">Batch / target day</th><td>{{ q.batch_date }} / {{ q.target_date }}</td></tr>
 <tr><th scope="row">Lock time</th><td>{{ q.lock_time.strftime("%Y-%m-%d %H:%M UTC") }}</td></tr>
-{% if resolution %}<tr><th scope="row">Evidence</th><td><a href="{{ resolution.evidence.source_url }}">source</a>, snapshot sha256 <code>{{ resolution.evidence.snapshot_sha256[:16] }}</code></td></tr>{% endif %}
+{% if resolution %}<tr><th scope="row">Evidence</th><td>{% if resolution.evidence.source_url.startswith(("https://", "http://")) %}<a href="{{ resolution.evidence.source_url }}">source</a>, {% endif %}snapshot sha256 <code>{{ resolution.evidence.snapshot_sha256[:16] }}</code></td></tr>{% endif %}
 <tr><th scope="row">Id</th><td><code>{{ q.question_id }}</code></td></tr>
 </tbody></table></div>
 

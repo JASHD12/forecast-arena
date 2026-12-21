@@ -5,6 +5,8 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
+**Part 15, Live use (2026-12-21, branch `claude/sweet-bohr-rwx8aq`).** The owner approved `docs/project/handoff/live-use.md` and asked this session to build it: phase A (T615 to T620), then B, then C, one pull request each. The daily Part 14 check (T545a from 2026-12-24) keeps running in the same session. T609 to T614 and H113 belong to the agent-memory plan of another agent.
+
 **T608 release (2026-12-21).** The redesign is in PR #138. After CI and promotion to `stable`, verify the scheduled Pages deployment and publish the Space through `hf-publish.yml`.
 
 **Part 14, Focus (2026-12-17; PRs 132, 134 and 135 merged).** Plan: `docs/project/handoff/focus-2026-12-17.md` (second issue) and `focus-2026-12-17-r4.md` (revision 4): T594 to T605 and T607 (T606 is the README refresh of PR 133). Ledger read 2026-12-17 (ledger commit `9e91372`, 12:24 UTC): r1 `pending`, 23 of 30 official days resolved, so T545a stays `WAIT(until=2026-12-24)`. A daily scheduled check (12:47 UTC) resumes this session to start T545a once the window is complete and every answer in it has arrived. T563 done 2026-12-18: both parity verdicts met, and the Space shows them beside the replay after the redeploy (run 50194953533). T594 done (freeze). Next after T545a: T601, then T607, the table of T595, T603, T604; then T597 (H108), T598, T599; T596 with H112; T600 with H109; T605 after T545b with H110. `src/arena/ops/jobs.py` is not changed before T545b is published, and the forecaster set not before T545a.

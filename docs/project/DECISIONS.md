@@ -2419,3 +2419,10 @@ Context. The owner asked visitors to be able to try a real example as soon as th
 Decision. Feature the latest eligible forecast with the widest spread, and offer a dated replay when that forecast is pending. Reuse the published probabilities and scoring rules. Make the question archive usable without JavaScript and enhance it with search, filters and pagination when scripts are available. Keep the 600 KB load budget and measure the archive separately from individual questions.
 
 Verification. The question page links to recorded inputs, submissions, timing and outcome. Each public release uses the existing Pages and Hugging Face workflows.
+
+## 2026-12-21 - Part 15 "Live use": four features on existing pages, no new pages, US$0 (T615)
+
+Context: the owner asked for a plan to improve the frontend, features and code so that hiring managers can use the project live, answered four questions in chat on 2026-12-21, approved the plan, and then asked this session to implement it. Plan: `docs/project/handoff/live-use.md`.
+Decision (the owner's answers): no new pages, so the scope freeze (T594) stays and features go on existing pages; all four features (fair game, cheat the record, watch an agent work, what-if tools); a visitor's own forecasts live only in a personal link, with nothing stored in the browser or sent to a server; live AI shows recorded runs only, US$0. Two notes the owner approved with the plan: the threshold slider appears only where the pre-registered estimate rule allows it (`docs/lab/estimates-r1.md`), which is electricity today; the archive list is split into one part per week, counted as parts of the existing archive, not as new pages. SPEC 11 has the matching amendment on self-hosted scripts.
+Alternatives: browser storage for the visitor's forecasts (the privacy page says there is none); a query string for the personal link (browsers send it to the host, so it goes after `#`); live model calls (cost and abuse).
+Made by: owner (decisions), agent (recording)

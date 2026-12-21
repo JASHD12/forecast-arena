@@ -569,6 +569,10 @@ Amendment (owner approved 2026-11-13): the site may ship one self-hosted JavaScr
 for progressive enhancement (game, search, sortable tables). No cookies, no storage, no
 third-party requests; every page stays usable without JavaScript.
 
+Amendment (owner approved 2026-12-21): a page may load its own self-hosted scripts (game,
+record check, what-if). Still no cookies, no storage, no third-party requests; every page
+stays usable without JavaScript.
+
 ## 12. Operations
 
 - **Workflows** (look up current action versions; declare minimal `permissions` in each):

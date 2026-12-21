@@ -268,3 +268,16 @@ def test_privacy_page_describes_the_cloud_answer_only_when_it_exists(tmp_path) -
     assert (
         "Optional cloud answer" in on and "Art. 6(1)(a)" in on and "never sent anywhere" not in on
     )
+
+
+def test_link_check_tells_values_for_a_script_from_element_ids(tmp_path) -> None:
+    """T620: `#q=…` names no element; a plain `#…` still must."""
+    (tmp_path / "a.html").write_text(
+        '<a href="b.html#q=rain&amp;state=open">x</a><a href="b.html#gone">y</a>'
+        '<a href="c.html#q=rain">z</a>'
+    )
+    (tmp_path / "b.html").write_text('<h2 id="here">b</h2>')
+    assert check_site(tmp_path) == [
+        "a.html: missing anchor b.html#gone",
+        "a.html: broken link c.html#q=rain",
+    ]

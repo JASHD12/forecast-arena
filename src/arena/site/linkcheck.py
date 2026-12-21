@@ -79,7 +79,8 @@ def check_site(root: Path) -> list[str]:
             if parts.path and not target.is_file():
                 errors.append(f"{page.relative_to(root)}: broken link {link}")
                 continue
-            if parts.fragment and target.suffix == ".html":
+            # "#q=…" carries values for a script and names no element (T620)
+            if parts.fragment and "=" not in parts.fragment and target.suffix == ".html":
                 ids = parsed.get(target.resolve())
                 if ids is not None and parts.fragment not in ids.ids:
                     errors.append(f"{page.relative_to(root)}: missing anchor {link}")

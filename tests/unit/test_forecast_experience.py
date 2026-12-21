@@ -92,7 +92,7 @@ def test_voids_and_forecasts_on_the_cutoff_are_ineligible(tmp_path) -> None:
     assert "Outside the lock" in (out / "questions" / f"{late.question_id}.html").read_text()
 
 
-def test_archive_keeps_even_the_last_page_available_without_javascript(tmp_path) -> None:
+def test_archive_lists_every_recent_question_without_javascript(tmp_path) -> None:
     led = Ledger(tmp_path / "l")
     questions = [question(f"region{i}") for i in range(52)]
     led.append(layout.questions_path(B), questions)

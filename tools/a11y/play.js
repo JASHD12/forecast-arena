@@ -2,6 +2,7 @@
 // JavaScript, and checks that no request leaves the site. Usage: node tools/a11y/play.js site
 const path = require('path');
 const { chromium } = require('playwright');
+const { serve } = require('./serve');
 
 function fail(msg) { console.error('FAIL ' + msg); process.exitCode = 1; }
 
@@ -110,48 +111,62 @@ function fail(msg) { console.error('FAIL ' + msg); process.exitCode = 1; }
     else console.log('ok   header at ' + w + ' px with a wide fallback font');
   }
   await home.setViewportSize({ width: 1200, height: 800 });
+  // The archive (T620): the newest days are plain links, the search covers every question.
+  const server = await serve(root);
+  const site = `http://127.0.0.1:${server.address().port}/`;
   const qs = await ctx.newPage();
-  await qs.goto('file://' + path.join(root, 'questions', 'index.html'));
-  const total = await qs.locator('.qlist li').count();
-  // folded days are not 'visible' to the browser, so count the rows the filter has not hidden
-  const shown = () => qs.evaluate(() => document.querySelectorAll('.qlist li:not([hidden])').length);
-  const firstPage = Math.min(25, total);
-  if ((await shown()) !== firstPage) fail('archive page size');
+  const asked = [];
+  qs.on('request', (r) => asked.push(r.url()));
+  const archive = site + 'questions/index.html';
+  await qs.goto(archive);
+  const listed = await qs.locator('.fa-days .qlist li').count();
+  if (asked.some((u) => u.includes('questions-index.json'))) fail('the archive loads its index before a search');
+  const index = JSON.parse(require('fs').readFileSync(path.join(root, 'data', 'questions-index.json'), 'utf8'));
+  const every = index.days.flatMap(([, list]) => list);
+  const total = every.length;
+  const rows = qs.locator('.fa-results .qlist li');
+  const status = qs.locator('.qsearch-count');
+  const settled = async (text) => {
+    try { await status.filter({ hasText: text }).waitFor({ timeout: 5000 }); return true; } catch { return false; }
+  };
+  const hash = () => new URLSearchParams(new URL(qs.url()).hash.slice(1));
+  await qs.locator('#qsearch').fill('zzzz-no-match');
+  if (!await settled('No matches') || await rows.count()) fail('search did not filter');
+  await qs.locator('.fa-reset').click();
+  if (await qs.locator('.fa-results').isVisible() || !await qs.locator('.fa-days').isVisible() || new URL(qs.url()).hash) fail('clear did not bring the list back');
+  const id = every[total - 1][0];
+  await qs.locator('#qsearch').fill(id);
+  if (!await settled('1–1 of 1 question') || await rows.count() !== 1) fail('ID search for the oldest question');
+  if (asked.some((u) => u.includes('zzzz') || u.split('/').pop().includes(id))) fail('the search text was sent in a request');
+  if (hash().get('q') !== id) fail('the search is not in the address');
+  if (!await qs.locator('.fa-topics a').first().evaluate((a, q) => new URLSearchParams(a.hash.slice(1)).get('q') === q, id)) fail('topic link dropped search');
+  await qs.reload();
+  if (!await settled('1–1 of 1 question') || (await qs.locator('#qsearch').inputValue()) !== id) fail('archive share link');
+  const found = await rows.locator('a').first().evaluate((a) => a.href);
+  if ((await qs.request.get(found)).status() !== 200) fail('a search result leads nowhere: ' + found);
+  await qs.locator('.fa-reset').click();
+  const answered = every.filter((q) => q[3] === 'yes' || q[3] === 'no').length;
+  await qs.locator('.state-filter button[data-state="answered"]').click();
+  if (!await settled(answered ? `of ${answered} question` : 'No matches')) fail('state filter');
+  if (await qs.locator('.fa-results li:not([data-state="answered"])').count()) fail('state filter kept other states');
+  // links shared before T620 kept the search after "?"
+  await qs.goto(site + 'questions/index.html?q=e&state=answered');
+  const old = every.filter((q) => (q[3] === 'yes' || q[3] === 'no')).length;
+  if (!await settled(/of \d+ question/) || await rows.count() !== Math.min(25, old) || new URL(qs.url()).search || hash().get('state') !== 'answered') fail('old share link');
   if (total > 25) {
-    const first = await qs.locator('.qlist li:not([hidden]) a').first().getAttribute('href');
-    await qs.locator('.fa-next').click();
-    const second = await qs.locator('.qlist li:not([hidden]) a').first().getAttribute('href');
-    if (first === second || new URL(qs.url()).searchParams.get('page') !== '2') fail('next archive page');
-    await qs.reload();
-    if ((await qs.locator('.qlist li:not([hidden]) a').first().getAttribute('href')) !== second) fail('archive URL did not restore page');
+    const first = () => rows.locator('a').first().getAttribute('href');
+    await qs.goto(site + 'questions/index.html?page=2');
+    if (!await settled(`26–${Math.min(50, total)} of ${total}`) || hash().get('page') !== '2') fail('old link to page 2');
+    const second = await first();
     await qs.locator('.fa-prev').click();
-    if ((await qs.locator('.qlist li:not([hidden]) a').first().getAttribute('href')) !== first) fail('previous archive page');
+    if (!await settled(`1–25 of ${total}`) || (await first()) === second) fail('previous archive page');
     const pages = Math.ceil(total / 25);
     await qs.locator('.fa-pages select').selectOption(String(pages));
-    if ((await shown()) !== (total % 25 || 25) || !await qs.locator('.fa-next').isDisabled()) fail('last archive page');
-    const id = second.replace(/\.html$/, '');
-    await qs.locator('#qsearch').fill(id);
-    if ((await shown()) !== 1 || new URL(qs.url()).searchParams.has('page')) fail('ID search and page reset');
-    await qs.locator('.state-filter button[data-state="all"]').click();
-    if (!await qs.locator('.fa-topics a').first().evaluate((a) => new URL(a.href).searchParams.has('q'))) fail('topic link dropped search');
-    await qs.reload();
-    if ((await qs.locator('#qsearch').inputValue()) !== id || (await shown()) !== 1) fail('archive query share URL');
-    await qs.locator('.fa-reset').click();
-    if ((await shown()) !== firstPage) fail('clear archive filters');
-    console.log('ok   archive: pagination, ID search and shareable filters');
+    if (!await settled(`–${total} of ${total}`) || await rows.count() !== (total % 25 || 25) || !await qs.locator('.fa-next').isDisabled()) fail('last archive page');
+    console.log('ok   archive: pages, old links');
   }
-  await qs.locator('#qsearch').fill('zzzz-no-match');
-  if ((await shown()) !== 0) fail('search did not filter');
-  await qs.locator('#qsearch').fill('');
-  if ((await shown()) !== firstPage) fail('search did not reset');
-  else console.log('ok   archive search filters ' + total + ' questions');
-  // the state filter narrows the list and opens the days it keeps
-  await qs.locator('.state-filter button[data-state="answered"]').click();
-  const answered = await shown();
-  if (answered > total || (await qs.evaluate(() => document.querySelectorAll('.qlist li:not([hidden]):not([data-state="answered"])').length)) !== 0) fail('state filter did not filter');
-  await qs.locator('.state-filter button[data-state="all"]').click();
-  if ((await shown()) !== firstPage) fail('state filter did not reset');
-  else console.log('ok   archive state filter: ' + answered + ' answered of ' + total);
+  console.log(`ok   archive: ${listed} questions listed, search covers ${total}, ${answered} answered`);
+  await qs.close();
 
   // Long reference pages fold into sections on a phone; the contents link opens its section.
   const fp = await ctx.newPage();
@@ -293,5 +308,6 @@ function fail(msg) { console.error('FAIL ' + msg); process.exitCode = 1; }
   }
 
   await browser.close();
+  server.close();
   console.log(process.exitCode ? 'play: FAIL' : 'play: PASS');
 })();

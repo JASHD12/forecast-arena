@@ -7,15 +7,11 @@
 // to push the page down.
 // Usage: node tools/a11y/budget.js site
 const fs = require('fs');
-const http = require('http');
 const path = require('path');
 const { chromium } = require('playwright');
+const { serve } = require('./serve');
 
 const BUDGETS = JSON.parse(fs.readFileSync(path.join(__dirname, 'budgets.json'), 'utf8'));
-const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
-  '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png',
-  '.xml': 'application/xml', '.txt': 'text/plain', '.wasm': 'application/wasm' };
-
 const LATE_MS = 200;
 const LATE = new Set(['.js', '.woff2', '.json']);
 const WORKERS = 4;
@@ -30,37 +26,19 @@ function pages(dir, rel = '') {
   return out.sort();
 }
 
-function serve(root) {
-  const server = http.createServer((req, res) => {
-    const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '');
-    const file = path.join(root, rel || 'index.html');
-    if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
-      res.writeHead(404); res.end(); return;
-    }
-    const body = fs.readFileSync(file);
-    const ext = path.extname(file);
-    setTimeout(() => {
-      res.writeHead(200, { 'content-type': TYPES[ext] || 'application/octet-stream',
-        'content-length': body.length });
-      res.end(body);
-    }, LATE.has(ext) ? LATE_MS : 0);
-  });
-  return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok(server)));
-}
-
 (async () => {
   const root = path.resolve(process.argv[2] || 'site');
-  const server = await serve(root);
+  const server = await serve(root, (ext) => (LATE.has(ext) ? LATE_MS : 0));
   const base = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch();
   const problems = [];
   const rows = [];
-  // Sample generated page families. The question archive has its own template and
-  // includes the full index so it also needs an independent load check.
+  // Sample generated page families: one page per folder, and the archive's first page, topic
+  // lists and weekly parts, which have their own template.
   const seen = new Set();
   const all = pages(root).filter((rel) => {
     const folder = rel.includes('/') ? path.posix.dirname(rel) : '';
-    if (!folder || rel === 'questions/index.html') return true;
+    if (!folder || /^questions\/(index|topic-.*|week-.*)\.html$/.test(rel)) return true;
     if (seen.has(folder)) return false;
     seen.add(folder);
     return true;

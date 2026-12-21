@@ -89,3 +89,20 @@ def test_a_page_without_the_csp_or_the_name_is_reported(served) -> None:
     problems = " | ".join(smoke.check(url, now))
     assert "play.html: does not look like a Forecast Arena page" in problems
     assert "play.html: no Content-Security-Policy meta tag" in problems
+
+
+def test_a_page_that_grows_past_the_limit_is_reported_before_that_noted(served) -> None:
+    """T620: the real record makes larger pages than the demo build that CI measures."""
+    url, site = served
+    now = built_time(site) + timedelta(hours=1)
+    pages = {name: site / name for name in ("status.html", "methods.html", "play.html")}
+    texts = {name: p.read_text() for name, p in pages.items()}
+    room = {"status.html": 380, "methods.html": 700, "play.html": 700}
+    for name, p in pages.items():
+        p.write_text(texts[name] + f"<!--{'x' * room[name] * 1024}-->")
+    notes: list[str] = []
+    problems = smoke.check(url, now, notes=notes)
+    assert len(problems) == 1 and problems[0].startswith("methods.html: ")
+    assert "more than 600 KB" in problems[0]
+    # status.html comes close; play.html only gets a note until T623
+    assert sorted(n.split(":")[0] for n in notes) == ["play.html", "status.html"]

@@ -175,12 +175,19 @@
   }
 
   const start = (): void => {
-    const src = document.getElementById('value-app')?.getAttribute('data-src');
-    if (!src) return;
-    fetch(src).then((r) => r.json()).then((p: Data) => { init(p); }).catch(() => {
-      const m = document.getElementById('value-error');
-      if (m) m.hidden = false;
-    });
+    const app = document.getElementById('value-app');
+    const src = app?.getAttribute('data-src');
+    if (!app || !src) return;
+    // the file has every day of the replay (about 390 KB), so it loads when its section is near (T619)
+    const near = new IntersectionObserver((seen) => {
+      if (!seen.some((e) => e.isIntersecting)) return;
+      near.disconnect();
+      fetch(src).then((r) => r.json()).then((p: Data) => { init(p); }).catch(() => {
+        const m = document.getElementById('value-error');
+        if (m) m.hidden = false;
+      });
+    }, { rootMargin: '600px' });
+    near.observe(app.previousElementSibling || (app.parentElement as HTMLElement));
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();

@@ -3,7 +3,7 @@
 {% block content %}
 {{ page_head("Play", "Can you beat the AI?", "Give your own probability for real questions, then see the answer and how your score compares with the AI, the ML model and the base rate. Lower Brier score is better; 0.25 is what a coin-flip 50% always earns.") }}
 <p class="note players-note" data-state="{{ players.state }}">Players' leaderboard: {{ players.text }}</p>
-<div id="game" class="game" data-root="{{ root }}" hidden>
+<div id="game" class="game needs-js" data-root="{{ root }}">
 <div class="game-decks" role="group" aria-label="Choose questions">
 <button type="button" class="deck" data-deck="live" aria-pressed="true">Live record ({{ live_n }})</button>
 <button type="button" class="deck" data-deck="practice" aria-pressed="false">Practice: past days ({{ practice_n }})</button>
@@ -25,7 +25,7 @@
 <p class="note">Your answers stay in this browser tab. Nothing is stored or sent anywhere.</p></section>
 </div>
 <script type="application/json" id="game-data">{{ game_json }}</script>
-<noscript><p class="note">The game needs JavaScript. Without it, here are the resolved questions and what each forecaster said.</p></noscript>
+<noscript><p class="note">The game needs JavaScript. Without it, here are the resolved questions and what each forecaster said.</p>
 <div class="game-static">
 <h2>Resolved questions</h2>
 {% if live_all > live_n %}<p class="note">The newest {{ live_n }} of {{ live_all }} answered questions. All of them, with every forecast, are in <a href="data/game.json"><code>data/game.json</code></a> and on the <a href="questions/index.html">questions page</a>.</p>{% endif %}
@@ -33,5 +33,5 @@
 <thead><tr><th scope="col">Question</th><th scope="col">Answer</th><th scope="col">Forecasts (P of YES)</th></tr></thead>
 <tbody>{% for g in live %}<tr><th scope="row"><a href="{{ g.url }}">{{ g.title }}</a></th><td>{{ "YES" if g.outcome else "NO" }}</td><td>{% for fid, p in g.forecasts.items() %}{{ fname(fid) }} {{ "%.0f%%"|format(100 * p) }}{% if not loop.last %} · {% endif %}{% endfor %}</td></tr>{% endfor %}</tbody></table></div>
 {% else %}<p class="empty">No question has been answered yet. The first answers arrive the day after the first forecasts.</p>{% endif %}
-</div>
+</div></noscript>
 {% endblock %}

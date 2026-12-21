@@ -7,6 +7,7 @@ so it passes the site's content-security policy. It is built only from published
 from __future__ import annotations
 
 import json
+import urllib.parse
 from pathlib import Path
 
 from markupsafe import Markup
@@ -43,8 +44,11 @@ def description(path: str) -> str:
 
 
 def canonical(site_url: str, path: str) -> str:
-    """The page's public address (the site root for the home page)."""
-    return site_url + ("" if path == "index.html" else path)
+    """The public address of a built file (the site root for the home page).
+
+    Some question files carry a literal `%26` in their name, which a browser would read as "&";
+    quoting the path once more gives the address that reaches the file (T618)."""
+    return site_url + ("" if path == "index.html" else urllib.parse.quote(path, safe="/"))
 
 
 def _block(data: dict[str, object]) -> Markup:

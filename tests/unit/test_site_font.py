@@ -48,3 +48,18 @@ def test_css_loads_each_font_from_this_site_only(name: str) -> None:
     assert f'url("fonts/{name}")' in face
     assert "font-display: swap" in face
     assert "http" not in face
+
+
+@pytest.mark.parametrize("name", sorted(PINNED))
+def test_each_font_has_a_scaled_stand_in_from_the_device(name: str) -> None:
+    """T619: until the real font arrives, a device font of the same width is used (no jump)."""
+    family = PINNED[name][0]
+    css = CSS.read_text()
+    faces = [f.split("}", 1)[0] for f in css.split("@font-face")[1:]]
+    stand_ins = [f for f in faces if f'font-family: "{family} Stand-in"' in f]
+    assert len(stand_ins) == 2  # regular and bold
+    for face in stand_ins:
+        assert all(k in face for k in ("size-adjust", "ascent-override", "descent-override"))
+        assert 'local("Arial' in face and 'local("Liberation Sans' in face
+        assert "url(" not in face
+    assert f'"{family}", "{family} Stand-in", var(--system)' in css

@@ -10,6 +10,7 @@
     const MIN_COVERAGE = 0.5;
     const DECISIVE = 0.15;
     const MIN_N = 20;
+    const PASSAGE = 3; // sentences of a document shown as one passage
     const STOP = new Set(('a an and are as at be by do does for from how in is it of on or that the this to was what ' +
         'when where which who why with project will would could can you me my tell give show about please next any some').split(' '));
     function tokens(text) {
@@ -562,8 +563,14 @@
         const nums = numbersIn(text).filter((n) => !(n >= 1900 && n <= 2100) && !(n >= 1 && n <= 31 && day !== null));
         const qnums = numbersIn(text).filter((n) => !(n >= 1 && n <= 31 && day !== null));
         const out = [];
+        const typed = ' ' + norm(text) + ' ';
         qs.forEach((q, i) => {
             let s = sc[i];
+            // the full text of a published question is that question, whatever other dates it names
+            if (typed.indexOf(' ' + norm(q.text) + ' ') >= 0) {
+                out.push({ q, score: s + 1000, exact: true });
+                return;
+            }
             let slots = 0;
             if (day && (q.target === day || isoAll.indexOf(q.target) >= 0)) {
                 s += 2;
@@ -635,6 +642,169 @@
             sources: near.map((q) => 'question ' + q.id),
         };
     }
+    // ---- Several questions at once: a place or topic and a day are enough (T617) --------------
+    const AI_IDS = ['agent', 'llm_context', 'agent_graph'];
+    // words that say which list is wanted, besides places, topics and days
+    const LIST_WORDS = new Set(('question questions forecast forecasts forecasted predict predicts predicted prediction predictions ' +
+        'today todays tomorrow tomorrows yesterday yesterdays agent ai ml model llm base ensemble did does were have has had ' +
+        'think say said probability probabilities chance happen happened result results outcome turn turned out published new latest ' +
+        'temperature price prices city day heute morgen gestern').split(' '));
+    /** The published place, coin, currency or article a text names, in any topic. */
+    function anyEntity(text, domain, pack) {
+        const topics = domain ? [domain] : Object.keys(pack.domains);
+        for (const d of topics) {
+            const e = d === 'power' ? null : pickEntity(text, d, pack);
+            if (e)
+                return e;
+        }
+        return null;
+    }
+    /** "berlin" as Berlin, "dewiki.Mauritius" as Mauritius; codes such as EUR_USD keep their case. */
+    function placeName(entity) {
+        const name = entity.replace(/^(?:de|en)wiki\./, '').replace(/_/g, ' ');
+        return name === name.toLowerCase() ? name.replace(/\b[a-z]/g, (c) => c.toUpperCase()) : name;
+    }
+    function listReply(text, pack) {
+        const today = pack.built;
+        const day = parseDate(text, today);
+        const dom = parseDomain(text);
+        if (!day || numbersIn(stripDates(text)).length)
+            return null; // a typed threshold asks for one question
+        const ent = anyEntity(text, dom, pack);
+        if (!ent) {
+            if (!dom)
+                return null;
+            // a word that names neither the topic nor the list may be a place this site does not cover
+            const known = (t) => LIST_WORDS.has(t) || DOMAIN_WORDS[dom].indexOf(t) >= 0 || /^\d+$/.test(t) ||
+                MONTHS.indexOf(t.slice(0, 3)) >= 0 || WEEKDAYS.indexOf(t) >= 0;
+            if (!terms(text).every(known))
+                return null;
+        }
+        const topic = ent ? ent.domain : dom;
+        // "today's questions" are the ones published for today's lock; other days name the day asked about
+        const batch = /\btoday(?:'|’)?s\b/i.test(text);
+        const names = (q) => !ent || q.entity === ent.entity ||
+            ent.aliases.some((a) => a.length > 2 && (' ' + norm(q.title) + ' ').indexOf(' ' + norm(a) + ' ') >= 0);
+        const hits = pack.questions.filter((q) => q.domain === topic && (batch ? q.batch : q.target) === day && names(q));
+        if (!hits.length)
+            return null;
+        const asked = parseForecaster(text, pack.forecasters);
+        const ids = [asked || 'agent', 'ml', 'base_rate'].filter((id, i, all) => all.indexOf(id) === i && pack.forecasters[id] !== undefined);
+        const said = (q, id) => (q.f[id] ? pct(q.f[id][0]) : 'none');
+        const answerOf = (q) => (q.state === 'void' ? 'void' : q.state === 'open' ? 'open' : q.outcome === 1 ? 'YES' : 'NO');
+        const waiting = hits.every((q) => !Object.keys(q.f).length);
+        const gaps = !waiting && hits.some((q) => ids.some((id) => !q.f[id]));
+        return {
+            tier: 0, kind: 'lookup',
+            text: hits.length + ' published question' + (hits.length === 1 ? '' : 's') + ' on ' + (pack.domains[topic] || topic) +
+                (ent ? ' for ' + placeName(ent.entity) : '') + (batch ? ', published for the lock on ' : ', about ') + day + '. ' +
+                (waiting ? 'The forecasts follow after the morning run, before the lock.' : 'Each number is a locked probability of YES.') +
+                (gaps ? ' "none": this forecaster did not answer the question.' : ''),
+            why: 'Tier 0, lookup: the topic or place and the day match these published questions.',
+            head: ['Question'].concat(ids.map((id) => pack.forecasters[id]), ['Answer']),
+            rows: hits.map((q) => [q.title].concat(ids.map((id) => said(q, id)), [answerOf(q)])),
+            sources: hits.slice(0, 5).map((q) => 'question ' + q.id),
+        };
+    }
+    const MISS = /\b(?:got|get|gets|was|were|is|are|been|most|badly) (?:it |them )?wrong\b|\b(?:worst|biggest|largest) (?:forecast|prediction|miss|error|mistake)\b/;
+    function asksForMiss(s, pack) {
+        return MISS.test(s) || (/\bmistakes?\b/.test(s) && parseForecaster(s, pack.forecasters) !== null);
+    }
+    /** The largest miss of one forecaster among the published questions: a rule, not a choice. */
+    function missReply(text, pack) {
+        const asked = parseForecaster(text, pack.forecasters);
+        const dom = parseDomain(text);
+        const id = asked || AI_IDS.filter((x) => pack.forecasters[x] !== undefined)[0];
+        if (!id)
+            return null;
+        const rows = pack.questions.filter((q) => q.state === 'resolved' && q.f[id] && q.f[id][1] !== null && (!dom || q.domain === dom))
+            .sort((a, b) => b.f[id][1] - a.f[id][1] || (a.id < b.id ? 1 : -1));
+        if (!rows.length)
+            return null;
+        const q = rows[0];
+        return {
+            tier: 0, kind: 'lookup',
+            text: 'The largest miss of the ' + pack.forecasters[id] + ' among the ' + rows.length + ' answered questions of the last days' +
+                (dom ? ' on ' + (pack.domains[dom] || dom) : '') + ': "' + q.title + '" It said ' + pct(q.f[id][0]) +
+                ' for YES, and the answer was ' + (q.outcome === 1 ? 'YES' : 'NO') + '. One question proves little; the leaderboard compares averages.',
+            why: 'Tier 0, lookup: the answered question with the highest Brier score of this forecaster.',
+            head: ['Forecaster', 'Locked forecast of YES', 'Brier'],
+            rows: forecastRows(q, null, pack),
+            sources: ['question ' + q.id, 'leaderboard.html'],
+        };
+    }
+    // ---- Short answers written for visitors (T617) ---------------------------------------------
+    function stem(t) {
+        return t.length > 4 ? t.replace(/(?:ations?|ings?|ed|es|s|e)$/, '') : t.replace(/s$/, '');
+    }
+    // Words visitors use for the same thing; both sides of a comparison are mapped.
+    const SAME = {};
+    ('build built create created creator develop developed made make|forecast forecasts predict predicted prediction predictions|' +
+        'project site website page|beat better outperform outperforms best win wins superior|cost costs money spend expensive price budget|' +
+        'fail fails failed failure failures problem problems incident incidents break breaks broke wrong|invalid broken malformed|' +
+        'library libraries framework frameworks technologies technology|contact touch reach email|' +
+        'change changed edit edited alter manipulate manipulated tamper rewrite|download export csv|api endpoint endpoints|' +
+        'llm llms claude gpt chatgpt|agent agents|public open|leakage leak lookahead cheat|result results finding findings conclusion|' +
+        'test tests tested testing|author owner creator|many much number total|works work working').split('|').forEach((g) => {
+        const words = g.split(' ');
+        words.forEach((w) => { SAME[w] = words[0]; });
+    });
+    function faqTerms(text) {
+        const flat = text.toLowerCase().replace(/machine[ -]learning/g, 'ml').replace(/(?:large )?language model/g, 'llm')
+            .replace(/look[ -]ahead/g, 'lookahead').replace(/open[ -]source/g, 'code');
+        return tokens(flat).filter((t) => !FAQ_STOP.has(t)).map((t) => SAME[t] || stem(t)).filter((t, i, all) => all.indexOf(t) === i);
+    }
+    const FAQ_STOP = new Set(('a an and are as at be by do does did for from had has have how i in is it its me my of on or our please so that the ' +
+        'their there these they this to us was we were what when where which who why will with would could can you your tell show give about any some so far there been being just really ever than then if not no yes').split(' '));
+    /** The entry whose question or other wording fits, or null. BM25 ranks the wordings; the best
+     * one counts only if the visitor's words and its own words cover each other well enough. */
+    function matchFaq(text, faq) {
+        const wordings = wordingsOf(faq);
+        const want = faqTerms(text);
+        const own = wordings.map(([w]) => faqTerms(w));
+        const same = tokens(text).join(' ');
+        const hit = wordings.filter(([w]) => tokens(w).join(' ') === same)[0];
+        if (hit)
+            return hit[1];
+        if (!want.length)
+            return null;
+        const sc = new BM25(own.map((t) => t.join(' '))).scores(want.join(' '));
+        for (const i of order(sc, 5)) {
+            const both = want.filter((t) => own[i].indexOf(t) >= 0).length;
+            if (both / want.length >= FAQ_ASKED && both / own[i].length >= FAQ_OWN)
+                return wordings[i][1];
+        }
+        return null;
+    }
+    function wordingsOf(faq) {
+        const out = [];
+        faq.forEach((e) => [e.q].concat(e.also).forEach((w) => out.push([w, e])));
+        return out;
+    }
+    /** Up to three written questions close to the text, for when no answer is certain. */
+    function closeQuestions(text, pack) {
+        const wordings = wordingsOf(pack.faq || []);
+        const bm = new BM25(wordings.map(([w]) => faqTerms(w).join(' ')));
+        const out = [];
+        for (const i of order(bm.scores(faqTerms(text).join(' ')), 12)) {
+            const q = wordings[i][1].q;
+            if (out.length < 3 && out.indexOf(q) < 0)
+                out.push(q);
+        }
+        return out;
+    }
+    const FAQ_ASKED = 0.6;
+    const FAQ_OWN = 0.6;
+    function faqReply(text, pack) {
+        const e = pack.faq && matchFaq(text, pack.faq);
+        if (!e)
+            return null;
+        return {
+            tier: 1, kind: 'docs', text: e.a, links: [[e.label, e.href]],
+            why: 'Short answer to "' + e.q + '", the same as in the guide. Its numbers are computed from the record.',
+            sources: [e.href],
+        };
+    }
     // ---- Boards ------------------------------------------------------------------------------
     function boardReply(text, pack) {
         const dom = parseDomain(text) || 'overall';
@@ -671,33 +841,36 @@
         const idx = order(bm.scores(want.join(' ')), 3);
         if (!idx.length || !want.length)
             return none;
-        const cover = (d) => {
+        // one shared word of several is a coincidence, not an answer
+        const enough = (d) => {
             const have = new Set(terms(d.heading + ' ' + d.text));
-            return want.filter((t) => have.has(t)).length / want.length;
+            const n = want.filter((t) => have.has(t)).length;
+            return n / want.length >= MIN_COVERAGE && n >= Math.min(2, want.length);
         };
-        if (Math.max(...idx.map((i) => cover(pack.docs[i]))) < MIN_COVERAGE)
+        // One passage from one place (T617): the best chunk that covers the question, and in it the
+        // three sentences in a row that say most about it.
+        const best = idx.filter((i) => enough(pack.docs[i]))[0];
+        if (best === undefined)
             return none;
-        const scored = [];
-        for (const i of idx) {
-            const d = pack.docs[i];
-            for (const s of sentences(d.text)) {
-                const ov = terms(s).filter((t) => want.indexOf(t) >= 0).length;
-                if (ov)
-                    scored.push([ov, d.id, s]);
+        const d = pack.docs[best];
+        const all = sentences(d.text);
+        if (!all.length)
+            return none;
+        const hits = all.map((x) => new Set(terms(x).filter((t) => want.indexOf(t) >= 0)));
+        let from = 0;
+        let most = -1;
+        all.forEach((_x, i) => {
+            const n = new Set(hits.slice(i, i + PASSAGE).flatMap((h) => Array.from(h))).size + hits[i].size / 10;
+            if (n > most) {
+                most = n;
+                from = i;
             }
-        }
-        scored.sort((a, b) => b[0] - a[0]);
-        const top = scored.slice(0, 3);
-        if (!top.length)
-            return none;
-        const ids = [];
-        top.forEach((t) => { if (ids.indexOf(t[1]) < 0)
-            ids.push(t[1]); });
+        });
         return {
             tier: 1, kind: 'docs',
-            text: top.map((t) => t[2] + ' [' + t[1] + ']').join(' '),
-            why: 'Tier 1, documents: no published question matched, so these are the best-matching sentences of the project documents (BM25).',
-            sources: ids,
+            text: all.slice(from, from + PASSAGE).join(' ') + ' [' + d.id + ']',
+            why: 'Tier 1, documents: no published question matched, so this is the best-matching passage of the project documents (BM25), from "' + d.heading + '".',
+            sources: [d.id],
         };
     }
     // ---- Orchestrator ------------------------------------------------------------------------
@@ -717,12 +890,20 @@
         const boardAsk = /\b(leaderboard|winner|best forecaster|top forecaster|most accurate|ranking|ranked)\b/.test(s) ||
             /\bwho(?: is|'s)? (?:winning|best|ahead|leading)\b/.test(s) ||
             /\bwhich forecaster is (?:best|most accurate|leading)\b/.test(s) ||
-            /\bshow\b.*\b(?:brier|scores?)\b/.test(s);
+            /\bshow\b.*\b(?:brier|scores?)\b/.test(s) || /\bhow (?:accurate|good)\b.*\b(?:model|agents?|ai|forecasts?|forecasters?)\b|\baccuracy\b/.test(s);
         if (boardAsk) {
             const b = boardReply(q, pack);
             if (b)
                 return b;
         }
+        if (asksForMiss(s, pack)) {
+            const miss = missReply(q, pack);
+            if (miss)
+                return miss;
+        }
+        const short = isPublished(q, pack) ? null : faqReply(q, pack);
+        if (short)
+            return short;
         const wantResult = /\b(result|resolved|outcome|turned out|happened|actual|was it|did it)\b/.test(s);
         const m = matchQuestions(q, pack, today);
         const fc = parseForecaster(q, pack.forecasters);
@@ -732,12 +913,15 @@
             return lookupReply(m, pack, wantResult);
         }
         if (!(m.length && m[0].exact)) {
-            const er = estimateReply(q, pack);
+            const er = estimateReply(q, pack) || listReply(q, pack);
             if (er)
                 return er;
         }
         const forecastish = /\b(forecast|predict|prediction|probability|chance|likely|will|expect|price)\b/.test(s);
         if ((forecastish || wantResult) && !strictMethod && (parseDate(q, today) || parseDomain(q)))
+            return nearestReply(m, pack);
+        // a day asks for a forecast ("weather in Paris tomorrow"), so a document is no answer to it
+        if (parseDate(q, today) && !methodish)
             return nearestReply(m, pack);
         if (methodish || fc) {
             const d = docsReply(q, pack);
@@ -749,7 +933,8 @@
         const d = docsReply(q, pack);
         if (d.tier === 1)
             return d;
-        return nearestReply(m, pack);
+        // a question about the project gets no list of forecasts, but the way to the written answers
+        return forecastish || wantResult || parseDomain(q) ? nearestReply(m, pack) : { ...d, links: [['Guide and FAQ', 'guide.html#faq']] };
     }
     // ---- Router: which path answers a typed question, and why (Part A, router-r1) -------------
     function classify(text, m) {
@@ -851,9 +1036,14 @@
         else {
             reply = answerRules(text, pack);
         }
+        const day = parseDate(text, pack.built);
+        if (!day && !reply.ask && !(reply.links && reply.tier >= 0) && (reply.kind === 'docs' || reply.kind === 'decline')) {
+            const close = closeQuestions(text, pack);
+            if (close.length)
+                reply.ask = close;
+        }
         const slots = [];
         const dom = parseDomain(text);
-        const day = parseDate(text, pack.built);
         const thr = parseThreshold(text);
         if (dom)
             slots.push('topic ' + dom);
@@ -863,6 +1053,14 @@
             slots.push('threshold ' + fmtNum(thr));
         reply.route = 'intent ' + intentOf(reply) + ' (' + by + ')' + (slots.length ? '; ' + slots.join(', ') : '') + '; ' + modelRoute(pack);
         return reply;
+    }
+    /** Where a source can be read: a page of this site, a question page or a document on GitHub. */
+    function sourceHref(source, pack) {
+        if (source.indexOf('question ') === 0)
+            return 'questions/' + encodeURIComponent(source.slice(9)) + '.html';
+        if (/^docs\/[^ ]+\.md(#\d+)?$/.test(source))
+            return pack.repo ? pack.repo + '/blob/main/' + source.replace(/#\d+$/, '') : null;
+        return /^[a-z0-9/-]+\.html(#[\w-]+)?$/i.test(source) ? source : null;
     }
     let rephraser = null;
     function factsOf(r) {
@@ -881,7 +1079,7 @@
     const api = {
         tokens, terms, BM25, guard, parseDate, parseDomain, choose, answer, matchQuestions,
         grounded, factsOf, studentSf, normalSf, probAbove, probBelow, parseThreshold, estimateReply, stepsAfter,
-        classify, routeRules, routeHybrid, answerRules, intentOf,
+        classify, routeRules, routeHybrid, answerRules, intentOf, matchFaq, sourceHref,
     };
     // ---- Page --------------------------------------------------------------------------------
     function el(tag, cls, text) {
@@ -892,7 +1090,12 @@
             e.textContent = text;
         return e;
     }
-    function render(log, reply) {
+    function anchor(text, href) {
+        const a = el('a', undefined, text);
+        a.href = href;
+        return a;
+    }
+    function render(log, reply, pack, ask) {
         const box = el('div', 'ask-msg bot');
         box.appendChild(el('p', undefined, reply.text));
         if (reply.head && reply.rows) {
@@ -915,7 +1118,31 @@
             box.appendChild(wrap);
         }
         const tier = reply.kind === 'estimate' ? 'Estimate (not part of the record)' : reply.tier === 0 ? 'Tier 0 (lookup)' : reply.tier === 1 ? 'Tier 1 (documents)' : 'No answer';
-        const meta = el('p', 'ask-meta', tier + '. ' + reply.why + (reply.sources.length ? ' Sources: ' + reply.sources.join(', ') + '.' : ''));
+        if (reply.links) {
+            const more = el('p');
+            reply.links.forEach(([label, href]) => { more.append(anchor(label + ' →', href), ' '); });
+            box.appendChild(more);
+        }
+        if (reply.ask && ask) {
+            const close = el('div', 'ask-examples');
+            close.appendChild(el('span', undefined, reply.tier < 0 ? 'These have an answer: ' : 'Close questions with a short answer: '));
+            reply.ask.forEach((q) => {
+                const b = el('button', undefined, q);
+                b.type = 'button';
+                b.addEventListener('click', () => ask(q));
+                close.appendChild(b);
+            });
+            box.appendChild(close);
+        }
+        const meta = el('p', 'ask-meta', tier + '. ' + reply.why);
+        if (reply.sources.length && !(reply.links && reply.tier >= 0)) {
+            meta.append(' Sources: ');
+            reply.sources.forEach((s, i) => {
+                const href = sourceHref(s, pack);
+                meta.append(i ? ', ' : '', href ? anchor(s, href) : s);
+            });
+            meta.append('.');
+        }
         box.appendChild(meta);
         if (reply.route)
             box.appendChild(el('p', 'ask-meta', 'Route: ' + reply.route + '.'));
@@ -955,12 +1182,12 @@
             ready().then((pack) => {
                 if (!greeted) {
                     greeted = true;
-                    render(log, { tier: -1, kind: 'decline', text: pack.disclaimer, why: 'Ready.', sources: [] });
+                    render(log, { tier: -1, kind: 'decline', text: pack.disclaimer, why: 'Ready.', sources: [] }, pack);
                 }
                 const u = el('div', 'ask-msg user', text);
                 log.appendChild(u);
                 const reply = answer(text, pack);
-                const box = render(log, reply);
+                const box = render(log, reply, pack, ask);
                 if (rephraser && reply.tier >= 0)
                     addTier2(log, box, reply);
             }).catch(() => {
@@ -987,14 +1214,14 @@
             else
                 ex.appendChild(b);
         };
-        ['Who is winning the leaderboard?', 'What is the official status?', 'How is the Brier score computed?']
+        ['How does the AI agent work?', 'Does the AI agent beat the ML model?', 'Show a question the AI got wrong', 'What went wrong so far?', 'Weather in Berlin tomorrow', 'Who is winning the leaderboard?']
             .forEach((t) => { add(t, false); });
         let first = false;
         const more = (pack) => {
             const q = pack.questions.filter((x) => x.state === 'open')[0];
             if (q && !first) {
                 first = true;
-                add('What was forecast for: ' + q.title + '?', true);
+                add('What was forecast for: ' + q.title.replace(/\?+$/, '') + '?', true);
             }
         };
         function ready() { return load().then((p) => { more(p); return p; }); }

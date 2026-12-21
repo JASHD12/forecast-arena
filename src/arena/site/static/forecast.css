@@ -98,7 +98,10 @@
 .fa-submissions time { margin: 0; }
 .fa-submissions .no { grid-column: 1 / -1; }
 
-/* All archive links remain in the static page. */
+/* Archive: the newest days, then one part per week (T620). */
+.fa-weeks { columns: 18rem; padding-left: 1.2rem; }
+.fa-weeks a, .fa-week-nav a { display: inline-block; padding: .4rem 0; }
+.fa-week-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; margin: 1.5rem 0; }
 .fa-search { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: .7rem 1rem; margin-top: .85rem; }
 .fa-search .qsearch, .fa-search .state-filter, .fa-search .qsearch-count { margin: 0; }
 .fa-search .state-filter, .fa-search .fa-actions { justify-content: end; }

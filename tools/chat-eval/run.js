@@ -31,6 +31,16 @@ function invented(q, reply) {
   return numbersOf(reply).filter((n) => !allowed.has(Number(n)) && !ownN.has(Number(n)));
 }
 
+/** An answer is right only if it is not declined, cites one of the expected places first and
+ * says what the question is about (`has`: every pattern occurs in the text or the table). */
+function rightAnswer(e, reply) {
+  if (!e.source) return true;
+  const said = [reply.text, ...(reply.rows || []).flat()].join(' ');
+  const first = reply.sources[0] || '';
+  return reply.tier >= 0 && e.source.some((s) => first.indexOf(s) === 0) &&
+    (e.has || []).every((h) => new RegExp(h, 'i').test(said));
+}
+
 const failures = [];
 const byCat = {};
 let invention = 0, answers = 0;
@@ -50,8 +60,9 @@ for (const g of golden) {
   const reply = run(g.q);
   check(g.q, reply);
   const e = g.expect;
-  const ok = (e.kind ? reply.kind === e.kind : true) && (e.not_kind ? reply.kind !== e.not_kind : true);
-  record(g.category, ok, { id: g.id, q: g.q, got: reply.kind, expected: e });
+  const ok = (e.kind ? reply.kind === e.kind : true) && (e.not_kind ? reply.kind !== e.not_kind : true) &&
+    rightAnswer(e, reply);
+  record(g.category, ok, { id: g.id, q: g.q, got: reply.kind, expected: e, ...(e.source ? { sources: reply.sources, text: reply.text } : {}) });
 }
 // Lookups generated from the pack: ask for each question by its exact text, and for resolved ones by title.
 const gen = pack.questions.filter((q) => q.state !== 'void');

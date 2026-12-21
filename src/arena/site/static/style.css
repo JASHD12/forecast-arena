@@ -5,10 +5,26 @@
   src: url("fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2"); }
 @font-face { font-family: "DM Sans"; font-style: normal; font-weight: 100 1000; font-display: swap;
   src: url("fonts/dm-sans-latin-wght-normal.woff2") format("woff2"); }
+/* Stand-ins until the two fonts above have loaded (T619): a font of the visitor's device, scaled to the
+   width and line height of the real one, so that no text moves when the real font arrives. Width:
+   the paragraphs, bold words and headings of every page set in each font, against Arial (Liberation
+   Sans has the same widths). */
+@font-face { font-family: "DM Sans Stand-in"; font-weight: 100 599; size-adjust: 104.1%;
+  ascent-override: 95.3%; descent-override: 29.8%; line-gap-override: 0%;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Roboto"), local("Roboto-Regular"); }
+@font-face { font-family: "DM Sans Stand-in"; font-weight: 600 1000; size-adjust: 102.4%;
+  ascent-override: 96.9%; descent-override: 30.3%; line-gap-override: 0%;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Roboto Bold"), local("Roboto-Bold"); }
+@font-face { font-family: "Plus Jakarta Sans Stand-in"; font-weight: 200 599; size-adjust: 105.4%;
+  ascent-override: 98.5%; descent-override: 21.1%; line-gap-override: 0%;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Roboto"), local("Roboto-Regular"); }
+@font-face { font-family: "Plus Jakarta Sans Stand-in"; font-weight: 600 800; size-adjust: 102.0%;
+  ascent-override: 101.8%; descent-override: 21.8%; line-gap-override: 0%;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Roboto Bold"), local("Roboto-Bold"); }
 :root {
   --system: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --display: "Plus Jakarta Sans", var(--system);
-  --sans: "DM Sans", var(--system);
+  --display: "Plus Jakarta Sans", "Plus Jakarta Sans Stand-in", var(--system);
+  --sans: "DM Sans", "DM Sans Stand-in", var(--system);
   --serif: var(--display);  /* old name, kept so no rule loses its font */
   --bg: #f5f7fb; --surface: #ffffff; --surface-2: #f0f3f9; --fg: #111e3a; --muted: #536582;
   --line: #dfe5f0; --line-strong: #cdd6e7; --accent: #2f55d4; --accent-ink: #ffffff; --accent-soft: #ecf1ff;
@@ -27,7 +43,7 @@
   --c-crypto: #c2410c;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root {
     --bg: #0b1020; --surface: #121a30; --surface-2: #18223d; --fg: #e8edf8; --muted: #a3b0cb;
     --line: #26324f; --line-strong: #34426a; --accent: #93abff; --accent-ink: #0b1020; --accent-soft: #1a2650;
     --accent-strong: #b7c7ff;
@@ -43,22 +59,6 @@
     --c-power: #fbbf24; --c-weather: #7dd3fc; --c-attention: #fda4af; --c-markets: #6ee7b7;
     --c-crypto: #fdba74;
   }
-}
-:root[data-theme="dark"] {
-    --bg: #0b1020; --surface: #121a30; --surface-2: #18223d; --fg: #e8edf8; --muted: #a3b0cb;
-    --line: #26324f; --line-strong: #34426a; --accent: #93abff; --accent-ink: #0b1020; --accent-soft: #1a2650;
-    --accent-strong: #b7c7ff;
-    --ink: #070b16; --ink-fg: #eef1f8; --ink-muted: #a3b0cb;
-    --banner: #3a2f0b; --banner-fg: #ffe7a3;
-    --yes: #6ee7a0; --yes-bg: #10301f; --no: #ff9b8f; --no-bg: #3a1714;
-    --bar: #93abff; --bar-ai: #5fd4c4; --bar-base: #9aa3b5; --track: #222c47;
-    --tint-blue: #16224a; --tint-blue-ink: #b7c7ff; --tint-sky: #10283a; --tint-sky-ink: #9fd3f2;
-    --tint-slate: #1c2538; --tint-slate-ink: #c7d0e0;
-    --tint-mint: #0f2b2a; --tint-mint-ink: #8fe0c8; --tint-amber: #33270c; --tint-amber-ink: #f2cf7a;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 20px rgba(0, 0, 0, .3);
-    --shadow-lift: 0 2px 4px rgba(0, 0, 0, .45), 0 12px 30px rgba(0, 0, 0, .4);
-    --c-power: #fbbf24; --c-weather: #7dd3fc; --c-attention: #fda4af; --c-markets: #6ee7b7;
-    --c-crypto: #fdba74;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -332,14 +332,10 @@ details.faq[open] summary { margin-bottom: .5rem; }
   --s7: #008300; --s8: #e34948; --s9: #0e8f9b; --s10: #9c6a2f; --s11: #7d8a1f; --s12: #b0407d; --s13: #34495e; --s14: #00b3e6; --s15: #b8860b; --s16: #5b4a14; --s17: #bf5b04; --s18: #2e7d32; --s19: #00796b; --s20: #795548; --s21: #3949ab; --s22: #c2185b; --s23: #00796b; --s24: #6d4c41; --sref: #7b818c;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root {
     --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #e6ecf7; --s5: #c98500; --s6: #d55181;
     --s7: #008300; --s8: #e66767; --s9: #3bb8c4; --s10: #c79a5c; --s11: #a8b64a; --s12: #e079ad; --s13: #8da2b8; --s14: #4fd0f2; --s15: #d4a72c; --s16: #e8d48f; --s17: #e8944a; --s18: #6fbf73; --s19: #4db6ac; --s20: #a1887f; --s21: #7986cb; --s22: #f06292; --s23: #4db6ac; --s24: #bcaaa4; --sref: #9aa3b5;
   }
-}
-:root[data-theme="dark"] {
-    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #e6ecf7; --s5: #c98500; --s6: #d55181;
-    --s7: #008300; --s8: #e66767; --s9: #3bb8c4; --s10: #c79a5c; --s11: #a8b64a; --s12: #e079ad; --s13: #8da2b8; --s14: #4fd0f2; --s15: #d4a72c; --s16: #e8d48f; --s17: #e8944a; --s18: #6fbf73; --s19: #4db6ac; --s20: #a1887f; --s21: #7986cb; --s22: #f06292; --s23: #4db6ac; --s24: #bcaaa4; --sref: #9aa3b5;
 }
 .s-1 { --c: var(--s1); } .s-2 { --c: var(--s2); } .s-3 { --c: var(--s3); } .s-4 { --c: var(--s4); }
 .s-5 { --c: var(--s5); } .s-6 { --c: var(--s6); } .s-7 { --c: var(--s7); } .s-8 { --c: var(--s8); }
@@ -602,6 +598,8 @@ ul.plain { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; 
 .game-label { display: block; margin: 1rem 0 .4rem; font-weight: 700; }
 .game input[type="range"] { width: 100%; accent-color: var(--accent); }
 .game-actions { display: flex; gap: .6rem; margin: .9rem 0; }
+.game-title { min-height: 2.6em; }  /* the script fills it; two lines are reserved (T619) */
+.game-series { min-height: 1.6rem; }
 .game-answer { font-weight: 700; }
 .game-mini { margin: .5rem 0; font-size: .9rem; }
 .game-mini caption { text-align: left; color: var(--muted); }
@@ -626,14 +624,10 @@ ul.plain { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; 
   --hm-r1: #ecbdbb; --hm-r2: #e99492; --hm-r3: #e66a69; --hm-ink: #111e3a;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root {
     --hm-n: #383835; --hm-b1: #384c61; --hm-b2: #385c84; --hm-b3: #396ba7;
     --hm-r1: #644442; --hm-r2: #864d4c; --hm-r3: #a95756; --hm-ink: #ffffff;
   }
-}
-:root[data-theme="dark"] {
-    --hm-n: #383835; --hm-b1: #384c61; --hm-b2: #385c84; --hm-b3: #396ba7;
-    --hm-r1: #644442; --hm-r2: #864d4c; --hm-r3: #a95756; --hm-ink: #ffffff;
 }
 .heatmap td.hm, .heatmap td.hm-n { color: var(--hm-ink); font-variant-numeric: tabular-nums; }
 .heatmap td { border: 2px solid var(--surface); }
@@ -647,11 +641,8 @@ ul.plain { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; 
 
 .label-warn { background: var(--banner); color: var(--banner-fg); }
 
-/* T137: sticky header, theme toggle, lock countdown, archive search */
+/* T137: sticky header, lock countdown, archive search */
 .site-header { position: sticky; top: 0; z-index: 20; }
-.theme-toggle { font: inherit; font-size: .85rem; background: var(--surface); color: var(--fg);
-  border: 1px solid var(--line-strong); border-radius: 8px; padding: .25rem .7rem; cursor: pointer; }
-.theme-toggle:hover { background: var(--surface-2); }
 .lock-line { margin: var(--s-4) 0 var(--s-2); color: var(--muted); }
 .lock-countdown strong { color: var(--fg); }
 .qsearch { display: block; margin: 0 0 1rem; }
@@ -662,7 +653,7 @@ ul.plain { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; 
 
 /* For recruiters (T140): print as a one-pager */
 @media print {
-  .site-header, .site-footer, .theme-toggle, .btn { display: none !important; }
+  .site-header, .site-footer, .btn { display: none !important; }
   body { background: #fff; color: #000; font-size: 10.5pt; }
   .card, .kpi { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
   .table-scroll { overflow: visible; border: 0; }
@@ -679,7 +670,6 @@ ul.plain { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; 
   color: var(--banner-fg); background: var(--banner); border-radius: 999px; padding: .15rem .55rem;
   text-decoration: none; white-space: nowrap; }
 .phase-pill:hover { text-decoration: underline; }
-.theme-toggle { order: 9; white-space: nowrap; }
 .nav-more { position: relative; }
 .nav-more > summary { list-style: none; cursor: pointer; color: var(--muted); padding: .35rem .7rem;
   border-radius: 8px; font-size: .92rem; font-weight: 500; white-space: nowrap; }
@@ -698,7 +688,6 @@ ul.plain { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; 
   .site-header nav > ul { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; -webkit-overflow-scrolling: touch;
     scrollbar-width: none; flex: 1 1 auto; min-width: 0; width: auto; }
   .phase-pill { margin-right: auto; }
-  .theme-toggle { order: 5; font-size: .78rem; padding: .2rem .55rem; }
 }
 @media (max-width: 30rem) {
   .brand { font-size: 1rem; gap: .4rem; }
@@ -748,14 +737,11 @@ details.day > summary.day-head { cursor: pointer; font-size: 1.05rem; font-weigh
 .state-filter { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 1rem; }
 .state-filter .filter { cursor: pointer; font: inherit; min-height: 2.5rem; }
 
-/* Phone header: logo, notice pill, theme button and one "Menu" button; the full list opens below */
+/* Phone header: logo, notice pill, search and one "Menu" button; the full list opens below */
 .menu-m { display: none; }
 @media (max-width: 48rem) {
   .site-header nav { display: none; }
-  .site-header .wrap > .theme-toggle { display: none; }
   .menu-m { display: block; order: 6; }
-  .menu-theme { grid-column: 1 / -1; }
-  .menu-theme .theme-toggle:not([hidden]) { display: inline-block; margin-top: .4rem; min-height: 2.5rem; font-size: .9rem; }
   .menu-m > summary { list-style: none; cursor: pointer; color: var(--fg); font-weight: 650; font-size: .9rem;
     padding: .4rem .9rem; border: 1px solid var(--line-strong); border-radius: 10px; min-height: 2.5rem;
     display: inline-flex; align-items: center; background: var(--surface); }
@@ -898,7 +884,7 @@ main summary { min-height: 1.5rem; }
 }
 .card pre { max-width: 100%; overflow-x: auto; }
 .ask-log { display: flex; flex-direction: column; gap: var(--s-3); min-height: 8rem; max-height: 28rem; overflow-y: auto; padding: .25rem; }
-.ask-msg { padding: .6rem .8rem; border-radius: 10px; max-width: 46rem; border: 1px solid var(--line); }
+.ask-msg { padding: .6rem .8rem; border-radius: 10px; max-width: min(46rem, 100%); overflow-wrap: anywhere; border: 1px solid var(--line); }
 .ask-msg.user { align-self: flex-end; background: var(--accent); color: var(--accent-ink); border-color: transparent; }
 .ask-msg.bot { align-self: flex-start; background: var(--card, transparent); }
 .ask-meta { font-size: .85rem; color: var(--muted); margin-top: .4rem; }
@@ -908,6 +894,8 @@ main summary { min-height: 1.5rem; }
 .ask-examples button { font: inherit; margin: .2rem .3rem .2rem 0; padding: .3rem .7rem; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; }
 .ask-msg table { border-collapse: collapse; margin-top: .4rem; font-size: .92rem; }
 .ask-msg th, .ask-msg td { padding: .2rem .6rem; border-bottom: 1px solid var(--line); text-align: left; }
+.ask-msg th:first-child { min-width: 9rem; }
+.ask-msg th, .ask-msg td { overflow-wrap: normal; }
 
 /* LLM engineering page (T325): bars of Brier per arm; text kept at 12 px in a 360-wide viewBox. */
 .llm-chart { width: 100%; max-width: 40rem; height: auto; display: block; }
@@ -1045,3 +1033,14 @@ details.fold-table[open] > summary { margin-bottom: .5rem; }
 .page-head .kicker, .page-head .eyebrow { color: var(--accent-strong); }
 thead th { font-family: var(--sans); font-weight: 650; letter-spacing: .01em; }
 .brand svg { width: 30px; height: 30px; }
+
+/* T619: what a script is about to fold or hide is not painted first, so nothing jumps. The
+   script sets data-ready when it is done; a browser without scripts never matches. */
+@media (scripting: enabled) {
+  .fa-demo:not([data-ready]) .fa-result, .fa-demo:not([data-ready]) ~ .fa-demo:not([data-ready]),
+  [data-scenario]:not([data-ready]) ~ [data-scenario]:not([data-ready]) { display: none; }
+  @media (max-width: 640px) {
+    .toc:not([data-ready]) ol { display: none; }
+    main[data-fold]:not([data-ready]) h2 ~ h2 ~ :not(h2) { display: none; }
+  }
+}

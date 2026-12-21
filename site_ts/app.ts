@@ -158,9 +158,6 @@
     root.querySelectorAll<HTMLElement>('.deck').forEach((b) => {
       b.addEventListener('click', () => { setDeck(b.getAttribute('data-deck') || 'live'); });
     });
-    root.hidden = false;
-    const stat = document.querySelector<HTMLElement>('.game-static');
-    if (stat) stat.hidden = true;
     setDeck(state.deck);
   }
 
@@ -195,21 +192,6 @@
     });
   }
 
-  // Theme toggle (T137): auto -> light -> dark, in memory only (no storage).
-  function initTheme(btns: HTMLElement[]): void {
-    const modes = ['auto', 'light', 'dark'];
-    btns.forEach((btn) => {
-      btn.hidden = false;
-      btn.addEventListener('click', () => {
-        const cur = document.documentElement.getAttribute('data-theme') || 'auto';
-        const next = modes[(modes.indexOf(cur) + 1) % modes.length];
-        if (next === 'auto') document.documentElement.removeAttribute('data-theme');
-        else document.documentElement.setAttribute('data-theme', next);
-        btns.forEach((x) => { x.textContent = 'Theme: ' + next; });
-      });
-    });
-  }
-
   // Countdown to the next daily lock (T137), from the visitor's own clock.
   function initCountdown(node: HTMLElement): void {
     const hm = (node.getAttribute('data-lock-utc') || '09:30').split(':');
@@ -237,7 +219,6 @@
     const demos = document.querySelectorAll<HTMLElement>('.fa-demo');
     const picker = document.querySelector<HTMLElement>('.fa-switch');
     if (picker) {
-      picker.hidden = false;
       const buttons = picker.querySelectorAll<HTMLButtonElement>('[data-example]');
       buttons.forEach((button, index) => button.addEventListener('click', () => {
         buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
@@ -287,99 +268,8 @@
         must<HTMLElement>(result, 'summary').focus();
       });
       again.addEventListener('click', () => { start(); estimate.focus(); });
+      demo.dataset.ready = '';
     });
-  }
-
-  // The static topic pages contain every link, including when JavaScript is disabled.
-  function initSearch(input: HTMLInputElement): void {
-    const tools = must<HTMLElement>(document, '.fa-search');
-    const count = must<HTMLElement>(tools, '.qsearch-count');
-    const filters = tools.querySelectorAll<HTMLButtonElement>('button[data-state]');
-    const share = must<HTMLButtonElement>(tools, '.fa-share');
-    const copy = must<HTMLInputElement>(tools, '.fa-copy');
-    const topics = document.querySelectorAll<HTMLAnchorElement>('.fa-topics a');
-    const nav = must<HTMLElement>(document, '.fa-pages');
-    const prev = must<HTMLButtonElement>(nav, '.fa-prev');
-    const next = must<HTMLButtonElement>(nav, '.fa-next');
-    const select = must<HTMLSelectElement>(nav, 'select');
-    const days = document.querySelectorAll<HTMLDetailsElement>('details.day');
-    const items = Array.from(document.querySelectorAll<HTMLLIElement>('.qlist li'), (li) => {
-      const day = li.closest<HTMLDetailsElement>('details.day');
-      const href = must(li, 'a').getAttribute('href') || '';
-      const index = [li.textContent, href, decodeURIComponent(href), day?.dataset.batch].join(' ').toLowerCase();
-      return { li, index };
-    });
-    const params = new URLSearchParams(location.search);
-    const size = 25;
-    input.value = (params.get('q') || '').slice(0, input.maxLength);
-    let state = Array.from(filters).find((b) => b.dataset.state === params.get('state'))?.dataset.state || 'all';
-    let page = 1;
-    let url = location.href;
-    function run(requested: number, jump = false): void {
-      const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
-      const hits = items.filter(({ li, index }) => (state === 'all' || li.dataset.state === state) &&
-        words.every((word) => index.includes(word)));
-      const pages = Math.ceil(hits.length / size);
-      page = Number.isSafeInteger(requested) ? Math.max(1, Math.min(requested, pages)) : 1;
-      const from = (page - 1) * size;
-      const visible = new Set(hits.slice(from, from + size));
-      items.forEach((item) => { item.li.hidden = !visible.has(item); });
-      days.forEach((day) => {
-        const n = day.querySelectorAll('.qlist li:not([hidden])').length;
-        day.hidden = n === 0;
-        day.open = n !== 0;
-        must(day, '.day-head .muted').textContent = '· ' + n + ' on this page';
-      });
-      filters.forEach((b) => {
-        const on = b.dataset.state === state;
-        b.classList.toggle('active', on);
-        b.setAttribute('aria-pressed', String(on));
-      });
-      count.textContent = hits.length
-        ? (from + 1) + '–' + (from + visible.size) + ' of ' + hits.length + ' questions'
-        : 'No matches. Try a different topic or clear the search.';
-      nav.hidden = pages < 2;
-      if (select.length !== pages) {
-        select.length = 0;
-        for (let i = 1; i <= pages; i++) select.add(new Option(i + ' of ' + pages, String(i)));
-      }
-      select.value = String(page);
-      prev.disabled = page === 1;
-      next.disabled = page >= pages;
-      const query = new URLSearchParams();
-      if (input.value.trim()) query.set('q', input.value.trim());
-      if (state !== 'all') query.set('state', state);
-      topics.forEach((link) => { link.search = query.toString(); });
-      if (page > 1) query.set('page', String(page));
-      const target = new URL(location.href);
-      target.search = query.toString();
-      url = target.href;
-      // Some browsers restrict changing query parameters on local file URLs.
-      try { if (url !== location.href) history.replaceState(null, '', url); } catch { /* copy still works */ }
-      copy.hidden = true;
-      share.textContent = 'Copy link';
-      if (jump) { count.focus(); count.scrollIntoView({ block: 'center' }); }
-    }
-    tools.hidden = false;
-    input.addEventListener('input', () => run(1));
-    filters.forEach((b) => b.addEventListener('click', () => { state = b.dataset.state || 'all'; run(1); }));
-    must(tools, '.fa-reset').addEventListener('click', () => {
-      input.value = ''; state = 'all'; run(1); input.focus();
-    });
-    share.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(url);
-        share.textContent = 'Link copied';
-      } catch {
-        copy.value = url;
-        copy.hidden = false;
-        copy.select();
-      }
-    });
-    prev.addEventListener('click', () => run(page - 1, true));
-    next.addEventListener('click', () => run(page + 1, true));
-    select.addEventListener('change', () => run(Number(select.value), true));
-    run(Number(params.get('page')));
   }
 
   // Long reference pages: on phones each section heading becomes a button that folds its section.
@@ -414,15 +304,14 @@
     if (g) initGame(g);
     initForecast();
     document.querySelectorAll<HTMLTableElement>('table.sortable').forEach(initSortable);
-    const t = document.querySelectorAll<HTMLElement>('.theme-toggle');
-    if (t.length) initTheme(Array.prototype.slice.call(t) as HTMLElement[]);
     const c = document.querySelector<HTMLElement>('.lock-countdown');
     if (c) initCountdown(c);
     // the contents list starts closed on phones, where it would push the page down
     const toc = document.querySelector<HTMLDetailsElement>('.toc details');
     if (toc && window.matchMedia('(max-width: 640px)').matches) toc.open = false;
-    if (document.querySelector('main[data-fold]') && window.matchMedia('(max-width: 640px)').matches) initFold();
-    const s = document.getElementById('qsearch') as HTMLInputElement | null;
-    if (s) initSearch(s);
+    toc?.closest('nav')?.setAttribute('data-ready', '');
+    const fold = document.querySelector('main[data-fold]');
+    if (fold && window.matchMedia('(max-width: 640px)').matches) initFold();
+    fold?.setAttribute('data-ready', '');
   });
 })();

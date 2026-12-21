@@ -53,7 +53,6 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
     spans = load_spans(ledger)
     urows = usage_rows(spans)
     out: Pages = {
-        "guide.html": ("Guide", {}),
         "stack.html": (
             "Tech stack",
             {

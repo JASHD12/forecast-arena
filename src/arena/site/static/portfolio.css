@@ -64,6 +64,7 @@ html [hidden] { display: none !important; }
 .arch-step button { font: inherit; text-align: left; padding: 0; color: var(--accent-strong); background: none; border: none; text-decoration: underline; text-underline-offset: .2em; }
 .arch-step:has([aria-pressed=true]) { outline: 2px solid var(--accent); background: var(--accent-soft); }
 .stage-explanation { border-inline-start: .25rem solid var(--accent); padding-inline: 1rem; min-height: 3.2em; }
+.arch-step strong { min-height: 2rem; }
 .pathway { border-inline-start: .25rem solid var(--accent); }
 .pathway .actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
 .pathway .actions a:not(.btn) { font-weight: 650; text-underline-offset: .2em; }

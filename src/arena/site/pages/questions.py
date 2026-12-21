@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +13,7 @@ from arena.ledger import layout
 from arena.models import Question, Resolution, Void
 from arena.naming import FORECASTER_NAMES, domain_name, forecaster_name, plain_title
 from arena.scoring.core import excluded
+from arena.site import archive
 from arena.site.api import build_api
 from arena.site.cards_page import load_cards
 from arena.site.content import FEED_BATCHES, INFORMATION_SETS
@@ -30,11 +32,37 @@ from arena.site.shaping import (
 from arena.site.topics import topic
 
 
-def archive(ctx: SiteContext) -> list[Question]:
-    """Every question, newest batch first."""
-    return sorted(
-        ctx.rec.questions.values(), key=lambda q: (q.batch_date, q.question_id), reverse=True
+def _archive_values(ctx: SiteContext, current: str | None = None) -> dict[str, Any]:
+    """What `questions_index.html` needs for all questions or one topic: the newest days, and a
+    link to each week that has older ones."""
+    every = archive.by_day(
+        q for q in ctx.rec.questions.values() if current is None or q.domain == current
     )
+    weeks = {w.name for w in archive.older_weeks(every)}
+    return {
+        "days": every[: archive.RECENT_DAYS],
+        "older": [w for w in _weeks(ctx) if w.name in weeks],
+        "total": sum(len(qs) for _, qs in every),
+        "current": current,
+        **_archive_common(ctx),
+    }
+
+
+def _archive_common(ctx: SiteContext) -> dict[str, Any]:
+    return {
+        "week": None,
+        "domains": ctx.domains,
+        "state_of": partial(archive.answer_state, ctx.rec),
+        "week_title": _week_title,
+    }
+
+
+def _weeks(ctx: SiteContext) -> list[archive.Week]:
+    return ctx.memo("weeks", lambda: archive.by_week(archive.by_day(ctx.rec.questions.values())))
+
+
+def _week_title(w: archive.Week) -> str:
+    return f"{w.monday:%d %b} to {w.sunday:%d %b %Y}"
 
 
 def profiles(ctx: SiteContext) -> list[dict[str, Any]]:
@@ -61,7 +89,7 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
     return {
         "questions/index.html": (
             "Questions",
-            {"archive": archive(ctx), "rec": ctx.rec, "domains": ctx.domains, "current": None},
+            _archive_values(ctx),
         ),
         "forecasters/index.html": ("Forecasters", {"profiles": profiles(ctx)}),
         "topics/index.html": (
@@ -77,7 +105,7 @@ def _write(path: Path, text: str) -> None:
 
 def write(ctx: SiteContext, env: Environment, tmp: Path) -> None:
     """The pages that exist once per question, topic or forecaster, the feed and the API."""
-    _topic_indexes(ctx, env, tmp)
+    _archive_parts(ctx, env, tmp)
     _feed(ctx, env, tmp)
     _question_pages(ctx, env, tmp)
     ftpl = env.get_template("forecaster.html")
@@ -117,21 +145,31 @@ def write(ctx: SiteContext, env: Environment, tmp: Path) -> None:
         )
 
 
-def _topic_indexes(ctx: SiteContext, env: Environment, tmp: Path) -> None:
+def _archive_parts(ctx: SiteContext, env: Environment, tmp: Path) -> None:
+    """The topic lists, one part per week and the file that the search reads (T620)."""
     itpl = env.get_template("questions_index.html")
-    every = archive(ctx)
+
+    def page(name: str, title: str, values: dict[str, Any]) -> None:
+        head = ctx.head(f"questions/{name}", "questions/index.html")
+        _write(tmp / "questions" / name, itpl.render({**head, "title": title, **values}))
+
     for dom in ctx.domains:
-        _write(
-            tmp / "questions" / f"topic-{dom}.html",
-            itpl.render(
-                **ctx.head(f"questions/topic-{dom}.html", "questions/index.html"),
-                title=f"Questions: {domain_name(dom)}",
-                archive=[q for q in every if q.domain == dom],
-                rec=ctx.rec,
-                domains=ctx.domains,
-                current=dom,
-            ),
-        )
+        page(f"topic-{dom}.html", f"Questions: {domain_name(dom)}", _archive_values(ctx, dom))
+    weeks = _weeks(ctx)
+    for i, w in enumerate(weeks):
+        values = {
+            **_archive_common(ctx),
+            "days": w.days,
+            "older": [],
+            "total": w.total,
+            "current": None,
+            "week": w,
+            "later": weeks[i - 1] if i else None,
+            "earlier": weeks[i + 1] if i + 1 < len(weeks) else None,
+        }
+        page(w.page, f"Questions: {_week_title(w)}", values)
+    index = archive.search_index(archive.by_day(ctx.rec.questions.values()), ctx.rec)
+    _write(tmp / "data" / "questions-index.json", index + "\n")
 
 
 def _feed(ctx: SiteContext, env: Environment, tmp: Path) -> None:

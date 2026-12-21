@@ -1,38 +1,53 @@
 {% extends "base.html" %}
 {% from "macros.html" import page_head %}
 {% block content %}
-{{ page_head("Archive", (dname(current) ~ " questions") if current else "All questions", archive|length ~ " questions, newest first. Open a question to check its probabilities, timing, outcome and original evidence.") }}
+{% set heading = week_title(week) if week else ((dname(current) ~ " questions") if current else "All questions") %}
+{{ page_head("Archive", heading, total|string ~ " question" ~ ("" if total == 1 else "s") ~ (", newest first" if total > 1 else "") ~ ". Open a question to check its probabilities, timing, outcome and original evidence.") }}
 <nav aria-label="Filter by topic" class="filters fa-topics">
-<a href="index.html" class="filter{% if not current %} active{% endif %}"{% if not current %} aria-current="page"{% endif %}>All topics</a>
+<a href="index.html" class="filter{% if not current and not week %} active{% endif %}"{% if not current and not week %} aria-current="page"{% endif %}>All topics</a>
 {% for d in domains %}<a href="topic-{{ d }}.html" class="filter{% if current == d %} active{% endif %}"{% if current == d %} aria-current="page"{% endif %}><span class="chip chip-{{ d }}">{{ dname(d) }}</span></a>{% endfor %}
 </nav>
-{% if archive %}
-<div class="fa-search" hidden>
-<label class="qsearch">Search questions <input type="search" id="qsearch" placeholder="City, topic, date, ID or phrase" maxlength="160" autocomplete="off"></label>
+{% if days %}
+<div class="fa-search needs-js" data-index="../data/questions-index.json"{% if current %} data-topic="{{ current }}"{% endif %}>
+<label class="qsearch">Search {{ (dname(current) ~ " questions") if current else "all questions" }} <input type="search" id="qsearch" placeholder="City, topic, date, ID or phrase" maxlength="160" autocomplete="off"></label>
 <div class="state-filter" role="group" aria-label="Filter by state">
 {% for value, label in [('all', 'All'), ('answered', 'Answered'), ('open', 'Waiting'), ('void', 'Void')] %}
 <button type="button" class="filter{% if loop.first %} active{% endif %}" data-state="{{ value }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }}</button>
 {% endfor %}</div>
-<p class="note qsearch-count" role="status" tabindex="-1"></p>
+<p class="note qsearch-count" role="status" tabindex="-1">{% if week or older %}Below: {{ "one week" if week else ("the newest " ~ days|length ~ " days") }}. The search covers every {{ (dname(current) ~ " ") if current }}question.{% else %}Every question is listed below.{% endif %}</p>
 <div class="fa-actions"><button type="button" class="fa-reset">Clear search and state</button><button type="button" class="fa-share" aria-live="polite">Copy link</button></div>
 <input class="fa-copy" aria-label="Link to these questions" readonly hidden>
 </div>
-{% for batch, qs in archive|groupby("batch_date")|reverse %}
-<details class="day"{% if loop.index <= 2 %} open{% endif %} data-batch="{{ batch }}">
-<summary class="day-head">{{ batch.strftime("%A %d %B %Y") }} <span class="muted">· {{ qs|length }} questions</span></summary>
-<ul class="qlist">
-{% for q in qs %}{% set r = rec.resolutions.get(q.question_id) %}{% set v = rec.voids.get(q.question_id) %}<li data-state="{{ 'void' if v and not (v.reason_code == 'source_revised' and r) else ('answered' if r else 'open') }}">
-<span class="chip chip-{{ q.domain }}">{{ dname(q.domain) }}</span>
-<a href="{{ qhref(q.question_id, '') }}">{{ plain_title(q) }}</a>
-{% if v and not (v.reason_code == "source_revised" and r) %}<span class="label">void</span>{% elif r %}{% if r.outcome == 1 %}<span class="outcome yes-badge">✓ YES</span>{% else %}<span class="outcome no-badge">✗ NO</span>{% endif %}{% else %}<span class="label">waiting</span>{% endif %}
-</li>{% endfor %}
-</ul>
-</details>
-{% endfor %}
-<nav class="fa-pages" aria-label="Archive pages" hidden>
+<div class="fa-results" hidden></div>
+<nav class="fa-pages" aria-label="Result pages" hidden>
 <button type="button" class="fa-prev">← Previous</button>
 <label>Page <select aria-label="Go to page"></select></label>
 <button type="button" class="fa-next">Next →</button>
 </nav>
+<div class="fa-days">
+{% for batch, qs in days %}
+<details class="day"{% if loop.index <= 2 %} open{% endif %}>
+<summary class="day-head">{{ batch.strftime("%A %d %B %Y") }} <span class="muted">· {{ qs|length }} question{{ "" if qs|length == 1 else "s" }}</span></summary>
+<ul class="qlist">
+{% for q in qs %}{% set state = state_of(q.question_id) %}<li data-state="{{ 'answered' if state in ('yes', 'no') else state }}">
+<span class="chip chip-{{ q.domain }}">{{ dname(q.domain) }}</span>
+<a href="{{ qhref(q.question_id, '') }}">{{ plain_title(q) }}</a>
+{% if state == "yes" %}<span class="outcome yes-badge">✓ YES</span>{% elif state == "no" %}<span class="outcome no-badge">✗ NO</span>{% else %}<span class="label">{{ "void" if state == "void" else "waiting" }}</span>{% endif %}
+</li>{% endfor %}
+</ul>
+</details>
+{% endfor %}
+{% if older %}<h2 id="weeks">Older questions, by week</h2>
+{% if current %}<p class="note">Each week lists all topics. To see only {{ dname(current) }}, use the search above.</p>{% endif %}
+<ul class="fa-weeks">
+{% for w in older %}<li><a href="{{ w.page }}">{{ week_title(w) }}</a> <span class="muted">· {{ w.total }} question{{ "" if w.total == 1 else "s" }}</span></li>
+{% endfor %}</ul>{% endif %}
+{% if week %}<nav class="fa-week-nav" aria-label="Other weeks">
+{% if earlier %}<a href="{{ earlier.page }}">← {{ week_title(earlier) }}</a>{% endif %}
+<a href="index.html">Newest questions</a>
+{% if later %}<a href="{{ later.page }}">{{ week_title(later) }} →</a>{% endif %}
+</nav>{% endif %}
+</div>
+<script src="{{ root }}static/archive.js" defer></script>
 {% else %}<p class="empty">No questions yet.</p>{% endif %}
 {% endblock %}

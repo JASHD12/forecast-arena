@@ -518,8 +518,15 @@ def interval_coverage(rec: Any) -> dict[str, Any] | None:
 
 def phase_line(dec: Any, needed: int, not_before: Any, fallback: str) -> str:
     """One sentence on where the official record stands, computed from the ledger and the
-    owner's not-before date (a far-future date counts as "not set")."""
+    owner's not-before date (a far-future date counts as "not set"). A start that is already
+    written to the ledger is fixed, so the clean-day streak no longer matters (T616)."""
     from datetime import date as _date
+
+    if dec is not None and dec.existing:
+        return (
+            f"Official record since {dec.existing}: every question from that day on counts "
+            "towards the headline scores. Earlier days were a rehearsal and are shown separately."
+        )
 
     nb = not_before if isinstance(not_before, _date) and not_before.year < 2090 else None
     gate = (

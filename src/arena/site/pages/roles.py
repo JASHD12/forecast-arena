@@ -304,7 +304,7 @@ def rows_of(role: Role, nums: dict[str, str], built: set[str]) -> list[dict[str,
 
 def pages(ctx: SiteContext, tmp: Path, built: set[str]) -> Pages:
     """The four role pages."""
-    nums = numbers(ctx)
+    nums = ctx.memo("role_numbers", lambda: numbers(ctx))
     notes = {n.slug: n for n in NOTES}
     cards = role_cards_all(ctx)
     out: Pages = {}

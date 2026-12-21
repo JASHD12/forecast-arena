@@ -128,6 +128,27 @@ def test_link_check_finds_broken_links(tmp_path) -> None:
     assert len(errors) == 2
 
 
+def test_public_addresses_reach_pages_with_quoted_names(tmp_path) -> None:
+    """T618: a title with "&" is stored as %26 in the file name; its address quotes that again."""
+    led = Ledger(tmp_path / "l")
+    q = question(entity="enwiki.Simon_%26_Garfunkel")
+    led.append(layout.questions_path(q.batch_date), [q])
+    out = build_site(led, tmp_path / "site", CLOCK, tmp_path / "none").out_dir
+    page = out / "questions" / f"{q.question_id}.html"
+    assert "%26" in page.name and check_site(out) == []
+    address = f"questions/{q.question_id.replace('%', '%25')}.html"
+    sitemap = (out / "sitemap.xml").read_text()
+    assert f"{address}</loc>" in sitemap and "Garfunkel" in sitemap
+    html = page.read_text()
+    assert html.count(address) >= 2  # canonical and og:url
+    # the check finds both kinds of mistake
+    (out / "sitemap.xml").write_text(sitemap.replace("%2526", "%26"))
+    page.write_text(html.replace("%2526", "%26"))
+    errors = check_site(out)
+    assert any(e.startswith("sitemap.xml: no page at") for e in errors)
+    assert sum("its address leads elsewhere" in e for e in errors) == 2
+
+
 def test_simple_markdown() -> None:
     assert str(simple_markdown("## Title\n\npara")) == "<h3>Title</h3>\n<p>para</p>"
 
@@ -247,3 +268,16 @@ def test_privacy_page_describes_the_cloud_answer_only_when_it_exists(tmp_path) -
     assert (
         "Optional cloud answer" in on and "Art. 6(1)(a)" in on and "never sent anywhere" not in on
     )
+
+
+def test_link_check_tells_values_for_a_script_from_element_ids(tmp_path) -> None:
+    """T620: `#q=…` names no element; a plain `#…` still must."""
+    (tmp_path / "a.html").write_text(
+        '<a href="b.html#q=rain&amp;state=open">x</a><a href="b.html#gone">y</a>'
+        '<a href="c.html#q=rain">z</a>'
+    )
+    (tmp_path / "b.html").write_text('<h2 id="here">b</h2>')
+    assert check_site(tmp_path) == [
+        "a.html: missing anchor b.html#gone",
+        "a.html: broken link c.html#q=rain",
+    ]

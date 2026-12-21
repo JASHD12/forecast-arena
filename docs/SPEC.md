@@ -569,6 +569,10 @@ Amendment (owner approved 2026-11-13): the site may ship one self-hosted JavaScr
 for progressive enhancement (game, search, sortable tables). No cookies, no storage, no
 third-party requests; every page stays usable without JavaScript.
 
+Amendment (owner approved 2026-12-21): a page may load its own self-hosted scripts (game,
+record check, what-if). Still no cookies, no storage, no third-party requests; every page
+stays usable without JavaScript.
+
 ## 12. Operations
 
 - **Workflows** (look up current action versions; declare minimal `permissions` in each):
@@ -691,6 +695,8 @@ The daily LLM token cap is 1,500,000 and the request cap 600 in the live workflo
 ### 17.x Ask the Arena (added 2026-11-22 with the owner's approval)
 
 A static page, `ask.html`, answers questions in the visitor's browser from `chat/pack.json`, a data file written at site build time from the ledger and the project documents. It makes no new predictions, answers nothing about stocks, funds or what to buy or sell, stores nothing and sends nothing. Every answer names its tier and sources. The lab result `lab-ask-arena` is an evaluation, not part of the live record.
+
+**Amendment 2026-12-21 (T617, part of the owner-approved Part 15).** Common questions about the project get a short written answer from one list (`arena.site.faq`), which the guide's FAQ shows too; its numbers are filled in by code at build time. A place or topic and a day are enough to list the published questions with their locked probabilities. When no answer is certain, the page offers the closest questions it can answer.
 
 ### 17.y Amazon Bedrock and AWS (added 2026-12-03, owner request)
 

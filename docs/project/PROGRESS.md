@@ -5,7 +5,7 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
-**T608 in progress (2026-12-18).** Interactive forecasts, verification, research navigation and the Space. Keep the public benchmark and historical studies separate.
+**T608 release (2026-12-21).** The redesign is in PR #138. After CI and promotion to `stable`, verify the scheduled Pages deployment and publish the Space through `hf-publish.yml`.
 
 **Part 14, Focus (2026-12-17; PRs 132, 134 and 135 merged).** Plan: `docs/project/handoff/focus-2026-12-17.md` (second issue) and `focus-2026-12-17-r4.md` (revision 4): T594 to T605 and T607 (T606 is the README refresh of PR 133). Ledger read 2026-12-17 (ledger commit `9e91372`, 12:24 UTC): r1 `pending`, 23 of 30 official days resolved, so T545a stays `WAIT(until=2026-12-24)`. A daily scheduled check (12:47 UTC) resumes this session to start T545a once the window is complete and every answer in it has arrived. T563 done 2026-12-18: both parity verdicts met, and the Space shows them beside the replay after the redeploy (run 50194953533). T594 done (freeze). Next after T545a: T601, then T607, the table of T595, T603, T604; then T597 (H108), T598, T599; T596 with H112; T600 with H109; T605 after T545b with H110. `src/arena/ops/jobs.py` is not changed before T545b is published, and the forecaster set not before T545a.
 
@@ -109,6 +109,8 @@ move older "Done log" lines to `docs/progress-archive.md`.
   output, not acted on (S11).
 
 ## Done log
+
+- 2026-12-21 T608 placed interactive forecasts and verification first, and added archive filters, research navigation and a guided Space. Local checks passed with 2,025 unit tests and 12 end-to-end tests. Production-like build passed 1,618 link checks and the question archive stayed within 600 KiB.
 
 - 2026-12-17 · T606 (owner request): README refreshed (new home screenshot, badge colour, diagram and code map, a line on the site, regenerated counts; German README follows).
 - 2026-12-17 · T602: `arena hub audit-input` turns the Hub dataset into the forecast-audit tool's input; dataset and Space cards gain the audit command and a citation; tests run adapter and tool together.

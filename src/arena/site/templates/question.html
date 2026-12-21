@@ -16,17 +16,27 @@
 
 {% if resolution and void and void.reason_code == "source_revised" %}<p class="note">Source revision warning: {{ void.detail }}. The first recorded outcome and its score are retained.</p>{% endif %}
 
+{% macro pct(p) %}{% if p >= 0.995 %}&gt;99%{% elif p <= 0.005 %}&lt;1%{% else %}{{ '%.0f'|format(p * 100) }}%{% endif %}{% endmacro %}
+{% set main = scores|selectattr("headline")|list %}
 <h2 id="forecast-scores">{% if resolution %}Who was closest?{% else %}What the forecasters said{% endif %}</h2>
-{% if scores %}
-<ul class="bars bars-wide" aria-label="Forecasts">
-{% for row in scores %}{% set f = row.f %}<li class="{{ 'ai' if is_ai(f.forecaster_id) else ('base' if f.forecaster_id in ('base_rate', 'persistence') else '') }}"><span class="who">{% if resolution and loop.first %}<span class="medal" aria-label="closest">★</span> {% endif %}{{ fname(f.forecaster_id) }}{% if is_ai(f.forecaster_id) %} <span class="label">AI</span>{% endif %}</span><span class="track" aria-hidden="true"><span class="fill" style="width: {{ '%.1f'|format(f.probability * 100) }}%"></span></span><span class="val">{% if f.probability >= 0.995 %}&gt;99%{% elif f.probability <= 0.005 %}&lt;1%{% else %}{{ '%.0f'|format(f.probability * 100) }}%{% endif %}</span>{% if row.brier is not none %}<span class="score" title="Brier score for this question (lower is better)">{{ '%.3f'|format(row.brier) }}</span>{% endif %}</li>
+{% if main %}
+<ul class="bars bars-wide" aria-label="Forecasts of the four headline forecasters">
+{% for row in main %}{% set f = row.f %}<li class="{{ 'ai' if is_ai(f.forecaster_id) else ('base' if f.forecaster_id in ('base_rate', 'persistence') else '') }}"><span class="who">{% if resolution and loop.first and main|length > 1 %}<span class="medal" aria-label="closest of these">★</span> {% endif %}{{ fname(f.forecaster_id) }}{% if is_ai(f.forecaster_id) %} <span class="label">AI</span>{% endif %}</span><span class="track" aria-hidden="true"><span class="fill" style="width: {{ '%.1f'|format(f.probability * 100) }}%"></span></span><span class="val">{{ pct(f.probability) }}</span>{% if row.brier is not none %}<span class="score" title="Brier score for this question (lower is better)">{{ '%.3f'|format(row.brier) }}</span>{% endif %}</li>
 {% endfor %}</ul>
-{% if resolution %}<p class="note">Percentages are each forecaster's probability of YES. The number on the right is its Brier score for this question: 0 is perfect, 0.25 is a coin flip, lower is better. One question proves little; see the <a href="{{ root }}leaderboard.html">leaderboard</a>.</p>{% endif %}
+<p class="note">Each number is a probability of YES.{% if resolution %}{% if main|length > 1 %} ★ marks the closest of the forecasters shown here.{% endif %} The number on the right is the Brier score for this question: 0 is perfect, 0.25 is a coin flip, lower is better. One question proves little; see the <a href="{{ root }}leaderboard.html">leaderboard</a>.{% endif %}{% for s in skips if s.forecaster_id in headline %} {{ fname(s.forecaster_id) }}: {% if s.reason_code == 'not_sampled' %}not in the daily sample{% else %}no forecast (<code>{{ s.reason_code }}</code>){% endif %}.{% endfor %}</p>
+{% elif scores %}<p class="empty">None of the four headline forecasters answered this question.</p>
 {% elif before_lock %}<p class="empty">No forecasts yet: the machine forecasters answer on the morning of {{ q.batch_date }}, before the lock.</p>
 {% else %}<p class="empty">No forecasts were recorded for this question.</p>{% endif %}
-{% if skips %}<p class="note">Skipped: {% for s in skips %}{{ fname(s.forecaster_id) }} (<code>{{ s.reason_code }}</code>){% if not loop.last %}, {% endif %}{% endfor %}. A skip is recorded instead of a guess.</p>{% endif %}
-
-{% include "_verify_forecast.html" %}
+{% if forecasts or skips %}<details class="faq"><summary>All {{ forecasts|length }} forecasts with versions and times{% if skips %}, and {{ skips|length }} skipped{% endif %}</summary>
+{% if forecasts %}<div class="table-scroll" id="all-forecasts" tabindex="0" role="region" aria-label="All forecasts"><table>
+<thead><tr><th scope="col">Forecaster</th><th scope="col" class="num">P(YES)</th>{% if resolution %}<th scope="col" class="num">Brier score</th>{% endif %}<th scope="col">Published</th><th scope="col">Version</th></tr></thead>
+<tbody>{% for row in scores %}{% set f = row.f %}<tr><th scope="row">{{ fname(f.forecaster_id) }}<br><code>{{ f.forecaster_id }}</code></th><td class="num">{{ "%.3f"|format(f.probability) }}</td>{% if resolution %}<td class="num">{{ '%.3f'|format(row.brier) }}</td>{% endif %}<td>{{ f.created_at.strftime("%Y-%m-%d %H:%M:%S UTC") }}</td><td><code>{{ f.forecaster_version }}</code></td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% if skips %}<p>A skip is recorded instead of a guess.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Skipped forecasters"><table>
+<thead><tr><th scope="col">Skipped</th><th scope="col">Reason</th><th scope="col">Recorded detail</th></tr></thead>
+<tbody>{% for s in skips %}<tr><th scope="row">{{ fname(s.forecaster_id) }}</th><td><code>{{ s.reason_code }}</code></td><td>{% if s.reason_code == 'not_sampled' %}Outside the daily sample on purpose; no model was called. {% endif %}{{ s.detail }}</td></tr>{% endfor %}</tbody></table></div>
+{% for s in skips if s.forecaster_id == 'agent_graph' and s.reason_code == 'not_sampled' %}<p>LangGraph selects one question per topic per day. Actual sampled questions for this topic and batch:</p><ul>{% for sample in graph_samples %}<li><a href="{{ qhref(sample.question_id, '') }}">{{ plain_title(sample) }}</a></li>{% else %}<li>No published sampled forecast is available.</li>{% endfor %}</ul>{% endfor %}{% endif %}
+</details>{% endif %}
 
 {% if chart %}<section class="card" aria-labelledby="qc-h">
 <h2 id="qc-h">The data at forecast time</h2>
@@ -49,11 +59,6 @@
 <tbody>{% for d, tone, n in chart.mood.rows %}<tr><th scope="row">{{ d }}</th><td class="num">{{ tone if tone is not none else "–" }}</td><td class="num">{{ n|int if n is not none else "–" }}</td></tr>{% endfor %}</tbody></table></div>
 </details></section>{% endif %}
 
-{% set rats = forecasts|selectattr("rationale")|list %}
-{% if rats %}<h2>Published AI summaries</h2>
-<p class="note">AI-generated text, published unedited. It may be wrong and is not advice.</p>
-{% for f in rats %}<div class="rationale"><p><strong>{{ fname(f.forecaster_id) }}</strong> <span class="label">AI</span> <span class="muted">({{ f.forecaster_version }})</span></p><p>{{ f.rationale }}</p></div>{% endfor %}{% endif %}
-
 {% if traces %}<h2>How the AI forecasters worked</h2>
 <p class="note">Every model call and tool call, as traced at forecast time. No prompt or answer text is stored here.</p>
 {% for t in traces %}<details class="faq"><summary><strong>{{ fname(t.forecaster_id) }}</strong>: {{ t.outcome|replace("_", " ") or "–" }}{% if t.graph_path %} · steps: {{ t.graph_path|join(" → ") }}{% endif %}</summary>
@@ -63,15 +68,19 @@
 <tbody>{% for s in t.spans %}<tr><th scope="row">{{ s.seq + 1 }}</th><td><code>{{ s.model }}</code></td><td class="num">{{ s.input_tokens }} / {{ s.output_tokens }}</td><td class="num">{{ "%.1f s"|format(s.duration_ms / 1000) }}</td><td>{{ s.tools_requested|join(", ") or "–" }}</td><td>{% if s.repair %}repair request{% endif %}{% if s.error %}<span class="no">{{ s.error }}</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
 </details>{% endfor %}{% endif %}
 
-<h2>Forecast method and run evidence</h2>
-{% for f in forecasts if f.forecaster_id == 'ml' %}<section class="card"><h3>ML model · {{ dname(q.domain) }}</h3>
-<p>Published probability: <strong>{{ '%.1f'|format(f.probability * 100) }}% YES</strong>. Version: <code>{{ f.forecaster_version }}</code>. Published {{ f.created_at.strftime('%Y-%m-%d %H:%M:%S UTC') }}.</p>
+{% set rats = forecasts|selectattr("rationale")|list %}
+{% if rats %}<details class="faq"><summary>What the AI forecasters wrote ({{ rats|length }})</summary>
+<p class="note">AI-generated text, published unedited. It may be wrong and is not advice.</p>
+{% for f in rats %}<div class="rationale"><p><strong>{{ fname(f.forecaster_id) }}</strong> <span class="label">AI</span> <span class="muted">({{ f.forecaster_version }})</span></p><p>{{ f.rationale }}</p></div>{% endfor %}</details>{% endif %}
+
+{% for f in forecasts if f.forecaster_id == 'ml' %}<details class="faq"><summary>How the ML model made its forecast</summary>
 <p>{% if q.domain == 'power' %}Quantile predictions are interpolated at the question threshold and converted to a calibrated probability.{% elif q.domain == 'weather' %}Numerical weather forecast inputs are converted to a probability using fixed error-model rules.{% elif q.domain == 'markets' %}Past returns feed an EWMA volatility and Student-t model; direction questions use the fixed 50% rule.{% else %}Available article trajectories feed a calibrated classifier.{% endif %}</p>
 <p>Model hash: <code>{{ f.meta.get('model_hash', 'not recorded') }}</code>. Artifact SHA256: <code>{{ f.meta.get('artifact_sha256', 'not applicable or not recorded') }}</code>.</p>
 {% set iv = f.meta.get('interval80') %}{% if iv %}<p><strong>Experimental 80% range for the {{ iv.stat }}:</strong> {{ '%.1f'|format(iv.lo) }} to {{ '%.1f'|format(iv.hi) }} {{ iv.unit or '' }}. The model's 10% and 90% quantiles widened by {{ '%.1f'|format(iv.margin) }}, a conformal margin measured on past days. It does not change the probability above; its coverage is tracked on the status page.</p>{% endif %}
-<p class="note">Detailed numerical inference diagnostics were not recorded with this forecast. This method description is not a per-question feature attribution or an LLM rationale. <a href="{{ root }}backtests.html">Model cards and limitations</a>.</p></section>{% endfor %}
-{% for s in skips %}<section class="card"><h3>{{ fname(s.forecaster_id) }}</h3><p>{% if s.reason_code == 'not_sampled' %}Intentionally outside the daily sample; no model call or reasoning trace exists for this question.{% else %}No forecast: {{ s.reason_code }}.{% endif %}</p><details><summary>Recorded skip details</summary><p>{{ s.detail }}</p></details>
-{% if s.forecaster_id == 'agent_graph' and s.reason_code == 'not_sampled' %}<p>LangGraph selects one question per topic per day. Actual sampled questions for this topic and batch:</p><ul>{% for sample in graph_samples %}<li><a href="{{ qhref(sample.question_id, '') }}">{{ plain_title(sample) }}</a></li>{% else %}<li>No published sampled forecast is available.</li>{% endfor %}</ul>{% endif %}</section>{% endfor %}
+<p class="note">Detailed numerical inference diagnostics were not recorded with this forecast. This method description is not a per-question feature attribution or an LLM rationale. <a href="{{ root }}backtests.html">Model cards and limitations</a>.</p></details>{% endfor %}
+
+{% include "_verify_forecast.html" %}
+
 <h2>Rules and evidence</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Rules and evidence"><table class="kv"><tbody>
 <tr><th scope="row">Resolution rule</th><td>{{ q.resolution_rule }}</td></tr>
@@ -83,10 +92,4 @@
 </tbody></table></div>
 
 <nav class="qnav" aria-label="Neighbouring questions">{% if prev_q %}<a href="{{ qhref(prev_q.question_id, '') }}" rel="prev">← {{ prev_q.batch_date }}: {{ prev_q.template|replace("_", " ") }}</a>{% endif %}{% if next_q %}<a href="{{ qhref(next_q.question_id, '') }}" rel="next">{{ next_q.batch_date }}: {{ next_q.template|replace("_", " ") }} →</a>{% endif %}</nav>
-
-<details class="faq"><summary>All forecasts with versions and timestamps</summary>
-<div class="table-scroll" tabindex="0" role="region" aria-label="All forecasts"><table>
-<thead><tr><th scope="col">Forecaster</th><th scope="col">Version</th><th scope="col" class="num">P(YES)</th><th scope="col">Published</th></tr></thead>
-<tbody>{% for f in forecasts %}<tr><th scope="row">{{ f.forecaster_id }}</th><td><code>{{ f.forecaster_version }}</code></td><td class="num">{{ "%.3f"|format(f.probability) }}</td><td>{{ f.created_at.strftime("%Y-%m-%d %H:%M:%S UTC") }}</td></tr>{% else %}<tr><td colspan="4" class="muted">No forecasts.</td></tr>{% endfor %}</tbody></table></div>
-</details>
 {% endblock %}

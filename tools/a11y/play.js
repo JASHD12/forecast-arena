@@ -83,7 +83,7 @@ function fail(msg) { console.error('FAIL ' + msg); process.exitCode = 1; }
       await proof.goto(new URL(href, home.url()).href);
       if ((await proof.locator('#verify-forecast .fa-sequence > li').count()) !== 6) fail('missing verification steps');
       if (!(await proof.locator('.fa-files a[href*="/blob/ledger/"]').count())) fail('no ledger link');
-      if (y !== '' && !(await proof.locator('.fa-proof a[href="#forecast-scores"]').count())) fail('missing score link');
+      if (y !== '' && !(await proof.locator('.fa-proof a[href="#all-forecasts"]').count())) fail('missing score link');
       await proof.close();
       await demo.locator('.fa-again').click();
       if (!(await demo.locator('.fa-pick input').isVisible()) || await demo.locator('.fa-result').isVisible()) fail('estimate did not reset');

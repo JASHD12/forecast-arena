@@ -157,11 +157,12 @@ def domain_stats(rec: Any) -> list[dict[str, Any]]:
 
 def question_scores(forecasts: Sequence[Any], outcome: int | None) -> list[dict[str, Any]]:
     """Per forecast of one question: probability and, once resolved, its (clipped) Brier
-    score; closest first. Display only; leaderboards come from `arena.scoring`."""
+    score; closest first. `headline` marks the forecasters of the main leaderboard. Display only;
+    leaderboards come from `arena.scoring`."""
     rows = []
     for f in forecasts:
         b = None if outcome is None else (clip(f.probability) - outcome) ** 2
-        rows.append({"f": f, "brier": b})
+        rows.append({"f": f, "brier": b, "headline": f.forecaster_id in COMMON_GROUP})
     if outcome is not None:
         rows.sort(key=lambda r: (r["brier"], r["f"].forecaster_id))
     return rows

@@ -220,7 +220,7 @@ def test_question_page_shows_extreme_answers_as_bounds_not_as_certainty(tmp_path
     led.append(layout.questions_path(q.batch_date), [q])
     led.append(
         layout.forecasts_path(q.batch_date),
-        [forecast(q, "base_rate", 1.0), forecast(q, "persistence", 0.0), forecast(q, "ml", 0.61)],
+        [forecast(q, "base_rate", 1.0), forecast(q, "llm_context", 0.0), forecast(q, "ml", 0.61)],
     )
     res = build_site(led, tmp_path / "site", CLOCK, tmp_path / "none")
     page = (res.out_dir / "questions" / f"{q.question_id}.html").read_text()

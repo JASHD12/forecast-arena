@@ -14,7 +14,8 @@ pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="needs Node
 
 
 def _node(script: str, expr: str) -> object:
-    code = f"const m=require({json.dumps(str(STATIC / script))});console.log(JSON.stringify({expr}))"
+    path = json.dumps(str(STATIC / script))
+    code = f"const m=require({path});console.log(JSON.stringify({expr}))"
     out = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True)
     return json.loads(out.stdout)
 

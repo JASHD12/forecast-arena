@@ -3,10 +3,10 @@ topic filters, per-question scores, and the no-third-party-requests rule."""
 
 import re
 import xml.etree.ElementTree as ET
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from html.parser import HTMLParser
 
-from factories import B, forecast, question
+from factories import B, forecast, question, skip
 
 from arena.clock import FixedClock
 from arena.ledger import Ledger, layout
@@ -333,3 +333,34 @@ def test_race_ignores_a_late_forecaster_outside_the_headline_group() -> None:
     assert r["n"] == 5 and len(r["days"]) == 5
     assert r["fids"] == ["base_rate", "llm_context", "ml"]
     assert race_data([*sc, late], group=None)["n"] == 1  # the old rule: one common question
+
+
+def test_question_page_keeps_every_record_and_opens_with_the_headline_four(tmp_path) -> None:
+    """T622: each probability once in the open part; everything recorded is still on the page."""
+    led = Ledger(tmp_path / "l")
+    q = question()
+    fids = ["base_rate", "ml", "llm_context", "agent", "persistence", "ensemble", "llm_plain"]
+    fs = [
+        forecast(q, fid, 0.11 * (i + 1)).model_copy(
+            update={
+                "forecaster_version": f"version-{fid}",
+                "created_at": q.lock_time - timedelta(minutes=10 + i),
+                "meta": {"model_hash": "f" * 64} if fid == "ml" else {},
+            }
+        )
+        for i, fid in enumerate(fids)
+    ]
+    led.append(layout.questions_path(B), [q])
+    sk = skip(q, "agent_graph")
+    led.append(layout.forecasts_path(B), [*fs, sk])
+    out = build_site(led, tmp_path / "s", CLOCK, tmp_path / "none").out_dir
+    page = (out / "questions" / f"{q.question_id}.html").read_text()
+    text = " ".join(re.sub(r"<[^>]+>", "", page).split())
+    for f in fs:
+        assert f.forecaster_version in text and f"{f.probability:.3f}" in text
+        assert f.created_at.strftime("%Y-%m-%d %H:%M:%S") in text
+    assert "f" * 64 in text and sk.reason_code in text and sk.detail in text
+    shown = re.sub(r"<details.*?</details>", "", page.split("<main", 1)[1], flags=re.S)
+    shown = re.sub(r'style="[^"]*"', "", shown)
+    for i in range(len(fids)):
+        assert len(re.findall(rf"\b{11 * (i + 1)}%", shown)) == (1 if i < 4 else 0)

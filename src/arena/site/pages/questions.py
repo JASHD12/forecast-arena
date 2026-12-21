@@ -12,6 +12,7 @@ from jinja2 import Environment
 from arena.ledger import layout
 from arena.models import Question, Resolution, Void
 from arena.naming import FORECASTER_NAMES, domain_name, forecaster_name, plain_title
+from arena.scoring.boards import COMMON_GROUP
 from arena.scoring.core import excluded
 from arena.site import archive
 from arena.site.api import build_api
@@ -243,6 +244,7 @@ def _question_pages(ctx: SiteContext, env: Environment, tmp: Path) -> None:
                 official=ctx.start is not None and q.batch_date >= ctx.start,
                 graph_samples=sample_links(rec, q),
                 skips=sk,
+                headline=COMMON_GROUP,
                 resolution=res_q,
                 void=rec.voids.get(q.question_id),
                 before_lock=now < q.lock_time,

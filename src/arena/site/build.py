@@ -20,7 +20,7 @@ from arena.config import DEFAULT_SITE_URL
 from arena.ledger import Ledger
 from arena.ledger.meta import official_start  # noqa: F401 (re-exported)
 from arena.naming import FORECASTER_NAMES, domain_name, forecaster_name, plain_title
-from arena.site import seo
+from arena.site import faq, seo
 from arena.site.charts import forest_svg, race_svg, series_class
 from arena.site.chatpack import build_pack, write_pack
 from arena.site.content import AI_FORECASTERS, INFORMATION_SETS, NAV  # noqa: F401
@@ -139,6 +139,8 @@ def build_site(  # noqa: PLR0913
     for family in FAMILIES:
         pages.update(family.pages(ctx, tmp))
     pages.update(roles.pages(ctx, tmp, set(pages)))
+    short = faq.answers(ctx, {*pages, "guide.html"})
+    pages["guide.html"] = ("Guide", {"faq": faq.grouped(short)})
     pages["pages.html"] = ("All pages", {"groups": seo.all_pages(set(pages))})
     # Include only destinations available in this build (also works in the slim image).
     ctx.common["directory"] = seo.all_pages(set(pages))
@@ -149,9 +151,11 @@ def build_site(  # noqa: PLR0913
     _write_charts(ctx, tmp)
     for page_file in tmp.rglob("*.html"):
         page_file.write_text(nowrap_dates(page_file.read_text(encoding="utf-8")), encoding="utf-8")
-    write_pack(
-        build_pack(ctx.rec, list(ctx.boards), ctx.phase(), REPO_ROOT, clock.now().date()), tmp
-    )
+    pack = build_pack(
+        ctx.rec, list(ctx.boards), ctx.phase(), REPO_ROOT, clock.now().date(),
+        faq=short, repo_url=ctx.common["repo_url"],
+    )  # fmt: skip
+    write_pack(pack, tmp)
     _copy_static(tmp)
     seo.write_sitemap(tmp, ctx.common["site_url"])
     if out_dir.exists():

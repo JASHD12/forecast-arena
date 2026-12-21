@@ -9,6 +9,7 @@ published data goes in (no rationales, no private data), and the size is capped 
 from __future__ import annotations
 
 import json
+import re
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -176,8 +177,42 @@ def _entities(rec: Record, batches: set[date]) -> list[dict[str, Any]]:
 
 
 def _doc_paths(root: Path) -> list[str]:
-    extra = sorted(str(p.relative_to(root)) for p in root.glob(LAB_GLOB))
+    # the lab's README is a list of links and generated tables, not an answer (T617)
+    cards = (p for p in root.glob(LAB_GLOB) if p.name != "README.md")
+    extra = sorted(str(p.relative_to(root)) for p in cards)
     return [p for p in [*DOC_PATHS, *extra] if (root / p).exists()]
+
+
+_COMMENT = re.compile(r"<!--.*?(?:-->|$)", re.S)
+_FENCE = re.compile(r"^```.*?(?:^```\s*$|\Z)", re.S | re.M)
+_TAG = re.compile(r"</?[a-z][^<>\n]*>", re.I)
+_MD_LINK = re.compile(r"!?\[([^\]\n]*)\]\([^)\n]*\)")
+_RULE = re.compile(r"^\s*\|?[\s|:-]*-{3,}[\s|:-]*$", re.M)
+
+
+def plain(text: str) -> str:
+    """A document chunk as a visitor should read it: no comments, tags, code blocks, link targets
+    or table rules (T617)."""
+    for pattern, by in (
+        (_COMMENT, " "),
+        (_FENCE, " "),
+        (_MD_LINK, r"\1"),
+        (_TAG, ""),
+        (_RULE, ""),
+    ):
+        text = pattern.sub(by, text)
+    text = re.sub(r"[ \t]*\n[ \t]*", "\n", re.sub(r"[ \t]{2,}", " ", text))
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
+def _docs(chunks: list[Chunk]) -> list[dict[str, str]]:
+    """The chunks that still say something once the markup is gone; ids stay as they were."""
+    rows = [(c, plain(c.text)) for c in chunks]
+    return [
+        {"id": c.chunk_id, "path": c.path, "heading": plain(c.heading), "text": text}
+        for c, text in rows
+        if len(text) > len(c.heading) + 20
+    ]
 
 
 def _question(rec: Record, q: Any) -> dict[str, Any]:
@@ -235,12 +270,14 @@ def build_pack(
     status: str,
     root: Path,
     today: date,
-    recent_days: int = RECENT_BATCH_DAYS,
     results_dir: Path | None = None,
+    faq: list[dict[str, Any]] | None = None,
+    repo_url: str = "",
 ) -> dict[str, Any]:
-    """The pack as a plain dict: recent questions with every locked forecast, boards, documents."""
+    """The pack as a plain dict: recent questions with every locked forecast, boards, documents
+    and the short answers (`arena.site.faq`)."""
     batches = sorted({q.batch_date for q in rec.questions.values()})
-    keep = set(batches[-recent_days:])
+    keep = set(batches[-RECENT_BATCH_DAYS:])
     questions = [
         _question(rec, q)
         for q in sorted(rec.questions.values(), key=lambda q: (q.batch_date, q.question_id))
@@ -266,9 +303,9 @@ def build_pack(
         "selector": _selector(rec, today, results),
         "entities": _entities(rec, keep),
         "router": _router(root, results),
-        "docs": [
-            {"id": c.chunk_id, "path": c.path, "heading": c.heading, "text": c.text} for c in chunks
-        ],
+        "faq": [{k: e[k] for k in ("q", "also", "a", "href", "label")} for e in faq or []],
+        "repo": repo_url,
+        "docs": _docs(chunks),
     }
 
 

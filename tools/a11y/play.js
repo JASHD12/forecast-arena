@@ -278,9 +278,24 @@ function fail(msg) { console.error('FAIL ' + msg); process.exitCode = 1; }
     const refusal = await ask('What will be the price of Google stock on 24 Nov?');
     if (!/not advice/.test(refusal)) fail('chat did not refuse a stock question: ' + refusal.slice(0, 80));
     else console.log('ok   chat refuses a stock question');
-    const docs = await ask('How is the Brier score computed?');
+    const docs = await ask('What is a day-block bootstrap interval?');
     if (!/Tier 1/.test(docs) || !/\[docs\//.test(docs)) fail('chat did not answer from the documents with a citation: ' + docs.slice(0, 120));
     else console.log('ok   chat answers a method question with a citation');
+    // T617: a short answer leads to its page; an uncertain one offers close questions to click
+    await ask('Is there an API?');
+    const more = cp.locator('.ask-msg.bot').last().locator('a[href="api.html"]');
+    if (await more.count() !== 1) fail('a short answer has no link to its page');
+    await ask('Which GitHub Actions runner minutes are left?');
+    const close = cp.locator('.ask-msg.bot').last().locator('.ask-examples button');
+    if (!await close.count()) fail('an uncertain answer offers no close question');
+    else {
+      const title = await close.first().innerText();
+      const n = await cp.locator('.ask-msg.bot').count();
+      await close.first().click();
+      await cp.waitForFunction((k) => document.querySelectorAll('.ask-msg.bot').length > k, n);
+      if (!(await cp.locator('.ask-msg.bot').last().innerText()).includes('Short answer to "' + title + '"')) fail('a close question did not get its short answer');
+      else console.log('ok   chat: short answers lead to a page, close questions are one click away');
+    }
     // tier 2 box: hidden without WebGPU, shown with it; nothing is fetched before the click
     await cp.waitForTimeout(500);
     if (await cp.locator('#ask-llm').isVisible()) fail('tier 2 box is visible without a WebGPU adapter');

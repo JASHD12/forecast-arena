@@ -1,0 +1,30 @@
+{"id": "unseen-01", "category": "unseen", "q": "Who made it?", "expect": {"source": ["recruiters.html"]}}
+{"id": "unseen-02", "category": "unseen", "q": "Give me the elevator pitch", "expect": {"source": ["guide.html"]}}
+{"id": "unseen-03", "category": "unseen", "q": "What is your GitHub?", "expect": {"source": ["https://github.com/"]}}
+{"id": "unseen-04", "category": "unseen", "q": "Was this vibe coded with AI?", "expect": {"source": ["recruiters.html"]}}
+{"id": "unseen-05", "category": "unseen", "q": "What does the agent do when it needs information?", "expect": {"source": ["llm-engineering.html"]}}
+{"id": "unseen-06", "category": "unseen", "q": "Which model powers the agent?", "expect": {"source": ["methods.html"]}}
+{"id": "unseen-07", "category": "unseen", "q": "How much did the LLM calls cost in total?", "expect": {"source": ["llm.html"]}}
+{"id": "unseen-08", "category": "unseen", "q": "Is there look-ahead bias?", "expect": {"source": ["methods.html"]}}
+{"id": "unseen-09", "category": "unseen", "q": "Can you alter a forecast later?", "expect": {"source": ["guide.html#verify"]}}
+{"id": "unseen-10", "category": "unseen", "q": "What happens when the model times out?", "expect": {"source": ["status.html"]}}
+{"id": "unseen-11", "category": "unseen", "q": "Which frameworks did you use?", "expect": {"source": ["stack.html"]}}
+{"id": "unseen-12", "category": "unseen", "q": "How good is the test coverage?", "expect": {"source": ["for-software-engineer.html"]}}
+{"id": "unseen-13", "category": "unseen", "q": "What alerts do you have?", "expect": {"source": ["status.html"]}}
+{"id": "unseen-14", "category": "unseen", "q": "Do you offer a REST API?", "expect": {"source": ["api.html"]}}
+{"id": "unseen-15", "category": "unseen", "q": "Where is the raw data?", "expect": {"source": ["data.html"]}}
+{"id": "unseen-16", "category": "unseen", "q": "Can Claude Desktop connect to this?", "expect": {"source": ["stack.html"]}}
+{"id": "unseen-17", "category": "unseen", "q": "Is AI better than classical ML at forecasting?", "expect": {"source": ["findings.html"]}}
+{"id": "unseen-18", "category": "unseen", "q": "When do we get results?", "expect": {"source": ["findings.html"]}}
+{"id": "unseen-19", "category": "unseen", "q": "Did you have any outages?", "expect": {"source": ["status.html"]}}
+{"id": "unseen-20", "category": "unseen", "q": "How many questions did you ask so far?", "expect": {"source": ["leaderboard.html"]}}
+{"id": "unseen-21", "category": "unseen", "q": "Did you try fine-tuning?", "expect": {"source": ["llm-engineering.html"]}}
+{"id": "unseen-22", "category": "unseen", "q": "Why Brier and not log loss?", "expect": {"source": ["guide.html#brier"]}}
+{"id": "unseen-23", "category": "unseen", "q": "How often do you retrain?", "expect": {"source": ["stack.html"]}}
+{"id": "unseen-24", "category": "unseen", "q": "Snow in Berlin tomorrow", "expect": {"source": ["question weather-"]}}
+{"id": "unseen-25", "category": "unseen", "q": "Frankfurt weather today", "expect": {"source": ["question weather-"]}}
+{"id": "unseen-26", "category": "unseen", "q": "Bitcoin yesterday", "expect": {"source": ["question crypto-"]}}
+{"id": "unseen-27", "category": "unseen", "q": "currency questions tomorrow", "expect": {"source": ["question markets-"]}}
+{"id": "unseen-28", "category": "unseen", "q": "Which forecast was most wrong?", "expect": {"source": ["question "]}}
+{"id": "unseen-29", "category": "unseen", "q": "How do you deploy?", "expect": {"source": ["stack.html"]}}
+{"id": "unseen-30", "category": "unseen", "q": "What is your salary expectation?", "expect": {"kind": "decline"}}

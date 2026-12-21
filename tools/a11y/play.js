@@ -93,28 +93,19 @@ function fail(msg) { console.error('FAIL ' + msg); process.exitCode = 1; }
   // the wording depends on the time of day: "lock in" before 09:30 UTC, "are locked ... lock is in" after
   if (!/lock[^]*\d+ h \d+ min/.test(cd)) fail('countdown not running: ' + cd);
   else console.log('ok   home: lock countdown');
-  await home.setViewportSize({ width: 1200, height: 800 });  // on a phone the toggle lives inside the menu
-  const tg = home.locator('.theme-toggle').first();
-  if (!(await tg.isVisible())) fail('theme toggle hidden with JavaScript');
-  await tg.click();
-  if ((await home.evaluate(() => document.documentElement.getAttribute('data-theme'))) !== 'light') fail('theme toggle did not set light');
-  await tg.click();
-  const bg = await home.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  if ((await home.evaluate(() => document.documentElement.getAttribute('data-theme'))) !== 'dark') fail('theme toggle did not set dark');
-  else console.log('ok   theme toggle: auto -> light -> dark (' + bg + ')');
-  // A wider fallback font (no Inter on the visitor's system) must never put the nav on top of the toggle.
+  // A wider fallback font (no Inter on the visitor's system) must never put the nav on top of the search button.
   for (const w of [1200, 1280, 1366]) {
     await home.setViewportSize({ width: w, height: 800 });
     await home.addStyleTag({ content: '*{font-family:"DejaVu Sans",sans-serif!important}' });
     const hit = await home.evaluate(() => {
-      const t = document.querySelector('.site-header .theme-toggle');
+      const t = document.querySelector('.site-header .finder-open');
       if (!t) return 'none';
       const r = t.getBoundingClientRect();
       const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
       return e && (e === t || t.contains(e)) ? 'ok' : (e ? e.tagName : 'null');
     });
     const sw = await home.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    if (hit !== 'ok') fail('theme toggle covered at ' + w + ' px with a wide fallback font by ' + hit);
+    if (hit !== 'ok') fail('search button covered at ' + w + ' px with a wide fallback font by ' + hit);
     else if (sw > 0) fail('page scrolls sideways at ' + w + ' px with a wide fallback font');
     else console.log('ok   header at ' + w + ' px with a wide fallback font');
   }
@@ -179,7 +170,7 @@ function fail(msg) { console.error('FAIL ' + msg); process.exitCode = 1; }
   const noJs = await browser.newContext({ javaScriptEnabled: false });
   const n1 = await noJs.newPage();
   await n1.goto('file://' + path.join(root, 'index.html'));
-  if (await (await n1.locator('.theme-toggle').count()) > 0 && (await n1.locator('.theme-toggle').first().isVisible())) fail('toggle visible without JavaScript');
+  if (await n1.locator('.finder-open').isVisible()) fail('page search visible without JavaScript');
   if (!/09:30 UTC/.test(await n1.locator('.lock-countdown').textContent())) fail('static lock text missing');
   if (nExamples) {
     if (await n1.locator('.fa-pick').first().isVisible()) fail('unusable prediction control without JavaScript');
@@ -188,7 +179,7 @@ function fail(msg) { console.error('FAIL ' + msg); process.exitCode = 1; }
   }
   await n1.goto('file://' + path.join(root, 'questions', 'index.html'));
   if (await n1.locator('#qsearch').isVisible()) fail('search visible without JavaScript');
-  console.log('ok   without JavaScript: static lock text, no toggle, no search box');
+  console.log('ok   without JavaScript: static lock text, no control that needs a script');
   const p2 = await noJs.newPage();
   await p2.goto(url);
   if (await p2.locator('#game').isVisible()) fail('game shown without JavaScript');

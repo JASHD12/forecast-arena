@@ -21,6 +21,8 @@
 <link rel="stylesheet" href="{{ root }}static/style.css">
 <link rel="stylesheet" href="{{ root }}static/portfolio.css">
 <link rel="stylesheet" href="{{ root }}static/forecast.css">
+{# Controls that need a script keep their place from the first paint on (T619); without JavaScript they are gone. #}
+<noscript><style>.needs-js { display: none !important; }</style></noscript>
 <meta property="og:image" content="{{ site_url }}static/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -34,14 +36,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <a class="brand" href="{{ root }}index.html"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#2f55d4"/><circle cx="16" cy="16" r="10.5" fill="none" stroke="#ffffff" stroke-width="2.6"/><circle cx="16" cy="16" r="5.6" fill="none" stroke="#b9c8ff" stroke-width="2.6"/><circle cx="16" cy="16" r="2" fill="#ffffff"/></svg>Forecast Arena</a>
 {% if not official_start %}<a class="phase-pill" href="{{ root }}methods.html#official-start" title="{{ start_rule }}">Rehearsal</a>{% endif %}
-<button type="button" class="theme-toggle" hidden>Theme: auto</button>
-<button type="button" class="finder-open" aria-label="Search pages" title="Search pages (Ctrl or ⌘ K)" hidden>
+<button type="button" class="finder-open needs-js" aria-label="Search pages" title="Search pages (Ctrl or ⌘ K)">
 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button>
 <details class="menu-m"><summary>Menu</summary>
 <ul aria-label="Menu">
 {% for href, name in nav %}<li><a href="{{ root }}{{ href }}"{% if href == group %} aria-current="{{ 'page' if href == page else 'true' }}"{% endif %}>{{ name }}</a></li>
-{% endfor %}<li><a href="{{ root }}pages.html"{% if page == 'pages.html' %} aria-current="page"{% endif %}>All pages</a></li>
-<li class="menu-theme"><button type="button" class="theme-toggle" hidden>Theme: auto</button></li></ul></details>
+{% endfor %}<li><a href="{{ root }}pages.html"{% if page == 'pages.html' %} aria-current="page"{% endif %}>All pages</a></li></ul></details>
 <nav aria-label="Main"><ul>
 {% for href, name in nav %}<li><a href="{{ root }}{{ href }}"{% if href == group %} aria-current="{{ 'page' if href == page else 'true' }}"{% endif %}>{{ name }}</a></li>
 {% endfor %}</ul></nav>

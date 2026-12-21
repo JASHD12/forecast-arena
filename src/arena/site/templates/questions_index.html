@@ -7,7 +7,7 @@
 {% for d in domains %}<a href="topic-{{ d }}.html" class="filter{% if current == d %} active{% endif %}"{% if current == d %} aria-current="page"{% endif %}><span class="chip chip-{{ d }}">{{ dname(d) }}</span></a>{% endfor %}
 </nav>
 {% if archive %}
-<div class="fa-search" hidden>
+<div class="fa-search needs-js">
 <label class="qsearch">Search questions <input type="search" id="qsearch" placeholder="City, topic, date, ID or phrase" maxlength="160" autocomplete="off"></label>
 <div class="state-filter" role="group" aria-label="Filter by state">
 {% for value, label in [('all', 'All'), ('answered', 'Answered'), ('open', 'Waiting'), ('void', 'Void')] %}
@@ -29,7 +29,7 @@
 </ul>
 </details>
 {% endfor %}
-<nav class="fa-pages" aria-label="Archive pages" hidden>
+<nav class="fa-pages needs-js" aria-label="Archive pages">
 <button type="button" class="fa-prev">← Previous</button>
 <label>Page <select aria-label="Go to page"></select></label>
 <button type="button" class="fa-next">Next →</button>

@@ -158,9 +158,6 @@
     root.querySelectorAll<HTMLElement>('.deck').forEach((b) => {
       b.addEventListener('click', () => { setDeck(b.getAttribute('data-deck') || 'live'); });
     });
-    root.hidden = false;
-    const stat = document.querySelector<HTMLElement>('.game-static');
-    if (stat) stat.hidden = true;
     setDeck(state.deck);
   }
 
@@ -195,21 +192,6 @@
     });
   }
 
-  // Theme toggle (T137): auto -> light -> dark, in memory only (no storage).
-  function initTheme(btns: HTMLElement[]): void {
-    const modes = ['auto', 'light', 'dark'];
-    btns.forEach((btn) => {
-      btn.hidden = false;
-      btn.addEventListener('click', () => {
-        const cur = document.documentElement.getAttribute('data-theme') || 'auto';
-        const next = modes[(modes.indexOf(cur) + 1) % modes.length];
-        if (next === 'auto') document.documentElement.removeAttribute('data-theme');
-        else document.documentElement.setAttribute('data-theme', next);
-        btns.forEach((x) => { x.textContent = 'Theme: ' + next; });
-      });
-    });
-  }
-
   // Countdown to the next daily lock (T137), from the visitor's own clock.
   function initCountdown(node: HTMLElement): void {
     const hm = (node.getAttribute('data-lock-utc') || '09:30').split(':');
@@ -237,7 +219,6 @@
     const demos = document.querySelectorAll<HTMLElement>('.fa-demo');
     const picker = document.querySelector<HTMLElement>('.fa-switch');
     if (picker) {
-      picker.hidden = false;
       const buttons = picker.querySelectorAll<HTMLButtonElement>('[data-example]');
       buttons.forEach((button, index) => button.addEventListener('click', () => {
         buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
@@ -287,6 +268,7 @@
         must<HTMLElement>(result, 'summary').focus();
       });
       again.addEventListener('click', () => { start(); estimate.focus(); });
+      demo.dataset.ready = '';
     });
   }
 
@@ -360,7 +342,6 @@
       share.textContent = 'Copy link';
       if (jump) { count.focus(); count.scrollIntoView({ block: 'center' }); }
     }
-    tools.hidden = false;
     input.addEventListener('input', () => run(1));
     filters.forEach((b) => b.addEventListener('click', () => { state = b.dataset.state || 'all'; run(1); }));
     must(tools, '.fa-reset').addEventListener('click', () => {
@@ -414,14 +395,15 @@
     if (g) initGame(g);
     initForecast();
     document.querySelectorAll<HTMLTableElement>('table.sortable').forEach(initSortable);
-    const t = document.querySelectorAll<HTMLElement>('.theme-toggle');
-    if (t.length) initTheme(Array.prototype.slice.call(t) as HTMLElement[]);
     const c = document.querySelector<HTMLElement>('.lock-countdown');
     if (c) initCountdown(c);
     // the contents list starts closed on phones, where it would push the page down
     const toc = document.querySelector<HTMLDetailsElement>('.toc details');
     if (toc && window.matchMedia('(max-width: 640px)').matches) toc.open = false;
-    if (document.querySelector('main[data-fold]') && window.matchMedia('(max-width: 640px)').matches) initFold();
+    toc?.closest('nav')?.setAttribute('data-ready', '');
+    const fold = document.querySelector('main[data-fold]');
+    if (fold && window.matchMedia('(max-width: 640px)').matches) initFold();
+    fold?.setAttribute('data-ready', '');
     const s = document.getElementById('qsearch') as HTMLInputElement | null;
     if (s) initSearch(s);
   });

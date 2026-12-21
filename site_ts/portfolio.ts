@@ -33,7 +33,6 @@
       modal.showModal();
       input.select();
     };
-    trigger.hidden = false;
     trigger.addEventListener('click', open);
     document.addEventListener('keydown', e => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -59,7 +58,6 @@
   if (search) {
     const filter = document.getElementById('lab-filter')!;
     const groups = Array.from(document.querySelectorAll<HTMLElement>('.lab-index'));
-    filter.hidden = false;
     search.value = query.get('experiment') || '';
     const apply = () => {
       let count = 0;
@@ -84,10 +82,10 @@
   if (device) {
     const cases = Array.from(document.querySelectorAll<HTMLElement>('[data-scenario]'));
     const selected = query.get('scenario');
-    device.parentElement!.hidden = false;
     if (selected && cases.some(c => c.dataset.scenario === selected)) device.value = selected;
     const show = () => cases.forEach(c => { c.hidden = c.dataset.scenario !== device.value; });
     show();
+    cases.forEach(c => { c.dataset.ready = ''; });
     device.addEventListener('change', () => { show(); updateQuery('scenario', device.value); });
   }
 
@@ -96,7 +94,6 @@
     const link = document.querySelector<HTMLAnchorElement>('#example-json')!;
     const sample = document.querySelector<HTMLElement>('#sample-call pre')!;
     const label = document.querySelector<HTMLElement>('#sample-call [role=status]')!;
-    run.hidden = false;
     run.addEventListener('click', async () => {
       run.disabled = true;
       sample.hidden = true;
@@ -120,10 +117,8 @@
   // Keep the entire architecture legible when scripts are disabled.
   document.querySelectorAll<HTMLElement>('.arch-flow').forEach(flow => {
     const stages = Array.from(flow.querySelectorAll<HTMLElement>('.arch-step'));
-    const panel = document.createElement('p');
-    panel.className = 'stage-explanation';
-    panel.setAttribute('aria-live', 'polite');
-    flow.after(panel);
+    const panel = flow.parentElement?.querySelector<HTMLElement>('.stage-explanation');
+    if (!panel) return;
     const explanations = [
       'Public sources supply the observations. Publication time matters because an observation can arrive after the forecast deadline.',
       'The as-of check excludes observations published too late. This keeps future information out of a historical replay.',

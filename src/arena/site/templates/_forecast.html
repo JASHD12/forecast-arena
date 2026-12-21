@@ -9,7 +9,7 @@
 <article class="fa-predict" id="spotlight">
 {% if demos %}
 {% if demos|length > 1 %}
-<div class="fa-switch" role="group" aria-label="Choose a forecast" hidden>
+<div class="fa-switch needs-js" role="group" aria-label="Choose a forecast">
 {% for demo in demos %}<button type="button" data-example="{{ loop.index0 }}" aria-controls="example-{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ "Latest forecast" if loop.first else "Resolved replay" }}</button>{% endfor %}
 </div>
 {% endif %}
@@ -20,7 +20,7 @@
 <p class="fa-small">{% if loop.first %}Biggest disagreement in the latest batch with competing forecasts{% else %}Historical replay · answer recorded{% endif %}{% if demo.outcome is not none and loop.first %} · Historical replay{% endif %}</p>
 <h2>{{ demo.title }}</h2>
 <details class="fa-rule"><summary>Exact question and rule</summary><p>{{ demo.text }}</p><p>{{ demo.rule }}</p></details>
-<div class="fa-pick" hidden>
+<div class="fa-pick needs-js">
 <label for="probability-{{ loop.index0 }}">Your chance of YES <output class="fa-pct" for="probability-{{ loop.index0 }}">50%</output></label>
 <input id="probability-{{ loop.index0 }}" class="fa-slider" type="range" min="1" max="99" step="1" value="50">
 <div class="fa-scale"><span>Unlikely</span><span>Likely</span></div>

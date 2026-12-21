@@ -26,7 +26,7 @@
 {% endfor %}</ul></section>{% endif %}
 {% if groups %}<section class="card" aria-labelledby="lab-areas"><h2 id="lab-areas">All {{ count }} experiments, by area</h2>
 <p class="note">Each row shows the first registered comparison and its 95% interval verdict. Open an experiment for all results and limits.</p>
-<div id="lab-filter" hidden><label for="exp-search">Find experiments</label>
+<div id="lab-filter" class="needs-js"><label for="exp-search">Find experiments</label>
 <input id="exp-search" type="search" placeholder="Search by topic, method or conclusion"><span class="note" role="status"></span></div>
 {% for area, rows in groups %}<h3>{{ area }} ({{ rows|length }})</h3>
 <ul class="lab-index">{% for x in rows %}<li id="exp-{{ x.experiment }}"><a href="lab/{{ x.experiment }}.html">{{ x.title }}</a>{% if x.verdict %} <span class="label">{{ x.verdict }}</span>{% endif %}{% if x.line %}<br><span class="muted">{{ x.line }}</span>{% endif %}</li>

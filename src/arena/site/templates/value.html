@@ -6,7 +6,7 @@
 <section class="battery" id="battery" aria-labelledby="battery-title">
 <p class="eyebrow">Simulation · {{ value.tsfm.n }} held-out days · German spot prices</p>
 <h2 id="battery-title">Does a better forecast save more money?</h2>
-<div class="scenario-picker" hidden><label for="device">Compare dispatch plans for </label>
+<div class="scenario-picker needs-js"><label for="device">Compare dispatch plans for </label>
 <select id="device"><option value="battery">Home battery</option><option value="ev">Electric car</option><option value="heatpump">Heat pump</option></select></div>
 <div aria-live="polite">
 {% for s in value.tsfm.scenarios|sort(attribute="key") %}

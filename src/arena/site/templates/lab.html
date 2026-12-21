@@ -1,21 +1,33 @@
 {% extends "base.html" %}
 {% from "macros.html" import page_head %}
 {% block content %}
-{{ page_head("Experiments lab", "Experiments lab", "Techniques used in real AI products, tried on this project: each one pre-registered, run without leakage and reported with its honest result, including the ones that lose.") }}
-<div class="banner" role="note"><strong>EVALUATION</strong>: everything on this page is an experiment, not the live record. Lab numbers never enter a leaderboard, finding or headline, and no live forecaster changes because of them.</div>
-<section class="card" aria-labelledby="lab-rules"><h2 id="lab-rules">How the lab works</h2>
+{{ page_head("Research", "Experiments lab", "Explore the methods and failure cases behind each pre-registered experiment.") }}
+<div class="banner" role="note"><strong>EVALUATION</strong> · Lab results stay separate from the live standings and never change a deployed forecaster.</div>
+{% if replay %}<section class="story-split" aria-labelledby="replay-title">
+<div><p class="eyebrow">Historical replay · German electricity</p>
+<h2 id="replay-title">Did fine-tuning beat a simple baseline?</h2>
+<p>I tested a QLoRA adapter on {{ replay.tuned.n }} held-out questions. It improved on the original Qwen2.5-1.5B, but the base rate was harder to beat. The adapter also increased calibration error from {{ replay.base.ece }} to {{ replay.tuned.ece }}.</p>
+<a class="btn btn-accent" href="lab/qlora-r1.html">Inspect the experiment</a></div>
+<div><table class="comparison"><caption>Mean Brier score · lower is better</caption><tbody>
+{% for name, result in [('Qwen2.5-1.5B', replay.base), ('QLoRA', replay.tuned), ('Base rate', replay.rate), ('Gradient boosting', replay.ml)] %}
+<tr><th scope="row">{{ name }}</th><td><meter min="0" max="1" value="{{ result.brier }}" aria-label="{{ name }} Brier score"></meter></td><td>{{ result.brier }}</td></tr>
+{% endfor %}</tbody></table><p class="note">Same test questions for all four models. <a href="{{ repo_url }}/blob/main/docs/lab/qlora-r1.md">Methods and failures</a></p></div></section>{% endif %}
+<details class="faq" id="lab-rules">
+<summary>How the lab works · Pre-registration, test windows and costs</summary>
 <ul class="plain">
-<li><strong>Pre-registered.</strong> The hypothesis, the data windows, the metric and the decision rule are committed before the run.</li>
-<li><strong>No leakage.</strong> Training days come before validation days, which come before the frozen test days.</li>
-<li><strong>Same yardstick.</strong> Brier score on identical questions with a day-block interval, next to the base rate and the gradient-boosted model.</li>
-<li><strong>Capped cost.</strong> All paid calls of the lab together stay under US${{ "%.2f"|format(limit) }} ({{ "%.2f"|format(spent) }} spent so far).</li>
-</ul></section>
-{% if featured %}<section class="card" aria-labelledby="lab-featured"><h2 id="lab-featured">Start here: five experiments</h2>
-<p class="note">One line each, taken from the result files. All experiments are listed by area below.</p>
+<li><strong>Before each run</strong> we commit the hypothesis, data windows, metric and decision rule.</li>
+<li><strong>Chronological splits</strong> put training days before validation days and keep the final test window frozen.</li>
+<li><strong>Forecast comparisons</strong> use Brier scores on the same questions with day-block intervals, alongside base rate and gradient boosting.</li>
+<li><strong>Paid calls</strong> have used US${{ "%.2f"|format(spent) }} of the US${{ "%.2f"|format(limit) }} lab budget.</li>
+</ul></details>
+{% if featured %}<section class="card" aria-labelledby="lab-featured"><h2 id="lab-featured">Featured experiments</h2>
+
 <ul class="plain">{% for f in featured %}<li><strong>{{ f.tag }}.</strong> {{ f.line }} <a class="in-text" href="lab/{{ f.experiment }}.html">Details</a></li>
 {% endfor %}</ul></section>{% endif %}
 {% if groups %}<section class="card" aria-labelledby="lab-areas"><h2 id="lab-areas">All {{ count }} experiments, by area</h2>
-<p class="note">One row each: the first registered comparison and what its 95% interval says. Every experiment has its own page with the tables, intervals, notes and limits.</p>
+<p class="note">Each row shows the first registered comparison and its 95% interval verdict. Open an experiment for all results and limits.</p>
+<div id="lab-filter" hidden><label for="exp-search">Find experiments</label>
+<input id="exp-search" type="search" placeholder="Search by topic, method or conclusion"><span class="note" role="status"></span></div>
 {% for area, rows in groups %}<h3>{{ area }} ({{ rows|length }})</h3>
 <ul class="lab-index">{% for x in rows %}<li id="exp-{{ x.experiment }}"><a href="lab/{{ x.experiment }}.html">{{ x.title }}</a>{% if x.verdict %} <span class="label">{{ x.verdict }}</span>{% endif %}{% if x.line %}<br><span class="muted">{{ x.line }}</span>{% endif %}</li>
 {% endfor %}</ul>
@@ -24,9 +36,9 @@
 <p class="empty">No experiment has finished yet. The first is a QLoRA fine-tune of the small open model; its result will appear here with the interval, whichever way it falls.</p>
 {% endif %}
 {% if live %}<section class="card" aria-labelledby="lab-live"><h2 id="lab-live">Running live as experimental forecasters</h2>
-<p class="note">These also publish forecasts before every lock, like the other forecasters. Their scores are on the <a href="leaderboard.html">leaderboard</a> (outside the headline board) and their pages below; nothing about them changes because of live results.</p>
+<p class="note">These forecasters publish before the lock. Their <a href="leaderboard.html">live scores</a> stay outside the headline comparison.</p>
 <ul class="plain">{% for x in live %}<li><a href="forecasters/{{ x.fid }}.html">{{ x.name }}</a> <span class="muted">({{ x.n }} forecasts since {{ x.first_day }}{% if x.status %}; {{ x.status.label }}: {{ x.status.why }}{% endif %})</span></li>{% endfor %}</ul></section>{% endif %}
 {% if planned %}<h2>Planned</h2>
 <ul class="plain">{% for name, status in planned %}<li><strong>{{ name }}</strong> <span class="muted">({{ status }})</span></li>{% endfor %}</ul>{% endif %}
-<p class="note">Design and rules: <a href="{{ repo_url }}/blob/main/docs/project/LAB_PLAN.md"><code>docs/project/LAB_PLAN.md</code></a>.</p>
+<p class="note"><a href="{{ repo_url }}/blob/main/docs/project/LAB_PLAN.md">Read the lab design and rules</a>.</p>
 {% endblock %}

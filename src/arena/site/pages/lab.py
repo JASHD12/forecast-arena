@@ -120,6 +120,9 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
     results exist, `llm-engineering.html`."""
     lab_all = load_lab_results(ctx.settings.evals_dir)
     cards = lab_svgs(lab_cards(lab_all), REPO_ROOT / "docs" / "lab")
+    metrics = next((r.metrics for r in lab_all if r.experiment == "qlora-r1"), {})
+    variants = {"base": "base_1_5b", "tuned": "qlora_1_5b", "ml": "ml", "rate": "base_rate"}
+    replay = {k: metrics.get(f"{v} / test_all") for k, v in variants.items()}
     out: Pages = {
         "evals.html": (
             "LLM evals",
@@ -129,6 +132,7 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
             "Experiments lab",
             {
                 "count": len(lab_all),
+                "replay": replay if all(replay.values()) else None,
                 "featured": featured_five(lab_all),
                 "groups": index_rows(lab_all),
                 "planned": PLANNED,

@@ -19,10 +19,13 @@
 <title>{{ title }} - Forecast Arena</title>
 <link rel="icon" href="{{ root }}static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{{ root }}static/style.css">
+<link rel="stylesheet" href="{{ root }}static/portfolio.css">
+<link rel="stylesheet" href="{{ root }}static/forecast.css">
 <meta property="og:image" content="{{ site_url }}static/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script src="{{ root }}static/app.js" defer></script>
+<script src="{{ root }}static/portfolio.js" defer></script>
 {% if structured %}<script type="application/ld+json">{{ structured }}</script>
 {% endif %}<link rel="alternate" type="application/atom+xml" title="Forecast Arena: daily questions" href="{{ root }}feed.xml">
 </head>
@@ -32,6 +35,8 @@
 <a class="brand" href="{{ root }}index.html"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#2f55d4"/><circle cx="16" cy="16" r="10.5" fill="none" stroke="#ffffff" stroke-width="2.6"/><circle cx="16" cy="16" r="5.6" fill="none" stroke="#b9c8ff" stroke-width="2.6"/><circle cx="16" cy="16" r="2" fill="#ffffff"/></svg>Forecast Arena</a>
 {% if not official_start %}<a class="phase-pill" href="{{ root }}methods.html#official-start" title="{{ start_rule }}">Rehearsal</a>{% endif %}
 <button type="button" class="theme-toggle" hidden>Theme: auto</button>
+<button type="button" class="finder-open" aria-label="Search pages" title="Search pages (Ctrl or ⌘ K)" hidden>
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button>
 <details class="menu-m"><summary>Menu</summary>
 <ul aria-label="Menu">
 {% for href, name in nav %}<li><a href="{{ root }}{{ href }}"{% if href == group %} aria-current="{{ 'page' if href == page else 'true' }}"{% endif %}>{{ name }}</a></li>
@@ -41,7 +46,18 @@
 {% for href, name in nav %}<li><a href="{{ root }}{{ href }}"{% if href == group %} aria-current="{{ 'page' if href == page else 'true' }}"{% endif %}>{{ name }}</a></li>
 {% endfor %}</ul></nav>
 </div></header>
-<main id="main"><div class="wrap">
+<dialog id="finder" lang="en" aria-labelledby="finder-title">
+<form method="dialog"><label id="finder-title" for="find-input">Search Forecast Arena</label><button aria-label="Close search">Close</button></form>
+<input id="find-input" type="search" placeholder="Try calibration, lab or SQL" autocomplete="off" autofocus>
+<p class="note" role="status"></p><div class="finder-list"></div>
+<script type="application/json" id="directory">{{ directory|default([])|tojson }}</script>
+</dialog>
+<main id="main"><div class="wrap" data-root="{{ root }}" data-page="{{ page }}">
+{% if page != "index.html" and "/" not in page and not page.startswith("for-") and page_lang|default("en") == "en" %}
+<nav class="trail" aria-label="Breadcrumb"><a href="{{ root }}index.html">Today</a>
+{% for href,name in nav if group == href and page != href and group != 'index.html' %}<a href="{{ root }}{{ href }}">{{ name }}</a>{% endfor %}
+<span aria-current="page">{{ title }}</span></nav>
+{% endif %}
 {% block content %}{% endblock %}
 </div></main>
 <footer{% if page_lang|default('en') != 'en' %} lang="en"{% endif %}><div class="wrap">
@@ -52,6 +68,7 @@
 </div>
 <nav aria-label="Footer"><ul class="footer-links">
 <li><a href="{{ root }}pages.html">All pages</a></li>
+<li><a href="{{ root }}recruiters.html#contribution">My contribution</a></li>
 <li><a href="{{ root }}de.html" lang="de" hreflang="de">Auf Deutsch</a></li>
 <li><a href="{{ root }}guide.html">Guide &amp; FAQ</a></li>
 <li><a href="{{ root }}imprint.html">Imprint</a></li>

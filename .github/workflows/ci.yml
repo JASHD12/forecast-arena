@@ -102,7 +102,7 @@ jobs:
         run: |
           npm ci --prefix tools/site-ts
           make site-ts
-          git diff --exit-code src/arena/site/static/app.js
+          git diff --exit-code -- 'src/arena/site/static/*.js'
       - name: Accessibility lint (fails on serious or critical issues)
         run: make a11y
       - name: Run the analysis notebook on the e2e export (T138)

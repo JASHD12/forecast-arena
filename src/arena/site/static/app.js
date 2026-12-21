@@ -174,6 +174,9 @@
     function initSortable(table) {
         const heads = table.querySelectorAll('thead th');
         heads.forEach((th, col) => {
+            // The bar column repeats the adjacent numeric Brier value.
+            if (table.classList.contains('board') && th.cellIndex === 3 && th.querySelector('.sr-only'))
+                return;
             const b = el('button', { type: 'button' }, th.textContent || '');
             th.textContent = '';
             th.appendChild(b);
@@ -240,58 +243,168 @@
         tick();
         setInterval(tick, 30000);
     }
-    // Archive search (T137) and state filter: filters the question list in place; days are
-    // collapsed (older ones) and are opened while a search or filter is active.
-    function initSearch(input) {
-        const label = input.closest('.qsearch');
-        const count = document.querySelector('.qsearch-count');
-        const bar = document.querySelector('.state-filter');
-        if (!label || !count)
-            return;
-        label.hidden = false;
-        count.hidden = false;
-        if (bar)
-            bar.hidden = false;
-        const items = Array.prototype.slice.call(document.querySelectorAll('.qlist li'));
-        const days = Array.prototype.slice.call(document.querySelectorAll('details.day'));
-        days.forEach((d) => { d.dataset.wasOpen = d.open ? '1' : '0'; });
-        let state = 'all';
-        function run() {
-            const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
-            let shown = 0;
-            const active = words.length > 0 || state !== 'all';
-            items.forEach((li) => {
-                const t = (li.textContent || '').toLowerCase();
-                const ok = words.every((w) => t.indexOf(w) >= 0) &&
-                    (state === 'all' || li.dataset.state === state);
-                li.hidden = !ok;
-                if (ok)
-                    shown += 1;
-            });
-            days.forEach((d) => {
-                const ul = d.querySelector('.qlist');
-                const any = ul ? Array.prototype.some.call(ul.children, (li) => !li.hidden) : false;
-                d.hidden = !any;
-                d.open = active ? any : d.dataset.wasOpen === '1';
-            });
-            count.textContent = shown + ' of ' + items.length + ' questions shown';
+    // Estimates never leave this page or affect the official forecast record.
+    function initForecast() {
+        const demos = document.querySelectorAll('.fa-demo');
+        const picker = document.querySelector('.fa-switch');
+        if (picker) {
+            picker.hidden = false;
+            const buttons = picker.querySelectorAll('[data-example]');
+            buttons.forEach((button, index) => button.addEventListener('click', () => {
+                buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+                demos.forEach((demo, i) => { demo.hidden = i !== index; });
+            }));
         }
-        input.addEventListener('input', run);
-        if (bar)
-            bar.addEventListener('click', (e) => {
-                const target = e.target;
-                const b = target ? target.closest('button[data-state]') : null;
-                if (!b)
-                    return;
-                state = b.dataset.state || 'all';
-                Array.prototype.forEach.call(bar.querySelectorAll('button'), (x) => {
-                    const on = x === b;
-                    x.classList.toggle('active', on);
-                    x.setAttribute('aria-pressed', on ? 'true' : 'false');
-                });
-                run();
+        demos.forEach((demo, i) => {
+            const pick = must(demo, '.fa-pick');
+            const result = must(demo, '.fa-result');
+            const estimate = must(pick, 'input');
+            const feedback = must(result, '.fa-feedback');
+            const mini = must(result, '.fa-mini');
+            const trial = must(mini, 'input');
+            const loss = must(mini, '.fa-loss');
+            const again = must(demo, '.fa-again');
+            function describe(slider, parent) {
+                slider.setAttribute('aria-valuetext', slider.value + '% chance of YES');
+                must(parent, 'output').textContent = slider.value + '%';
+                return slider.valueAsNumber / 100;
+            }
+            function illustrate() {
+                const p = describe(trial, mini);
+                loss.textContent = 'If YES · ' + brier(p, 1).toFixed(4) + '     If NO · ' + brier(p, 0).toFixed(4);
+            }
+            function start() {
+                result.open = false;
+                result.hidden = true;
+                pick.hidden = false;
+                estimate.value = '50';
+                describe(estimate, pick);
+            }
+            demo.hidden = i !== 0;
+            start();
+            estimate.addEventListener('input', () => describe(estimate, pick));
+            trial.addEventListener('input', illustrate);
+            must(pick, '.fa-reveal').addEventListener('click', () => {
+                const p = describe(estimate, pick);
+                const y = demo.dataset.y;
+                const score = y === '1' || y === '0' ? ' · Your Brier score ' + brier(p, Number(y)).toFixed(4) : '';
+                feedback.textContent = 'Your estimate ' + estimate.value + '% YES' + score;
+                trial.value = estimate.value;
+                illustrate();
+                pick.hidden = true;
+                mini.hidden = again.hidden = result.hidden = false;
+                result.open = true;
+                must(result, 'summary').focus();
             });
-        run();
+            again.addEventListener('click', () => { start(); estimate.focus(); });
+        });
+    }
+    // The static topic pages contain every link, including when JavaScript is disabled.
+    function initSearch(input) {
+        var _a;
+        const tools = must(document, '.fa-search');
+        const count = must(tools, '.qsearch-count');
+        const filters = tools.querySelectorAll('button[data-state]');
+        const share = must(tools, '.fa-share');
+        const copy = must(tools, '.fa-copy');
+        const topics = document.querySelectorAll('.fa-topics a');
+        const nav = must(document, '.fa-pages');
+        const prev = must(nav, '.fa-prev');
+        const next = must(nav, '.fa-next');
+        const select = must(nav, 'select');
+        const days = document.querySelectorAll('details.day');
+        const items = Array.from(document.querySelectorAll('.qlist li'), (li) => {
+            const day = li.closest('details.day');
+            const href = must(li, 'a').getAttribute('href') || '';
+            const index = [li.textContent, href, decodeURIComponent(href), day === null || day === void 0 ? void 0 : day.dataset.batch].join(' ').toLowerCase();
+            return { li, index };
+        });
+        const params = new URLSearchParams(location.search);
+        const size = 25;
+        input.value = (params.get('q') || '').slice(0, input.maxLength);
+        let state = ((_a = Array.from(filters).find((b) => b.dataset.state === params.get('state'))) === null || _a === void 0 ? void 0 : _a.dataset.state) || 'all';
+        let page = 1;
+        let url = location.href;
+        function run(requested, jump = false) {
+            const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+            const hits = items.filter(({ li, index }) => (state === 'all' || li.dataset.state === state) &&
+                words.every((word) => index.includes(word)));
+            const pages = Math.ceil(hits.length / size);
+            page = Number.isSafeInteger(requested) ? Math.max(1, Math.min(requested, pages)) : 1;
+            const from = (page - 1) * size;
+            const visible = new Set(hits.slice(from, from + size));
+            items.forEach((item) => { item.li.hidden = !visible.has(item); });
+            days.forEach((day) => {
+                const n = day.querySelectorAll('.qlist li:not([hidden])').length;
+                day.hidden = n === 0;
+                day.open = n !== 0;
+                must(day, '.day-head .muted').textContent = '· ' + n + ' on this page';
+            });
+            filters.forEach((b) => {
+                const on = b.dataset.state === state;
+                b.classList.toggle('active', on);
+                b.setAttribute('aria-pressed', String(on));
+            });
+            count.textContent = hits.length
+                ? (from + 1) + '–' + (from + visible.size) + ' of ' + hits.length + ' questions'
+                : 'No matches. Try a different topic or clear the search.';
+            nav.hidden = pages < 2;
+            if (select.length !== pages) {
+                select.length = 0;
+                for (let i = 1; i <= pages; i++)
+                    select.add(new Option(i + ' of ' + pages, String(i)));
+            }
+            select.value = String(page);
+            prev.disabled = page === 1;
+            next.disabled = page >= pages;
+            const query = new URLSearchParams();
+            if (input.value.trim())
+                query.set('q', input.value.trim());
+            if (state !== 'all')
+                query.set('state', state);
+            topics.forEach((link) => { link.search = query.toString(); });
+            if (page > 1)
+                query.set('page', String(page));
+            const target = new URL(location.href);
+            target.search = query.toString();
+            url = target.href;
+            // Some browsers restrict changing query parameters on local file URLs.
+            try {
+                if (url !== location.href)
+                    history.replaceState(null, '', url);
+            }
+            catch { /* copy still works */ }
+            copy.hidden = true;
+            share.textContent = 'Copy link';
+            if (jump) {
+                count.focus();
+                count.scrollIntoView({ block: 'center' });
+            }
+        }
+        tools.hidden = false;
+        input.addEventListener('input', () => run(1));
+        filters.forEach((b) => b.addEventListener('click', () => { state = b.dataset.state || 'all'; run(1); }));
+        must(tools, '.fa-reset').addEventListener('click', () => {
+            input.value = '';
+            state = 'all';
+            run(1);
+            input.focus();
+        });
+        share.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(url);
+                share.textContent = 'Link copied';
+            }
+            catch {
+                copy.value = url;
+                copy.hidden = false;
+                copy.select();
+            }
+        });
+        prev.addEventListener('click', () => run(page - 1, true));
+        next.addEventListener('click', () => run(page + 1, true));
+        select.addEventListener('change', () => run(Number(select.value), true));
+        run(Number(params.get('page')));
     }
     // Long reference pages: on phones each section heading becomes a button that folds its section.
     function initFold() {
@@ -328,6 +441,7 @@
         const g = document.getElementById('game');
         if (g)
             initGame(g);
+        initForecast();
         document.querySelectorAll('table.sortable').forEach(initSortable);
         const t = document.querySelectorAll('.theme-toggle');
         if (t.length)

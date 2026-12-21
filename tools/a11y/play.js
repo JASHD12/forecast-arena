@@ -52,6 +52,43 @@ function fail(msg) { console.error('FAIL ' + msg); process.exitCode = 1; }
 
   const home = await ctx.newPage();
   await home.goto('file://' + path.join(root, 'index.html'));
+  home.on('pageerror', (e) => fail('forecast error ' + String(e)));
+  const demos = home.locator('.fa-demo');
+  const nExamples = await demos.count();
+  if (nExamples) {
+    for (const width of [320, 390]) {
+      await home.setViewportSize({ width, height: 844 });
+      const rect = await demos.first().locator('.fa-reveal').boundingBox();
+      if (!rect || rect.y + rect.height > 844) fail('forecast action below first screen at ' + width);
+      if (await home.evaluate(() => document.documentElement.scrollWidth > innerWidth)) fail('forecast overflow at ' + width);
+    }
+    for (let i = 0; i < nExamples; i++) {
+      if (i) await home.locator('.fa-switch button').nth(i).click();
+      const demo = demos.nth(i);
+      if (!(await demo.isVisible()) || await demo.locator('.fa-result').isVisible()) fail('forecast shown before estimate');
+      await demo.locator('.fa-pick input').fill('80');
+      if ((await demo.locator('.fa-pct').textContent()) !== '80%') fail('forecast slider');
+      await demo.locator('.fa-reveal').click();
+      const feedback = await demo.locator('.fa-feedback').innerText();
+      const y = await demo.getAttribute('data-y');
+      if (!feedback.includes('80% YES') || (y === '' ? feedback.includes('Brier') : !feedback.includes(y === '1' ? '0.0400' : '0.6400'))) fail('incorrect forecast feedback ' + feedback);
+      if (await demo.locator('.fa-answers li').count() < 2) fail('no competing forecasts');
+      await demo.locator('.fa-mini input').fill('30');
+      const illustration = await demo.locator('.fa-loss').innerText();
+      if (!illustration.includes('0.4900') || !illustration.includes('0.0900')) fail('incorrect Brier illustration');
+      if ((await demo.locator('.fa-feedback').innerText()) !== feedback) fail('trial changed original estimate');
+      const proof = await ctx.newPage();
+      const href = await demo.locator('.fa-actions a[href$="#verify-forecast"]').getAttribute('href');
+      await proof.goto(new URL(href, home.url()).href);
+      if ((await proof.locator('#verify-forecast .fa-sequence > li').count()) !== 6) fail('missing verification steps');
+      if (!(await proof.locator('.fa-files a[href*="/blob/ledger/"]').count())) fail('no ledger link');
+      if (y !== '' && !(await proof.locator('.fa-proof a[href="#forecast-scores"]').count())) fail('missing score link');
+      await proof.close();
+      await demo.locator('.fa-again').click();
+      if (!(await demo.locator('.fa-pick input').isVisible()) || await demo.locator('.fa-result').isVisible()) fail('estimate did not reset');
+    }
+    console.log('ok   home: estimate, replay when available, Brier and ledger trail');
+  }
   const cd = await home.locator('.lock-countdown').textContent();
   // the wording depends on the time of day: "lock in" before 09:30 UTC, "are locked ... lock is in" after
   if (!/lock[^]*\d+ h \d+ min/.test(cd)) fail('countdown not running: ' + cd);
@@ -87,17 +124,42 @@ function fail(msg) { console.error('FAIL ' + msg); process.exitCode = 1; }
   const total = await qs.locator('.qlist li').count();
   // folded days are not 'visible' to the browser, so count the rows the filter has not hidden
   const shown = () => qs.evaluate(() => document.querySelectorAll('.qlist li:not([hidden])').length);
+  const firstPage = Math.min(25, total);
+  if ((await shown()) !== firstPage) fail('archive page size');
+  if (total > 25) {
+    const first = await qs.locator('.qlist li:not([hidden]) a').first().getAttribute('href');
+    await qs.locator('.fa-next').click();
+    const second = await qs.locator('.qlist li:not([hidden]) a').first().getAttribute('href');
+    if (first === second || new URL(qs.url()).searchParams.get('page') !== '2') fail('next archive page');
+    await qs.reload();
+    if ((await qs.locator('.qlist li:not([hidden]) a').first().getAttribute('href')) !== second) fail('archive URL did not restore page');
+    await qs.locator('.fa-prev').click();
+    if ((await qs.locator('.qlist li:not([hidden]) a').first().getAttribute('href')) !== first) fail('previous archive page');
+    const pages = Math.ceil(total / 25);
+    await qs.locator('.fa-pages select').selectOption(String(pages));
+    if ((await shown()) !== (total % 25 || 25) || !await qs.locator('.fa-next').isDisabled()) fail('last archive page');
+    const id = second.replace(/\.html$/, '');
+    await qs.locator('#qsearch').fill(id);
+    if ((await shown()) !== 1 || new URL(qs.url()).searchParams.has('page')) fail('ID search and page reset');
+    await qs.locator('.state-filter button[data-state="all"]').click();
+    if (!await qs.locator('.fa-topics a').first().evaluate((a) => new URL(a.href).searchParams.has('q'))) fail('topic link dropped search');
+    await qs.reload();
+    if ((await qs.locator('#qsearch').inputValue()) !== id || (await shown()) !== 1) fail('archive query share URL');
+    await qs.locator('.fa-reset').click();
+    if ((await shown()) !== firstPage) fail('clear archive filters');
+    console.log('ok   archive: pagination, ID search and shareable filters');
+  }
   await qs.locator('#qsearch').fill('zzzz-no-match');
   if ((await shown()) !== 0) fail('search did not filter');
   await qs.locator('#qsearch').fill('');
-  if ((await shown()) !== total) fail('search did not reset');
+  if ((await shown()) !== firstPage) fail('search did not reset');
   else console.log('ok   archive search filters ' + total + ' questions');
   // the state filter narrows the list and opens the days it keeps
   await qs.locator('.state-filter button[data-state="answered"]').click();
   const answered = await shown();
   if (answered > total || (await qs.evaluate(() => document.querySelectorAll('.qlist li:not([hidden]):not([data-state="answered"])').length)) !== 0) fail('state filter did not filter');
   await qs.locator('.state-filter button[data-state="all"]').click();
-  if ((await shown()) !== total) fail('state filter did not reset');
+  if ((await shown()) !== firstPage) fail('state filter did not reset');
   else console.log('ok   archive state filter: ' + answered + ' answered of ' + total);
 
   // Long reference pages fold into sections on a phone; the contents link opens its section.
@@ -119,6 +181,11 @@ function fail(msg) { console.error('FAIL ' + msg); process.exitCode = 1; }
   await n1.goto('file://' + path.join(root, 'index.html'));
   if (await (await n1.locator('.theme-toggle').count()) > 0 && (await n1.locator('.theme-toggle').first().isVisible())) fail('toggle visible without JavaScript');
   if (!/09:30 UTC/.test(await n1.locator('.lock-countdown').textContent())) fail('static lock text missing');
+  if (nExamples) {
+    if (await n1.locator('.fa-pick').first().isVisible()) fail('unusable prediction control without JavaScript');
+    await n1.locator('.fa-result summary').first().click();
+    if (!await n1.locator('.fa-answers').first().isVisible()) fail('record not available without JavaScript');
+  }
   await n1.goto('file://' + path.join(root, 'questions', 'index.html'));
   if (await n1.locator('#qsearch').isVisible()) fail('search visible without JavaScript');
   console.log('ok   without JavaScript: static lock text, no toggle, no search box');

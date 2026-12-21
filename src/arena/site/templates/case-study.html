@@ -2,6 +2,11 @@
 {% from "macros.html" import page_head %}
 {% block content %}
 {{ page_head("Case study", "Can an AI agent beat a classical model at forecasting tomorrow?", "A one-page summary: the problem, the design, what was measured and what comes next. Research project, not advice.") }}
+<div class="pathway">
+<p class="eyebrow">Jashdeep Singh · My contribution</p>
+<p>I set the data cutoffs and evaluation rules, then reviewed the implementation and test results with AI coding agents. The central decision was to publish each forecast before the outcome was known and keep a record of skipped forecasts.</p>
+<p class="actions"><a class="btn btn-accent" href="index.html#spotlight">Try a forecast</a> <a href="recruiters.html#contribution">Engineering decisions</a> <a href="{{ repo_url }}/blob/main/docs/HOW_THIS_WAS_BUILT.md">Development record</a></p>
+</div>
 <section class="card" aria-labelledby="cs-problem"><h2 id="cs-problem">The problem</h2>
 <p>Claims that an AI agent forecasts better than a plain statistical model are easy to make and hard to check: the agent can be shown the answer by accident, a good week gets quoted and a bad one forgotten, and the cost of the model calls goes unmentioned. This project asks the question as a benchmark that cannot be gamed afterwards.</p>
 </section>
@@ -13,6 +18,8 @@
 <li><strong>Cost and honesty built in.</strong> Hard daily token caps, a recorded skip instead of a guess when a forecaster fails, pre-registered experiments and published negative results.</li>
 </ul>
 </section>
+<p class="actions"><a class="btn btn-accent" href="guide.html#verify">Verify the public record</a>
+<a href="{{ repo_url }}/blob/main/src/arena/ledger/verify.py">Verification code</a> · <a href="{{ repo_url }}/blob/main/tests/unit/test_ledger_seal_verify.py">Integrity tests</a></p>
 <section class="card" aria-labelledby="cs-result"><h2 id="cs-result">What was measured</h2>
 {% if board.rows %}<p><strong>{{ "Official record" if official else "Rehearsal record" }}{% if start %} (since {{ start }}){% endif %}:</strong> {{ board.questions }} questions over {{ board.days }} day{{ "" if board.days == 1 else "s" }}, Brier score, lower is better{% if board.label %}. <strong>{{ board.label }}.</strong>{% endif %}</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Standings"><table>
@@ -26,6 +33,10 @@
 {% if results.sentiment %}<p><strong>Another:</strong> news tone from GDELT added no measurable gain to the ML model on crypto moves (backtest, {{ "%+.4f"|format(results.sentiment.diff) }} [{{ "%+.4f"|format(results.sentiment.lo) }}, {{ "%+.4f"|format(results.sentiment.hi) }}], {{ results.sentiment.n }} questions).</p>{% endif %}
 <p class="note">{{ k.questions }} questions and {{ k.forecasts }} forecasts so far. The ML model leads on weather and electricity, where it turns a numerical forecast into a probability with a fitted or fixed error model; the AI agent is level with it on news-driven Wikipedia questions. All of it is too early to call until the official record is longer.</p>
 </section>
+<div class="story-split"><div><p class="eyebrow">Live evidence</p>
+<h3>How much can we conclude?</h3><p>Compare the <a href="leaderboard.html">standings and confidence intervals</a> with the <a href="findings.html">predefined comparisons</a>. Sparse coverage can change which questions qualify.</p></div>
+<div><p class="eyebrow">Historical experiments</p>
+<h3>What changed a decision?</h3><p>{% if has_value_page %}<a href="value.html">Compare electricity savings</a> across devices. {% endif %}Inspect <a href="lab.html">model replays</a> separately from live results. The lab records negative outcomes too.</p></div></div>
 <section class="card" aria-labelledby="cs-next"><h2 id="cs-next">What I would do next</h2>
 <p>Judge every live agent after 30 official days against its pre-registered rule, not on a replay; fit the weather error model on stored forecast errors.</p>
 </section>

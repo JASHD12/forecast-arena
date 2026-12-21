@@ -1,0 +1,86 @@
+{# The details remain accessible as a self-contained, read-only record without scripts. #}
+<section class="fa-front" aria-labelledby="hero-title">
+<header class="fa-front-title">
+<p class="fa-overline">Public forecasting benchmark</p>
+<h1 id="hero-title">Can an AI agent beat a classical model?</h1>
+<p>Predict the outcome, then compare your odds with the published forecasts.</p>
+</header>
+<div class="fa-pair">
+<article class="fa-predict" id="spotlight">
+{% if demos %}
+{% if demos|length > 1 %}
+<div class="fa-switch" role="group" aria-label="Choose a forecast" hidden>
+{% for demo in demos %}<button type="button" data-example="{{ loop.index0 }}" aria-controls="example-{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ "Latest forecast" if loop.first else "Resolved replay" }}</button>{% endfor %}
+</div>
+{% endif %}
+{% for demo in demos %}
+<div id="example-{{ loop.index0 }}" class="fa-demo" data-y="{{ demo.outcome if demo.outcome is not none else '' }}">
+<div class="fa-meta"><span class="chip chip-{{ demo.domain }}">{{ dname(demo.domain) }}</span>
+<span>{{ "Official record" if demo.official else "Rehearsal" }} · {{ demo.batch }}</span></div>
+<p class="fa-small">{% if loop.first %}Biggest disagreement in the latest batch with competing forecasts{% else %}Historical replay · answer recorded{% endif %}{% if demo.outcome is not none and loop.first %} · Historical replay{% endif %}</p>
+<h2>{{ demo.title }}</h2>
+<details class="fa-rule"><summary>Exact question and rule</summary><p>{{ demo.text }}</p><p>{{ demo.rule }}</p></details>
+<div class="fa-pick" hidden>
+<label for="probability-{{ loop.index0 }}">Your chance of YES <output class="fa-pct" for="probability-{{ loop.index0 }}">50%</output></label>
+<input id="probability-{{ loop.index0 }}" class="fa-slider" type="range" min="1" max="99" step="1" value="50">
+<div class="fa-scale"><span>Unlikely</span><span>Likely</span></div>
+<button type="button" class="btn btn-accent fa-reveal" aria-controls="result-{{ loop.index0 }}">{{ "Reveal and score" if demo.outcome is not none else "Reveal forecasts" }} →</button>
+<p class="fa-small">Practice only. No estimate is saved.</p>
+</div>
+<details class="fa-result" id="result-{{ loop.index0 }}">
+<summary>View recorded forecasts{{ " and answer" if demo.outcome is not none else "" }}</summary>
+<div class="fa-feedback" role="status"></div>
+{% if demo.outcome is none %}<p class="fa-small">Waiting for the source. No score yet. Forecast lock · {{ demo.lock }}</p>
+{% else %}<p><strong>Observed · {{ "YES" if demo.outcome else "NO" }}</strong>{% if demo.observed is not none %} · {{ demo.observed }} {{ demo.unit }}{% endif %}</p>{% endif %}
+<p class="fa-small">The highest and lowest forecasts are {{ "%.1f"|format(demo.spread * 100) }} percentage points apart.</p>
+{{ bars_featured(demo, forecasters, series_class) }}
+<div class="fa-mini" hidden>
+<label for="try-{{ loop.index0 }}">Try another probability <output for="try-{{ loop.index0 }}"></output></label>
+<input id="try-{{ loop.index0 }}" class="fa-slider" type="range" min="1" max="99" step="1" value="50">
+<p>Lower Brier is better. Square the gap between your probability and the result (YES = 1, NO = 0).</p>
+<p class="fa-loss" aria-live="polite"></p>
+</div>
+<button type="button" class="fa-again" hidden>Predict again</button>
+</details>
+<div class="fa-actions"><a href="{{ qhref(demo.qid) }}#verify-forecast">Verify this forecast →</a>
+<a class="fa-contribution" href="recruiters.html#contribution">My contribution ↗</a></div>
+</div>
+{% endfor %}
+{% else %}
+<h2>Waiting for competing forecasts</h2>
+<p>A question appears here when at least two forecasters have published probabilities for it.</p>
+<p><a href="questions/index.html">Browse the archive →</a></p>
+<a class="fa-contribution" href="recruiters.html#contribution">My contribution ↗</a>
+{% endif %}
+</article>
+
+<aside class="fa-standings" aria-labelledby="st-title">
+<h2 id="st-title">Standings <span class="st-scope">{{ "official" if official_ready else "rehearsal" }}</span></h2>
+{% if official_start and not official_ready %}<p class="fa-small">The official record started on {{ official_start }}. {% if not official_days %}So far none of its questions has resolved yet.{% else %}The official board is waiting for complete coverage.{% endif %} The rehearsal results below are excluded.</p>{% endif %}
+{% if board.rows %}
+{{ scope_note(board) }}
+<p class="fa-small">Mean Brier on shared questions with 95% day-block intervals. Lower is better.</p>
+<ol class="fa-board">
+{% for row in board.rows|sort(attribute="brier.estimate") %}
+<li><div><span class="dot-key {{ series_class(row.forecaster_id) }}" aria-hidden="true"></span>{{ fname(row.forecaster_id) }}</div>
+<strong>{{ row.brier.estimate|score }}</strong>
+<span class="fa-meter" aria-hidden="true"><i class="{{ series_class(row.forecaster_id) }}" style="width:{{ row.brier.estimate * 100 }}%"></i></span>
+<span class="fa-small">{{ row.brier.low|score }} – {{ row.brier.high|score }}</span></li>
+{% endfor %}</ol>
+{% if board.label %}<p class="fa-verdict">The headline comparison requires at least {{ min_days }} official days and {{ min_common }} scored forecasts on shared questions.</p>
+{% elif official_ready %}{% set agent = board.rows|selectattr("forecaster_id", "equalto", "agent")|first %}
+{% if agent and agent.vs_reference %}<p class="fa-verdict">
+{% if not agent.vs_reference.excludes_zero %}The paired interval includes zero. There is no supported difference between the AI agent and the base rate.
+{% elif agent.vs_reference.estimate < 0 %}The AI agent scored better than the base rate. The paired interval excludes zero.
+{% else %}The AI agent scored worse than the base rate. The paired interval excludes zero.{% endif %}</p>{% endif %}
+{% else %}<p class="fa-verdict">Rehearsal results are excluded from the official comparison.</p>{% endif %}
+{% else %}
+<p>Standings require resolved questions answered by every registered headline forecaster.</p>
+{% if board.missing_forecasters %}<p class="fa-small">Still missing scored forecasts from {% for fid in board.missing_forecasters %}{{ fname(fid) }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+<ul class="lineup">{% for fid in board.forecasters %}<li><span class="dot-key {{ series_class(fid) }}" aria-hidden="true"></span>{{ fname(fid) }}{% if fid == "ml" and not ml_live %} <span class="label">backtest only</span>{% endif %}</li>{% endfor %}</ul>
+{% endif %}
+<a href="leaderboard.html">Live results and intervals →</a>
+</aside>
+</div>
+<p class="fa-record"><strong>{{ "✓ Ledger verified" if verify_ok else "✗ Ledger check failed" }}</strong> · {{ counts.questions }} questions · {{ forecast_count }} forecasts published · {{ counts.resolved }} resolved · {{ days_live }} batch days{% if official_start %} · official since {{ official_start }}{% endif %}</p>
+</section>

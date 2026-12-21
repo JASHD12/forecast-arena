@@ -21,6 +21,8 @@ import tempfile
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import datetime
+from itertools import groupby
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -44,6 +46,9 @@ from arena.hub.replay import (
     runtime_maps,
 )
 from arena.mcp_server import SqlRefused
+from arena.naming import domain_name
+from arena.scoring.core import brier
+from arena.site.shaping import featured_row, question_href
 
 HERE = Path(__file__).resolve().parent
 CONFIG_FILE = HERE / "space_config.json"
@@ -98,18 +103,19 @@ def site_notice() -> str:
     return html.unescape(re.sub(r"<[^>]+>", "", match.group(0)))
 
 
-def footer(cfg: dict[str, Any]) -> str:
+def footer(cfg: dict[str, Any], *, include_hash: bool = True) -> str:
     """Notices, credits and links shown under every tab."""
     from arena.hub.cards import AI_NOTICE
     from arena.site.content import ATTRIBUTIONS
 
     site = str(cfg["site_url"]).rstrip("/") + "/"
-    credits = "; ".join(ATTRIBUTIONS)
+    credits = " · ".join(ATTRIBUTIONS)
     commit = cfg.get("code_commit") or "unknown"
+    version = f" · code commit `{commit}`" if include_hash else ""
     return (
         f"{site_notice()}\n\n{AI_NOTICE}\n\nData credits: {credits}.\n\n"
-        f"[Site]({site}) · [Imprint]({site}imprint.html) · [Privacy]({site}privacy.html) · "
-        f"code commit `{commit}`. This Space keeps no input and needs no sign-in."
+        f"[Site]({site}) · [Imprint]({site}imprint.html) · [Privacy]({site}privacy.html)"
+        f"{version}. This Space keeps no input and needs no sign-in."
     )
 
 
@@ -377,17 +383,22 @@ def _pct(p: Any) -> str:
 
 def record_view(store: Store) -> tuple[str, list[list[Any]], list[list[Any]], list[list[Any]]]:
     """Stamp, open questions with their locked probabilities, latest outcomes, standings."""
-    bench = store.bench()
+    return _record_view(store.bench())
+
+
+def _record_view(
+    bench: HubBenchmark,
+) -> tuple[str, list[list[Any]], list[list[Any]], list[list[Any]]]:
     s = bench.stamp()
     stamp = (
-        f"Copy of the ledger at commit `{s['ledger_commit'] or 'unknown'}`; last sealed day "
-        f"{s['last_sealed_day'] or 'none'} (chain hash `{(s['chain_sha256'] or '')[:16]}`); "
+        f"Copy of the ledger at commit `{s['ledger_commit'] or 'unknown'}` · last sealed day "
+        f"{s['last_sealed_day'] or 'none'} (chain hash `{s['chain_sha256'] or 'unknown'}`) · "
         f"built {s['generated_at']}. Official record from {s['official_start'] or 'not started'}."
     )
     open_rows = []
     for q in bench.list_questions(status="open", limit=200):
         full = bench.get_question(q["question_id"])
-        probs = ", ".join(f"{f['name']} {_pct(f['probability'])}" for f in full["forecasts"])
+        probs = ", ".join(f"{f['name']} {_pct(f['probability'])}" for f in _published(full))
         open_rows.append([q["title"], q["domain"], q["lock_time"], probs or "not locked yet"])
     resolved = [
         [q["title"], q["domain"], q["target_date"], q["outcome"]]
@@ -407,6 +418,202 @@ def record_view(store: Store) -> tuple[str, list[list[Any]], list[list[Any]], li
     return stamp, open_rows, resolved, board
 
 
+# The highlighted example uses the site's disagreement rule and the same clipped score.
+# Full precision and every forecast remain available in the technical view.
+PANEL_STYLE = """
+.fa-card {background:#f4f8ff;color:#112745;border:1px solid #d2e0f4;
+          border-radius:17px;padding:clamp(16px,3vw,26px);overflow-wrap:anywhere}
+.fa-pair {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));
+          gap:24px;align-items:center}
+.fa-card h2 {font-size:clamp(20px,3vw,29px);font-weight:750;line-height:1.22;
+             letter-spacing:-.03em;color:#112745;margin:10px 0}
+.fa-card p {margin:6px 0;font-size:14px;line-height:1.5;color:#465977}
+.fa-card a {display:inline-block;margin-top:8px;color:#1547ad;font-weight:650;
+            text-decoration:underline;text-underline-offset:3px}
+.fa-caption {color:#174caa;font-size:12px;letter-spacing:.06em;text-transform:uppercase;
+             font-weight:700}
+.fa-meter {margin:8px 0 12px;line-height:1.45;font-size:14px}
+.fa-label {display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px}
+.fa-meter b {font-weight:700;font-variant-numeric:tabular-nums}
+.fa-track {height:9px;background:#d9e3f2;border-radius:6px;margin-top:4px;overflow:hidden}
+.fa-track i {display:block;background:#2759ce;height:100%;border-radius:6px}
+.fa-track i[data-model=ml] {background:#137f83}
+.fa-track i[data-model=base_rate] {background:#57709a}
+.fa-result {padding-top:8px;border-top:1px solid #cedcf0}
+.fa-card details {margin-top:10px}
+.fa-card summary {cursor:pointer;font-size:14px;font-weight:650;color:#174caa}
+"""
+
+
+def _published(q: dict[str, Any]) -> list[dict[str, Any]]:
+    """Only compare forecasts submitted before the lock, with UTC offsets respected."""
+    lock = datetime.fromisoformat(q["lock_time"])
+    return [f for f in q["forecasts"] if datetime.fromisoformat(f["created_at"]) < lock]
+
+
+def featured_question(bench: HubBenchmark) -> dict[str, Any] | None:
+    """Widest probability range in the newest batch with two timely forecasts on a question."""
+    questions = (q for q in bench.questions if q["status"] in ("open", "resolved"))
+    # The Hub copy lists questions newest first, optionally including batches with no forecasts.
+    for _, batch in groupby(questions, key=lambda q: q["batch_date"]):
+        rows = []
+        for q in sorted(batch, key=lambda item: item["question_id"]):
+            full = bench.get_question(q["question_id"])
+            probs = {f["forecaster"]: f["probability"] for f in _published(full)}
+            rows.append({"question": full, "pn": probs})
+        if featured := featured_row(rows):
+            return featured["question"]
+    return None
+
+
+def _meter(label: str, probability: float, key: str, note: str = "") -> str:
+    """Probability with a text equivalent, including zero and one."""
+    precision = 2 if key in ARMS else 1
+    return (
+        f'<div class="fa-meter"><div class="fa-label"><span>{html.escape(label)}</span>'
+        f"<b>{probability:.{precision}%}</b></div>"
+        f'<div class="fa-track" aria-hidden="true"><i data-model="{html.escape(key)}" '
+        f'style="width:{probability * 100:.3f}%"></i></div>'
+        f"{f'<p>{html.escape(note)}</p>' if note else ''}</div>"
+    )
+
+
+def _forecast_bar(f: dict[str, Any], outcome: str | None) -> str:
+    p = float(f["probability"])
+    score = brier([p], [int(outcome == "YES")]) if outcome in ("YES", "NO") else None
+    note = f"Brier {score:.4f}" if score is not None else ""
+    return _meter(f["name"], p, f["forecaster"], note)
+
+
+def comparison_card(q: dict[str, Any], start: str | None, site: str) -> str:
+    """Render a recorded question with its scope, rule and pre-lock probabilities."""
+    published = _published(q)
+    if q["status"] not in ("open", "resolved"):
+        return "<p>This question was voided. It is excluded from scoring.</p>"
+    models = {f["forecaster"]: f for f in published}
+    primary = [models.pop(k) for k in ("ml", "agent", "base_rate") if k in models]
+    while len(primary) < 3 and models:
+        primary.append(models.pop(next(iter(models))))
+    outcome = q["outcome"]
+    bars = "".join(_forecast_bar(f, outcome) for f in primary)
+    if models:
+        bars += (
+            f"<details><summary>All other forecasts ({len(models)})</summary>"
+            + "".join(_forecast_bar(f, outcome) for f in models.values())
+            + "</details>"
+        )
+    if not bars:
+        bars = "<p>No pre-lock forecast in this copy.</p>"
+    label = "Official" if start and q["batch_date"] >= start else "Rehearsal"
+    reading = f"Outcome · {outcome}" if outcome in ("YES", "NO") else "Outcome pending in this copy"
+    link = html.escape(site.rstrip("/") + "/" + question_href(q["question_id"]))
+    return (
+        '<article class="fa-card"><div class="fa-pair"><div>'
+        f'<div class="fa-caption">{label} · {html.escape(domain_name(q["domain"]))} · '
+        f"{html.escape(q['target_date'])}</div>"
+        f"<h2>{html.escape(q['title'])}</h2><strong>{reading}</strong>"
+        f"<p>Lock · {html.escape(q['lock_time'])}</p>"
+        f'<a href="{link}#verify-forecast" target="_blank" rel="noopener noreferrer">'
+        "Verify this forecast ↗</a></div>"
+        f'<div><div class="fa-caption">Probability of yes</div>{bars}</div></div>'
+        '<details class="fa-result"><summary>Resolution rule and scoring</summary>'
+        f"<p>{html.escape(q['resolution_rule'])}</p>"
+        "<p>Brier score is the squared distance between probability and outcome "
+        "(yes = 1, no = 0). Scoring clips probabilities to 1–99%. Lower is better.</p>"
+        f"<p>{len(published)} timely forecasts · {len(q['skips'])} recorded skips.</p>"
+        "</details></article>"
+    )
+
+
+def board_summary(board: dict[str, Any]) -> str:
+    """Distinguish rehearsal results from official scores and avoid inferring a winner."""
+    scope = "Official" if board["scope"] == "official" else "Rehearsal"
+    if not board["rows"]:
+        return "### Standings\nNo scores are available in this copy yet."
+    return (
+        f"### {scope} standings · {board['questions']} questions across {board['days']} days\n"
+        "Lower Brier scores are better. A negative difference favours the forecaster over "
+        "the base rate on shared questions. Read the verdict before drawing conclusions."
+    )
+
+
+def _front_page(store: Store, site: str) -> tuple[Any, ...]:
+    bench = store.bench()
+    featured = featured_question(bench)
+    recent = [q for q in bench.list_questions(limit=200) if q["status"] in ("resolved", "open")]
+    choices = [(f"{q['target_date']} · {q['title']}", q["question_id"]) for q in recent]
+    if featured is not None:
+        selected = featured["question_id"]
+        if selected not in {value for _, value in choices}:
+            choices.insert(0, (featured["title"], selected))
+        card = comparison_card(featured, bench.stamp()["official_start"], site)
+    else:
+        selected = None
+        card = "<p>No question has two timely forecasts yet. Browse the latest records below.</p>"
+    stamp, available, resolved, board = _record_view(bench)
+    return (
+        card,
+        gr.update(choices=choices, value=selected),
+        board_summary(bench.standings()),
+        board,
+        available,
+        resolved,
+        stamp,
+        featured,
+    )
+
+
+def _record_panel(demo: gr.Blocks, store: Store, site: str, private: dict[str, Any]) -> None:
+    """A comparison first, raw tables and ledger provenance on demand."""
+    gr.Markdown(
+        "### Compare forecasts\nStart with the widest disagreement in the latest eligible "
+        "batch, or pick another question to see how the models differ."
+    )
+    card = gr.HTML("<p>Reading the ledger copy…</p>", css_template=PANEL_STYLE)
+    pick = gr.Dropdown(
+        label="Compare another question · search recent titles", choices=[], interactive=True
+    )
+    heading = gr.Markdown()
+    board = gr.Dataframe(
+        headers=["Forecaster", "Questions", "Brier", "Minus base rate", "Reading"],
+        interactive=False,
+        wrap=True,
+        max_height=315,
+    )
+    with gr.Accordion("Open questions and latest outcomes", open=False):
+        open_q = gr.Dataframe(
+            headers=["Question", "Topic", "Locks", "Locked forecasts"],
+            interactive=False,
+            wrap=True,
+            label="Open questions",
+            show_search="search",
+        )
+        outcomes = gr.Dataframe(
+            headers=["Question", "Topic", "Day", "Outcome"],
+            interactive=False,
+            wrap=True,
+            label="Latest outcomes",
+        )
+    with gr.Accordion(
+        "Technical details · ledger commit, chain hash and question data", open=False
+    ):
+        stamp = gr.Markdown()
+        detail = gr.JSON(label="Selected question, forecast times, versions and skips")
+    refresh = gr.Button("Refresh ledger copy")
+    outputs = [card, pick, heading, board, open_q, outcomes, stamp, detail]
+    for trigger in (demo.load, refresh.click):
+        trigger(lambda: _front_page(store, site), None, outputs, **private)
+
+    def compare(question_id: str) -> tuple[str, dict[str, Any] | None]:
+        if not question_id:
+            return "<p>Choose a question to compare.</p>", None
+        bench = store.bench()
+        question = bench.get_question(question_id)
+        return comparison_card(question, bench.stamp()["official_start"], site), question
+
+    pick.input(compare, pick, [card, detail], **private)
+
+
 def row_choices(store: Store) -> list[tuple[str, str]]:
     """Dropdown labels for the frozen test rows."""
     return [(f"{r.split} · {r.batch_date} · {r.template} · {r.id}", r.id) for r in store.rows()]
@@ -421,6 +628,8 @@ def make_replay(
         rows = {r.id: r for r in store.rows()}
         if row_id not in rows:
             raise gr.Error("pick a test question first")
+        if not user_text or not user_text.strip():
+            raise gr.Error("Enter a prompt or select a test question to restore its text.")
         scores = store.scores()
         try:
             maps = runtime_maps(cfg.get("runtime", SPACE_RUNTIME), scores, cfg.get("calibration"))
@@ -428,8 +637,14 @@ def make_replay(
             raise gr.Error(str(exc)) from exc
         cache: dict[tuple[str, str], Any] = {}
         scorers = {arm: ArmScorer(gpu, arm, cache) for arm in ARMS}
-        out = replay(rows[row_id], scorers, maps, recorded(scores), user=user_text or None)
-        out["parity"] = cfg.get("parity") or NOT_CHECKED
+        out = replay(rows[row_id], scorers, maps, recorded(scores), user=user_text)
+        if out["edited"]:
+            # The JSON disclosure must agree with the summary after changing the question.
+            out.pop("outcome")
+            out.pop("base_rate")
+            out["label"] = "Edited prompt experiment. Excluded from the recorded evaluation."
+        else:
+            out["parity"] = cfg.get("parity") or NOT_CHECKED
         return out
 
     return run
@@ -604,104 +819,220 @@ def _calibration_panel(
             )
 
 
+def replay_summary(result: dict[str, Any]) -> str:
+    """Present calibrated probabilities, with no invented value or comparison after editing."""
+    notes = []
+    for arm, label in zip(ARMS, ("Original model", "With QLoRA adapter"), strict=True):
+        info = result["arms"].get(arm, {})
+        if "probability" not in info:
+            notes.append(f"<p><strong>{label}</strong> · No score. Check the GPU details.</p>")
+            continue
+        note = ""
+        if not result["edited"] and "recorded_probability" in info:
+            delta = info["difference"]
+            change = f"{100 * delta:+.2f}" if delta else "0.00"
+            note = (
+                f"Recorded {info['recorded_probability']:.2%} · change {change} percentage points"
+            )
+        notes.append(_meter(label, info["probability"], arm, note))
+    if result["edited"]:
+        heading = "Edited prompt experiment"
+        detail = "The original outcome and recorded scores no longer apply."
+        parity = ""
+    else:
+        heading = "GPU evaluation replay"
+        detail = f"Frozen test · Observed outcome {html.escape(result['outcome'])}"
+        parity = f"<p>{html.escape(result['parity'])}</p>"
+    return (
+        f'<article class="fa-card"><div class="fa-caption">{heading}</div>'
+        f"<h2>Probability of yes</h2><p>{detail}</p>{''.join(notes)}"
+        f"{parity}</article>"
+    )
+
+
+def _gpu_panel(
+    demo: gr.Blocks, store: Store, gpu: PairScorer, cfg: dict[str, Any], private: dict[str, Any]
+) -> None:
+    gr.Markdown(
+        "### What changed after fine-tuning?\n"
+        "Choose a historical test question. Run Qwen2.5-1.5B twice in one GPU call, "
+        "with its original weights and with a small learned adapter. Compare each "
+        "probability with the saved evaluation. GPU availability depends on quota.\n\n"
+        f"**For the original prompt** · {LABEL}"
+    )
+    pick = gr.Dropdown(label="1 · Choose a frozen test question", choices=[], interactive=True)
+    prompt = gr.Textbox(
+        label="2 · Inspect the prompt. Editing removes the recorded comparison.",
+        lines=6,
+        max_lines=12,
+        interactive=True,
+    )
+    go = gr.Button("3 · Run both models on GPU", variant="primary")
+    summary = gr.HTML("", css_template=PANEL_STYLE)
+    with gr.Accordion("GPU details · raw outputs, calibration and reproducibility", open=False):
+        gr.Markdown(
+            f"**Original test set only** · {cfg.get('parity') or NOT_CHECKED}\n\n"
+            f"Runtime `{cfg.get('runtime', SPACE_RUNTIME)}` · base model "
+            f"`{cfg.get('base_model', 'unknown')}` · revision "
+            f"`{cfg.get('base_revision', 'unknown')}`. Each arm uses its own calibration map."
+        )
+        result = gr.JSON(label="Model outputs and errors")
+    replay_one = make_replay(store, gpu, cfg)
+
+    def options() -> Any:
+        choices = row_choices(store)
+        return gr.update(choices=choices, value=choices[0][1] if choices else None)
+
+    def select(row_id: str) -> tuple[str, str, None]:
+        return next((r.user for r in store.rows() if r.id == row_id), ""), "", None
+
+    def run(row_id: str, user_text: str) -> tuple[str, dict[str, Any]]:
+        output = replay_one(row_id, user_text)
+        return replay_summary(output), output
+
+    demo.load(options, None, pick, **private)
+    pick.change(select, pick, [prompt, summary, result], **private)
+    # This textbox is also a dropdown output. Gradio's input event can miss its first edit.
+    prompt.change(
+        lambda: ("<p>Run both models to compare this prompt.</p>", None),
+        None,
+        [summary, result],
+        **private,
+    )
+    go.click(run, [pick, prompt], [summary, result], **private)
+    _calibration_panel(store, gpu, cfg, private)
+    _bench_panel(store, gpu, cfg, private)
+
+
+GUIDES = (
+    (
+        "Which forecasters submitted most often?",
+        "One row per forecaster. Counts describe coverage across the copy, not accuracy.",
+    ),
+    (
+        "How often was the answer yes by topic?",
+        "Only questions with a resolution are joined. A yes rate of 0.6 means 60% yes.",
+    ),
+    (
+        "Why did forecasters skip questions?",
+        "Each row counts a recorded reason for skipping a forecast.",
+    ),
+)
+
+
+def guided_sql(choice: str) -> tuple[str, str]:
+    """The question, explanation and editable SQL stay paired when switching examples."""
+    for (title, help_text), sql in zip(GUIDES, SQL_EXAMPLES, strict=True):
+        if choice == title:
+            return sql, help_text
+    raise gr.Error("Choose a guided question first.")
+
+
+def sql_result(output: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    """Translate the existing read-only tool result into a labelled Gradio data table."""
+    count = len(output["rows"])
+    message = (
+        "Showing the first 200 rows. Narrow the query to see a smaller result."
+        if output["truncated"]
+        else f"{count} row{'s' if count != 1 else ''} returned."
+    )
+    return message, {"headers": output["columns"], "data": output["rows"]}
+
+
+def _sql_panel(tools: dict[str, Callable[..., Any]], private: dict[str, Any]) -> None:
+    gr.Markdown(
+        "### Ask the record with SQL\nPick a question, inspect the query, then run it. "
+        "These tables include rehearsal and official batches. Use Compare forecasts "
+        "for scored results."
+    )
+    guide = gr.Radio([q for q, _ in GUIDES], value=GUIDES[0][0], label="1 · Start with a question")
+    note = gr.Markdown(GUIDES[0][1])
+    query = gr.Textbox(
+        label="2 · Read or edit the SQL", value=SQL_EXAMPLES[0], lines=3, interactive=True
+    )
+    gr.Markdown(
+        "One read-only DuckDB SELECT over `questions`, `forecasts`, `resolutions` and "
+        "`skips`. Up to 200 rows."
+    )
+    ask = gr.Button("3 · Run query", variant="primary")
+    status = gr.Markdown()
+    table = gr.Dataframe(label="Query result", interactive=False, wrap=True, max_height=375)
+    guide.input(guided_sql, guide, [query, note], **private)
+    query.change(lambda: ("", None), None, [status, table], **private)
+    ask.click(lambda q: sql_result(tools["run_sql"](q)), query, [status, table], **private)
+
+
+def _estimate_panel(
+    demo: gr.Blocks, store: Store, tools: dict[str, Callable[..., Any]], private: dict[str, Any]
+) -> None:
+    gr.Markdown(
+        "### Try a different threshold\nA separate estimate from a published ML "
+        "distribution. It never enters the locked record."
+    )
+    quantity = gr.Dropdown(label="Quantity and target date", choices=[], interactive=True)
+    threshold = gr.Number(label="Threshold", value=0.0)
+    direction = gr.Radio(["above", "below"], value="above", label="Direction")
+    est_go = gr.Button("Estimate")
+    est_out = gr.JSON(label="Estimate")
+
+    def quantity_choices() -> Any:
+        opts = store.bench().estimate_options()
+        return gr.update(
+            choices=[
+                (
+                    f"{o['domain']} · {o['entity']} · {o['variable']} ({o['unit']}), {o['target']}",
+                    json.dumps(o),
+                )
+                for o in opts
+            ]
+        )
+
+    def estimate_from_ui(choice: str, x: float, d: str) -> dict:
+        if not choice:
+            raise gr.Error("pick a quantity first")
+        o = json.loads(choice)
+        return tools["estimate_probability"](o["domain"], o["entity"], o["variable"], x, d)
+
+    demo.load(quantity_choices, None, quantity, **private)
+    est_go.click(estimate_from_ui, [quantity, threshold, direction], est_out, **private)
+
+
 def build_demo(store: Store, gpu: PairScorer, cfg: dict[str, Any] | None = None) -> gr.Blocks:
-    """The Gradio app; UI events are private, only the five tools are API and MCP endpoints."""
+    """The Gradio app. Only the original five tools are exposed through the API and MCP."""
     cfg = cfg or config()
     tools = make_tools(store)
-    run_replay = make_replay(store, gpu, cfg)
     ns = cfg.get("namespace") or "<namespace>"
+    site = str(cfg["site_url"]).rstrip("/") + "/"
     mcp_url = f"https://{ns.lower()}-forecast-arena.hf.space/gradio_api/mcp/"
     private: dict[str, Any] = {"api_visibility": "private"}
-
     with gr.Blocks(title="Forecast Arena", analytics_enabled=False) as demo:
         gr.Markdown(
-            "# Forecast Arena\nDaily yes/no questions about public data; baselines, an ML model "
-            "and LLMs publish a probability before the answer exists, and every forecast is "
-            "scored. This Space reads a copy of the public record."
+            "# Forecast Arena\n"
+            "Can AI predict tomorrow? Compare probabilities published before the answer "
+            "existed. This Space reads a copy of the public record. "
+            f"[Full site]({site}) · [My contribution]({site}recruiters.html#contribution)"
         )
-        with gr.Tab("Record"):
-            stamp = gr.Markdown()
-            gr.Markdown("### Open questions and their locked probabilities")
-            open_q = gr.Dataframe(headers=["Question", "Topic", "Locks", "Locked forecasts"])
-            gr.Markdown("### Latest outcomes")
-            outcomes = gr.Dataframe(headers=["Question", "Topic", "Day", "Outcome"])
-            gr.Markdown("### Official standings (Brier score, lower is better)")
-            board = gr.Dataframe(
-                headers=["Forecaster", "Questions", "Brier", "Minus base rate", "Reading"]
-            )
-            reload = gr.Button("Reload")
-            for trigger in (demo.load, reload.click):
-                trigger(
-                    lambda: record_view(store), None, [stamp, open_q, outcomes, board], **private
-                )
-
-        with gr.Tab("Fine-tuned model on a GPU"):
-            gr.Markdown(f"**{LABEL}**\n\n{cfg.get('parity') or NOT_CHECKED}")
-            pick = gr.Dropdown(label="Frozen test question", choices=[])
-            prompt = gr.Textbox(
-                label="Prompt (you may edit it; the model returns one number)", lines=12
-            )
-            go = gr.Button("Run base model and QLoRA adapter")
-            result = gr.JSON(label="Result")
-            demo.load(lambda: gr.update(choices=row_choices(store)), None, pick, **private)
-            pick.change(
-                lambda rid: next((r.user for r in store.rows() if r.id == rid), ""),
-                pick,
-                prompt,
-                **private,
-            )
-            go.click(run_replay, [pick, prompt], result, **private)
-            _calibration_panel(store, gpu, cfg, private)
-            _bench_panel(store, gpu, cfg, private)
-
-        with gr.Tab("Ask the record"):
-            gr.Markdown("Read-only SQL over `questions`, `forecasts`, `resolutions`, `skips`.")
-            query = gr.Textbox(label="SQL", value=SQL_EXAMPLES[0], lines=3)
-            gr.Examples([[q] for q in SQL_EXAMPLES], [query])
-            ask = gr.Button("Run")
-            table = gr.JSON(label="Rows")
-            ask.click(lambda q: tools["run_sql"](q), query, table, **private)
+        with gr.Tab("Compare forecasts"):
+            _record_panel(demo, store, site, private)
+        with gr.Tab("Guided SQL"):
+            _sql_panel(tools, private)
+            with gr.Accordion("Estimate a custom threshold", open=False):
+                _estimate_panel(demo, store, tools, private)
+        with gr.Tab("GPU replay"):
+            _gpu_panel(demo, store, gpu, cfg, private)
+        with gr.Tab("MCP tools"):
             gr.Markdown(
-                "### Estimate for a typed threshold\nNot a locked forecast; computed from this "
-                "morning's published ML distribution."
-            )
-            quantity = gr.Dropdown(label="Quantity", choices=[])
-            threshold = gr.Number(label="Threshold", value=0.0)
-            direction = gr.Radio(["above", "below"], value="above", label="Direction")
-            est_go = gr.Button("Estimate")
-            est_out = gr.JSON(label="Estimate")
-
-            def quantity_choices() -> Any:
-                opts = store.bench().estimate_options()
-                return gr.update(
-                    choices=[
-                        (
-                            f"{o['domain']} · {o['entity']} · {o['variable']} ({o['unit']}), "
-                            f"{o['target']}",
-                            json.dumps(o),
-                        )
-                        for o in opts
-                    ]
-                )
-
-            def estimate_from_ui(choice: str, x: float, d: str) -> dict:
-                if not choice:
-                    raise gr.Error("pick a quantity first")
-                o = json.loads(choice)
-                return tools["estimate_probability"](o["domain"], o["entity"], o["variable"], x, d)
-
-            demo.load(quantity_choices, None, quantity, **private)
-            est_go.click(estimate_from_ui, [quantity, threshold, direction], est_out, **private)
-
-        with gr.Tab("Use it from your AI client"):
-            gr.Markdown(
-                f"This Space is an MCP server with five read-only tools ({', '.join(TOOLS)}). "
-                f"Address: `{mcp_url}`\n\n```json\n"
+                "### Connect your AI client\n"
+                "This Space exposes five read-only tools. Try `list_questions`, then pass "
+                "a question ID to `get_question`. "
+                f"The available tools are {', '.join(TOOLS)}.\n\n"
+                f"Address · `{mcp_url}`\n\n```json\n"
                 + json.dumps({"mcpServers": {"forecast-arena": {"url": mcp_url}}}, indent=2)
-                + "\n```\nThe GPU replay is not a tool."
+                + "\n```\nGPU replay is available only in the interface."
             )
-
-        gr.Markdown(footer(cfg))
+        gr.Markdown(footer(cfg, include_hash=False))
+        with gr.Accordion("Technical details · code version", open=False):
+            gr.Markdown(f"Code commit `{cfg.get('code_commit') or 'unknown'}`")
         for name in TOOLS:
             gr.api(tools[name], api_name=name)
     return demo

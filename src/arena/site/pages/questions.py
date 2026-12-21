@@ -8,7 +8,8 @@ from typing import Any
 
 from jinja2 import Environment
 
-from arena.models import Question
+from arena.ledger import layout
+from arena.models import Question, Resolution, Void
 from arena.naming import FORECASTER_NAMES, domain_name, forecaster_name, plain_title
 from arena.scoring.core import excluded
 from arena.site.api import build_api
@@ -163,6 +164,13 @@ def _question_pages(ctx: SiteContext, env: Environment, tmp: Path) -> None:
     qtpl = env.get_template("question.html")
     qtraces = traces_by_question(ctx.ledger)
     neighbours = _neighbours(ctx)
+    # Files are partitioned by *write* day, which can differ from the target day.
+    outcomes = {
+        row.record_id: path
+        for path, row in ctx.ledger.iter_family("resolutions")
+        if isinstance(row, Resolution | Void)
+    }
+    files = set(ctx.ledger.list_files())
     snaps: dict[tuple[str, date], dict[str, Any]] = {}
     for q in rec.questions.values():
         fs = sorted(
@@ -173,6 +181,17 @@ def _question_pages(ctx: SiteContext, env: Environment, tmp: Path) -> None:
             (s for s in rec.skips if s.question_id == q.question_id), key=lambda s: s.forecaster_id
         )
         res_q = None if excluded(rec, q.question_id) else rec.resolutions.get(q.question_id)
+        outcome = res_q or rec.voids.get(q.question_id)
+        day = q.batch_date
+        evidence = {
+            "Question": layout.questions_path(day),
+            "Morning inputs": f"{layout.snapshot_dir(q.domain, day)}/morning_context.json.gz",
+            "Forecasts": layout.forecasts_path(day),
+            "Player forecasts": layout.players_path(day),
+            "Batch seal": layout.batch_seal_path(day),
+            "Day seal": layout.day_seal_path(day),
+            "Outcome": outcomes.get(outcome.record_id, "") if outcome else "",
+        }
         _write(
             tmp / "questions" / f"{q.question_id}.html",
             qtpl.render(
@@ -181,6 +200,9 @@ def _question_pages(ctx: SiteContext, env: Environment, tmp: Path) -> None:
                 scores=question_scores(fs, None if res_q is None else res_q.outcome),
                 q=q,
                 forecasts=fs,
+                evidence_files={k: v for k, v in evidence.items() if v in files},
+                verified=ctx.rep.ok,
+                official=ctx.start is not None and q.batch_date >= ctx.start,
                 graph_samples=sample_links(rec, q),
                 skips=sk,
                 resolution=res_q,

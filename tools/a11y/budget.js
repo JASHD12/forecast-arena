@@ -45,12 +45,12 @@ function serve(root) {
   const browser = await chromium.launch();
   const problems = [];
   const rows = [];
-  // every top-level page, and the first page of each folder: pages in one folder share their
-  // template, and the real site has more than a thousand question pages
+  // Sample generated page families. The question archive has its own template and
+  // includes the full index so it also needs an independent load check.
   const seen = new Set();
   const all = pages(root).filter((rel) => {
     const folder = rel.includes('/') ? path.posix.dirname(rel) : '';
-    if (!folder) return true;
+    if (!folder || rel === 'questions/index.html') return true;
     if (seen.has(folder)) return false;
     seen.add(folder);
     return true;

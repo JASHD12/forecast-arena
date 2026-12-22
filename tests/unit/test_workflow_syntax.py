@@ -75,7 +75,14 @@ def test_t480_scheduled_gates_are_install_free_and_evidence_has_its_own_group() 
         assert "make setup" not in text and "setup-python" not in text, job
     ev = yaml.safe_load((WF / "workflow-evidence.yml").read_text())
     assert ev["concurrency"]["group"] == "workflow-evidence"
-    assert "skipped" in ev["jobs"]["observe"]["if"]
+
+
+def test_t632_the_audit_runs_once_a_day_and_looks_two_days_back() -> None:
+    text = (WF / "workflow-evidence.yml").read_text()
+    on = yaml.safe_load(text)[True]  # YAML reads the key `on` as true
+    assert set(on) == {"schedule", "workflow_dispatch"}
+    assert [s["cron"].split()[1:] for s in on["schedule"]] == [["4", "*", "*", "*"]]
+    assert "inputs.days || '2'" in text
 
 
 def test_t480_data_cache_is_keyed_per_day_not_per_run() -> None:

@@ -298,7 +298,8 @@ def _forest_one(
     xmax = math.ceil((hi + step / 2) / step) * step
 
     def x(v: float) -> float:
-        return left + (v - xmin) / (xmax - xmin) * w
+        x: float = left + (v - xmin) / (xmax - xmin) * w
+        return x
 
     sfx = "-n" if narrow else "-w"
     p = [

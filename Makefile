@@ -28,9 +28,12 @@ lint:
 	$(PY) scripts/docs_lint.py
 
 PYTEST_ARGS ?=
+# T631: one worker per core, whole files per worker (module fixtures are built once). Without
+# pytest-xdist the tests run one after another; `make test PYTEST_JOBS=` does the same.
+PYTEST_JOBS ?= $(shell $(PY) -c 'import xdist' >/dev/null 2>&1 && echo '-n auto --dist loadfile')
 
 test:
-	$(PY) -m pytest tests/unit $(PYTEST_ARGS)
+	$(PY) -m pytest tests/unit $(PYTEST_JOBS) $(PYTEST_ARGS)
 
 e2e:
 	$(PY) -m pytest tests/e2e

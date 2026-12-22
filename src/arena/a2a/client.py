@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import json
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -71,7 +72,8 @@ class A2AClient:
     async def card(self) -> pb.AgentCard:
         """The agent's card, fetched through the SDK's resolver from the well-known path."""
         await self._ensure()
-        return self._card
+        card: pb.AgentCard = self._card
+        return card
 
     async def _ensure(self) -> None:
         """Resolve the card once; every interface is pinned to the URL the card came from.
@@ -106,7 +108,7 @@ class A2AClient:
         except Exception as exc:  # protocol, transport or serialisation failure  # noqa: BLE001
             return done("ERROR", None, f"{type(exc).__name__}: {exc}"[:300], 0)
 
-    async def _ask(self, body: str, done: Any) -> CallResult:
+    async def _ask(self, body: str, done: Callable[..., CallResult]) -> CallResult:
         await self._ensure()
         message = new_message(
             [new_text_part(body, media_type="application/json")], role=pb.ROLE_USER

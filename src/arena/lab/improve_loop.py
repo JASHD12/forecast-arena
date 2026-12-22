@@ -257,9 +257,10 @@ def _parse_rate(rows: Sequence[dict[str, Any]]) -> float:
 
 def _tokens_per_question(out: EvalOutput) -> float:
     m = out.metrics
-    return (m.get("input_tokens", 0) + m.get("output_tokens", 0)) / max(
+    per_question: float = (m.get("input_tokens", 0) + m.get("output_tokens", 0)) / max(
         1, m.get("n", len(out.rows))
     )
+    return per_question
 
 
 def gate(current: EvalOutput, candidate: EvalOutput) -> GateResult:
@@ -468,7 +469,8 @@ def to_lab_result(
         for it in r.iterations
     ]  # fmt: skip
     if r.test_gate is not None:
-        paired.append({"split": "test", "version": r.accepted_version, **_gate_dict(r.test_gate)})  # type: ignore[dict-item]
+        gate = _gate_dict(r.test_gate) or {}
+        paired.append({"split": "test", "version": r.accepted_version, **gate})
     return LabResult(
         experiment=EXPERIMENT,
         title="A gated improvement loop for the agent forecaster's system prompt",

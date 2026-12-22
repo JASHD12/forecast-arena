@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from typing import Any
 
+from arena.models import Question
 from arena.scoring.core import Record
+from arena.site.by_question import ByQuestion
 
 
 def participants(rec: Record) -> list[dict[str, Any]]:
@@ -28,13 +30,6 @@ def participants(rec: Record) -> list[dict[str, Any]]:
     return result
 
 
-def sample_links(rec: Record, question: Any) -> list[Any]:
+def sample_links(rows: ByQuestion, question: Question) -> list[Question]:
     """Actual graph samples in the same domain and batch, never substitute forecasts."""
-    return [
-        rec.questions[f.question_id]
-        for f in rec.forecasts
-        if f.forecaster_id == "agent_graph"
-        and f.question_id in rec.questions
-        and rec.questions[f.question_id].domain == question.domain
-        and rec.questions[f.question_id].batch_date == question.batch_date
-    ]
+    return rows.graph.get((question.domain, question.batch_date), [])

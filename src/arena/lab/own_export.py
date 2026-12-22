@@ -158,7 +158,9 @@ def build_export(  # noqa: PLR0913
     return Export(out, dropped, windows)
 
 
-def write_all(exp: Export, out_dir: Path, features: feat.Features = feat.TRAIN_FEATURES) -> dict:
+def write_all(
+    exp: Export, out_dir: Path, features: feat.Features = feat.TRAIN_FEATURES
+) -> dict[str, Any]:
     """Write `<name>.jsonl.gz` (deterministic) and `manifest.json` atomically; return it."""
     out_dir.mkdir(parents=True, exist_ok=True)
     files: dict[str, Any] = {}

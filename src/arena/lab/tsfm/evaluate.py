@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import date
 from typing import Any
 
@@ -49,7 +49,10 @@ def compare(
 ) -> dict[str, Any]:
     """Metrics of both arms on the days both can forecast, with paired euro differences."""
     tv, tt = _both(lgbm_val, ts_val), _both(lgbm_test, ts_test)
-    pick = lambda src, ds: {d: src[d] for d in ds}  # noqa: E731
+
+    def pick(src: Mapping[date, np.ndarray], ds: Iterable[date]) -> dict[date, np.ndarray]:
+        return {d: src[d] for d in ds}
+
     metrics: dict[str, dict[str, float | int | str | None]] = {}
     lg = dv.profile_metrics(days, pick(lgbm_test, tt))
     ts = dv.profile_metrics(days, pick(ts_test, tt))

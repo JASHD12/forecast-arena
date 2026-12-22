@@ -548,7 +548,7 @@ class WeatherDomain:
             resolution_rule=rule + common,
             threshold=thr,
             unit=unit,
-            comparator=comparator,  # type: ignore[arg-type]
+            comparator=comparator,  # type: ignore[arg-type]  # gt, ge or lt; pydantic checks it
             params={"station_id": st.station_id, "station_name": st.name, **params},
             base_rate_hint=None if freq is None else round(freq, 4),
             tags=["numeric", "weather"],
@@ -639,7 +639,7 @@ class WeatherDomain:
         url, sha = self._evidence(city, day, hourly)
         return Resolution(
             question_id=question.question_id,
-            outcome=outcome,  # type: ignore[arg-type]
+            outcome=outcome,  # type: ignore[arg-type]  # 0 or 1; pydantic checks it
             observed_value=value,
             resolved_at=now,
             evidence=Evidence(
@@ -684,7 +684,7 @@ class WeatherDomain:
         sha = hashlib.sha256(f"{sha_a}|{sha_b}".encode()).hexdigest()
         return Resolution(
             question_id=question.question_id,
-            outcome=int(va > vb),  # type: ignore[arg-type]
+            outcome=int(va > vb),  # type: ignore[arg-type]  # 0 or 1; pydantic checks it
             observed_value=r1(va - vb),
             resolved_at=now,
             evidence=Evidence(

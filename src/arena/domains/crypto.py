@@ -298,7 +298,7 @@ class CryptoDomain:
         url, sha = self.evidence.get(coin, (SOURCE_URL.format(coin=coin), "0" * 64))
         return Resolution(
             question_id=question.question_id,
-            outcome=outcome,  # type: ignore[arg-type]
+            outcome=outcome,  # type: ignore[arg-type]  # 0 or 1; pydantic checks it
             observed_value=value,
             resolved_at=now,
             evidence=Evidence(

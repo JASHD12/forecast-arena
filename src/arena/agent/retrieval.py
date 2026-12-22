@@ -75,7 +75,8 @@ class FastEmbedder:
 
 def _unit(m: np.ndarray) -> np.ndarray:
     norms = np.linalg.norm(m, axis=1, keepdims=True)
-    return np.divide(m, norms, out=np.zeros_like(m), where=norms > 0)
+    unit: np.ndarray = np.divide(m, norms, out=np.zeros_like(m), where=norms > 0)
+    return unit
 
 
 def tokens(text: str) -> list[str]:

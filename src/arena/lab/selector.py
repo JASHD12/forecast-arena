@@ -154,7 +154,7 @@ def fit(obs: Sequence[Obs], day: date, pool: Sequence[str] | None = None) -> Sel
             continue
         loss = _brier(o.probability, o.outcome)
         for table, key in ((model.cell, (o.domain, o.template)), (model.domain, o.domain)):
-            stat = table.setdefault(key, {}).setdefault(o.forecaster_id, [0.0, 0])  # type: ignore[arg-type]
+            stat = table.setdefault(key, {}).setdefault(o.forecaster_id, [0.0, 0])  # type: ignore[arg-type]  # a tuple or a str key, fixed by the pair above
             stat[0] += loss
             stat[1] += 1
         model.cell_questions.setdefault((o.domain, o.template), set()).add(o.question_id)

@@ -24,7 +24,7 @@ MANIFEST = REPO_ROOT / "hub" / "manifest.json"
 
 def load_manifest(path: Path = MANIFEST) -> dict[str, Any]:
     """The model manifest; every entry checked against the deny list."""
-    data = json.loads(path.read_text(encoding="utf-8"))
+    data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
     for entry in data["repos"]:
         check_allowed(entry, data.get("deny", []))
     return data
@@ -41,7 +41,8 @@ def check_allowed(entry: dict[str, Any], deny: list[str]) -> None:
 
 def entry_for(name: str, manifest: dict[str, Any]) -> dict[str, Any]:
     """The manifest entry of repository `name`."""
-    for entry in manifest["repos"]:
+    repos: list[dict[str, Any]] = manifest["repos"]
+    for entry in repos:
         if entry["name"] == name:
             return entry
     raise HubError(f"no repository named {name} in hub/manifest.json")

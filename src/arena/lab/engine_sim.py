@@ -25,6 +25,7 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from typing import Any
 
 CHARS_PER_TOKEN = 4
 POLICIES = ("none", "hash_chain", "radix")
@@ -124,11 +125,11 @@ class _Trie:
     """SGLang style radix match over tokens (a plain trie; the whole prompt is inserted)."""
 
     def __init__(self) -> None:
-        self.root: dict[str, dict[str, object]] = {}
+        self.root: dict[str, Any] = {}
 
     def match_and_insert(self, tokens: Sequence[str]) -> int:
         """Length of the longest prefix already present; then the prompt is inserted."""
-        node: dict[str, dict[str, object]] = self.root
+        node: dict[str, Any] = self.root
         matched, walking = 0, True
         for t in tokens:
             nxt = node.get(t)
@@ -138,7 +139,7 @@ class _Trie:
                 node[t] = nxt
             elif walking:
                 matched += 1
-            node = nxt  # type: ignore[assignment]
+            node = nxt
         return matched
 
 
@@ -273,7 +274,7 @@ def prompt_requests(
 
 def card(
     results: Sequence[SimResult], *, source: str, chars_per_token: int, block_size: int
-) -> dict[str, object]:
+) -> dict[str, Any]:
     """A JSON-ready result with the labels the site and docs must show."""
     return {
         "label": "simulation, not a measurement",

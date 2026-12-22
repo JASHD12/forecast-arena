@@ -2,12 +2,13 @@ name: workflow-evidence
 
 # Observe whole workflows from a separate runner: setup/deploy/smoke failures cannot
 # disappear just because the application never reached its manifest or finalizer.
+#
+# T632: once a day, for the two last completed days. A day is audited twice, so one dropped
+# schedule or a late re-run is still recorded. Until 2026-12 this ran after every scheduled run
+# too and wrote about 34 near-identical files a day.
 on:
-  workflow_run:
-    workflows: [morning, evening, resolve, weekly, players]
-    types: [completed]
   schedule:
-    - cron: "10 4,12 * * *"
+    - cron: "10 4 * * *"
   workflow_dispatch:
     inputs:
       days:
@@ -21,16 +22,14 @@ permissions:
   issues: read
 
 concurrency:
-  # T480: its own group. In `arena-ledger` this job (about 70 triggers a day) could replace a pending
-  # `morning` run near the lock. It pushes with `pull --rebase` and retries (SPEC 6), so a ledger
+  # T480: its own group. In `arena-ledger` this job could replace a pending `morning` run near the
+  # lock. It pushes with `pull --rebase` and retries (SPEC 6), so a ledger
   # writer running at the same time costs a retry, never a lost record.
   group: workflow-evidence
   cancel-in-progress: false
 
 jobs:
   observe:
-    # a skipped triggering run has nothing to reconcile
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -39,11 +38,10 @@ jobs:
       ARENA_OFFICIAL_START_NOT_BEFORE: ${{ vars.ARENA_OFFICIAL_START_NOT_BEFORE || '2099-12-31' }}
       ARENA_PLAYERS_CSV_URL: ${{ vars.ARENA_PLAYERS_CSV_URL }}
       REPOSITORY: ${{ github.repository }}
-      AUDIT_DAYS: ${{ inputs.days || '1' }}
-      TRIGGER_CREATED_AT: ${{ github.event.workflow_run.created_at }}
+      AUDIT_DAYS: ${{ inputs.days || '2' }}
       OMP_NUM_THREADS: "2"
     steps:
-      # Never check out or execute artifacts from the triggering run. Only CI-approved
+      # Never check out or execute artifacts from the audited runs. Only CI-approved
       # application code observes the API response as data.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
@@ -67,8 +65,7 @@ jobs:
           git config --global user.email forecast-arena-bot@users.noreply.github.com
       - name: Reconcile completed days and every run attempt
         run: |
-          .venv/bin/arena health audit-workflows --repo "$REPOSITORY" --days "$AUDIT_DAYS" \
-            --include-created-at "$TRIGGER_CREATED_AT" --push
+          .venv/bin/arena health audit-workflows --repo "$REPOSITORY" --days "$AUDIT_DAYS" --push
       - name: Evaluate official readiness from complete workflow evidence
         run: .venv/bin/arena official update --push
       - name: Verify all append-only evidence

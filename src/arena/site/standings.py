@@ -84,7 +84,8 @@ def render_svg(snap: dict[str, Any]) -> str:
     plot = w - left - right
 
     def x(v: float) -> float:
-        return left + (v - lo) / (hi - lo) * plot
+        x: float = left + (v - lo) / (hi - lo) * plot
+        return x
 
     e = html.escape
     out = [

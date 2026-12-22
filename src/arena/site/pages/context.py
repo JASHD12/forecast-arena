@@ -97,7 +97,8 @@ class SiteContext:
         """`compute()` once per build; later calls with the same key get the same value."""
         if key not in self._memo:
             self._memo[key] = compute()
-        return self._memo[key]
+        value: T = self._memo[key]
+        return value
 
     @property
     def latest_b(self) -> date | None:

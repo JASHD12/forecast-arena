@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import sys
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import click
@@ -62,12 +62,12 @@ def llm_smoke(obj: Ctx) -> None:
 @click.pass_obj
 def eval_build(
     obj: Ctx,
-    first: object,
-    last: object,
+    first: datetime | None,
+    last: datetime | None,
     out: Path,
     from_ledger: bool,
     topics: str,
-    until: object,
+    until: datetime | None,
 ) -> None:
     """Freeze a golden set: power questions from the SMARD cache (ARENA_CACHE_DIR), or, with
     --from-ledger, live days of other topics (labelled "replay of live days", evaluation only)."""
@@ -82,7 +82,7 @@ def eval_build(
     from arena.sources.http import HttpClient
     from arena.sources.smard import SmardClient
 
-    f, la = first.date(), last.date()  # type: ignore[attr-defined]
+    f, la = first.date(), last.date()
     client = SmardClient(HttpClient(obj.settings.user_agent()), cache_dir=obj.settings.cache_dir)
     store = PowerHistory(client).store([PRICE_KEY], HISTORY_START, la + timedelta(days=3))
     items = build(PowerDomain(store), f, la, obj.clock.now())
@@ -90,7 +90,7 @@ def eval_build(
     click.echo(f"golden set: {len(items)} items, {f} to {la}, sha256 {sha} -> {out}")
 
 
-def _build_from_ledger(obj: Ctx, topics: str, until: object, out: Path) -> None:
+def _build_from_ledger(obj: Ctx, topics: str, until: datetime | None, out: Path) -> None:
     import json
 
     from arena.evals import from_ledger as fl
@@ -98,7 +98,7 @@ def _build_from_ledger(obj: Ctx, topics: str, until: object, out: Path) -> None:
 
     if until is None:
         raise click.UsageError("--until is required with --from-ledger")
-    day = until.date()  # type: ignore[attr-defined]
+    day = until.date()
     names = [t.strip() for t in topics.split(",") if t.strip()]
     build = fl.build_from_ledger(obj.ledger, names, day)
     if not build.items:

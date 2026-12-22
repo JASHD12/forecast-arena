@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import sys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import click
@@ -56,7 +56,8 @@ def site_publish_lake(obj: Ctx, out: str) -> None:
     """Write the ledger tables as Parquet for the Athena data lake (T492)."""
     from arena.analytics.lake import export_lake
     from arena.analytics.sql import connect
-    from arena.lab.aws_retrain import LocalStore, ObjectStore, S3Store
+    from arena.cloud.store import ObjectStore
+    from arena.lab.aws_retrain import LocalStore, S3Store
     from arena.scoring.core import load
 
     store: ObjectStore = (
@@ -135,8 +136,8 @@ def site_build(obj: Ctx, out_dir: Path, check_links: bool) -> None:
 @click.pass_obj
 def report_backtest_power(
     obj: Ctx,
-    first: object,
-    last: object,
+    first: datetime,
+    last: datetime,
     out_dir: Path,
     card: Path | None,
     challengers: tuple[str, ...] = (),
@@ -151,7 +152,7 @@ def report_backtest_power(
     from arena.sources.http import HttpClient
     from arena.sources.smard import SmardClient
 
-    f, la = first.date(), last.date()  # type: ignore[attr-defined]
+    f, la = first.date(), last.date()
     client = SmardClient(HttpClient(obj.settings.user_agent()), cache_dir=obj.settings.cache_dir)
     store = PowerHistory(client).store([PRICE_KEY], HISTORY_START, la + timedelta(days=2))
     run_id = f"power-{f.isoformat()}-{la.isoformat()}-{obj.clock.now():%Y%m%dT%H%M}"
@@ -189,7 +190,7 @@ def report_backtest_power(
 @click.option("--card", type=click.Path(path_type=Path), default=None)
 @click.pass_obj
 def report_backtest_markets(
-    obj: Ctx, first: object, last: object, out_dir: Path, card: Path | None
+    obj: Ctx, first: datetime, last: datetime, out_dir: Path, card: Path | None
 ) -> None:
     """Walk-forward markets backtest on ECB fixings since 2019; labelled backtest."""
     from arena.backtest import markets as bt
@@ -200,7 +201,7 @@ def report_backtest_markets(
     from arena.sources.ecb import EcbClient
     from arena.sources.http import HttpClient
 
-    f, la = first.date(), last.date()  # type: ignore[attr-defined]
+    f, la = first.date(), last.date()
     r = EcbClient(HttpClient(obj.settings.user_agent())).rates(
         list(PAIRS), date(2019, 1, 1), la + timedelta(days=10)
     )
@@ -231,7 +232,7 @@ def report_backtest_markets(
 @click.option("--card", type=click.Path(path_type=Path), default=None)
 @click.pass_obj
 def report_backtest_attention(
-    obj: Ctx, first: object, last: object, out_dir: Path, card: Path | None
+    obj: Ctx, first: datetime, last: datetime, out_dir: Path, card: Path | None
 ) -> None:
     """Walk-forward attention backtest (top lists from the cache; live per-article calls)."""
     from arena.backtest import attention as bt
@@ -242,7 +243,7 @@ def report_backtest_attention(
     from arena.sources.http import HttpClient
     from arena.sources.wikimedia import WikimediaClient
 
-    f, la = first.date(), last.date()  # type: ignore[attr-defined]
+    f, la = first.date(), last.date()
     http = HttpClient(obj.settings.user_agent(), backoff=4.0, retries=4)
     dom = AttentionDomain(WikimediaClient(http, cache_dir=obj.settings.cache_dir))
     run_id = f"attention-{f.isoformat()}-{la.isoformat()}-{obj.clock.now():%Y%m%dT%H%M}"

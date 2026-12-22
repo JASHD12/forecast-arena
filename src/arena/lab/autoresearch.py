@@ -180,8 +180,13 @@ def progress_svg(trials: Sequence[Trial]) -> str:
     lo, hi = min(vals), max(vals)
     span = (hi - lo) or 1.0
     n = max(len(trials) - 1, 1)
-    sx = lambda i: pad + (w - 2 * pad) * i / n  # noqa: E731
-    sy = lambda v: h - pad - (h - 2 * pad) * (v - lo) / span  # noqa: E731
+
+    def sx(i: float) -> float:
+        return pad + (w - 2 * pad) * i / n
+
+    def sy(v: float) -> float:
+        return h - pad - (h - 2 * pad) * (v - lo) / span
+
     best = float("inf")
     line: list[str] = []
     dots: list[str] = []

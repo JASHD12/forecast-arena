@@ -22,6 +22,7 @@ from arena.cli import (
     weekly,
 )
 from arena.ledger import layout
+from arena.ledger.manifest import RunRecorder
 from arena.models import Question
 
 
@@ -200,9 +201,9 @@ def daily_morning(obj: Ctx, push: bool) -> None:
         obj.ledger, domains, obj.settings, obj.day, dry_run=obj.dry_run, clock=obj.clock
     )
 
-    def attach(rec: object) -> None:
+    def attach(rec: RunRecorder) -> None:
         if guard is not None:
-            guard.recorder = rec  # type: ignore[assignment]
+            guard.recorder = rec
 
     result = morning(
         obj.ledger, obj.day, obj.clock, domains, forecasters, dry_run=obj.dry_run, on_record=attach

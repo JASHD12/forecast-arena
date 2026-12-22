@@ -2,6 +2,7 @@
 
 import json
 from datetime import date
+from functools import partial
 from pathlib import Path
 
 import joblib
@@ -12,13 +13,23 @@ pytest.importorskip("optuna")
 
 from power_fixtures import fixture_domain
 
+from arena.forecasters import ml_power
+from arena.lab import aws_retrain
 from arena.lab.aws_retrain import LocalStore, S3Store, holdout_loss, retrain, write_entry
 
 END = date(2026, 10, 20)
 
 
+@pytest.fixture(scope="module", autouse=True)
+def small_champion():
+    """20 boosting rounds instead of 150: these tests check the job, not the champion's score."""
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(aws_retrain.ml_power, "train", partial(ml_power.train, max_iter=20))
+        yield
+
+
 @pytest.fixture(scope="module")
-def run():
+def run(small_champion):
     dom = fixture_domain()
     ticks = iter(range(1000))
     cand, metrics = retrain(dom, END, holdout_days=21, n_trials=2, timer=lambda: float(next(ticks)))

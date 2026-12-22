@@ -4,13 +4,17 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import click
 
 from arena.cli import Ctx, lab
 
+if TYPE_CHECKING:
+    from arena.lab.dataset import Row
 
-def _ft_rows() -> list[object]:
+
+def _ft_rows() -> list[Row]:
     from arena.lab import dataset as ds
     from arena.lab import ft_gguf as fg
 
@@ -206,9 +210,10 @@ def lab_ft_eval(
 
         def gap(arm: str) -> float:
             common = [i for i in all_scores["claude_teacher"] if i in all_scores[arm]]
-            return sum(
+            mean_gap: float = sum(
                 abs(all_scores[arm][i]["p"] - all_scores["claude_teacher"][i]["p"]) for i in common
             ) / len(common)
+            return mean_gap
 
         teacher_note = (
             "Mean absolute difference of probabilities to the teacher (Claude `llm_context`, the "
@@ -310,7 +315,7 @@ def lab_ft_eval(
         prereg_sha256=hashlib.sha256(Path(prereg).read_bytes()).hexdigest(),
         dataset_sha256=dict(summary["dataset_sha256"].items()),
         artefacts=artefacts,
-        metrics=metrics,  # type: ignore[arg-type]
+        metrics=metrics,  # type: ignore[arg-type]  # dict is invariant; pydantic checks the values
         paired=paired,
         notes=notes,
         limits=[
@@ -380,7 +385,7 @@ def lab_ft_calibrate(parts: tuple[Path, ...], out: Path) -> None:
     if art is None:
         raise click.ClickException("lab/artefacts/llm_local_ft.json is missing")
     margins = fg.merge([json.loads(p.read_text(encoding="utf-8")) for p in parts])
-    rows = {r.id: {"split": r.split, "outcome": r.outcome} for r in _ft_rows()}  # type: ignore[attr-defined]
+    rows = {r.id: {"split": r.split, "outcome": r.outcome} for r in _ft_rows()}
     res = fg.calibrate(margins, rows, art.platt)
     out.write_text(json.dumps(margins, sort_keys=True), encoding="utf-8")
     click.echo("FT_CALIBRATION_JSON=" + json.dumps(res))

@@ -25,6 +25,10 @@ from arena.scoring.stats import Interval, paired_brier_difference
 MIN_QUESTIONS = 20  # smaller slices are listed but never described as a finding
 
 
+def _squared(p: float, outcome: int) -> float:
+    return (min(0.99, max(0.01, p)) - outcome) ** 2
+
+
 @dataclass(frozen=True)
 class SliceRow:
     """One slice: the first forecaster against the second on the same questions."""
@@ -90,16 +94,15 @@ def slice_rows(
             diff = paired_brier_difference(
                 days, [pa.probability for pa, _ in items], [pb.probability for _, pb in items], y
             )
-            sq = lambda p, o: (min(0.99, max(0.01, p)) - o) ** 2  # noqa: E731
             rows.append(
                 SliceRow(
                     group,
                     name,
                     len(items),
                     len(set(days)),
-                    sum(sq(pa.probability, o) for (pa, _), o in zip(items, y, strict=True))
+                    sum(_squared(pa.probability, o) for (pa, _), o in zip(items, y, strict=True))
                     / len(items),
-                    sum(sq(pb.probability, o) for (_, pb), o in zip(items, y, strict=True))
+                    sum(_squared(pb.probability, o) for (_, pb), o in zip(items, y, strict=True))
                     / len(items),
                     diff,
                 )

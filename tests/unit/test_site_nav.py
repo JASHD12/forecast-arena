@@ -5,8 +5,8 @@ from pathlib import Path
 
 from arena.clock import FixedClock
 from arena.ledger import Ledger
-from arena.site.build import NAV, build_site
-from arena.site.content import SITE_PAGES
+from arena.site.build import build_site
+from arena.site.content import NAV, SITE_PAGES
 
 ROOT = Path(__file__).resolve().parents[2]
 

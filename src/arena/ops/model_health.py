@@ -34,7 +34,8 @@ def psi(reference: Sequence[float], current: Sequence[float], bins: int = BINS) 
     def share(x: Sequence[float]) -> np.ndarray:
         h, _ = np.histogram(np.clip(np.asarray(x, dtype=float), 0.0, 1.0), bins=edges)
         s = h / max(len(x), 1)
-        return np.maximum(s, eps)
+        floored: np.ndarray = np.maximum(s, eps)
+        return floored
 
     a, b = share(reference), share(current)
     return float(np.sum((b - a) * np.log(b / a)))

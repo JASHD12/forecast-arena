@@ -1,3 +1,4 @@
+from copy import deepcopy
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 
@@ -32,8 +33,19 @@ def dom():
     return fixture_domain()
 
 
+_TRAINED: dict[date, object] = {}
+
+
 def trainer(dom):
-    return lambda cutoff: train(dom, cutoff, folds=1, fold_days=30, max_iter=10)
+    """A small real training. Every test asks for the same cutoff, so it is fitted once; each
+    caller gets its own copy."""
+
+    def fit(cutoff):
+        if cutoff not in _TRAINED:
+            _TRAINED[cutoff] = train(dom, cutoff, folds=1, fold_days=30, max_iter=10)
+        return deepcopy(_TRAINED[cutoff])
+
+    return fit
 
 
 def test_window() -> None:

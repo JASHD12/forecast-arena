@@ -4,12 +4,12 @@
     python scripts/quality_report.py --check   # fail if the file is stale
 
 Everything is measured statically (no test run): lines, test functions, uses of `Any`,
-function lengths, the lint rule families and the strict-typed packages from
+function lengths, the lint rule families and whether mypy is strict everywhere, from
 `pyproject.toml`. Coverage and the passing-test count come from the CI-checked badges in
 `docs/badges/`. The README block "Engineering in numbers" and the software engineer role
 page read this file.
 
-The check is exact for the lists (rule families, strict packages) and allows a drift of
+The check is exact for the lists (rule families, strictness) and allows a drift of
 5% on the counts, so an ordinary commit does not have to regenerate the file; a larger
 change (or any change that would make a count overstate by more than 5%) does.
 """
@@ -85,14 +85,7 @@ def measure() -> dict[str, Any]:
     test_funcs = sum(
         1 for _, name in _functions(tests) if name.rsplit(":", 1)[1].startswith("test_")
     )
-    strict = next(
-        (
-            o["module"]
-            for o in cfg["tool"]["mypy"].get("overrides", [])
-            if o.get("disallow_any_generics")
-        ),
-        [],
-    )
+    mypy = cfg["tool"]["mypy"]
     badge = {
         k: json.loads((ROOT / "docs" / "badges" / f"{k}.json").read_text())["message"]
         for k in ("tests", "coverage")
@@ -111,7 +104,7 @@ def measure() -> dict[str, Any]:
         "longest_function": {"name": longest[1], "lines": longest[0]},
         "size_exceptions": len(cfg["tool"]["arena"]["complexity_exceptions"]),
         "ruff_families": _families(cfg["tool"]["ruff"]["lint"]["select"]),
-        "mypy_strict_modules": sorted(strict),
+        "mypy_strict": mypy.get("disallow_any_generics") is True and "overrides" not in mypy,
         "workflows": len(list((ROOT / ".github" / "workflows").glob("*.yml"))),
     }
 

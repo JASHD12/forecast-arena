@@ -2467,3 +2467,37 @@ Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
 
 Decision: the three links per role live in `src/arena/site/pages/roles.py`, with the design decision that stood in `role.html`. A link is left out when its page or section is missing in a build (a young record has no sealed day, for example). While the Hugging Face links are off (H104), "Connect an AI client" becomes "Read the data as JSON". A question in an address stands after `#`, so it reaches no server.
 Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
+
+## 2026-12-22 - Unit tests run in parallel; two slow tests do less repeated work (T631)
+
+- `pytest-xdist` 3.9.0 (MIT, with `execnet` 2.1.2) joins the development dependencies. `make test` uses one worker per core and keeps each file on one worker, so module fixtures are built once. Coverage is the same as in a serial run (25,328 statements, 2,900 missed), and the 87% gate stays.
+- `scripts/build_golden_history.py` remembers the questions and prices of past mornings: over a minute before, 6.5 s after, and the output is byte for byte the committed set.
+- The weekly tests fit their small model once and copy it. The cloud retrain tests train the champion with 20 boosting rounds instead of 150; they check the job and its determinism, not the score.
+- No test was removed. On a 4-core container the unit tests went from 6 min 9 s (parallel only) to 3 min 16 s (all changes).
+Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
+
+## 2026-12-22 - The site build reads the record once per page family, not once per question (T629)
+
+Context: T482 (2026-12-17) left the build alone because it was a small share of the job. The build has grown with the record since. Profile on the ledger of 2026-12-21 (1,585 questions, 11,227 forecasts, 58 s under the profiler): the question pages, the API and the chat pack scanned every forecast and skip once per question, about 16 s together and growing with the square of the record; wrapping dates in the finished pages took 7 s; writing the OTLP traces 5.5 s; loading and verifying the ledger 6 s and 3.6 s.
+Decision: `arena.site.by_question` groups the record once, and `nowrap_dates` looks at the dates of a page instead of each tag. The build went from 25.4 s and 24.1 s to 15.2 s and 14.1 s (two alternating pairs on the same container). `scripts/golden_hash.py` and all files of a build from the real ledger are unchanged, byte for byte. The rest grows in a straight line and stays as it is.
+Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
+
+## 2026-12-22 - Strict types for the whole package (T630)
+
+Context: T586 made eight core packages strict; 73 strict errors remained in 40 other files, and 50 ignores gave no reason.
+Decision: the strict flags apply to all of `arena` and no module has an override. Names are imported from the module that owns them, values from untyped libraries get a declared type where they enter, and 23 ignores became real types. The 27 that stay name their error code and reason; `tests/unit/test_strict_types.py` fails on a new one without. Only types changed: `scripts/golden_hash.py` gives the same ledger and site hash.
+Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
+
+## 2026-12-22 - One stylesheet (T628)
+
+Context: `base.html` loaded `style.css`, `portfolio.css` and `forecast.css`. The plan counted 134 unused selectors on 43 pages.
+Decision: one `style.css`, with the rules of the other two after its own in the old order, because later rules win. 92 selectors went: those that name a class no template, Python file or script writes. The other selectors that matched nothing on 295 built pages stay, because they belong to a state (no JavaScript, an open menu, a failed check, a colour slot not in use) or cost nothing. The file is 79 KB instead of 87 KB, in one request instead of three. `tests/unit/test_stylesheet.py` fails on a new unused class.
+Checked: the browser reads the same 822 rules in the same order as before, apart from the removed ones. Screenshots of 129 pages (1366 px and 390 px, light and dark, and print; 645 pairs) are identical. 16 pairs differed in the first run; repeated, the old build differed from itself in the same way.
+Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
+
+## 2026-12-22 - One workflow audit a day (T632)
+
+Context: `workflow-evidence.yml` ran after every scheduled run and twice a day besides. It wrote 32 to 34 near-identical files a day, 62.7 MB of the ledger on 2026-12-21. Only the official-start check (`src/arena/ops/official.py`) reads them, and that date is fixed.
+Decision: one run a day at 04:10 UTC for the two last completed days. Every day is then audited twice, so a dropped schedule or a late re-run is still seen. All old files stay (I2). `workflow_dispatch` still takes 1 to 30 days for a gap.
+Cost: a failed workflow is on the audit record the next morning, not within minutes. The `incident` issues and the smoke test still report it at once.
+Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)

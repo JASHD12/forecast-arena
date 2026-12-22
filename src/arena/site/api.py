@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from arena.naming import plain_title
 from arena.scoring.boards import Board
 from arena.scoring.core import Record, excluded
+from arena.site.by_question import ByQuestion
 from arena.site.participation import participants
 
 API_VERSION = "v1"
@@ -108,11 +109,13 @@ class LeaderboardFile(BaseModel):
     )
 
 
-def _question(rec: Record, qid: str, url: str) -> QuestionOut:
+def _question(rec: Record, qid: str, url: str, rows: ByQuestion | None = None) -> QuestionOut:
+    """One question of the API. Pass `rows` when asking for many."""
+    rows = rows or ByQuestion.of(rec)
     q = rec.questions[qid]
     res, void = rec.resolutions.get(qid), rec.voids.get(qid)
     is_excluded = excluded(rec, qid)
-    fs = sorted((f for f in rec.forecasts if f.question_id == qid), key=lambda f: f.forecaster_id)
+    fs = sorted(rows.forecasts.get(qid, []), key=lambda f: f.forecaster_id)
     return QuestionOut(
         question_id=qid,
         domain=q.domain,
@@ -128,8 +131,7 @@ def _question(rec: Record, qid: str, url: str) -> QuestionOut:
         else None,
         skips=[
             {"forecaster_id": s.forecaster_id, "reason": s.reason_code}
-            for s in rec.skips
-            if s.question_id == qid
+            for s in rows.skips.get(qid, [])
         ],
         forecasts=[
             ForecastOut(
@@ -175,7 +177,8 @@ def build_api(
     base = out_dir / "api" / API_VERSION
     (base / "schema").mkdir(parents=True, exist_ok=True)
     qs = sorted(rec.questions.values(), key=lambda q: (q.batch_date, q.question_id), reverse=True)
-    items = [_question(rec, q.question_id, href(q.question_id)) for q in qs]
+    grouped = ByQuestion.of(rec)
+    items = [_question(rec, q.question_id, href(q.question_id), grouped) for q in qs]
     allq = QuestionsFile(generated_at=now, questions=items)
     latest_day = qs[0].batch_date if qs else None
     newest = [x for x in items if x.batch_date == latest_day]

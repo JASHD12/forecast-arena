@@ -10,6 +10,7 @@ cloudpickle==3.1.2
 coverage==7.17.3
 docstring-parser==0.18.0
 duckdb==1.5.6
+execnet==2.1.2
 h11==0.16.0
 httpcore2==2.16.0
 httpx2==2.16.0
@@ -35,6 +36,7 @@ pydantic-core==2.46.5
 pygments==2.21.0
 pytest==9.1.1
 pytest-cov==7.1.0
+pytest-xdist==3.9.0
 ruff==0.16.9
 scikit-learn==1.9.1
 scipy==1.18.1

@@ -18,6 +18,7 @@ from arena.cli import Ctx, lab
 @click.pass_obj
 def lab_bandit(obj: Ctx, out: Path) -> None:
     """Replay the Hedge forecaster on the live record (walk-forward, no leakage; T293)."""
+    from arena.forecasters.bandit import EXPERTS
     from arena.lab import bandit_study as bs
     from arena.lab.results import LabResult
     from arena.scoring.core import load
@@ -35,14 +36,14 @@ def lab_bandit(obj: Ctx, out: Path) -> None:
             "Expert-advice and bandit methods are the production form of reinforcement learning "
             "for choosing between models from delayed feedback."
         ),
-        metrics=metrics,  # type: ignore[arg-type]
+        metrics=metrics,  # type: ignore[arg-type]  # dict is invariant; pydantic checks the values
         paired=paired,
         notes=[
             f"{len(rep['y'])} live questions answered by at least two experts over "
             f"{len(set(rep['days']))} batch days (the live rehearsal record, replayed "
             "walk-forward with a two-day outcome lag).",
             "The best expert in hindsight is "
-            + min((e for e in metrics if e in bs.bd.EXPERTS), key=lambda e: metrics[e]["brier"])
+            + min((e for e in metrics if e in EXPERTS), key=lambda e: metrics[e]["brier"])
             + ".",
         ],
         limits=[
@@ -199,7 +200,7 @@ def lab_vectordb(obj: Ctx, set_path: Path, location: str, out: Path) -> None:
         created_at=obj.clock.now().strftime("%Y-%m-%dT%H:%M:%SZ"),
         why="A vector database is the standard retrieval store of production RAG systems.",
         dataset_sha256={"retrieval-v1": sha},
-        metrics=metrics,  # type: ignore[arg-type]
+        metrics=metrics,  # type: ignore[arg-type]  # dict is invariant; pydantic checks the values
         notes=[
             f"{len(docs)} documents and {len(usable)} queries of the frozen retrieval set, the "
             f"same embedder for both arms; Qdrant location `{location}` (local mode, no server).",
@@ -264,7 +265,7 @@ def lab_stacking(obj: Ctx, out: Path) -> None:
             "pandas DataFrames feeding scikit-learn Pipelines and ColumnTransformers are the "
             "everyday modelling stack of most data science teams."
         ),
-        metrics=metrics,  # type: ignore[arg-type]
+        metrics=metrics,  # type: ignore[arg-type]  # dict is invariant; pydantic checks the values
         paired=paired,
         notes=[
             f"{len(y)} live questions answered by every peer ({', '.join(st.PEERS)}), replayed "
@@ -295,8 +296,8 @@ def lab_selector(obj: Ctx, out: Path) -> None:
 
     from arena.lab import selector_study as ss
     from arena.lab.results import LabResult
+    from arena.ledger.meta import official_start
     from arena.scoring.core import load
-    from arena.site.shaping import official_start
 
     rec = load(obj.ledger)
     start_s = official_start(obj.ledger)

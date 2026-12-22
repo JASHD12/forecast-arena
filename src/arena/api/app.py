@@ -22,7 +22,7 @@ from arena.ledger.layout import OFFICIAL_START_PATH
 from arena.mcp_server import Benchmark, SqlRefused
 from arena.scoring.boards import board, official, settling_rule
 from arena.site.api import LeaderboardFile, LeaderboardRow, QuestionOut, _question
-from arena.site.build import question_href
+from arena.site.shaping import question_href
 
 
 class Health(BaseModel):

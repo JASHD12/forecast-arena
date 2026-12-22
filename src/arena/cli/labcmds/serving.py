@@ -123,7 +123,7 @@ def lab_engine_sim(
         results, source=golden.name, chars_per_token=es.CHARS_PER_TOKEN, block_size=block_size
     )
     click.echo("simulation, not a measurement")
-    for p in r["policies"]:  # type: ignore[attr-defined]
+    for p in r["policies"]:
         click.echo(
             f"{p['policy']:<11} computed {p['prefill_computed']:>7}  saved {p['prefill_saved']:>7} "
             f"(hit {p['hit_rate']:.1%})  steps {p['steps']}  peak blocks {p['peak_blocks']}"
@@ -147,6 +147,7 @@ def lab_aws_retrain(obj: Ctx, out: str, holdout_days: int, trials: int, seed: in
 
     Evaluation only: nothing is promoted and the ledger is not touched.
     """
+    from arena.cloud.store import ObjectStore
     from arena.lab import aws_retrain as ar
     from arena.ops.wiring import power_domain_from_client
     from arena.sources.http import HttpClient
@@ -160,7 +161,7 @@ def lab_aws_retrain(obj: Ctx, out: str, holdout_days: int, trials: int, seed: in
     model, metrics = ar.retrain(
         domain, train_end, holdout_days=holdout_days, n_trials=trials, seed=seed
     )
-    store: ar.ObjectStore = (
+    store: ObjectStore = (
         ar.S3Store(out.removeprefix("s3://").rstrip("/"))
         if out.startswith("s3://")
         else ar.LocalStore(Path(out))
@@ -424,7 +425,7 @@ def lab_docs_eval(obj: Ctx, out: Path) -> None:
             "internal-knowledge pattern."
         ),
         dataset_sha256={golden.name: plain_sha256(golden)},
-        metrics=metrics,  # type: ignore[arg-type]
+        metrics=metrics,  # type: ignore[arg-type]  # dict is invariant; pydantic checks the values
         notes=[f"{len(pairs)} hand-written questions; answers are extractive sentences."],
         limits=[
             "The method was changed once after seeing the first score (stop words removed from "

@@ -55,7 +55,8 @@ def softmax(logits: np.ndarray) -> np.ndarray:
     """Row-wise softmax."""
     z = logits - logits.max(axis=1, keepdims=True)
     e = np.exp(z)
-    return e / e.sum(axis=1, keepdims=True)
+    shares: np.ndarray = e / e.sum(axis=1, keepdims=True)
+    return shares
 
 
 def scores_from_logits(logits: np.ndarray) -> list[float]:

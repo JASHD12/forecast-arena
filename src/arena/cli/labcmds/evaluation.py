@@ -166,7 +166,7 @@ def lab_grounding(obj: Ctx, out: Path) -> None:
             "Checking generated answers against their source data is the cheapest first line of "
             "LLM evaluation, before any LLM-as-judge (docs/SOURCES.md, lab sources)."
         ),
-        metrics=metrics,  # type: ignore[arg-type]
+        metrics=metrics,  # type: ignore[arg-type]  # dict is invariant; pydantic checks the values
         notes=[
             "Every stored live rationale and key factor with a stored morning context "
             f"({sum(m['n'] for m in metrics.values())} rationales; "

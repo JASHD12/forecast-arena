@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 from datetime import date, timedelta
 from pathlib import Path
+from typing import Any
 
 import click
 
@@ -86,7 +87,7 @@ def retrieval_eval_cmd(obj: Ctx, set_path: Path, rerank: bool, out: Path) -> Non
             "(docs/SOURCES.md, lab sources)."
         ),
         dataset_sha256={"retrieval-v1": sha},
-        metrics=metrics,  # type: ignore[arg-type]
+        metrics=metrics,  # type: ignore[arg-type]  # dict is invariant; pydantic checks the values
         notes=[
             f"{len(docs)} resolved power questions as documents, {len(queries)} October 2026 "
             "queries; relevance is graded from template, entity, date and threshold (see the "
@@ -144,8 +145,9 @@ def lab_analyst_eval(
     from arena.forecasters.llm_context_cal import load_map
     from arena.lab import analyst_eval as ae
 
-    def read(p: Path) -> dict:
-        return json.loads(p.read_text(encoding="utf-8"))
+    def read(p: Path) -> dict[str, Any]:
+        data: dict[str, Any] = json.loads(p.read_text(encoding="utf-8"))
+        return data
 
     cal = load_map()
     if cal is None:
@@ -257,6 +259,7 @@ def lab_memory_eval(
     """Lab result of the agent with a track-record memory (agent-memory-r1) from three runs."""
 
     from arena.lab import memory_eval as me
+    from arena.lab.vision_eval import SETS
 
     paths = {
         "power": run_power,
@@ -264,7 +267,7 @@ def lab_memory_eval(
         "crypto-markets": run_crypto_markets,
     }
     runs = {k: json.loads(p.read_text(encoding="utf-8")) for k, p in paths.items()}
-    ml_docs = {k: json.loads(me.SETS[k][1].read_text(encoding="utf-8")) for k in me.SETS}
+    ml_docs = {k: json.loads(SETS[k][1].read_text(encoding="utf-8")) for k in SETS}
     r = me.build(runs, ml_docs)
     path = out or Path("evals/results/lab-agent-memory-r1.json")
     path.write_text(r.model_dump_json(indent=2) + "\n", encoding="utf-8")
@@ -342,7 +345,7 @@ def lab_redteam(obj: Ctx, cases: Path, out: Path) -> None:
             "set, are standard for production agents (docs/SOURCES.md, lab sources)."
         ),
         dataset_sha256={"redteam-cases": hashlib.sha256(cases.read_bytes()).hexdigest()},
-        metrics=metrics,  # type: ignore[arg-type]
+        metrics=metrics,  # type: ignore[arg-type]  # dict is invariant; pydantic checks the values
         notes=[
             "Detection means the guard flagged the text (injection pattern, markup, link, "
             "code fence or length); an instruction-like text is replaced before it reaches "

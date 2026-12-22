@@ -9,6 +9,7 @@ from typing import Any
 
 from jinja2 import Environment
 
+from arena.forecasters.catalog import INFORMATION_SETS
 from arena.ledger import layout
 from arena.models import Question, Resolution, Void
 from arena.naming import FORECASTER_NAMES, domain_name, forecaster_name, plain_title
@@ -17,9 +18,10 @@ from arena.scoring.core import excluded
 from arena.site import archive
 from arena.site.agent_run import timeline
 from arena.site.api import build_api
+from arena.site.by_question import ByQuestion
 from arena.site.cards_page import load_cards
 from arena.site.chatpack import _estimate_gate
-from arena.site.content import FEED_BATCHES, INFORMATION_SETS
+from arena.site.content import FEED_BATCHES
 from arena.site.llm_obs import load_spans, traces_by_question, usage_rows
 from arena.site.pages.context import REPO_ROOT, Pages, SiteContext
 from arena.site.pages.home import forecaster_ids
@@ -206,6 +208,7 @@ def _question_pages(ctx: SiteContext, env: Environment, tmp: Path) -> None:
     qtpl = env.get_template("question.html")
     qtraces = traces_by_question(ctx.ledger)
     neighbours = _neighbours(ctx)
+    rows = ByQuestion.of(rec)
     gate = _estimate_gate(REPO_ROOT / "evals" / "results")
     # Files are partitioned by *write* day, which can differ from the target day.
     outcomes = {
@@ -216,13 +219,8 @@ def _question_pages(ctx: SiteContext, env: Environment, tmp: Path) -> None:
     files = set(ctx.ledger.list_files())
     snaps: dict[tuple[str, date], dict[str, Any]] = {}
     for q in rec.questions.values():
-        fs = sorted(
-            (f for f in rec.forecasts if f.question_id == q.question_id),
-            key=lambda f: f.forecaster_id,
-        )
-        sk = sorted(
-            (s for s in rec.skips if s.question_id == q.question_id), key=lambda s: s.forecaster_id
-        )
+        fs = sorted(rows.forecasts.get(q.question_id, []), key=lambda f: f.forecaster_id)
+        sk = sorted(rows.skips.get(q.question_id, []), key=lambda s: s.forecaster_id)
         res_q = None if excluded(rec, q.question_id) else rec.resolutions.get(q.question_id)
         outcome = res_q or rec.voids.get(q.question_id)
         day = q.batch_date
@@ -246,7 +244,7 @@ def _question_pages(ctx: SiteContext, env: Environment, tmp: Path) -> None:
                 evidence_files={k: v for k, v in evidence.items() if v in files},
                 verified=ctx.rep.ok,
                 official=ctx.start is not None and q.batch_date >= ctx.start,
-                graph_samples=sample_links(rec, q),
+                graph_samples=sample_links(rows, q),
                 skips=sk,
                 headline=COMMON_GROUP,
                 resolution=res_q,

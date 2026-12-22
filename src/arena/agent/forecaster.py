@@ -135,7 +135,7 @@ class AgentForecaster:
             question_id=q.question_id,
             forecaster_id=self.forecaster_id,
             forecaster_version=self.version(),
-            reason_code=reason,  # type: ignore[arg-type]
+            reason_code=reason,  # type: ignore[arg-type]  # pydantic checks it against `SkipReason`
             detail=detail[:300],
             created_at=asof,
         )

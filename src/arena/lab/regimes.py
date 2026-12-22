@@ -30,7 +30,8 @@ def profile(prices: list[float]) -> np.ndarray:
     grid = np.linspace(0, len(x) - 1, 24)
     x = np.interp(grid, np.arange(len(x)), x)
     sd = x.std()
-    return (x - x.mean()) / (sd if sd > 0 else 1.0)
+    scaled: np.ndarray = (x - x.mean()) / (sd if sd > 0 else 1.0)
+    return scaled
 
 
 def fit_regimes(
@@ -67,7 +68,8 @@ def _onehot(targets: list[date], lab: dict[date, int], k: int) -> np.ndarray:
 def pinball(y: np.ndarray, q: np.ndarray, tau: float) -> np.ndarray:
     """Per-observation pinball loss."""
     d = y - q
-    return np.maximum(tau * d, (tau - 1) * d)
+    loss: np.ndarray = np.maximum(tau * d, (tau - 1) * d)
+    return loss
 
 
 def run(

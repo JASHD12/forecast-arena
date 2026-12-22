@@ -57,7 +57,8 @@ GROUP_NAMES = {
 def _load(results_dir: Path, name: str) -> dict[str, Any] | None:
     path = results_dir / name
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+        return data
     except (OSError, ValueError):
         return None
 

@@ -30,7 +30,8 @@ lint:
 PYTEST_ARGS ?=
 # T631: one worker per core, whole files per worker (module fixtures are built once). Without
 # pytest-xdist the tests run one after another; `make test PYTEST_JOBS=` does the same.
-PYTEST_JOBS ?= $(shell $(PY) -c 'import xdist' >/dev/null 2>&1 && echo '-n auto --dist loadfile')
+# `logical`, not `auto`: with psutil installed `auto` counts physical cores, two on a 4-vCPU runner.
+PYTEST_JOBS ?= $(shell $(PY) -c 'import xdist' >/dev/null 2>&1 && echo '-n logical --dist loadfile')
 
 test:
 	$(PY) -m pytest tests/unit $(PYTEST_JOBS) $(PYTEST_ARGS)

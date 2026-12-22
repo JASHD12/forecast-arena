@@ -26,6 +26,12 @@ jobs:
           .venv/bin/pip install -r requirements/tracking.txt -r requirements/ml.txt
           .venv/bin/pip install -r requirements/torch.txt
           .venv/bin/pip install -r requirements/ts.txt -r requirements/rag.txt -r requirements/graph.txt -r requirements/mcp.txt -r requirements/dashboard.txt -r requirements/api.txt -r requirements/lab.txt -r requirements/onnx.txt -r requirements/vectordb.txt -r requirements/a2a.txt
+      # T631: mypy checks only what changed since the cached run; its own hashes decide what is stale
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6
+        with:
+          path: .mypy_cache
+          key: mypy-${{ hashFiles('requirements/*.txt', 'pyproject.toml') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: mypy-${{ hashFiles('requirements/*.txt', 'pyproject.toml') }}-
       - name: make check (with test coverage)
         env:
           # T481: sys.monitoring core, line coverage only (no branch mode is configured); measured 72 s to 29 s on a test subset with identical totals

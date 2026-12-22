@@ -4,11 +4,12 @@ from datetime import timedelta
 
 from factories import B, forecast, question
 
+from arena.forecasters.catalog import INFORMATION_SETS
 from arena.ledger import Ledger, layout
 from arena.models import Evidence, Resolution
 from arena.naming import FORECASTER_NAMES
 from arena.scoring.core import load
-from arena.site.build import INFORMATION_SETS, version_changelog
+from arena.site.build import version_changelog
 from arena.site.llm_obs import UsageRow
 from arena.site.profiles import profile
 

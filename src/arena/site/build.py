@@ -18,7 +18,7 @@ from jinja2 import Environment, PackageLoader, select_autoescape
 
 from arena.clock import Clock
 from arena.config import DEFAULT_SITE_URL
-from arena.forecasters.catalog import AI_FORECASTERS, INFORMATION_SETS  # noqa: F401
+from arena.forecasters.catalog import AI_FORECASTERS
 from arena.ledger import Ledger
 from arena.ledger.meta import official_start  # noqa: F401 (re-exported)
 from arena.naming import FORECASTER_NAMES, domain_name, forecaster_name, plain_title

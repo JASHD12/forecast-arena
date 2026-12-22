@@ -7,11 +7,12 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+from arena.forecasters.catalog import RETIRED_FORECASTERS
 from arena.ops.jobs import LOCK as LOCK_TIME
 from arena.scoring.boards import MIN_COMMON, MIN_DAYS
 from arena.scoring.core import clip, counts
 from arena.site.cards_page import headline_backtest
-from arena.site.content import RETIRED_FORECASTERS, SKIP_HELP
+from arena.site.content import SKIP_HELP
 from arena.site.llm_obs import traces_by_question
 from arena.site.pages.context import Pages, SiteContext
 from arena.site.pages.data import HomeData

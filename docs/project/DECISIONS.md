@@ -2481,3 +2481,9 @@ Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
 Context: T482 (2026-12-17) left the build alone because it was a small share of the job. The build has grown with the record since. Profile on the ledger of 2026-12-21 (1,585 questions, 11,227 forecasts, 58 s under the profiler): the question pages, the API and the chat pack scanned every forecast and skip once per question, about 16 s together and growing with the square of the record; wrapping dates in the finished pages took 7 s; writing the OTLP traces 5.5 s; loading and verifying the ledger 6 s and 3.6 s.
 Decision: `arena.site.by_question` groups the record once, and `nowrap_dates` looks at the dates of a page instead of each tag. The build went from 25.4 s and 24.1 s to 15.2 s and 14.1 s (two alternating pairs on the same container). `scripts/golden_hash.py` and all files of a build from the real ledger are unchanged, byte for byte. The rest grows in a straight line and stays as it is.
 Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
+
+## 2026-12-22 - Strict types for the whole package (T630)
+
+Context: T586 made eight core packages strict; 73 strict errors remained in 40 other files, and 50 ignores gave no reason.
+Decision: the strict flags apply to all of `arena` and no module has an override. Names are imported from the module that owns them, values from untyped libraries get a declared type where they enter, and 23 ignores became real types. The 27 that stay name their error code and reason; `tests/unit/test_strict_types.py` fails on a new one without. Only types changed: `scripts/golden_hash.py` gives the same ledger and site hash.
+Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)

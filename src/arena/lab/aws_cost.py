@@ -20,12 +20,13 @@ def month_window(today: date) -> tuple[str, str]:
 def fetch(client: Any, today: date) -> dict[str, Any]:
     """One `get_cost_and_usage` call grouped by service; returns the raw response."""
     start, end = month_window(today)
-    return client.get_cost_and_usage(
+    resp: dict[str, Any] = client.get_cost_and_usage(
         TimePeriod={"Start": start, "End": end},
         Granularity="MONTHLY",
         Metrics=["UnblendedCost"],
         GroupBy=[{"Type": "DIMENSION", "Key": "SERVICE"}],
     )
+    return resp
 
 
 def summarise(resp: dict[str, Any], today: date, cap_usd: float) -> dict[str, Any]:

@@ -26,7 +26,8 @@ def orthogonalise(g: torch.Tensor, steps: int = 5) -> torch.Tensor:
     for _ in range(steps):
         m = x @ x.T
         x = a * x + (b * m + c * m @ m) @ x
-    return x.T if flip else x
+    out: torch.Tensor = x.T if flip else x
+    return out
 
 
 class Muon(torch.optim.Optimizer):
@@ -38,7 +39,7 @@ class Muon(torch.optim.Optimizer):
         super().__init__(params, {"lr": lr, "momentum": momentum})
 
     @torch.no_grad()
-    def step(self, closure: object = None) -> None:  # type: ignore[override]
+    def step(self, closure: object = None) -> None:  # type: ignore[override]  # the training loop never passes a closure
         for group in self.param_groups:
             for p in group["params"]:
                 if p.grad is None:

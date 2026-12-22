@@ -1270,7 +1270,7 @@ One pull request per phase: A (T615 to T620), B (T621 to T627), C (T628 to T633)
 - [x] T627 · Ways in for hiring managers (deps: T623, T624, T625, T626). Do: three links per role from `pages/roles.py`, `ask.html#q=`, the MCP address on `api.html` when the Hugging Face links are on, one README line. Done when: the link check covers every link; no page exceeds its height budget.
 - [ ] T628 · One stylesheet (deps: T627). Do: merge `portfolio.css` and `forecast.css` into `style.css`, remove dead rules, a test for unused classes. Done when: screenshots of 10 pages are identical before and after.
 - [x] T629 · Faster site build (deps: T627). Do: profile with the real ledger; group forecasts and skips by question once. Done when: `golden_hash.py` unchanged; the profile is in DECISIONS.
-- [ ] T630 · Strict types everywhere (deps: T627). Done when: the whole package is strict in `pyproject.toml`, mypy passes and every remaining ignore names its error code and reason.
+- [x] T630 · Strict types everywhere (deps: T627). Done when: the whole package is strict in `pyproject.toml`, mypy passes and every remaining ignore names its error code and reason.
 - [ ] T631 · Faster CI (deps: T627). Do: `pytest-xdist` for development, smaller slow tests. Done when: the `check` job takes at most half the time in two runs, with no test removed and the coverage gate unchanged.
 - [ ] T632 · One workflow audit a day (deps: T627). Do: `workflow-evidence.yml` once a day with `--days 2`, no `workflow_run` trigger; old files stay (I2). Done when: two days later each day has its audit and `arena ledger verify` passes.
 - [ ] T633 · Explainer and report (deps: T628, T629, T630, T631). Do: `docs/explainers/NN-live-use.md` with ten interview questions; session report.

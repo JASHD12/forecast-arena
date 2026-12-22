@@ -18,6 +18,7 @@ from typing import Any
 
 from markupsafe import Markup
 
+from arena.domains.chart_data import ChartData, chart_data
 from arena.forecasters.catalog import DISPLAY_ORDER
 from arena.ledger import Ledger, layout
 from arena.ledger.meta import official_start  # noqa: F401 (re-exported)
@@ -31,7 +32,7 @@ from arena.site.content import (
     STACK_LIBRARIES,
     TEMPLATE_VERSION_NOTES,
 )
-from arena.site.qchart import ChartData, chart_data, chart_key, series_svg
+from arena.site.qchart import chart_key, series_svg
 
 
 def library_versions() -> list[dict[str, str]]:
@@ -470,7 +471,7 @@ def agent_trace_of_day(
 
 def experimental_live(rec: Any, names: Mapping[str, str]) -> list[dict[str, Any]]:
     """The experimental forecasters that have written to the ledger: forecasts and first day."""
-    from arena.site.content import EXPERIMENTAL_FORECASTERS
+    from arena.forecasters.catalog import EXPERIMENTAL_FORECASTERS
 
     out = []
     for fid in sorted(EXPERIMENTAL_FORECASTERS):

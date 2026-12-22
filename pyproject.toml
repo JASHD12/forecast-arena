@@ -149,20 +149,7 @@ ignore_missing_imports = true
 warn_unused_ignores = true
 warn_redundant_casts = true
 check_untyped_defs = true
-
-# T586: the core (lowest layers, see arena/layers.py) is type-checked with every --strict
-# flag. The rest of the package keeps the looser defaults above for now.
-[[tool.mypy.overrides]]
-module = [
-  "arena.models",
-  "arena.clock",
-  "arena.config",
-  "arena.ledger.*",
-  "arena.scoring.*",
-  "arena.sources.*",
-  "arena.domains.*",
-  "arena.analytics.*",
-]
+# T630: the whole package is checked with every --strict flag (T586 began with the core).
 disallow_any_generics = true
 disallow_subclassing_any = true
 disallow_untyped_calls = true

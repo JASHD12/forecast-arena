@@ -9,6 +9,7 @@ from typing import Any
 
 from jinja2 import Environment
 
+from arena.forecasters.catalog import INFORMATION_SETS
 from arena.ledger import layout
 from arena.models import Question, Resolution, Void
 from arena.naming import FORECASTER_NAMES, domain_name, forecaster_name, plain_title
@@ -20,7 +21,7 @@ from arena.site.api import build_api
 from arena.site.by_question import ByQuestion
 from arena.site.cards_page import load_cards
 from arena.site.chatpack import _estimate_gate
-from arena.site.content import FEED_BATCHES, INFORMATION_SETS
+from arena.site.content import FEED_BATCHES
 from arena.site.llm_obs import load_spans, traces_by_question, usage_rows
 from arena.site.pages.context import REPO_ROOT, Pages, SiteContext
 from arena.site.pages.home import forecaster_ids

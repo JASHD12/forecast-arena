@@ -69,7 +69,8 @@ def margin(model: Any, batch: dict[str, torch.Tensor], yes_id: int, no_id: int) 
         logits_to_keep=1,
     )
     logits = out.logits[:, -1, :].float()
-    return logits[:, yes_id] - logits[:, no_id]
+    margins: torch.Tensor = logits[:, yes_id] - logits[:, no_id]
+    return margins
 
 
 def train(  # noqa: PLR0913
@@ -121,7 +122,7 @@ def train(  # noqa: PLR0913
                 loss = dpo_loss(m.float(), ref.float(), b["labels"], beta)
             else:
                 loss = torch.nn.functional.binary_cross_entropy_with_logits(m, b["labels"])
-            scaler.scale(loss / cfg.grad_accum).backward()
+            torch.autograd.backward(scaler.scale(loss / cfg.grad_accum))
             running.append(float(loss.detach()))
             if (k + 1) % cfg.grad_accum == 0 or k == len(batches) - 1:
                 scaler.unscale_(opt)

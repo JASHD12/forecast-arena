@@ -221,7 +221,7 @@ class MarketsDomain:
             resolution_rule=rule + common,
             threshold=thr,
             unit=unit,
-            comparator=comparator,  # type: ignore[arg-type]
+            comparator=comparator,  # type: ignore[arg-type]  # gt, ge or lt; pydantic checks it
             params={
                 "currency": ccy,
                 "f0_day": batch_date.isoformat(),
@@ -272,7 +272,7 @@ class MarketsDomain:
         url, sha = self.evidence or (SOURCE_URL.format(ccy=ccy), "0" * 64)
         return Resolution(
             question_id=question.question_id,
-            outcome=outcome,  # type: ignore[arg-type]
+            outcome=outcome,  # type: ignore[arg-type]  # 0 or 1; pydantic checks it
             observed_value=value,
             resolved_at=now,
             evidence=Evidence(

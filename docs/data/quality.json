@@ -1,22 +1,13 @@
 {
- "any_uses": 1270,
+ "any_uses": 1293,
  "coverage_badge": "87%",
- "functions": 2337,
- "functions_over_60_lines": 64,
+ "functions": 2342,
+ "functions_over_60_lines": 63,
  "longest_function": {
-  "lines": 216,
+  "lines": 217,
   "name": "src/arena/cli/lab_ft.py:lab_ft_eval"
  },
- "mypy_strict_modules": [
-  "arena.analytics.*",
-  "arena.clock",
-  "arena.config",
-  "arena.domains.*",
-  "arena.ledger.*",
-  "arena.models",
-  "arena.scoring.*",
-  "arena.sources.*"
- ],
+ "mypy_strict": true,
  "ruff_families": [
   "B",
   "BLE",
@@ -41,10 +32,10 @@
  ],
  "size_exceptions": 55,
  "source_files": 336,
- "source_lines": 54928,
- "test_files": 296,
- "test_functions": 1740,
- "test_lines": 31769,
+ "source_lines": 54999,
+ "test_files": 297,
+ "test_functions": 1742,
+ "test_lines": 31810,
  "tests_badge": "1800+ passing",
  "workflows": 36
 }

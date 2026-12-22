@@ -202,7 +202,7 @@ ROLES: tuple[Role, ...] = (
                 "Scheduled jobs run from a branch that moves only after CI is green.",
                 "workflows", "status.html", ".github/workflows/promote.yml"),
             Row("Types and tests in numbers",
-                "Strict mypy on the core packages, size limits in lint, and the counts measured "
+                "Strict mypy on the whole package, size limits in lint, and the counts measured "
                 "from the code.", "quality", "stack.html", "scripts/quality_report.py"),
         ),
         ("ledger", "serving"),
@@ -414,10 +414,8 @@ def numbers(ctx: SiteContext) -> dict[str, str]:
     quality = REPO_ROOT / "docs" / "data" / "quality.json"
     if quality.is_file():
         q = json.loads(quality.read_text(encoding="utf-8"))
-        out["quality"] = (
-            f"{q['test_functions']:,} test functions; strict types on "
-            f"{len(q['mypy_strict_modules'])} core packages"
-        )
+        types = "; strict types on the whole package" if q.get("mypy_strict") else ""
+        out["quality"] = f"{q['test_functions']:,} test functions{types}"
     wf = REPO_ROOT / ".github" / "workflows"
     if wf.is_dir():
         out["workflows"] = f"{len(list(wf.glob('*.yml')))} workflows"

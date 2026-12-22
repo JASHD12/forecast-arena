@@ -547,8 +547,8 @@ def engineering() -> str:
     return (
         f"**Engineering in numbers:** {q['source_lines']:,} lines of Python in "
         f"{q['source_files']} modules · {q['test_functions']:,} test functions "
-        f"({q['tests_badge']}), {q['coverage_badge']} coverage · strict mypy on "
-        f"{len(q['mypy_strict_modules'])} core packages · ruff rule families "
+        f"({q['tests_badge']}), {q['coverage_badge']} coverage · "
+        f"{'strict mypy on the whole package · ' if q['mypy_strict'] else ''}ruff rule families "
         f"{', '.join(q['ruff_families'])} · {q['functions_over_60_lines']} functions over 60 "
         f"lines, the longest {longest['lines']} · {q['size_exceptions']} named size-limit "
         "exceptions, a list that can only shrink · measured by "

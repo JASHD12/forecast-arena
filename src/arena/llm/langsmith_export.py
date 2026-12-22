@@ -137,7 +137,7 @@ def encode_traces(doc: dict[str, Any]) -> bytes:
 
 def adapt(doc: dict[str, Any]) -> dict[str, Any]:
     """Copy of `doc` for LangSmith: add `gen_ai.system` and the run type, whitelisted names only."""
-    out = json.loads(json.dumps(doc))
+    out: dict[str, Any] = json.loads(json.dumps(doc))
     for rs in out["resourceSpans"]:
         for ss in rs["scopeSpans"]:
             for s in ss["spans"]:

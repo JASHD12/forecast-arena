@@ -214,7 +214,7 @@ ENTRIES: tuple[Entry, ...] = (
         ("What tests are there?", "How do you test the pipeline?",
          "Do you have CI?", "How do you ensure code quality?",
          "What is the test coverage?", "Do you have unit tests?"),
-        "Every push runs linting, strict type checks on the core packages, {tests} test functions "
+        "Every push runs linting, strict type checks on the whole package, {tests} test functions "
         "and an offline end-to-end run of the whole pipeline. The daily jobs run only code that "
         "passed.",
         "for-software-engineer.html", "For software engineers",

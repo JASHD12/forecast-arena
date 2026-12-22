@@ -54,7 +54,8 @@ class Attention(nn.Module):
         mask = torch.triu(torch.ones(t, t, dtype=torch.bool, device=x.device), diagonal=1)
         att = att.masked_fill(mask, float("-inf")).softmax(dim=-1)
         y = (att @ v).transpose(1, 2).reshape(b, t, c)
-        return self.drop(self.proj(y))
+        out: torch.Tensor = self.drop(self.proj(y))
+        return out
 
 
 class Block(nn.Module):
@@ -74,7 +75,8 @@ class Block(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         x = x + self.attn(self.ln1(x))
-        return x + self.mlp(self.ln2(x))
+        out: torch.Tensor = x + self.mlp(self.ln2(x))
+        return out
 
 
 def running_scale(x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:

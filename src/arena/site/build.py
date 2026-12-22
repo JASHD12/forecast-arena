@@ -18,13 +18,13 @@ from jinja2 import Environment, PackageLoader, select_autoescape
 
 from arena.clock import Clock
 from arena.config import DEFAULT_SITE_URL
+from arena.forecasters.catalog import AI_FORECASTERS, INFORMATION_SETS  # noqa: F401
 from arena.ledger import Ledger
 from arena.ledger.meta import official_start  # noqa: F401 (re-exported)
 from arena.naming import FORECASTER_NAMES, domain_name, forecaster_name, plain_title
 from arena.site import faq, record_check, seo
 from arena.site.charts import forest_svg, race_svg, series_class
 from arena.site.chatpack import build_pack, write_pack
-from arena.site.content import AI_FORECASTERS, INFORMATION_SETS, NAV  # noqa: F401
 from arena.site.forecast_audit import CHART_CLASS
 from arena.site.forecast_audit import NAMES as AUDIT_NAMES
 from arena.site.pages import (

@@ -23,6 +23,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
+from typing import Any
 
 from arena.sources.http import HttpClient, HttpError
 
@@ -61,21 +62,21 @@ def pageviews_available_at(day: date) -> datetime:
     return datetime.combine(day, time(0), tzinfo=UTC) + PAGEVIEWS_LAG
 
 
-def parse_top(payload: object) -> list[TopArticle]:
+def parse_top(payload: Any) -> list[TopArticle]:
     """Validate a top-list document."""
     try:
-        items = payload["items"]  # type: ignore[index]
+        items = payload["items"]
         arts = items[0]["articles"]
         return [TopArticle(str(a["article"]), int(a["views"]), int(a["rank"])) for a in arts]
     except (KeyError, IndexError, TypeError, ValueError) as exc:
         raise WikimediaError(f"malformed top list: {exc}") from exc
 
 
-def parse_per_article(payload: object) -> dict[date, int]:
+def parse_per_article(payload: Any) -> dict[date, int]:
     """Validate a per-article document -> {UTC day: views}."""
     try:
         out = {}
-        for it in payload["items"]:  # type: ignore[index]
+        for it in payload["items"]:
             ts = str(it["timestamp"])
             out[date(int(ts[:4]), int(ts[4:6]), int(ts[6:8]))] = int(it["views"])
         return out
@@ -83,10 +84,10 @@ def parse_per_article(payload: object) -> dict[date, int]:
         raise WikimediaError(f"malformed per-article series: {exc}") from exc
 
 
-def instance_of(payload: object) -> dict[str, set[str] | None]:
+def instance_of(payload: Any) -> dict[str, set[str] | None]:
     """{title (spaces): set of P31 ids} from a wbgetentities document; None if missing."""
     try:
-        entities = payload["entities"]  # type: ignore[index]
+        entities = payload["entities"]
     except (KeyError, TypeError) as exc:
         raise WikimediaError(f"malformed wikidata response: {exc}") from exc
     out: dict[str, set[str] | None] = {}

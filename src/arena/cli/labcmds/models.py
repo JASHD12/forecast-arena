@@ -4,12 +4,18 @@ the own model, the time-series foundation model, and the models trained from scr
 from __future__ import annotations
 
 import json
-from datetime import date, timedelta
+from collections.abc import Callable, Sequence
+from datetime import date, datetime, timedelta
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 import click
 
 from arena.cli import Ctx, lab
+
+if TYPE_CHECKING:
+    from arena.evals.golden import GoldenItem
+    from arena.lab.own_augment import Augmented
 
 
 @lab.group("dataset")
@@ -41,10 +47,10 @@ def dataset_build(obj: Ctx, out: Path, max_train_rows: int, seed: int, card: Pat
     rows = {name: ds.build_split(domain, name) for name in ds.SPLITS}
     rows["train"] = ds.subsample(rows["train"], max_train_rows, seed)
     ds.assert_no_overlap(rows)
-    manifest: dict[str, object] = {"domain": "power", "seed": seed, "splits": {}}
+    manifest: dict[str, Any] = {"domain": "power", "seed": seed, "splits": {}}
     for name, r in rows.items():
         sha = ds.write_split(r, out / f"{name}.jsonl.gz")
-        manifest["splits"][name] = {  # type: ignore[index]
+        manifest["splits"][name] = {
             "sha256": sha,
             "window": [d.isoformat() for d in ds.SPLITS[name]],
             **ds.summary(r),
@@ -96,13 +102,12 @@ def lab_own_dataset(  # noqa: PLR0913
     from datetime import UTC, datetime
 
     from arena.lab import own_export as ex
-    from arena.lab import own_replay as rp
 
     wanted = {t.strip() for t in topics.split(",") if t.strip()}
     d = date.fromisoformat
     resolve_at = datetime(d(last).year, d(last).month, d(last).day, tzinfo=UTC) + timedelta(days=4)
     history, p_ml = _own_history(
-        obj, wanted, d(power_first), d(crypto_first), d(markets_first), d(last), resolve_at, rp
+        obj, wanted, d(power_first), d(crypto_first), d(markets_first), d(last), resolve_at
     )
     frozen, frozen_p, frozen_days = _own_frozen()
     p_ml.update(frozen_p)
@@ -121,10 +126,10 @@ def lab_own_dataset(  # noqa: PLR0913
     click.echo(json.dumps(manifest, indent=1, sort_keys=True))
 
 
-def _own_augment_hook(history: list, k: int, seed: int):
+def _own_augment_hook(
+    history: list[GoldenItem], k: int, seed: int
+) -> Callable[[Sequence[GoldenItem]], Augmented]:
     """T444c: the `ml` distribution of every crypto and currency big-move item, as the hook."""
-    from typing import Any
-
     from arena.forecasters.ml_crypto import CryptoModel
     from arena.forecasters.ml_markets import MarketsModel
     from arena.lab import own_augment as aug
@@ -140,7 +145,7 @@ def _own_augment_hook(history: list, k: int, seed: int):
     return aug.make_hook(dists, seed=seed, k=k)
 
 
-def _own_frozen() -> tuple[list, dict[str, float], frozenset[date]]:
+def _own_frozen() -> tuple[list[GoldenItem], dict[str, float], frozenset[date]]:
     """The comparison sets of all agents (the subsets the evaluations used), their replayed `ml`
     probabilities, and the batch days of every question in those files."""
     from arena.evals import golden
@@ -155,7 +160,7 @@ def _own_frozen() -> tuple[list, dict[str, float], frozenset[date]]:
         ),
         ("replay-crypto-markets-history.jsonl", "replay-crypto-markets-history.ml-probs.json", 60),
     )
-    items: list = []
+    items: list[GoldenItem] = []
     probs: dict[str, float] = {}
     days: set[date] = set()
     for gold, ml, per_topic in sets:
@@ -166,13 +171,17 @@ def _own_frozen() -> tuple[list, dict[str, float], frozenset[date]]:
     return items, probs, frozenset(days)
 
 
-def _own_history(obj, wanted, power_first, crypto_first, markets_first, last, resolve_at, rp):
+def _own_history(
+    obj: Ctx, wanted: set[str], power_first: date, crypto_first: date, markets_first: date,
+    last: date, resolve_at: datetime,
+) -> tuple[list[GoldenItem], dict[str, float]]:  # fmt: skip
     """Replayed questions and their `ml` probabilities for the topics replayable offline."""
     import gzip
 
     from arena.evals.golden import build
+    from arena.lab import own_replay as rp
 
-    items: list = []
+    items: list[GoldenItem] = []
     p_ml: dict[str, float] = {}
     if "power" in wanted:
         from arena.domains.power import PowerDomain

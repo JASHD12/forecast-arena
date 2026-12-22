@@ -179,7 +179,7 @@ def lab_prompt_final(
             "way to improve an LLM feature without training."
         ),
         prereg_sha256=hashlib.sha256(Path("lab/prereg/prompt-opt.md").read_bytes()).hexdigest(),
-        metrics=metrics,  # type: ignore[arg-type]
+        metrics=metrics,  # type: ignore[arg-type]  # dict is invariant; pydantic checks the values
         paired=paired,
         notes=notes,
         limits=[

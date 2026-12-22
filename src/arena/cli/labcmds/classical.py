@@ -40,7 +40,7 @@ def lab_calibration(obj: Ctx, run_dir: Path, out: Path) -> None:
             "Probabilistic forecasts are only useful if they are calibrated; production teams "
             "monitor and re-calibrate them (docs/SOURCES.md, lab sources)."
         ),
-        metrics=metrics,  # type: ignore[arg-type]
+        metrics=metrics,  # type: ignore[arg-type]  # dict is invariant; pydantic checks the values
         paired=paired,
         notes=[
             f"The `ml` backtest probabilities of run {run_dir.name}, re-calibrated day by day on "

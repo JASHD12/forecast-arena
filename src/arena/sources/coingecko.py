@@ -21,6 +21,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
+from typing import Any
 
 from arena.sources.http import HttpClient
 
@@ -52,10 +53,10 @@ def available_at(day: date) -> datetime:
     return datetime.combine(day, datetime.min.time(), tzinfo=UTC) + AVAILABLE_AFTER
 
 
-def parse_daily(payload: object) -> dict[date, float]:
+def parse_daily(payload: Any) -> dict[date, float]:
     """{UTC day: price} from the points stamped exactly 00:00 UTC."""
     try:
-        rows = payload["prices"]  # type: ignore[index]
+        rows = payload["prices"]
         out: dict[date, float] = {}
         for ms, price in rows:
             ts = datetime.fromtimestamp(int(ms) / 1000, UTC)

@@ -40,9 +40,11 @@ class NanoGPT(nn.Module):
         h = self.tok(ids) + self.pos(torch.arange(ids.shape[1], device=ids.device))
         for blk in self.blocks:
             h = blk(h)
-        return self.lm(self.ln(h))
+        logits: torch.Tensor = self.lm(self.ln(h))
+        return logits
 
     def margin(self, ids: torch.Tensor) -> torch.Tensor:
         """YES minus NO logit at the last position, shape (b,)."""
         last = self(ids)[:, -1]
-        return last[:, YES_ID] - last[:, NO_ID]
+        margin: torch.Tensor = last[:, YES_ID] - last[:, NO_ID]
+        return margin

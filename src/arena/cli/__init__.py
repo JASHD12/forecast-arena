@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import sys
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 import click
@@ -51,11 +51,11 @@ def _not_yet(task: str) -> None:
 @click.option("--dry-run", is_flag=True, help="Do everything except write or push.")
 @click.version_option(package_name="forecast-arena")
 @click.pass_context
-def main(ctx: click.Context, ledger_dir: Path | None, day: object, dry_run: bool) -> None:
+def main(ctx: click.Context, ledger_dir: Path | None, day: datetime | None, dry_run: bool) -> None:
     """Forecast Arena: questions, forecasts, resolutions, scores and the public site."""
     settings = Settings.from_env()
     clock = SystemClock()
-    the_day = day.date() if day is not None else clock.now().date()  # type: ignore[attr-defined]
+    the_day = day.date() if day is not None else clock.now().date()
     ctx.obj = Ctx(
         settings=settings,
         ledger=Ledger(ledger_dir or settings.ledger_dir),

@@ -68,7 +68,8 @@ class ResidualTx(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """x (b, 24, FEATURES) -> corrections (b, 24, 13) in units of the day scale."""
         h = self.inp(x) + self.hour(torch.arange(24, device=x.device))
-        return self.head(self.ln(self.enc(h)))
+        out: torch.Tensor = self.head(self.ln(self.enc(h)))
+        return out
 
 
 def _pinball(q: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
@@ -107,9 +108,11 @@ def fit(
                 ss.append(f[1])
                 qs.append(preds[d])
                 ys.append(np.asarray(days[d]))
-        return tuple(  # type: ignore[return-value]
-            torch.from_numpy(np.stack(a).astype("float32")) for a in (xs, ss, qs, ys)
-        )
+
+        def tensor(rows: Sequence[Any]) -> torch.Tensor:
+            return torch.from_numpy(np.stack(rows).astype("float32"))
+
+        return tensor(xs), tensor(ss), tensor(qs), tensor(ys)
 
     xt, st, qt, yt = pack(train_days)
     xh, sh, qh, yh = pack(holdout_days)
@@ -124,7 +127,7 @@ def fit(
             q = qt[i] + model(xt[i]) * st[i, None, None]
             loss = _pinball(q, yt[i])
             opt.zero_grad()
-            loss.backward()
+            torch.autograd.backward(loss)
             opt.step()
         model.eval()
         with torch.no_grad():

@@ -30,7 +30,7 @@ def _tsfm(r: LabResult) -> str | None:
     a, b = r.metrics.get("profile / tsfm_own"), r.metrics.get("profile / lightgbm")
     if not a or not b:
         return None
-    ratio = float(a["profile_pinball"]) / float(b["profile_pinball"])  # type: ignore[arg-type]
+    ratio = float(a["profile_pinball"]) / float(b["profile_pinball"])  # type: ignore[arg-type]  # LabResult also allows text and null
     return (
         f"Our own transformer, written and trained from scratch on a CPU, scores a pinball loss "
         f"of {a['profile_pinball']} against {b['profile_pinball']} for gradient boosting "

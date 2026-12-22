@@ -12,9 +12,10 @@ def load_base(model_id: str, *, revision: str | None = None, four_bit: bool = Fa
     import torch
     from transformers import AutoModelForCausalLM, BitsAndBytesConfig
 
+    quantization: Any = BitsAndBytesConfig  # its constructor carries no types
     kwargs: dict[str, Any] = {"revision": revision, "torch_dtype": torch.float16}
     if four_bit:
-        kwargs["quantization_config"] = BitsAndBytesConfig(
+        kwargs["quantization_config"] = quantization(
             load_in_4bit=True,
             bnb_4bit_quant_type="nf4",
             bnb_4bit_use_double_quant=True,
@@ -65,7 +66,8 @@ def add_lora(
 
     torch.manual_seed(seed)
     if four_bit:
-        model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
+        prepare: Any = prepare_model_for_kbit_training  # carries no types
+        model = prepare(model, use_gradient_checkpointing=True)
     cfg = LoraConfig(
         r=r,
         lora_alpha=alpha,

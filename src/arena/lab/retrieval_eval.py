@@ -56,7 +56,8 @@ def grade(query: Meta, doc: Meta) -> int:
 
 def dcg(gains: Sequence[int]) -> float:
     """Discounted cumulative gain with gain 2^g - 1."""
-    return sum((2**g - 1) / math.log2(i + 2) for i, g in enumerate(gains))
+    gain: float = sum((2**g - 1) / math.log2(i + 2) for i, g in enumerate(gains))
+    return gain
 
 
 def ndcg_at_k(ranked_grades: Sequence[int], all_grades: Sequence[int], k: int) -> float | None:

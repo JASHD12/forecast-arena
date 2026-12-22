@@ -61,7 +61,8 @@ def predict(model: TSModel, x: np.ndarray, cal: np.ndarray) -> np.ndarray:
     model.eval()
     with torch.no_grad():
         out = model(torch.from_numpy(x)[None], torch.from_numpy(cal)[None])
-    return out[0, -1].numpy().astype(float)
+    last: np.ndarray = out[0, -1].numpy().astype(float)
+    return last
 
 
 def val_pinball(
@@ -114,7 +115,7 @@ def run_stage(
         loss_all = pinball(pred, torch.from_numpy(y))  # (b, t, 24)
         loss = loss_all[:, -1].mean() if stage.last_only else loss_all[:, MIN_POS:].mean()
         opt.zero_grad()
-        loss.backward()
+        torch.autograd.backward(loss)
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step()
         last_loss = float(loss.detach())

@@ -39,10 +39,10 @@ class LabelError(Exception):
     """A response or an answer was malformed."""
 
 
-def parse_titles(payload: object) -> list[tuple[str, datetime]]:
+def parse_titles(payload: Any) -> list[tuple[str, datetime]]:
     """(title, seen time) of each article of a GDELT article-list response; nothing else is kept."""
     try:
-        rows = payload["articles"]  # type: ignore[index]
+        rows = payload["articles"]
         out = []
         for a in rows:
             title = " ".join(str(a["title"]).split())
@@ -100,7 +100,7 @@ def fetch_titles(
             try:
                 by_coin[coin] = [t for t, _ in parse_titles(get(artlist_params(coin)))]
                 break
-            except (LabelError, ValueError, *retry_on) as exc:  # type: ignore[misc]
+            except (LabelError, ValueError, *retry_on) as exc:  # type: ignore[misc]  # the caller names the extra types
                 last = f"{coin}: {type(exc).__name__}"
         else:
             failed.append(last)

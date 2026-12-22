@@ -44,7 +44,8 @@ def groups() -> list[tuple[str, list[int]]]:
 
 def background(rows: Sequence[Sequence[float]]) -> np.ndarray:
     """The typical input: the median of each feature over recent days."""
-    return np.median(np.asarray(rows, float), axis=0)
+    typical: np.ndarray = np.median(np.asarray(rows, float), axis=0)
+    return typical
 
 
 def probability_from(

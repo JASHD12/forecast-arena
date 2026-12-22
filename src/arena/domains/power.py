@@ -356,7 +356,7 @@ class PowerDomain:
             resolution_rule=rule,
             threshold=thr,
             unit=UNIT,
-            comparator=comparator,  # type: ignore[arg-type]
+            comparator=comparator,  # type: ignore[arg-type]  # gt, ge or lt; pydantic checks it
             params=params,
             base_rate_hint=None if freq is None else round(freq, 4),
             tags=["numeric", "power"],
@@ -427,7 +427,7 @@ class PowerDomain:
         url, sha = self._evidence(question.target_date, values)
         return Resolution(
             question_id=question.question_id,
-            outcome=outcome,  # type: ignore[arg-type]
+            outcome=outcome,  # type: ignore[arg-type]  # 0 or 1; pydantic checks it
             observed_value=value,
             resolved_at=now,
             evidence=Evidence(

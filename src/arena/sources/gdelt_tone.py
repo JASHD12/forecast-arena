@@ -23,6 +23,7 @@ import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
+from typing import Any
 
 from arena.sources.http import HttpClient
 
@@ -82,9 +83,9 @@ def as_of(series: Mapping[date, float], asof: datetime) -> dict[date, float]:
     return {d: v for d, v in series.items() if d <= last}
 
 
-def _points(payload: object, series: str) -> list[dict[str, object]]:
+def _points(payload: Any, series: str) -> list[dict[str, Any]]:
     try:
-        timeline = payload["timeline"]  # type: ignore[index]
+        timeline = payload["timeline"]
         if not timeline:
             return []
         for block in timeline:
@@ -102,26 +103,26 @@ def _day(stamp: object) -> date:
         raise GdeltError(f"unexpected date {stamp!r}") from exc
 
 
-def parse_tone(payload: object) -> dict[date, float]:
+def parse_tone(payload: Any) -> dict[date, float]:
     """{UTC day: average tone} from a TimelineTone response (days without articles absent)."""
     out: dict[date, float] = {}
     for p in _points(payload, TONE_SERIES):
         try:
-            out[_day(p["date"])] = float(p["value"])  # type: ignore[arg-type]
+            out[_day(p["date"])] = float(p["value"])
         except (KeyError, TypeError, ValueError) as exc:
             raise GdeltError(f"malformed tone point {p!r}") from exc
     return out
 
 
-def parse_counts(payload: object) -> tuple[dict[date, int], dict[date, int]]:
+def parse_counts(payload: Any) -> tuple[dict[date, int], dict[date, int]]:
     """({day: matching articles}, {day: all monitored articles}) from a TimelineVolRaw response."""
     count: dict[date, int] = {}
     total: dict[date, int] = {}
     for p in _points(payload, COUNT_SERIES):
         try:
             d = _day(p["date"])
-            count[d] = int(p["value"])  # type: ignore[call-overload]
-            total[d] = int(p["norm"])  # type: ignore[call-overload]
+            count[d] = int(p["value"])
+            total[d] = int(p["norm"])
         except (KeyError, TypeError, ValueError) as exc:
             raise GdeltError(f"malformed count point {p!r}") from exc
         if count[d] < 0 or total[d] < count[d]:

@@ -63,7 +63,7 @@ def pretrain(model: NanoGPT, x: torch.Tensor, steps: int, lr: float, bs: int, se
         tgt[tgt == PAD] = -100
         loss = F.cross_entropy(logits.reshape(-1, logits.shape[-1]), tgt.reshape(-1))
         opt.zero_grad()
-        loss.backward()
+        torch.autograd.backward(loss)
         opt.step()
     return float(loss.detach())
 
@@ -98,7 +98,7 @@ def finetune(  # noqa: PLR0913
             i = order[k : k + bs]
             loss = F.binary_cross_entropy_with_logits(model.margin(xtr[i]), ytr[i])
             opt.zero_grad()
-            loss.backward()
+            torch.autograd.backward(loss)
             opt.step()
         mv = margins(model, xva)
         a, b = fit_platt(mv, yva)

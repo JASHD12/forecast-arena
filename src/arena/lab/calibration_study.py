@@ -34,7 +34,8 @@ class Calibrator(Protocol):
 
 
 def _clip(p: Sequence[float]) -> np.ndarray:
-    return np.clip(np.asarray(p, float), EPS, 1 - EPS)
+    clipped: np.ndarray = np.clip(np.asarray(p, float), EPS, 1 - EPS)
+    return clipped
 
 
 class Identity:
@@ -81,7 +82,8 @@ class Platt(_Logistic):
 
     def features(self, p: np.ndarray) -> np.ndarray:
         """logit(p) as the only feature."""
-        return np.log(p / (1 - p)).reshape(-1, 1)
+        logits: np.ndarray = np.log(p / (1 - p)).reshape(-1, 1)
+        return logits
 
 
 class BetaCal(_Logistic):

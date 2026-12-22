@@ -161,7 +161,7 @@ def build_dataset(
         )
         redacted[dom] = int(n[0]) if n else 0
     export_parquet(con, tmp / "data")
-    rows = {t: int(con.execute(f"SELECT count(*) FROM {t}").fetchone()[0]) for t in TABLES}  # type: ignore[index]  # noqa: S608
+    rows = {t: int(con.execute(f"SELECT count(*) FROM {t}").fetchone()[0]) for t in TABLES}  # type: ignore[index]  # a count always returns a row  # noqa: S608
     content = {t: _content_sha256(con, t) for t in TABLES}
 
     # ----- standings: the site's own API files --------------------------------------------

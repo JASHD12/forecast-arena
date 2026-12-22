@@ -368,7 +368,7 @@ class AttentionDomain:
         assert question.threshold is not None  # noqa: S101
         return Resolution(
             question_id=question.question_id,
-            outcome=int(views >= question.threshold),  # type: ignore[arg-type]
+            outcome=int(views >= question.threshold),  # type: ignore[arg-type]  # 0 or 1; pydantic checks it
             observed_value=float(views),
             resolved_at=now,
             evidence=Evidence(

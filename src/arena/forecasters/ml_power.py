@@ -176,7 +176,9 @@ def training_rows(
     daily: dict[date, list[float]], first_target: date, last_target: date
 ) -> tuple[np.ndarray, dict[str, np.ndarray], list[date]]:
     """X, {stat: y}, target dates for every D in range whose D-1 and window are known."""
-    xs, ys, targets = [], {s: [] for s in STATS}, []  # type: ignore[var-annotated]
+    xs: list[list[float]] = []
+    ys: dict[str, list[float]] = {s: [] for s in STATS}
+    targets: list[date] = []
     d = first_target
     while d <= last_target:
         prev = d - timedelta(days=1)

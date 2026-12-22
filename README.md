@@ -149,7 +149,7 @@ More (Docker, the REST API, MCP and A2A access): [`docs/USAGE.md`](docs/USAGE.md
 the design document: [`docs/DESIGN.md`](docs/DESIGN.md).
 
 <!-- glance:start -->
-**At a glance:** 1800+ passing tests, 87% coverage · 36 workflows · 51 lab evaluations · 28 explainers · 12 decision records · official record since 2026-11-23
+**At a glance:** 1800+ passing tests, 87% coverage · 36 workflows · 51 lab evaluations · 29 explainers · 12 decision records · official record since 2026-11-23
 <!-- glance:end -->
 
 <!-- engineering:start -->

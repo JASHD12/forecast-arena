@@ -2449,3 +2449,9 @@ Context: the old game embedded 300 questions, showed no data and linked to the a
 Decision: one fixed round of five charted questions per batch day, chosen only by the SHA-256 of `play-v1:` plus the question id (`src/arena/site/rounds.py`). A round is a small file (`data/play/<day>.json`), loaded when it is played. The visitor's numbers stay after `#` in the address. The four headline forecasters are compared with the visitor on the questions both answered. The accessibility and layout checks now open pages over HTTP, because the game loads its round with `fetch`.
 Alternatives: random rounds (no fair comparison between two people); rounds picked for interest (would need a look at forecasts or answers).
 Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
+
+## 2026-12-22 - Try to cheat the record: what the browser checks (T624)
+
+Decision: the guide serves one sealed day (questions, forecasts, batch seal) and its own and the next two day seals as exact ledger bytes, about 510 KB, loaded only on a click. The visitor edits text, never re-serialised records. The batch seal is included because `ledger verify` also compares it; without it a "full rewrite" in the browser would still fail the real check. A test applies every forgery to a real ledger folder and requires the same verdict from `arena ledger verify`.
+Honest limit: after a full rewrite every check passes, and the page says so. A time after the lock cannot be repaired by new seals.
+Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)

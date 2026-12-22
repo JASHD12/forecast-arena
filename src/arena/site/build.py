@@ -20,7 +20,7 @@ from arena.config import DEFAULT_SITE_URL
 from arena.ledger import Ledger
 from arena.ledger.meta import official_start  # noqa: F401 (re-exported)
 from arena.naming import FORECASTER_NAMES, domain_name, forecaster_name, plain_title
-from arena.site import faq, seo
+from arena.site import faq, record_check, seo
 from arena.site.charts import forest_svg, race_svg, series_class
 from arena.site.chatpack import build_pack, write_pack
 from arena.site.content import AI_FORECASTERS, INFORMATION_SETS, NAV  # noqa: F401
@@ -140,7 +140,11 @@ def build_site(  # noqa: PLR0913
         pages.update(family.pages(ctx, tmp))
     pages.update(roles.pages(ctx, tmp, set(pages)))
     short = faq.answers(ctx, {*pages, "guide.html"})
-    pages["guide.html"] = ("Guide", {"faq": faq.grouped(short)})
+    sealed = record_check.sealed_day(ledger)
+    pages["guide.html"] = (
+        "Guide",
+        {"faq": faq.grouped(short), "sealed": sealed, "names": FORECASTER_NAMES},
+    )
     pages["pages.html"] = ("All pages", {"groups": seo.all_pages(set(pages))})
     # Include only destinations available in this build (also works in the slim image).
     ctx.common["directory"] = seo.all_pages(set(pages))
@@ -148,6 +152,7 @@ def build_site(  # noqa: PLR0913
     questions.write(ctx, env, tmp)
     operations.write(ctx, tmp)
     tools.write(ctx, tmp)
+    record_check.write(ledger, sealed, tmp)
     _write_charts(ctx, tmp)
     for page_file in tmp.rglob("*.html"):
         page_file.write_text(nowrap_dates(page_file.read_text(encoding="utf-8")), encoding="utf-8")

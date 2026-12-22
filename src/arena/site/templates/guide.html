@@ -44,6 +44,42 @@
 </ol>
 <p class="note">The Git check is strong evidence, not proof: commit times are set by the committer. Together with the hash chain, public clones and the GitHub Actions logs, a silent edit would be visible.</p>
 
+{% if sealed %}
+<h2 id="cheat">Try to cheat the record</h2>
+<p>Take the sealed day {{ sealed.day }}, change it, and see which check notices. You work on a copy in your browser; nothing is sent anywhere, and the public record stays as it is.</p>
+{% if sealed.example %}<div class="table-scroll" tabindex="0" role="region" aria-label="Worked example"><table class="rc-example"><caption>Worked example: one number changed in the forecasts file</caption>
+<thead><tr><th scope="col">First probability in the file</th><th scope="col">Start of the file's SHA-256</th></tr></thead>
+<tbody><tr><th scope="row">{{ sealed.example.old }}, as published</th><td><code>{{ sealed.example.sealed[:16] }}…</code></td></tr>
+<tr><th scope="row">{{ sealed.example.new }}, forged</th><td><code>{{ sealed.example.changed[:16] }}…</code></td></tr></tbody></table></div>
+<p>The first hash is written in the seal of the day, and every later day is sealed on top of it. The forged file does not match.</p>{% endif %}
+<div id="cheat-lab" class="card needs-js" data-day='{{ {"day": sealed.day, "files": sealed.files, "seals": sealed.seals}|tojson }}' data-names='{{ names|tojson }}'>
+<button type="button" class="btn btn-accent rc-load">Load the day and check it here</button>
+<p class="note rc-note" role="status"></p>
+<div class="rc-lab" hidden>
+<table><caption>Checks on your copy of {{ sealed.day }}</caption>
+<thead><tr><th scope="col">Check</th><th scope="col">Result</th></tr></thead>
+<tbody><tr><th scope="row">The files match their sealed hashes</th><td data-check="files"></td></tr>
+<tr><th scope="row">Every forecast is earlier than its lock</th><td data-check="lock"></td></tr>
+<tr><th scope="row">The chain hash of the day fits its seal</th><td data-check="chain"></td></tr>
+<tr><th scope="row">The next days link to it</th><td data-check="next"></td></tr></tbody></table>
+<p class="rc-verdict" role="status" tabindex="-1"></p>
+<h3>1. Forge a forecast</h3>
+<label for="rc-question">Question</label><select id="rc-question"></select>
+<label for="rc-who">Forecast</label><select id="rc-who"></select>
+<label for="rc-p">New probability in percent</label><input id="rc-p" type="number" min="1" max="99" step="1" value="99">
+<div class="rc-actions"><button type="button" class="deck" data-forge="probability">Change the probability</button>
+<button type="button" class="deck" data-forge="time">Move its time past the lock</button>
+<button type="button" class="deck" data-forge="delete">Delete it</button>
+<button type="button" class="deck" data-forge="add">Add an invented one</button></div>
+<h3>2. Cover it up</h3>
+<div class="rc-actions"><button type="button" class="deck rc-seal">Fix this day's seals too</button>
+<button type="button" class="deck rc-later">Rewrite every later day too</button>
+<button type="button" class="deck rc-reset">Start again</button></div>
+<p class="note">Three of the {{ sealed.sealed_files }} files of this day are checked here, with {{ sealed.seals|length - 1 }} later days. The five commands above check every file of every day.</p>
+</div></div>
+<script src="{{ root }}static/record.js" defer></script>
+{% endif %}
+
 <h2 id="faq">Frequently asked questions</h2>
 <p>The same answers are used by <a href="ask.html">Ask the Arena</a>. Numbers are computed from the record when the site is built.</p>
 {% for group, entries in faq if entries %}<h3>{{ group }}</h3>

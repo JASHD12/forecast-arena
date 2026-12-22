@@ -103,6 +103,7 @@ def test_no_third_party_requests_scripts_only_self_hosted(tmp_path) -> None:
                         "static/chat.js",
                         "static/dist.js",
                         "static/play.js",
+                        "static/record.js",
                         "static/chat-llm.js",
                         "static/charging.js",
                         "static/tsfm.js",

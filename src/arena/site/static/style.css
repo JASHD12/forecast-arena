@@ -605,6 +605,14 @@ ul.plain { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; 
 @media (max-width: 40rem) { .game-chart { aspect-ratio: 5 / 4; } }
 .game-chart-note { min-height: 1.5em; }
 .game-answer { font-weight: 700; }
+/* "Try to cheat the record" on the guide (T624) */
+.rc-lab select, .rc-lab input { display: block; font: inherit; max-width: 100%; margin: .2rem 0 .7rem; padding: .45rem .6rem;
+  border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--fg); }
+.rc-lab td { white-space: nowrap; font-weight: 700; }
+.rc-ok { color: var(--tint-mint-ink); }
+.rc-bad { color: var(--tint-amber-ink); }
+.rc-verdict { min-height: 4.5em; padding: .7rem .85rem; border-radius: .65rem; background: var(--tint-blue); color: var(--tint-blue-ink); }
+.rc-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 1rem; }
 .play-teaser { border-left: 4px solid var(--accent); }
 .game [hidden] { display: none !important; }
 

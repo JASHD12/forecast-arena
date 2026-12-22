@@ -236,6 +236,43 @@ function fail(msg) { console.error('FAIL ' + msg); process.exitCode = 1; }
   if (!(await p2.locator('.game-static').isVisible())) fail('static fallback hidden without JavaScript');
   console.log('ok   without JavaScript: the static table is shown');
 
+  // T624: the visitor forges a copy of one sealed day; the same rules as `ledger verify` judge it.
+  const cheat = await ctx.newPage();
+  const loaded = [];
+  cheat.on('request', (r) => loaded.push(r.url()));
+  cheat.on('pageerror', (e) => fail('record check error ' + String(e)));
+  await cheat.goto(site + 'guide.html', { waitUntil: 'networkidle' });
+  if (!await cheat.locator('#cheat-lab').count()) {
+    console.log('skip record check: no sealed day with two later days in this build');
+  } else {
+    if (loaded.some((u) => u.includes('record-check'))) fail('the sealed day loads before a click');
+    const expect = async (what, bad) => {
+      const text = await cheat.locator('.rc-verdict').textContent();
+      const failed = await cheat.locator('[data-check]').evaluateAll((cs) => cs.filter((c) => !c.textContent.includes('passes')).map((c) => c.dataset.check));
+      if (failed.join() !== bad) fail(`record check, ${what}: failing "${failed.join()}", expected "${bad}"`);
+      return text;
+    };
+    const press = async (sel) => {
+      const before = await cheat.locator('.rc-verdict').textContent();
+      await cheat.click(sel);
+      await cheat.waitForFunction((t) => document.querySelector('.rc-verdict').textContent !== t, before);
+    };
+    await cheat.click('.rc-load');
+    await cheat.waitForFunction(() => document.querySelector('.rc-verdict').textContent !== '');
+    await expect('untouched', '');
+    for (const what of ['probability', 'delete', 'add']) {
+      await press(`[data-forge="${what}"]`); await expect(what, 'files');
+      await press('.rc-seal'); await expect(what + ', day sealed again', 'next');
+      await press('.rc-later');
+      if (!/cannot stop someone who rewrites everything/.test(await expect(what + ', all rewritten', ''))) fail('record check: no honest end');
+      await press('.rc-reset');
+    }
+    await press('[data-forge="time"]'); await expect('time', 'files,lock');
+    await press('.rc-seal'); await press('.rc-later'); await expect('time, all rewritten', 'lock');
+    console.log('ok   record check: each forgery fails the expected checks, and a full rewrite is explained');
+  }
+  await cheat.close();
+
   // T203: no top-level page may scroll sideways at phone or laptop width.
   const tops = fs.readdirSync(root).filter((f) => f.endsWith('.html') && f !== '404.html');
   // one question page too: its line chart has a phone layout of its own (names with % need no escaping here)

@@ -120,12 +120,10 @@ def test_advice_stocks_and_private_persons_are_refused_as_answers(
 ) -> None:
     r = _ask(_ledger(tmp_path), {"text": text})
     assert r.ok and r.data is not None
-    assert (
-        r.data["refused"] is True and r.data["reason"] == kind and r.data["result"]
-        if False
-        else True
-    )
+    assert r.data["refused"] is True
+    assert r.data["reason"] == kind
     assert r.data["message"] == oracle.REFUSALS[kind]
+    assert r.data["skill"] is None and "result" not in r.data  # no skill ran, nothing is answered
 
 
 def test_a_refusal_also_applies_to_skill_arguments(tmp_path: Path) -> None:

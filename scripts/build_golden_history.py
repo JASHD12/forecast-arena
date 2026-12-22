@@ -12,11 +12,13 @@ spread over batch days) from the pool of resolved questions, as pre-registered i
 
 from __future__ import annotations
 
+import functools
 import gzip
 import json
 import sys
 from datetime import UTC, date, datetime
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -36,6 +38,14 @@ PER_TOPIC = 60
 OUT = ROOT / "evals" / "golden" / "replay-crypto-markets-history.jsonl"
 
 
+def _remember(domain: Any, *names: str) -> Any:
+    """Let the replay reuse answers: each batch day asks again for the questions of the same 200
+    mornings. The prices do not change during the build, so a repeated call has the same answer."""
+    for name in names:
+        setattr(domain, name, functools.cache(getattr(domain, name)))
+    return domain
+
+
 def pool() -> list[GoldenItem]:
     """Every resolved crypto and currency question of the window, with its as-of context."""
     prices = {
@@ -53,6 +63,8 @@ def pool() -> list[GoldenItem]:
         (ROOT / "tests/fixtures/ecb/exr_usd_jpy_2019-01-01.csv.gz").read_bytes()
     ).decode()
     markets = markets_domain_from_rates(parse_csv(text), "fixture://ecb", "e" * 64)
+    _remember(crypto, "generate_questions", "prices")
+    _remember(markets, "generate_questions", "fixings")
     return [*build(crypto, FIRST, LAST, RESOLVE_AT), *build(markets, FIRST, LAST, RESOLVE_AT)]
 
 

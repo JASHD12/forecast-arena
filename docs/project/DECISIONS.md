@@ -2467,3 +2467,11 @@ Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
 
 Decision: the three links per role live in `src/arena/site/pages/roles.py`, with the design decision that stood in `role.html`. A link is left out when its page or section is missing in a build (a young record has no sealed day, for example). While the Hugging Face links are off (H104), "Connect an AI client" becomes "Read the data as JSON". A question in an address stands after `#`, so it reaches no server.
 Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
+
+## 2026-12-22 - Unit tests run in parallel; two slow tests do less repeated work (T631)
+
+- `pytest-xdist` 3.9.0 (MIT, with `execnet` 2.1.2) joins the development dependencies. `make test` uses one worker per core and keeps each file on one worker, so module fixtures are built once. Coverage is the same as in a serial run (25,328 statements, 2,900 missed), and the 87% gate stays.
+- `scripts/build_golden_history.py` remembers the questions and prices of past mornings: over a minute before, 6.5 s after, and the output is byte for byte the committed set.
+- The weekly tests fit their small model once and copy it. The cloud retrain tests train the champion with 20 boosting rounds instead of 150; they check the job and its determinism, not the score.
+- No test was removed. On a 4-core container the unit tests went from 6 min 9 s (parallel only) to 3 min 16 s (all changes).
+Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)

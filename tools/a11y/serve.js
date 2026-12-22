@@ -26,4 +26,11 @@ function serve(root, delay = () => 0) {
   return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok(server)));
 }
 
-module.exports = { serve };
+/** Opens the built file `file` of the served `root`, and waits for the game to load its round. */
+async function visit(page, server, root, file) {
+  const rel = path.relative(root, file).split(path.sep).map(encodeURIComponent).join('/');
+  await page.goto(`http://127.0.0.1:${server.address().port}/${rel}`);
+  if (rel === 'play.html' && await page.locator('#game').count()) await page.waitForSelector('.game-chart svg', { state: 'attached' });
+}
+
+module.exports = { serve, visit };

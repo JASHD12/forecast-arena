@@ -2442,3 +2442,28 @@ Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
 - The archive's first page lists 14 batch days and links one part per ISO week. Search reads `data/questions-index.json` (204 KB, about 21 KB compressed) on first use. What a visitor types is kept after `#`, which browsers do not send to the server; older links with `?` still work and are rewritten.
 - The smoke test after each deploy weighs the key pages, because CI only sees a small demo build. It fails above 600 KB and notes above 500 KB; `play.html` (578 KB) only gets a note until T623.
 - Text no longer moves when the two web fonts arrive. CI found this: with its fonts, five pages were over the new limit (up to 0.169), and with Arial as the only font 19 measurements were (up to 0.291). `style.css` now names a stand-in per font: Arial, Liberation Sans or Roboto, scaled to the width and line height of the real font (measured on the paragraphs and headings of every page). After it, the largest shift is 0.079. `font-display: optional` would also stop the jump but would leave a slow first visit without the site's fonts. A device with none of the three fonts still sees the old jump.
+
+## 2026-12-22 - Fair game: how a round is chosen and what the page asks for (T623)
+
+Context: the old game embedded 300 questions, showed no data and linked to the answer.
+Decision: one fixed round of five charted questions per batch day, chosen only by the SHA-256 of `play-v1:` plus the question id (`src/arena/site/rounds.py`). A round is a small file (`data/play/<day>.json`), loaded when it is played. The visitor's numbers stay after `#` in the address. The four headline forecasters are compared with the visitor on the questions both answered. The accessibility and layout checks now open pages over HTTP, because the game loads its round with `fetch`.
+Alternatives: random rounds (no fair comparison between two people); rounds picked for interest (would need a look at forecasts or answers).
+Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
+
+## 2026-12-22 - Try to cheat the record: what the browser checks (T624)
+
+Decision: the guide serves one sealed day (questions, forecasts, batch seal) and its own and the next two day seals as exact ledger bytes, about 510 KB, loaded only on a click. The visitor edits text, never re-serialised records. The batch seal is included because `ledger verify` also compares it; without it a "full rewrite" in the browser would still fail the real check. A test applies every forgery to a real ledger folder and requires the same verdict from `arena ledger verify`.
+Honest limit: after a full rewrite every check passes, and the page says so. A time after the lock cannot be repaired by new seals.
+Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
+
+## 2026-12-22 - What-if tools: where they show and what they assume (T626)
+
+- The threshold tool shows only where the ML model published a quantile distribution, the pre-registered check of estimates has not failed for the topic, and the formula gives the published probability at the real threshold within 0.001. That is electricity today. Weather, crypto and exchange rates get one line that says why there is none.
+- The load table adds one limit the plan did not list: the 90-minute limit of the morning job, which breaks before the 09:30 UTC lock. The job limits are read from the workflow files; a row whose source is missing in a build is left out.
+- The case study is rendered twice, because the size of the site is known only at the end of the build.
+Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
+
+## 2026-12-22 - "Try it in 90 seconds" links only to what the build has (T627)
+
+Decision: the three links per role live in `src/arena/site/pages/roles.py`, with the design decision that stood in `role.html`. A link is left out when its page or section is missing in a build (a young record has no sealed day, for example). While the Hugging Face links are off (H104), "Connect an AI client" becomes "Read the data as JSON". A question in an address stands after `#`, so it reaches no server.
+Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)

@@ -50,6 +50,13 @@ def traces_by_question(ledger: Ledger) -> dict[str, list[dict[str, Any]]]:
     return {k: sorted(v, key=lambda t: str(t.get("forecaster_id"))) for k, v in out.items()}
 
 
+def runs_with_tools(traces: Iterable[dict[str, Any]], forecaster_id: str) -> tuple[int, int]:
+    """(answers that used a tool, all answers) of one forecaster."""
+    rows = [r for r in tool_use_rows(traces) if r.forecaster_id == forecaster_id]
+    answers = sum(r.answers for r in rows)
+    return answers - sum(r.without_tools for r in rows), answers
+
+
 def _pct(xs: list[float], q: float) -> float | None:
     if not xs:
         return None
@@ -76,6 +83,22 @@ class UsageRow:
     cache_write_tokens: int = 0
 
 
+def token_cost(spans: Iterable[dict[str, Any]]) -> float | None:
+    """Estimated US$ of the model calls in `spans`; None if one has no known price."""
+    total = 0.0
+    for s in spans:
+        price = price_for(s.get("provider", ""), s.get("model", ""))
+        if price is None:
+            return None
+        billed_in = (
+            int(s.get("input_tokens", 0))
+            + CACHE_READ_MULT * int(s.get("cache_read_tokens", 0))
+            + CACHE_WRITE_MULT * int(s.get("cache_write_tokens", 0))
+        )
+        total += (billed_in * price[0] + int(s.get("output_tokens", 0)) * price[1]) / 1e6
+    return total
+
+
 def usage_rows(spans: list[dict[str, Any]]) -> list[UsageRow]:
     """One row per (day, forecaster, model), newest day first."""
     groups: dict[tuple[Any, str, str, str], list[dict[str, Any]]] = defaultdict(list)
@@ -83,16 +106,11 @@ def usage_rows(spans: list[dict[str, Any]]) -> list[UsageRow]:
         key = (s.get("day"), s["forecaster_id"], s.get("provider", ""), s.get("model", ""))
         groups[key].append(s)
     rows = []
-    for (day, fid, provider, model), ss in groups.items():
+    for (day, fid, _, model), ss in groups.items():
         inp = sum(int(s.get("input_tokens", 0)) for s in ss)
         outp = sum(int(s.get("output_tokens", 0)) for s in ss)
         cr = sum(int(s.get("cache_read_tokens", 0)) for s in ss)
         cw = sum(int(s.get("cache_write_tokens", 0)) for s in ss)
-        price = price_for(provider, model)
-        cost = None
-        if price is not None:
-            billed_in = inp + CACHE_READ_MULT * cr + CACHE_WRITE_MULT * cw
-            cost = (billed_in * price[0] + outp * price[1]) / 1e6
         ms = [float(s["duration_ms"]) for s in ss if s.get("error") is None]
         rows.append(
             UsageRow(
@@ -106,7 +124,7 @@ def usage_rows(spans: list[dict[str, Any]]) -> list[UsageRow]:
                 outp,
                 _pct(ms, 0.5),
                 _pct(ms, 0.95),
-                cost,
+                token_cost(ss),
                 cache_read_tokens=cr,
                 cache_write_tokens=cw,
             )

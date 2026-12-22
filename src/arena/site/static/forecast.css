@@ -39,6 +39,12 @@
 }
 .fa-rule summary, .fa-result summary { cursor: pointer; font-size: .9rem; color: var(--accent-strong); font-weight: 700; padding: .45rem 0; }
 .fa-rule p, .fa-mini p { font-size: .92rem; margin: .45rem 0; }
+/* chart and slider side by side where both fit */
+.fa-try { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.2rem; }
+.fa-try > * { flex: 1 1 15rem; min-width: 0; }
+.fa-chart { max-width: 24rem; margin-top: .6rem; }
+.fa-chart .legend { margin: 0; font-size: .88rem; }
+.fa-chart p { margin: .15rem 0 0; }
 .fa-pick { margin-top: .85rem; }
 .fa-pick label, .fa-mini label, .fa-scale { display: flex; justify-content: space-between; align-items: center; gap: .7rem; }
 .fa-pick label, .fa-mini label { font-weight: 700; }

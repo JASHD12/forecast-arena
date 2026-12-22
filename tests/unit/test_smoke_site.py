@@ -102,7 +102,6 @@ def test_a_page_that_grows_past_the_limit_is_reported_before_that_noted(served) 
         p.write_text(texts[name] + f"<!--{'x' * room[name] * 1024}-->")
     notes: list[str] = []
     problems = smoke.check(url, now, notes=notes)
-    assert len(problems) == 1 and problems[0].startswith("methods.html: ")
-    assert "more than 600 KB" in problems[0]
-    # status.html comes close; play.html only gets a note until T623
-    assert sorted(n.split(":")[0] for n in notes) == ["play.html", "status.html"]
+    assert sorted(p.split(":")[0] for p in problems) == ["methods.html", "play.html"]
+    assert all("more than 600 KB" in p for p in problems)
+    assert [n.split(":")[0] for n in notes] == ["status.html"]

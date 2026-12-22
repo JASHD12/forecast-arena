@@ -590,22 +590,45 @@ ul.plain { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; 
 /* "Can you beat the AI?" (T130) */
 .btn-accent { background: var(--accent); color: var(--accent-ink); border: 0; cursor: pointer; font: inherit; font-weight: 700; }
 .game .btn { background: var(--accent); color: var(--accent-ink); border: 0; cursor: pointer; font: inherit; font-weight: 700; }
-.game-decks { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
+.game-decks { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-bottom: .75rem; }
+.game select, .game-done input, .game-done textarea { font: inherit; padding: .45rem .6rem; border: 1px solid var(--line-strong);
+  border-radius: 8px; background: var(--surface); color: var(--fg); }
+.game-done input, .game-done textarea { display: block; width: 100%; margin: .3rem 0 .9rem; }
+.game-note:empty { display: none; }
 .deck { font: inherit; padding: .45rem .9rem; border-radius: 999px; border: 1px solid var(--line);
   background: var(--surface); color: var(--fg); cursor: pointer; }
-.deck[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong);
-  font-weight: 700; }
 .game-label { display: block; margin: 1rem 0 .4rem; font-weight: 700; }
 .game input[type="range"] { width: 100%; accent-color: var(--accent); }
-.game-actions { display: flex; gap: .6rem; margin: .9rem 0; }
+.game-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: .9rem 0; }
 .game-title { min-height: 2.6em; }  /* the script fills it; two lines are reserved (T619) */
-.game-series { min-height: 1.6rem; }
+.game-chart { aspect-ratio: 8 / 3; }  /* the size of the drawing (qchart.py), so that nothing moves */
+@media (max-width: 40rem) { .game-chart { aspect-ratio: 5 / 4; } }
+.game-chart-note { min-height: 1.5em; }
 .game-answer { font-weight: 700; }
-.game-mini { margin: .5rem 0; font-size: .9rem; }
-.game-mini caption { text-align: left; color: var(--muted); }
+/* the what-if sliders (T626) */
+.threshold-tool input, #load-tool input { display: block; width: 100%; min-height: 2.65rem; accent-color: var(--accent); }
+.threshold-tool label, #load-tool label, .wi-answer { font-weight: 700; }
+.threshold-tool output, #load-tool output { font-variant-numeric: tabular-nums; color: var(--accent-strong); }
+
+/* the timeline of an agent run (T625) */
+.run-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .5rem 0; }
+.run-steps { list-style: none; margin: .6rem 0; padding: 0 0 0 1rem; border-left: 3px solid var(--line-strong); }
+.run-step { padding: .45rem .8rem; border-radius: .5rem; }
+.run-step p, .run-step ul { margin: .15rem 0; overflow-wrap: anywhere; }
+.run-later { opacity: .25; }
+.run-now { background: var(--accent-soft); }
+@media (prefers-reduced-motion: no-preference) { .run-step { transition: opacity .3s, background-color .3s; } }
+
+/* "Try to cheat the record" on the guide (T624) */
+.rc-lab select, .rc-lab input { display: block; font: inherit; max-width: 100%; margin: .2rem 0 .7rem; padding: .45rem .6rem;
+  border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--fg); }
+.rc-lab td { white-space: nowrap; font-weight: 700; }
+.rc-ok { color: var(--tint-mint-ink); }
+.rc-bad { color: var(--tint-amber-ink); }
+.rc-verdict { min-height: 4.5em; padding: .7rem .85rem; border-radius: .65rem; background: var(--tint-blue); color: var(--tint-blue-ink); }
+.rc-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 1rem; }
 .play-teaser { border-left: 4px solid var(--accent); }
 .game [hidden] { display: none !important; }
-.game-mini { width: auto; min-width: 14rem; max-width: 22rem; }
 
 /* Question page data chart and neighbours (T131) */
 .qchart { width: 100%; height: auto; display: block; }
@@ -972,6 +995,9 @@ main p, main li, main dd, main figcaption { overflow-wrap: break-word; }
 .me-flow .flow-text { fill: var(--fg); font-size: 14px; }
 .me-flow .flow-arrow { fill: none; stroke: var(--accent); stroke-width: 1.5; }
 .me-roles { list-style: none; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.try-list { list-style: none; padding: 0; margin: .75rem 0 0; display: grid; gap: .3rem 1.25rem; font-size: .95rem; }
+.try-list li { margin: 0; }
+@media (min-width: 72rem) { .try-list { grid-template-columns: repeat(2, auto); justify-content: start; } }
 .me-role { display: block; height: 100%; text-decoration: none; color: var(--fg); }
 .me-role span { display: block; color: var(--muted); font-size: .9rem; margin-top: .3rem; }
 @media (max-width: 48rem) {

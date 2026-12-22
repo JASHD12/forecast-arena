@@ -17,12 +17,15 @@ from arena.lab.results import (
     total_cost,
 )
 from arena.naming import FORECASTER_NAMES
+from arena.site.agent_run import timeline
 from arena.site.featured import featured_five
+from arena.site.llm_obs import runs_with_tools, traces_by_question
 from arena.site.pages.context import REPO_ROOT, Pages, SiteContext
-from arena.site.shaping import eval_runs, experimental_live
+from arena.site.shaping import agent_trace_of_day, eval_runs, experimental_live
 
 #: Evaluation runs shown open on `evals.html`; older ones fold (T582).
 OPEN_RUNS = 4
+HEADLINE_AGENT = "agent"
 
 
 def lab_svgs(cards: list[dict[str, Any]], lab_docs: Path) -> list[dict[str, Any]]:
@@ -115,6 +118,23 @@ def experiment_pages(cards: list[dict[str, Any]], lab_all: list[LabResult]) -> P
     return out
 
 
+def featured_run(ctx: SiteContext) -> dict[str, Any] | None:
+    """The run shown on the LLM engineering page, and how usual its use of tools is (T625)."""
+    traces = traces_by_question(ctx.ledger)
+    run = agent_trace_of_day(traces, ctx.rec, ctx.answered_b)
+    if run is None:
+        return None
+    day = run["question"].batch_date
+    of_day = [t for q in ctx.by_batch[day] for t in traces.get(q.question_id, [])]
+    every = [t for ts in traces.values() for t in ts]
+    return {
+        **run,
+        "timeline": timeline(run["trace"]),
+        "used_day": runs_with_tools(of_day, HEADLINE_AGENT),
+        "used_all": runs_with_tools(every, HEADLINE_AGENT),
+    }
+
+
 def pages(ctx: SiteContext, tmp: Path) -> Pages:
     """`lab.html` (an index), `lab/<id>.html` per experiment, `evals.html` and, when its
     results exist, `llm-engineering.html`."""
@@ -145,5 +165,6 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
         **experiment_pages(cards, lab_all),
     }
     if ctx.llm_page is not None:
-        out["llm-engineering.html"] = ("LLM engineering", {"llm": ctx.llm_page})
+        values = {"llm": ctx.llm_page, "run": featured_run(ctx)}
+        out["llm-engineering.html"] = ("LLM engineering", values)
     return out

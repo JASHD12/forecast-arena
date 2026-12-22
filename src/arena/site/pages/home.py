@@ -15,7 +15,9 @@ from arena.site.content import RETIRED_FORECASTERS, SKIP_HELP
 from arena.site.llm_obs import traces_by_question
 from arena.site.pages.context import Pages, SiteContext
 from arena.site.pages.data import HomeData
+from arena.site.qchart import small_svg
 from arena.site.shaping import (
+    _question_chart,
     _rows,
     agent_trace_of_day,
     domain_stats,
@@ -78,7 +80,11 @@ def forecast_examples(ctx: SiteContext) -> list[dict[str, Any]]:
         if replay:
             examples.append(replay)
             break
-    for row in examples:
+    snaps: dict[tuple[str, date], dict[str, Any]] = {}
+    for n, row in enumerate(examples):
+        # the data as known at forecast time; the observed value stays out of the drawing
+        chart = _question_chart(ctx.ledger, snaps, rec.questions[row["qid"]], None, uid=f"-ex{n}")
+        row["chart"] = chart and {**chart, "svg": small_svg(chart["data"])}
         outcome = row["outcome"]
         row["scores"] = {
             f: (clip(p) - outcome) ** 2 if outcome is not None else None

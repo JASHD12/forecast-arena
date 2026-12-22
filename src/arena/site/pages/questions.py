@@ -12,13 +12,16 @@ from jinja2 import Environment
 from arena.ledger import layout
 from arena.models import Question, Resolution, Void
 from arena.naming import FORECASTER_NAMES, domain_name, forecaster_name, plain_title
+from arena.scoring.boards import COMMON_GROUP
 from arena.scoring.core import excluded
 from arena.site import archive
+from arena.site.agent_run import timeline
 from arena.site.api import build_api
 from arena.site.cards_page import load_cards
+from arena.site.chatpack import _estimate_gate
 from arena.site.content import FEED_BATCHES, INFORMATION_SETS
 from arena.site.llm_obs import load_spans, traces_by_question, usage_rows
-from arena.site.pages.context import Pages, SiteContext
+from arena.site.pages.context import REPO_ROOT, Pages, SiteContext
 from arena.site.pages.home import forecaster_ids
 from arena.site.participation import sample_links
 from arena.site.profiles import profile
@@ -30,6 +33,7 @@ from arena.site.shaping import (
     version_changelog,
 )
 from arena.site.topics import topic
+from arena.site.what_if import threshold_tool
 
 
 def _archive_values(ctx: SiteContext, current: str | None = None) -> dict[str, Any]:
@@ -202,6 +206,7 @@ def _question_pages(ctx: SiteContext, env: Environment, tmp: Path) -> None:
     qtpl = env.get_template("question.html")
     qtraces = traces_by_question(ctx.ledger)
     neighbours = _neighbours(ctx)
+    gate = _estimate_gate(REPO_ROOT / "evals" / "results")
     # Files are partitioned by *write* day, which can differ from the target day.
     outcomes = {
         row.record_id: path
@@ -243,11 +248,13 @@ def _question_pages(ctx: SiteContext, env: Environment, tmp: Path) -> None:
                 official=ctx.start is not None and q.batch_date >= ctx.start,
                 graph_samples=sample_links(rec, q),
                 skips=sk,
+                headline=COMMON_GROUP,
                 resolution=res_q,
                 void=rec.voids.get(q.question_id),
                 before_lock=now < q.lock_time,
-                traces=qtraces.get(q.question_id, []),
+                traces=[{**t, "run": timeline(t)} for t in qtraces.get(q.question_id, [])],
                 chart=_question_chart(ctx.ledger, snaps, q, res_q),
+                what_if=threshold_tool(q, fs, gate),
                 prev_q=neighbours[q.question_id][0],
                 next_q=neighbours[q.question_id][1],
             ),

@@ -12,6 +12,7 @@ import shutil
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 from jinja2 import Environment, PackageLoader, select_autoescape
 
@@ -20,7 +21,7 @@ from arena.config import DEFAULT_SITE_URL
 from arena.ledger import Ledger
 from arena.ledger.meta import official_start  # noqa: F401 (re-exported)
 from arena.naming import FORECASTER_NAMES, domain_name, forecaster_name, plain_title
-from arena.site import faq, seo
+from arena.site import faq, record_check, seo
 from arena.site.charts import forest_svg, race_svg, series_class
 from arena.site.chatpack import build_pack, write_pack
 from arena.site.content import AI_FORECASTERS, INFORMATION_SETS, NAV  # noqa: F401
@@ -53,6 +54,7 @@ from arena.site.shaping import (  # noqa: F401 (re-exported for tests and caller
 from arena.site.standings import build_snapshot, render_svg
 from arena.site.toc import FOLD_PAGES, FOLD_TABLE_PAGES, TOC_PAGES, add_toc, fold_tables, mark_fold
 from arena.site.typography import nowrap_dates
+from arena.site.what_if import load_table
 
 __all__ = ["START_RULE", "SiteResult", "build_site"]
 
@@ -138,9 +140,13 @@ def build_site(  # noqa: PLR0913
     pages: Pages = {}
     for family in FAMILIES:
         pages.update(family.pages(ctx, tmp))
-    pages.update(roles.pages(ctx, tmp, set(pages)))
+    sealed = record_check.sealed_day(ledger)
+    _add_role_pages(ctx, tmp, pages, sealed)
     short = faq.answers(ctx, {*pages, "guide.html"})
-    pages["guide.html"] = ("Guide", {"faq": faq.grouped(short)})
+    pages["guide.html"] = (
+        "Guide",
+        {"faq": faq.grouped(short), "sealed": sealed, "names": FORECASTER_NAMES},
+    )
     pages["pages.html"] = ("All pages", {"groups": seo.all_pages(set(pages))})
     # Include only destinations available in this build (also works in the slim image).
     ctx.common["directory"] = seo.all_pages(set(pages))
@@ -148,7 +154,9 @@ def build_site(  # noqa: PLR0913
     questions.write(ctx, env, tmp)
     operations.write(ctx, tmp)
     tools.write(ctx, tmp)
+    record_check.write(ledger, sealed, tmp)
     _write_charts(ctx, tmp)
+    _render_load(env, ctx, tmp, pages)
     for page_file in tmp.rglob("*.html"):
         page_file.write_text(nowrap_dates(page_file.read_text(encoding="utf-8")), encoding="utf-8")
     pack = build_pack(
@@ -188,6 +196,40 @@ def _render(env: Environment, ctx: SiteContext, tmp: Path, pages: Pages) -> None
             html_text = fold_tables(html_text)
         (tmp / name).parent.mkdir(parents=True, exist_ok=True)
         (tmp / name).write_text(html_text, encoding="utf-8")
+
+
+def _add_role_pages(
+    ctx: SiteContext, tmp: Path, pages: Pages, sealed: dict[str, Any] | None
+) -> None:
+    """The role pages, and their links to try on `recruiters.html`: both need the other pages."""
+    tries = roles.try_links(ctx, {*pages, "guide.html", *_sections(ctx, pages, sealed)})
+    title, about = pages["recruiters.html"]
+    pages["recruiters.html"] = (title, {**about, "tries": tries})
+    pages.update(roles.pages(ctx, tmp, set(pages), tries))
+
+
+def _sections(ctx: SiteContext, pages: Pages, sealed: dict[str, Any] | None) -> set[str]:
+    """The sections that exist only when the record has enough data for them."""
+    results = REPO_ROOT / "evals" / "results"
+
+    def value(page: str, key: str) -> object:
+        return pages[page][1].get(key) if page in pages else None
+
+    there = {
+        "guide.html#cheat": sealed,
+        "llm-engineering.html#l-run": value("llm-engineering.html", "run"),
+        "findings.html#pw-title": value("findings.html", "power"),
+        "case-study.html#cs-load": load_table(ctx.ledger, ctx.rec, 1, results, REPO_ROOT),
+    }
+    return {address for address, data in there.items() if data}
+
+
+def _render_load(env: Environment, ctx: SiteContext, tmp: Path, pages: Pages) -> None:
+    """The case study again, now that the size of the site is known (T626)."""
+    size = sum(f.stat().st_size for f in tmp.rglob("*") if f.is_file())
+    load = load_table(ctx.ledger, ctx.rec, size, REPO_ROOT / "evals" / "results", REPO_ROOT)
+    title, values = pages["case-study.html"]
+    _render(env, ctx, tmp, {"case-study.html": (title, {**values, "load": load})})
 
 
 def _write_charts(ctx: SiteContext, tmp: Path) -> None:

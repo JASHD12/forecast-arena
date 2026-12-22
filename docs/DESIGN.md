@@ -106,6 +106,11 @@ and adding clients lowered throughput: one Python process is the ceiling. Cold s
 
 ## 7. What breaks first at 100 times the questions (estimate, not measured)
 
+The case study page computes the factor at which each limit breaks from the newest ledger
+(`src/arena/site/what_if.py`, T626). On 2026-12-21 the daily token cap broke first (1.5 times), then
+the 90-minute limit of the morning job (2.4 times), the size limit of GitHub Pages (12 times) and the
+09:30 UTC lock (13 times). The list below names the reasons and the fixes, not that order.
+
 1. **The 09:30 UTC lock.** LLM forecasters answer questions one after another; a hundred times the
    questions is a hundred times the LLM wall time, far past the window between the evening run and
    the lock. Fix in order: run forecasters for a question concurrently (needs a thread-safe budget

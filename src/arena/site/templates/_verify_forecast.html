@@ -7,14 +7,9 @@
 <p>Question published {{ q.created_at.strftime("%Y-%m-%d %H:%M:%S") }}. {{ q.resolution_rule }}</p>
 {% if chart %}<a href="#qc-h">Inspect the forecast-time chart and data</a>{% else %}<p class="fa-small">No input chart available for this question.</p>{% endif %}</li>
 <li><h3>Submitted probabilities</h3>
-{% if forecasts %}
-<ul class="fa-submissions">
-{% for f in forecasts|sort(attribute="created_at") %}
-<li><strong>{{ fname(f.forecaster_id) }}</strong>
-<span>{% if f.probability > 0.99 %}&gt;99%{% elif f.probability < 0.01 %}&lt;1%{% else %}{{ "%.1f"|format(f.probability * 100) }}%{% endif %} YES</span>
-<time datetime="{{ f.created_at.isoformat() }}">{{ f.created_at.strftime("%Y-%m-%d %H:%M:%S") }}</time>
-{% if f.created_at >= q.lock_time %}<strong class="no">Outside the lock</strong>{% endif %}</li>
-{% endfor %}</ul>
+{% if forecasts %}{% set times = forecasts|map(attribute="created_at")|list %}{% set late = forecasts|selectattr("created_at", "ge", q.lock_time)|list %}
+<p>{{ forecasts|length }} recorded, from {% for t in (times|min, times|max) %}<time datetime="{{ t.isoformat() }}">{{ t.strftime("%Y-%m-%d %H:%M:%S") }}</time>{% if loop.first %} to {% endif %}{% endfor %}. <a href="#all-forecasts">Every forecaster with its time and version</a>.</p>
+{% for f in late %}<p><strong class="no">Outside the lock:</strong> {{ fname(f.forecaster_id) }}, {{ f.created_at.strftime("%Y-%m-%d %H:%M:%S") }}</p>{% endfor %}
 {% else %}<p>No forecasts recorded.</p>{% endif %}</li>
 <li><h3>Forecast lock</h3><time datetime="{{ q.lock_time.isoformat() }}">{{ q.lock_time.strftime("%Y-%m-%d %H:%M:%S") }}</time>
 <p class="fa-small">Only submissions made strictly before this cutoff are valid.</p></li>
@@ -25,7 +20,7 @@
 {% elif void %}<p>Void · {{ void.reason_code|replace("_", " ") }}</p>
 {% else %}<p>Waiting for the source. Expected after {{ q.resolve_after.strftime("%Y-%m-%d %H:%M") }}.</p>{% endif %}</li>
 <li><h3>Brier score</h3>
-{% if scores and resolution %}{% set best = scores[0] %}<p>The lowest score was <strong>{{ best.brier|score }}</strong> for {{ fname(best.f.forecaster_id) }}. <a href="#forecast-scores">Compare all scores</a>.</p>
+{% if scores and resolution %}{% set best = scores[0] %}<p>The lowest score of all forecasters was <strong>{{ best.brier|score }}</strong> for {{ fname(best.f.forecaster_id) }}. <a href="#all-forecasts">Compare all scores</a>.</p>
 <p class="fa-small">The score squares the gap between the probability and the outcome (YES = 1, NO = 0). Scoring clips probabilities to 1–99%.</p>
 {% else %}<p>{{ "Excluded from scoring." if void else "No score available." }}</p>{% endif %}</li>
 <li><h3>Ledger evidence</h3>

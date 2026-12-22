@@ -10,6 +10,8 @@
 
 **Try it live:** the [site](https://jashd12.github.io/forecast-arena/), or the record on Hugging Face: a [dataset](https://huggingface.co/datasets/Jash700/forecast-arena) (Parquet, rebuilt from the ledger) and a [Space](https://huggingface.co/spaces/Jash700/forecast-arena) with read-only SQL and five MCP tools for AI clients.
 
+**Use it in your browser:** [play today's round against the AI](https://jashd12.github.io/forecast-arena/play.html), [try to cheat the record](https://jashd12.github.io/forecast-arena/guide.html#cheat), [watch an agent work](https://jashd12.github.io/forecast-arena/llm-engineering.html#l-run) or [see what breaks first as the load grows](https://jashd12.github.io/forecast-arena/case-study.html#cs-load).
+
 <!-- answer:start -->
 **The answer so far:** too early to tell. The official record started on 2026-11-23; the first pre-registered read-out is on day 30 (2026-12-22 or later), with its rules fixed in advance ([pre-registration](lab/prereg/live-readout-r1.md)).
 <!-- answer:end -->

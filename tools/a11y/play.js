@@ -1,5 +1,6 @@
 // Plays one round of "Can you beat the AI?" in Chromium (T130), checks the page without
 // JavaScript, and checks that no request leaves the site. Usage: node tools/a11y/play.js site
+const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { serve } = require('./serve');
@@ -8,32 +9,68 @@ function fail(msg) { console.error('FAIL ' + msg); process.exitCode = 1; }
 
 (async () => {
   const root = path.resolve(process.argv[2] || 'site');
-  const url = 'file://' + path.join(root, 'play.html');
+  const server = await serve(root);
+  const site = `http://127.0.0.1:${server.address().port}/`;
+  const url = site + 'play.html';
   const browser = await chromium.launch();
 
   const ctx = await browser.newContext({ viewport: { width: 390, height: 900 } });
   const page = await ctx.newPage();
   const outside = [];
-  page.on('request', (r) => { if (!r.url().startsWith('file://')) outside.push(r.url()); });
+  const sent = [];
+  page.on('request', (r) => {
+    sent.push(r.url() + ' ' + (r.postData() || '') + ' ' + JSON.stringify(r.headers()));
+    if (!r.url().startsWith(site)) outside.push(r.url());
+  });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto(url);
+  await page.goto(url, { waitUntil: 'networkidle' });
   if (!(await page.locator('#game').isVisible())) fail('game not shown with JavaScript on');
-  for (const deck of ['live', 'practice']) {
-    await page.click(`.deck[data-deck="${deck}"]`);
-    if ((await page.locator('.game-lock').isVisible())) {
-      await page.locator('#game-p').fill('80');
-      if ((await page.locator('#game-out').textContent()) !== '80%') fail('slider output');
-      await page.click('.game-lock');
-      const reveal = await page.locator('.game-reveal').textContent();
-      if (!/The answer was (YES|NO)/.test(reveal)) fail(`${deck}: no reveal (${reveal})`);
-      const score = await page.locator('.game-score').textContent();
-      if (!score.includes('You')) fail(`${deck}: no session score`);
-      await page.click('.game-next');
-      console.log(`ok   ${deck}: played one round`);
-    } else {
-      console.log(`skip ${deck}: deck is empty in this build`);
+  const days = await page.locator('#game-day option').evaluateAll((os) => os.map((o) => o.value));
+  if (!days.length) {
+    console.log('skip game: no round in this build');
+  } else {
+    const rounds = days.map((d) => JSON.parse(fs.readFileSync(path.join(root, 'data/play', d + '.json'), 'utf8')));
+    // a round with an answer and, if there is one, a round with an open question
+    const played = [rounds.find((r) => r.questions.some((q) => q.outcome !== null)), rounds.find((r) => r.questions.some((q) => q.state === 'open'))];
+    for (const round of [...new Set(played.filter(Boolean))]) {
+      if (await page.locator('#game-day').inputValue() !== round.day) await page.selectOption('#game-day', round.day);
+      await page.waitForFunction((t) => document.querySelector('.game-title').textContent === t, round.questions[0].title);
+      const mine = round.questions.map((_, i) => 61 + 7 * i % 37);
+      for (const [i, q] of round.questions.entries()) {
+        const before = await page.locator('.game-card').innerText();
+        if (!await page.locator('.game-chart svg:visible').count()) fail(`${q.id}: no chart before the guess`);
+        if (/The answer was|Brier score/.test(before)) fail(`${q.id}: the answer shows before the guess`);
+        await page.locator('#game-p').fill(String(mine[i]));
+        await page.click('.game-lock');
+        const reveal = await page.locator('.game-reveal').innerText();
+        const want = q.state === 'void' ? /Void/ : q.outcome === null ? /Still open. The answer is due after \d{4}/ : q.outcome ? /The answer was YES/ : /The answer was NO/;
+        if (!want.test(reveal)) fail(`${q.id}: reveal says ${reveal.slice(0, 80)}`);
+        if (!reveal.includes(mine[i] + '%') || !reveal.includes('ML model')) fail(`${q.id}: reveal without the numbers`);
+        await page.click('.game-next');
+      }
+      const link = await page.locator('#game-link').inputValue();
+      if (!link.endsWith(`play.html#day=${round.day}&p=${mine.join('-')}`)) fail('personal link: ' + link);
+      const head = await page.locator('#game-done-h').textContent();
+      const again = await ctx.newPage();
+      again.on('request', (r) => sent.push(r.url() + ' ' + JSON.stringify(r.headers())));
+      await again.goto(link, { waitUntil: 'networkidle' });
+      if (await again.locator('#game-done-h').textContent() !== head) fail('the personal link shows another result');
+      if (!/cannot check who typed them/.test(await again.locator('.game-note').textContent())) fail('personal link without its label');
+      await again.close();
+      const text = await page.locator('#game-text').inputValue();
+      if (text.includes('p=') || !text.includes('practice')) fail('result text: ' + text);
+      if (sent.some((a) => a.includes(mine.join('-')) || a.includes('p=' + mine[0]))) fail('the numbers were sent in a request');
+      console.log(`ok   game: round of ${round.day} played, personal link reopened, numbers in no request`);
     }
+    await page.goto(url + '#day=1999-01-01&p=5-five', { waitUntil: 'networkidle' });
+    await page.reload({ waitUntil: 'networkidle' });
+    if (!await page.locator('.game-card').isVisible() || await page.locator('#game-day').inputValue() !== days[0]) fail('a wrong link does not open the newest round');
+    await page.route('**/data/play/*', (r) => r.abort());
+    await page.reload({ waitUntil: 'networkidle' });
+    if (!await page.locator('.game-static').isVisible() || await page.locator('.game-card').isVisible()) fail('no plain list when a round does not load');
+    await page.unroute('**/data/play/*');
+    console.log('ok   game: a wrong link opens the newest round; the plain list shows when a round does not load');
   }
   if (errors.length) fail('page errors: ' + errors.join('; '));
   if (outside.length) fail('requests outside the site: ' + outside.join(', '));
@@ -83,7 +120,7 @@ function fail(msg) { console.error('FAIL ' + msg); process.exitCode = 1; }
       await proof.goto(new URL(href, home.url()).href);
       if ((await proof.locator('#verify-forecast .fa-sequence > li').count()) !== 6) fail('missing verification steps');
       if (!(await proof.locator('.fa-files a[href*="/blob/ledger/"]').count())) fail('no ledger link');
-      if (y !== '' && !(await proof.locator('.fa-proof a[href="#forecast-scores"]').count())) fail('missing score link');
+      if (y !== '' && !(await proof.locator('.fa-proof a[href="#all-forecasts"]').count())) fail('missing score link');
       await proof.close();
       await demo.locator('.fa-again').click();
       if (!(await demo.locator('.fa-pick input').isVisible()) || await demo.locator('.fa-result').isVisible()) fail('estimate did not reset');
@@ -112,8 +149,6 @@ function fail(msg) { console.error('FAIL ' + msg); process.exitCode = 1; }
   }
   await home.setViewportSize({ width: 1200, height: 800 });
   // The archive (T620): the newest days are plain links, the search covers every question.
-  const server = await serve(root);
-  const site = `http://127.0.0.1:${server.address().port}/`;
   const qs = await ctx.newPage();
   const asked = [];
   qs.on('request', (r) => asked.push(r.url()));
@@ -201,8 +236,106 @@ function fail(msg) { console.error('FAIL ' + msg); process.exitCode = 1; }
   if (!(await p2.locator('.game-static').isVisible())) fail('static fallback hidden without JavaScript');
   console.log('ok   without JavaScript: the static table is shown');
 
+  // T624: the visitor forges a copy of one sealed day; the same rules as `ledger verify` judge it.
+  const cheat = await ctx.newPage();
+  const loaded = [];
+  cheat.on('request', (r) => loaded.push(r.url()));
+  cheat.on('pageerror', (e) => fail('record check error ' + String(e)));
+  await cheat.goto(site + 'guide.html', { waitUntil: 'networkidle' });
+  if (!await cheat.locator('#cheat-lab').count()) {
+    console.log('skip record check: no sealed day with two later days in this build');
+  } else {
+    if (loaded.some((u) => u.includes('record-check'))) fail('the sealed day loads before a click');
+    const expect = async (what, bad) => {
+      const text = await cheat.locator('.rc-verdict').textContent();
+      const failed = await cheat.locator('[data-check]').evaluateAll((cs) => cs.filter((c) => !c.textContent.includes('passes')).map((c) => c.dataset.check));
+      if (failed.join() !== bad) fail(`record check, ${what}: failing "${failed.join()}", expected "${bad}"`);
+      return text;
+    };
+    const press = async (sel) => {
+      const before = await cheat.locator('.rc-verdict').textContent();
+      await cheat.click(sel);
+      await cheat.waitForFunction((t) => document.querySelector('.rc-verdict').textContent !== t, before);
+    };
+    await cheat.click('.rc-load');
+    await cheat.waitForFunction(() => document.querySelector('.rc-verdict').textContent !== '');
+    await expect('untouched', '');
+    for (const what of ['probability', 'delete', 'add']) {
+      await press(`[data-forge="${what}"]`); await expect(what, 'files');
+      await press('.rc-seal'); await expect(what + ', day sealed again', 'next');
+      await press('.rc-later');
+      if (!/cannot stop someone who rewrites everything/.test(await expect(what + ', all rewritten', ''))) fail('record check: no honest end');
+      await press('.rc-reset');
+    }
+    await press('[data-forge="time"]'); await expect('time', 'files,lock');
+    await press('.rc-seal'); await press('.rc-later'); await expect('time, all rewritten', 'lock');
+    console.log('ok   record check: each forgery fails the expected checks, and a full rewrite is explained');
+  }
+  await cheat.close();
+
+  // T625: a recorded agent run steps forward; without a click every step is visible.
+  const run = await ctx.newPage();
+  run.on('pageerror', (e) => fail('agent run error ' + String(e)));
+  await run.goto(site + 'llm-engineering.html', { waitUntil: 'networkidle' });
+  if (!await run.locator('[data-run] .run-next').count()) {
+    console.log('skip agent run: no featured run with two steps in this build');
+  } else {
+    const later = () => run.locator('[data-run]').first().locator('.run-later').count();
+    const total = await run.locator('[data-run]').first().locator('.run-step').count();
+    if (await later()) fail('agent run: steps are faded before a click');
+    await run.click('.run-next');
+    if (await later() !== total - 1) fail('agent run: Next does not start at the first step');
+    await run.click('.run-play');
+    await run.waitForFunction(() => /Step [3-9]|Step 2 of 2/.test(document.querySelector('.run-status').textContent));
+    await run.emulateMedia({ reducedMotion: 'reduce' }); await run.reload();
+    if (await run.locator('.run-play').first().isVisible()) fail('agent run: Play shows although motion is reduced');
+    if (!await run.locator('.run-next').first().isVisible()) fail('agent run: no Next with reduced motion');
+    console.log('ok   agent run: next, play and reduced motion');
+  }
+  await run.close();
+
+  // T626: the what-if sliders start at the published number and follow the visitor.
+  const wi = await ctx.newPage();
+  wi.on('pageerror', (e) => fail('what-if error ' + String(e)));
+  const slide = async (sel, value) => { await wi.locator(sel).evaluate((x, v) => { x.value = v; x.dispatchEvent(new Event('input')); }, String(value)); };
+  const withTool = fs.readdirSync(path.join(root, 'questions')).find((f) => f.startsWith('power-') && fs.readFileSync(path.join(root, 'questions', f), 'utf8').includes('threshold-tool'));
+  if (!withTool) console.log('skip threshold slider: no published distribution in this build');
+  else {
+    await wi.goto(site + 'questions/' + encodeURIComponent(withTool), { waitUntil: 'networkidle' });
+    const p = () => wi.locator('#wi-p').textContent();
+    const real = (await wi.locator('section:has(#what-if) tr.rowhl td').textContent()).trim();
+    if (await p() !== real) fail(`threshold slider starts at ${await p()}, the table says ${real}`);
+    await slide('#wi-x', await wi.locator('#wi-x').getAttribute('max'));
+    if (await p() === real) fail('threshold slider does not move the chance');
+    console.log('ok   threshold slider starts at the published chance and moves it');
+  }
+  await wi.goto(site + 'case-study.html', { waitUntil: 'networkidle' });
+  if (!await wi.locator('#load-tool').count()) console.log('skip load slider: no run with an LLM in this build');
+  else {
+    await slide('#load-x', 0);
+    if (!/1×/.test(await wi.locator('#load-n').textContent())) fail('load slider does not start at 1');
+    await slide('#load-x', 300);
+    if (!/limits? broken/.test(await wi.locator('#load-said').textContent())) fail('load slider: nothing breaks at 1,000 times');
+    console.log('ok   load slider: ' + await wi.locator('#load-said').textContent() + ' at 1,000 times');
+  }
+  await wi.close();
+
+  // T627: ask.html#q= asks a question; the text is inserted as text and appears in no request.
+  const link = await ctx.newPage();
+  const askedFor = [];
+  link.on('request', (r) => askedFor.push(r.url()));
+  link.on('pageerror', (e) => fail('ask link error ' + String(e)));
+  await link.goto(site + 'ask.html#q=' + encodeURIComponent('How does the AI agent work? <img src=x onerror=zzqq()>'), { waitUntil: 'networkidle' });
+  await link.waitForSelector('#ask-log .ask-msg.user');
+  if (!(await link.locator('#ask-log .ask-msg.user').textContent()).includes('<img src=x')) fail('ask link: the question is not shown as text');
+  if (await link.locator('#ask-log .user img').count()) fail('ask link: the question became HTML');
+  if (askedFor.some((u) => /zzqq|agent%20work/.test(u))) fail('ask link: the question was sent in a request');
+  await link.evaluate(() => { location.hash = '#q=Who+is+winning%3F'; });
+  await link.waitForFunction(() => document.querySelectorAll('#ask-log .ask-msg.user').length === 2);
+  await link.close();
+  console.log('ok   ask link: asks, stays text, and is sent nowhere');
+
   // T203: no top-level page may scroll sideways at phone or laptop width.
-  const fs = require('fs');
   const tops = fs.readdirSync(root).filter((f) => f.endsWith('.html') && f !== '404.html');
   // one question page too: its line chart has a phone layout of its own (names with % need no escaping here)
   const qdir = path.join(root, 'questions');

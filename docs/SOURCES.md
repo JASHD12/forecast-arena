@@ -438,3 +438,10 @@ paraphrase the skills these postings ask for, not their text.
 ## Part 14, revision 4: sources the revised tasks cite (listed 2026-12-17, not read yet)
 
 Each is read on its official page by the task that uses it, before any code or text depends on it, and the date is added here then: Murphy (1993), "What is a good forecast?" (T605); Ehm, Gneiting, Jordan and Krüger (2016), Murphy diagrams (T604); Richardson (2000), relative value (T604); Nitka and Weron (2023), German day-ahead prices, score against profit (T605); Choe and Ramdas, Operations Research 2024 (T597; arXiv version read 2026-12-17 above); Henzi and Ziegel, Biometrika 2022 (T597); the `comparecast` package (T597); ForecastBench, Prophet Arena, FutureX, Metaculus FutureEval (T599); GitHub's artifact attestation documentation and `actions/attest` (T607).
+
+## Part 15 "Live use" (T626), read 2026-12-22
+
+| Fact | Source | Read on | Used for |
+|---|---|---|---|
+| "Published GitHub Pages sites may be no larger than 1 GB." Deployments time out after 10 minutes; soft bandwidth limit 100 GB per month | https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits | 2026-12-22 | the site size row of "What breaks first" on the case study |
+| "Each job in a workflow can run for up to 6 hours of execution time." This repository's workflows set shorter limits (`timeout-minutes`), which the page uses | https://docs.github.com/en/actions/reference/limits | 2026-12-22 | the same table |

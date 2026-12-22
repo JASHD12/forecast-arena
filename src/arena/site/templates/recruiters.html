@@ -17,9 +17,10 @@
 </div>
 <figure class="me-figure">{{ system }}<figcaption>Forecast Arena in five steps: every forecast is written before the answer exists, and anyone can verify the record.</figcaption></figure>
 </section>
-{% if role_pages %}<section aria-labelledby="r-roles"><h2 id="r-roles">Where to look for your role</h2>
+{% if role_pages %}<section aria-labelledby="r-roles"><h2 id="r-roles">Where to look for your role{% if tries and not student %}, and three links to try in 90 seconds{% endif %}</h2>
 <ul class="me-roles">{% for href, name, line in role_pages %}<li><a class="card me-role" href="{{ href }}"><strong>{{ name }}</strong><span>{{ line }}</span></a></li>
-{% endfor %}</ul></section>{% endif %}
+{% endfor %}</ul>
+{% if tries and not student %}<ul class="try-list" aria-label="Try it in 90 seconds, by role">{% for href, name, _ in role_pages if tries.get(href) %}<li><strong>{{ name|replace("For ", "")|replace(" roles", "") }}:</strong> {% for t in tries[href] %}<a href="{{ t.href }}">{{ t.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</li>{% endfor %}</ul>{% endif %}</section>{% endif %}
 {% if experience and not student %}<section class="card" aria-labelledby="r-exp"><h2 id="r-exp">Work experience</h2>
 <div class="jobs">{% for j in experience.jobs %}<div class="job"><h3>{{ j.title }}</h3>{% if j.meta %}<p class="note">{{ j.meta }}</p>{% endif %}
 {% if j.bullets %}<ul>{% for b in j.bullets %}<li>{{ b }}</li>{% endfor %}</ul>{% endif %}</div>

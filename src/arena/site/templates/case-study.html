@@ -33,6 +33,18 @@
 {% if results.sentiment %}<p><strong>Another:</strong> news tone from GDELT added no measurable gain to the ML model on crypto moves (backtest, {{ "%+.4f"|format(results.sentiment.diff) }} [{{ "%+.4f"|format(results.sentiment.lo) }}, {{ "%+.4f"|format(results.sentiment.hi) }}], {{ results.sentiment.n }} questions).</p>{% endif %}
 <p class="note">{{ k.questions }} questions and {{ k.forecasts }} forecasts so far. The ML model leads on weather and electricity, where it turns a numerical forecast into a probability with a fitted or fixed error model; the AI agent is level with it on news-driven Wikipedia questions. All of it is too early to call until the official record is longer.</p>
 </section>
+{% if load %}<section class="card" id="load-tool" aria-labelledby="cs-load"><h2 id="cs-load">What breaks first as the load grows?</h2>
+<p>1× is the newest day with AI forecasts: {{ load.day }}, {{ load.questions }} questions. With more questions a day, the first limit to break is this one: <strong>{{ load.rows[0].name|lower }}</strong>, at about {{ "%.1f"|format(load.rows[0].factor) }} times that load.</p>
+<div class="needs-js"><label for="load-x">Questions per day: <output id="load-n" for="load-x">1×</output> today · <span id="load-said" role="status"></span></label>
+<input id="load-x" type="range" min="0" max="300" step="5" value="100"></div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Limits and load"><table>
+<caption>Share of each limit in use, first to break first</caption>
+<thead><tr><th scope="col">Limit</th><th scope="col" class="num">Now</th><th scope="col" class="num">Allowed</th><th scope="col" class="num">Breaks at</th>{% for n in load.steps %}<th scope="col" class="num">{{ n }}×</th>{% endfor %}<th scope="col" class="num needs-js">Slider</th></tr></thead>
+<tbody>{% for r in load.rows %}<tr data-breaks="{{ r.factor }}"><th scope="row">{{ r.name }}</th><td class="num">{{ ("{:,.0f}" if r.now >= 10 else "{:.2g}").format(r.now) }} {{ r.unit }}</td><td class="num">{{ "{:,.0f}".format(r.limit) }} {{ r.unit }}</td><td class="num">{{ ("{:,.0f}" if r.factor >= 10 else "{:.1f}").format(r.factor) }}×</td>{% for n in load.steps %}{% set share = n / r.factor %}<td class="num">{{ "✗ " if share > 1 }}{{ "<1" if share < 0.01 else "{:,.0f}".format(share * 100) }}%</td>{% endfor %}<td class="num needs-js load-yours"></td></tr>{% endfor %}</tbody></table></div>
+<details class="faq"><summary>Where the numbers come from, and the fix for each limit</summary>
+<ul>{% for r in load.rows %}<li><strong>{{ r.name }}:</strong> {{ r.basis }}. Fix: {{ r.fix }}</li>{% endfor %}</ul></details>
+<p class="note">An estimate that assumes straight-line growth, not a load test. Site and ledger times were measured on a 4-core container, not on a GitHub runner.</p>
+</section><script src="{{ root }}static/what_if.js" defer></script>{% endif %}
 <div class="story-split"><div><p class="eyebrow">Live evidence</p>
 <h3>How much can we conclude?</h3><p>Compare the <a href="leaderboard.html">standings and confidence intervals</a> with the <a href="findings.html">predefined comparisons</a>. Sparse coverage can change which questions qualify.</p></div>
 <div><p class="eyebrow">Historical experiments</p>

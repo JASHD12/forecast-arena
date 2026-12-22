@@ -29,6 +29,11 @@ def site_namespace(namespace: str | None, links_on: bool) -> str | None:
     return namespace if links_on and namespace else None
 
 
+def mcp_url(namespace: str) -> str:
+    """The address of the Space's MCP server, as `apps/hf_space/app.py` shows it."""
+    return f"https://{namespace.lower()}-forecast-arena.hf.space/gradio_api/mcp/"
+
+
 def hub_links(namespace: str, manifest: Path = MANIFEST) -> list[HubLink]:
     """The Space, the record dataset, then every repository of the manifest, in its order."""
     ns = namespace

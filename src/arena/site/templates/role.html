@@ -3,22 +3,18 @@
 {% block content %}
 <p class="crumbs"><a href="{{ root }}recruiters.html">About me</a></p>
 {{ page_head("Jashdeep Singh · My contribution", role.name, role.line) }}
-{% set paths = {
-  "for-ai-engineer.html": ("Catch a regression before deploying an agent", "I replayed a fixed set of prompts and measured which answers could be parsed on the first attempt. The evaluation exposed truncated responses.", "Valid JSON can still contain a bad estimate. I would test calibration separately on held-out topics.", "lab.html", "Compare fine-tuned models", "evals/run.py", "test_evals.py", "json_change"),
-  "for-ml-engineer.html": ("Keep future observations out of training", "I required forecasts to use only observations available at the cutoff and evaluated candidate models on later days.", "A historical improvement may disappear in a new price regime. I would compare candidates across seasons before promotion.", "value.html", "Simulate a dispatch decision", "lab/tsfm", "test_tsfm_parity.py", "backtest_days"),
-  "for-data-scientist.html": ("Compare forecasts on identical questions", "I paired models on the same questions and used day-level resampling to account for related outcomes.", "A small sample can hide a meaningful difference. I would estimate the observation period needed before adding a new comparison.", "data.html#sql-explorer", "Query the data", "scoring/stats.py", "test_scoring.py", "scored"),
-  "for-software-engineer.html": ("Make every published forecast auditable", "I chose an append-only record and a verification pass that checks timestamps and the chain of hashes before publication.", "A valid chain alone cannot prove when every record first became public. I would add an independent timestamp witness.", "index.html#spotlight", "Inspect a locked forecast", "ledger/verify.py", "test_ledger_seal_verify.py", "late")
-} %}
-{% set decision, approach, limit, demo, action, impl, test, metric = paths[role.href] %}
+{% set d = decision %}{% set demo, action = d.demo, d.action %}
 {% if demo == 'value.html' and not has_value_page %}{% set demo = 'play.html' %}{% set action = 'Compare a prediction' %}{% endif %}
 <section class="pathway" aria-labelledby="role-decision">
-<p class="eyebrow">Design decision</p><h2 id="role-decision">{{ decision }}</h2>
-<p>{{ approach }}</p>
-{% if numbers.get(metric) %}<p><strong>{{ numbers[metric] }}</strong></p>{% elif rows %}<p><strong>{{ rows[0].number }}</strong> · {{ rows[0].asks }}</p>{% endif %}
-<p class="note">{{ limit }}</p>
+<p class="eyebrow">Design decision</p><h2 id="role-decision">{{ d.title }}</h2>
+<p>{{ d.approach }}</p>
+{% if numbers.get(d.metric) %}<p><strong>{{ numbers[d.metric] }}</strong></p>{% elif rows %}<p><strong>{{ rows[0].number }}</strong> · {{ rows[0].asks }}</p>{% endif %}
+<p class="note">{{ d.limit }}</p>
 <p class="actions"><a class="btn btn-accent" href="{{ demo }}">{{ action }}</a>
-<a href="{{ repo_url }}/{{ 'blob' if impl.endswith('.py') else 'tree' }}/main/src/arena/{{ impl }}">Implementation</a>
-<a href="{{ repo_url }}/blob/main/tests/unit/{{ test }}">Tests</a></p></section>
+<a href="{{ repo_url }}/{{ 'blob' if d.code.endswith('.py') else 'tree' }}/main/src/arena/{{ d.code }}">Implementation</a>
+<a href="{{ repo_url }}/blob/main/tests/unit/{{ d.test }}">Tests</a></p></section>
+<section class="card" aria-labelledby="role-try"><h2 id="role-try">Try it in 90 seconds</h2>
+<ol>{% for t in tries %}<li><a href="{{ t.href }}">{{ t.label }}</a></li>{% endfor %}</ol></section>
 <div class="table-scroll" tabindex="0" role="region" aria-label="What the role asks for, and where it is shown"><table class="role-table">
 <thead><tr><th scope="col">The role asks for</th><th scope="col">Where I show it</th><th scope="col">A number</th><th scope="col">Look</th></tr></thead>
 <tbody>{% for r in rows %}<tr><th scope="row">{{ r.asks }}</th><td>{{ r.shown }}</td><td>{{ r.number }}</td><td><a href="{{ r.page }}">Page</a> · <a href="{{ repo_url }}/{{ 'tree' if r.code.endswith('/') else 'blob' }}/main/{{ r.code }}">Code</a></td></tr>

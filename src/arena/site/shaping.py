@@ -31,7 +31,7 @@ from arena.site.content import (
     STACK_LIBRARIES,
     TEMPLATE_VERSION_NOTES,
 )
-from arena.site.qchart import ChartData, chart_data, series_svg
+from arena.site.qchart import ChartData, chart_data, chart_key, series_svg
 
 
 def library_versions() -> list[dict[str, str]]:
@@ -157,11 +157,12 @@ def domain_stats(rec: Any) -> list[dict[str, Any]]:
 
 def question_scores(forecasts: Sequence[Any], outcome: int | None) -> list[dict[str, Any]]:
     """Per forecast of one question: probability and, once resolved, its (clipped) Brier
-    score; closest first. Display only; leaderboards come from `arena.scoring`."""
+    score; closest first. `headline` marks the forecasters of the main leaderboard. Display only;
+    leaderboards come from `arena.scoring`."""
     rows = []
     for f in forecasts:
         b = None if outcome is None else (clip(f.probability) - outcome) ** 2
-        rows.append({"f": f, "brier": b})
+        rows.append({"f": f, "brier": b, "headline": f.forecaster_id in COMMON_GROUP})
     if outcome is not None:
         rows.sort(key=lambda r: (r["brier"], r["f"].forecaster_id))
     return rows
@@ -240,9 +241,14 @@ def _runs(ledger: Ledger, limit: int = 20) -> list[RunManifest]:
 
 
 def _question_chart(
-    ledger: Ledger, snaps: dict[tuple[str, date], dict[str, Any]], q: Question, res: Any
+    ledger: Ledger,
+    snaps: dict[tuple[str, date], dict[str, Any]],
+    q: Question,
+    res: Any,
+    uid: str = "",
 ) -> dict[str, Any] | None:
-    """Chart (SVG and table rows) from the morning snapshot of the question's batch."""
+    """Chart (SVG and table rows) from the morning snapshot of the question's batch. `uid` keeps
+    the element ids apart when a page shows several charts."""
     key = (q.domain, q.batch_date)
     if key not in snaps:
         rel = f"{layout.snapshot_dir(q.domain, q.batch_date)}/morning_context.json.gz"
@@ -255,7 +261,8 @@ def _question_chart(
     cd = chart_data(q, ctx, None if res is None else res.observed_value)
     if cd is None or not any(pts for _, pts in cd.series):
         return None
-    return {"svg": series_svg(cd), "data": cd, "mood": mood_panel(q, ctx)}
+    cd.uid = uid
+    return {"svg": series_svg(cd), "key": chart_key(cd), "data": cd, "mood": mood_panel(q, ctx)}
 
 
 def mood_panel(q: Question, ctx: dict[str, Any]) -> dict[str, Any] | None:
@@ -455,6 +462,7 @@ def agent_trace_of_day(
         "href": question_href(qid),
         "forecaster_id": t["forecaster_id"],
         "tools": [c.get("tool") for c in t.get("tool_calls") or []],
+        "trace": t,
         "probability": None if fc is None else fc.probability,
         "outcome": None if qid not in rec.resolutions else rec.resolutions[qid].outcome,
     }

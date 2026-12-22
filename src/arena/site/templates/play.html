@@ -1,37 +1,51 @@
 {% extends "base.html" %}
 {% from "macros.html" import page_head %}
 {% block content %}
-{{ page_head("Play", "Can you beat the AI?", "Give your own probability for real questions, then see the answer and how your score compares with the AI, the ML model and the base rate. Lower Brier score is better; 0.25 is what a coin-flip 50% always earns.") }}
-<p class="note players-note" data-state="{{ players.state }}">Players' leaderboard: {{ players.text }}</p>
-<div id="game" class="game needs-js" data-root="{{ root }}">
-<div class="game-decks" role="group" aria-label="Choose questions">
-<button type="button" class="deck" data-deck="live" aria-pressed="true">Live record ({{ live_n }})</button>
-<button type="button" class="deck" data-deck="practice" aria-pressed="false">Practice: past days ({{ practice_n }})</button>
-</div>
-<p class="note game-deck-note" data-for="practice" hidden>Practice questions are past days from the evaluation set, against the base rate only. They are not part of any record or score.</p>
+{{ page_head("Play", "Can you beat the AI?", "Five questions from one day. You see the data the forecasters had, give your own probability, and then see theirs.") }}
+<p class="note"><strong>Practice, not part of the record.</strong> The page cannot check when these numbers were typed. The forecasters locked at {{ lock_utc }} UTC on the day of the round; you may know more. Five questions prove little.</p>
+{% if days %}
+<div id="game" class="game needs-js" data-names='{{ names|tojson }}'>
+<div class="game-decks"><button type="button" class="deck game-today">Newest round</button>
+<label>Past day <select id="game-day">{% for d in days %}<option value="{{ d.day }}">{{ d.day }}{% if d.open %} ({{ d.open }} open){% endif %}</option>{% endfor %}</select></label></div>
+<p class="note game-note" role="status"></p>
 <section class="card game-card" aria-labelledby="game-q">
-<p class="label game-topic"></p>
-<h2 id="game-q" class="game-title"></h2>
-<details class="faq"><summary>Exact rule</summary><p class="game-rule"></p></details>
-<div class="game-series"></div>
-<label class="game-label" for="game-p">Your probability that the answer is YES: <output id="game-out" for="game-p">50%</output></label>
+<p class="label game-topic">Loading</p>
+<h2 id="game-q" class="game-title" tabindex="-1"></h2>
+<div class="game-chart"></div>
+<div class="game-key"></div>
+<p class="note game-chart-note"></p>
+<label class="game-label" for="game-p">Your chance of YES: <output id="game-out" for="game-p">50%</output></label>
 <input id="game-p" type="range" min="1" max="99" step="1" value="50">
 <div class="game-actions"><button type="button" class="btn game-lock">Lock in my forecast</button>
 <button type="button" class="btn game-next" hidden>Next question</button></div>
 <div class="game-reveal" aria-live="polite"></div>
+<details class="faq"><summary>Exact question and rule</summary><p class="game-rule"></p></details>
+<details class="faq game-data"><summary>Chart data</summary><div class="game-points"></div></details>
 </section>
-<section class="card" aria-labelledby="game-score-h"><h2 id="game-score-h">Your session</h2>
-<div class="game-score" aria-live="polite"><p class="empty">Play a question to see your score.</p></div>
-<p class="note">Your answers stay in this browser tab. Nothing is stored or sent anywhere.</p></section>
+<section class="card game-done" aria-labelledby="game-done-h" hidden>
+<h2 id="game-done-h" tabindex="-1">Your result</h2>
+<div class="game-summary"></div>
+<h3>Come back when the answers are in</h3>
+<p>Your five numbers are in this link, after the # sign. They are not stored in the browser or sent to this site.</p>
+<label for="game-link">My personal link</label>
+<input id="game-link" type="text" readonly>
+<label for="game-text">My result as text</label>
+<textarea id="game-text" rows="7" readonly></textarea>
+<div class="game-actions"><button type="button" class="btn game-copy-link">Copy my link</button>
+<button type="button" class="btn game-copy-text">Copy the text</button>
+<button type="button" class="btn game-again">Play this round again</button></div>
+</section>
 </div>
-<script type="application/json" id="game-data">{{ game_json }}</script>
-<noscript><p class="note">The game needs JavaScript. Without it, here are the resolved questions and what each forecaster said.</p>
-<div class="game-static">
-<h2>Resolved questions</h2>
-{% if live_all > live_n %}<p class="note">The newest {{ live_n }} of {{ live_all }} answered questions. All of them, with every forecast, are in <a href="data/game.json"><code>data/game.json</code></a> and on the <a href="questions/index.html">questions page</a>.</p>{% endif %}
-{% if live %}<div class="table-scroll" tabindex="0" role="region" aria-label="Resolved questions"><table>
-<thead><tr><th scope="col">Question</th><th scope="col">Answer</th><th scope="col">Forecasts (P of YES)</th></tr></thead>
-<tbody>{% for g in live %}<tr><th scope="row"><a href="{{ g.url }}">{{ g.title }}</a></th><td>{{ "YES" if g.outcome else "NO" }}</td><td>{% for fid, p in g.forecasts.items() %}{{ fname(fid) }} {{ "%.0f%%"|format(100 * p) }}{% if not loop.last %} · {% endif %}{% endfor %}</td></tr>{% endfor %}</tbody></table></div>
-{% else %}<p class="empty">No question has been answered yet. The first answers arrive the day after the first forecasts.</p>{% endif %}
-</div></noscript>
+{% endif %}
+<section class="game-static" aria-labelledby="game-static-h">
+<h2 id="game-static-h">{% if static %}The round of {{ static.day }}{% else %}Answered rounds{% endif %}</h2>
+{% if static %}<div class="table-scroll" tabindex="0" role="region" aria-label="Latest answered round"><table>
+<thead><tr><th scope="col">Question</th>{% for fid in names %}<th scope="col" class="num">{{ names[fid] }}</th>{% endfor %}<th scope="col">Answer</th></tr></thead>
+<tbody>{% for q in static.questions %}<tr><th scope="row"><a href="{{ q.url }}">{{ q.title }}</a></th>{% for fid in names %}<td class="num">{% if fid in q.forecasts %}{{ "%.0f%%"|format(100 * q.forecasts[fid]) }}{% else %}–{% endif %}</td>{% endfor %}<td>{{ "void" if q.state == "void" else ("YES" if q.outcome else "NO") }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="note">The chance of YES each forecaster gave before the answer existed. Every answered question is on the <a href="questions/index.html">questions page</a> and in <a href="data/game.json"><code>data/game.json</code></a>.</p>
+{% else %}<p class="empty">No round has been answered yet.</p>{% endif %}
+</section>
+<details class="faq"><summary>How the five questions are chosen</summary>
+<p>Only questions with a chart are used. For each topic the program takes the question with the lowest SHA-256 of <code>{{ rule }}</code> plus the question id, then fills up to five the same way. Neither the forecasts nor the answers are looked at, so nobody can pick an easy or a flattering round.</p></details>
+{% if days %}<script src="{{ root }}static/play.js" defer></script>{% endif %}
 {% endblock %}

@@ -1,0 +1,17 @@
+{# One recorded run as a list of steps (T625). Every step is visible without the script. #}
+{% macro agent_run(run, label) %}
+<div class="run" data-run>
+<p class="run-total"><strong>{{ run.calls }} model call{{ "" if run.calls == 1 else "s" }}, {{ run.tools }} tool call{{ "" if run.tools == 1 else "s" }}</strong>{% if run.failed_tools %} ({{ run.failed_tools }} failed){% endif %} · {{ "%.1f"|format(run.seconds) }} s from first to last model call · {{ "{:,}".format(run.input_tokens) }} tokens in, {{ "{:,}".format(run.output_tokens) }} out · {% if run.cost is none %}cost unknown{% elif run.cost == 0 %}free, runs on the build machine{% else %}about US${{ "%.4f"|format(run.cost) }}{% endif %}</p>
+{% if run.counted %}<p class="note">The run's own counter says {{ run.counted.requests }} model call{{ "" if run.counted.requests == 1 else "s" }}, {{ "{:,}".format(run.counted.input_tokens) }} tokens in and {{ "{:,}".format(run.counted.output_tokens) }} out. The two counts differ because the run broke off.</p>{% endif %}
+{% if run.steps|length > 1 %}<div class="run-controls needs-js"><button type="button" class="deck run-play">Play</button> <button type="button" class="deck run-next">Next step</button> <span class="run-status note" role="status">Showing all {{ run.steps|length }} steps</span></div>{% endif %}
+<ol class="run-steps" aria-label="Steps of {{ label }}">
+{% for s in run.steps %}
+{% if s.kind == "model" %}<li class="run-step run-model"><p><strong>Model call</strong> <code>{{ s.model }}</code> · at {{ "%.1f"|format(s.at) }} s, took {{ "%.1f"|format(s.seconds) }} s{% if s.repair %} · <strong>repair request</strong>{% endif %}</p>
+<p class="note">{{ "{:,}".format(s.input_tokens) }} tokens in, {{ "{:,}".format(s.output_tokens) }} out{% if s.cached_tokens %}, {{ "{:,}".format(s.cached_tokens) }} read from cache{% endif %}{% if s.cost %} · US${{ "%.4f"|format(s.cost) }}{% endif %}. {% if s.asked %}Asked for: {% for t in s.asked %}<code>{{ t }}</code>{% if not loop.last %}, {% endif %}{% endfor %}.{% elif not s.error %}Asked for no tool.{% endif %}{% if s.pause is not none %} Then {{ "%.1f"|format(s.pause) }} s between calls.{% endif %}</p>
+{% if s.error %}<p class="no">Failed: {{ s.error }}</p>{% endif %}</li>
+{% elif s.kind == "tools" %}<li class="run-step run-tools"><p><strong>Tools</strong>{% if not s.placed %} · their place among the model calls is not recorded{% endif %}</p>
+<ul class="plain">{% for c in s.calls %}<li>{% if c.ok %}<span class="yes">✓</span>{% else %}<span class="no">✗ failed</span>{% endif %} <code>{{ c.tool }}</code>{% if c.result_chars %} · {{ "{:,}".format(c.result_chars) }} characters back{% endif %}{% if c.sources %} · {{ c.sources|length }} source(s){% endif %}{% if c.error %} <span class="note">({{ c.error }})</span>{% endif %}</li>{% endfor %}</ul></li>
+{% else %}<li class="run-step run-agents"><p><strong>Other agents asked</strong> · start times are not recorded</p>
+<ul class="plain">{% for c in s.calls %}<li>{% if c.error %}<span class="no">✗ failed</span>{% else %}<span class="yes">✓</span>{% endif %} {{ c.agent }} · {{ "%.1f"|format((c.duration_ms or 0) / 1000) }} s · {{ (c.state or "")|lower }}{% if c.error %} <span class="note">({{ c.error }})</span>{% endif %}</li>{% endfor %}</ul></li>{% endif %}
+{% endfor %}</ol></div>
+{% endmacro %}

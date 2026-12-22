@@ -47,10 +47,10 @@ LOC = re.compile(r"<loc>([^<]+)</loc>")
 SITEMAP_SAMPLE = 20
 ASSET = re.compile(r'(?:href|src)="([^"#:?]+\.(?:css|js|png|svg|ico|xml))"')
 FONT = re.compile(r"url\(\s*[\"']?([^\"')]+\.woff2)")
+ROUND = re.compile(r'<option value="(\d{4}-\d{2}-\d{2})"')
 WEEK = re.compile(r'href="(week-[^"]+\.html)"')
 #: A page's own bytes and its files: a note above WARN_KB, a problem above MAX_KB.
 WARN_KB, MAX_KB = 500, 600
-NOTE_ONLY = ("play.html",)  # until T623 takes its 300 questions out of the page
 USER_AGENT = "ForecastArena-smoke/1 (+https://github.com/JASHD12/forecast-arena)"
 
 
@@ -113,7 +113,7 @@ def _weight_problems(weights: dict[str, int], notes: list[str]) -> list[str]:
     problems = []
     for page, size in weights.items():
         kb = round(size / 1024)
-        if kb > MAX_KB and page not in NOTE_ONLY:
+        if kb > MAX_KB:
             problems.append(f"{page}: {kb} KB before a click, more than {MAX_KB} KB")
         elif kb > WARN_KB:
             notes.append(f"{page}: {kb} KB before a click; the limit is {MAX_KB} KB")
@@ -132,7 +132,7 @@ def check(
     problems: list[str] = []
     pages: dict[str, tuple[int, set[str]]] = {}
     built: datetime | None = None
-    queue = list(PAGES)
+    queue, files = list(PAGES), list(FILES)
     for page in queue:
         status, body = fetch(base + page)
         if status != 200:
@@ -146,10 +146,12 @@ def check(
         pages[page] = (len(body.encode()), used)
         if page == "questions/index.html":
             queue += [f"questions/{w}" for w in WEEK.findall(body)[:1]]
+        if page == "play.html":
+            files += [f"data/play/{day}.json" for day in ROUND.findall(body)[:1]]
         m = BUILT.search(body)
         if m and built is None:
             built = datetime.strptime(m.group(1), "%Y-%m-%d %H:%M").replace(tzinfo=UTC)
-    for f in FILES:
+    for f in files:
         status, _ = fetch(base + f)
         if status != 200:
             problems.append(f"{f}: HTTP {status}")

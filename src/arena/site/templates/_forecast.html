@@ -20,12 +20,15 @@
 <p class="fa-small">{% if loop.first %}Biggest disagreement in the latest batch with competing forecasts{% else %}Historical replay · answer recorded{% endif %}{% if demo.outcome is not none and loop.first %} · Historical replay{% endif %}</p>
 <h2>{{ demo.title }}</h2>
 <details class="fa-rule"><summary>Exact question and rule</summary><p>{{ demo.text }}</p><p>{{ demo.rule }}</p></details>
+<div class="fa-try">
+{% if demo.chart %}<div class="fa-chart">{{ demo.chart.svg }}{{ demo.chart.key }}<p class="fa-small">{{ demo.chart.data.title }} ({{ demo.chart.data.unit }}), as known at forecast time</p></div>{% endif %}
 <div class="fa-pick needs-js">
 <label for="probability-{{ loop.index0 }}">Your chance of YES <output class="fa-pct" for="probability-{{ loop.index0 }}">50%</output></label>
 <input id="probability-{{ loop.index0 }}" class="fa-slider" type="range" min="1" max="99" step="1" value="50">
 <div class="fa-scale"><span>Unlikely</span><span>Likely</span></div>
 <button type="button" class="btn btn-accent fa-reveal" aria-controls="result-{{ loop.index0 }}">{{ "Reveal and score" if demo.outcome is not none else "Reveal forecasts" }} →</button>
 <p class="fa-small">Practice only. No estimate is saved.</p>
+</div>
 </div>
 <details class="fa-result" id="result-{{ loop.index0 }}">
 <summary>View recorded forecasts{{ " and answer" if demo.outcome is not none else "" }}</summary>

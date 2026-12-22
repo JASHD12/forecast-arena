@@ -4,6 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { serve, visit } = require('./serve');
 const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
 function pages(dir) {
@@ -24,6 +25,7 @@ function pages(dir) {
   // 404.html loads its CSS through an absolute <base href> (it is served from any path), so opened as a
   // file it is unstyled and the colour checks would measure the browser defaults.
   const list = all.filter((p) => !qs.includes(p) && !p.endsWith('404.html')).concat(qs.slice(0, 5));
+  const server = await serve(root);
   const browser = await chromium.launch();
   let serious = 0;
   for (const [w, scheme] of [[1200, 'light'], [390, 'dark']]) {
@@ -31,7 +33,7 @@ function pages(dir) {
     const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, colorScheme: scheme, bypassCSP: true });
     for (const file of list) {
       const page = await ctx.newPage();
-      await page.goto(require('url').pathToFileURL(file).href);
+      await visit(page, server, root, file);
       await page.addScriptTag({ content: axeSource });
       const res = await page.evaluate(() => axe.run(document, { resultTypes: ['violations'] }));
       for (const v of res.violations) {
@@ -45,6 +47,7 @@ function pages(dir) {
     await ctx.close();
   }
   await browser.close();
+  server.close();
   console.log(`a11y: ${list.length} pages x 2 views, ${serious} serious/critical violations`);
   process.exit(serious ? 1 : 0);
 })();

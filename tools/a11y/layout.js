@@ -4,6 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { serve, visit } = require('./serve');
 
 function pages(dir) {
   const out = [];
@@ -135,6 +136,7 @@ function audit() {
   const tp = all.filter((p) => p.includes(`${path.sep}topics${path.sep}`));
   const list = all.filter((p) => !qs.includes(p) && !fc.includes(p) && !tp.includes(p))
     .concat(qs.slice(0, 3), fc.slice(0, 3), tp.slice(0, 3));
+  const server = await serve(root);
   const browser = await chromium.launch();
   let problems = 0;
   for (const width of [1366, 1024, 390]) {
@@ -142,11 +144,11 @@ function audit() {
     const page = await ctx.newPage();
     let current = '';
     page.on('pageerror', (e) => { problems += 1; console.log(`LAYOUT ${current} (${width}px): script error: ${String(e).slice(0, 120)}`); });
-    page.on('console', (m) => { // the chat pack cannot be fetched from file:// (play.js checks the chat over http)
-      if (m.type() === 'error' && !/(chat\/pack|decision-value-r1-days|tsfm-own-r1|tsfm-history)/.test(m.text())) { problems += 1; console.log(`LAYOUT ${current} (${width}px): console error: ${m.text().slice(0, 120)}`); } });
+    page.on('console', (m) => {
+      if (m.type() === 'error') { problems += 1; console.log(`LAYOUT ${current} (${width}px): console error: ${m.text().slice(0, 120)}`); } });
     for (const file of list) {
       current = path.relative(root, file);
-      await page.goto(require('url').pathToFileURL(file).href);
+      await visit(page, server, root, file);
       await page.waitForTimeout(40);
       const found = await page.evaluate(audit);
       for (const f of found) {
@@ -157,6 +159,7 @@ function audit() {
     await ctx.close();
   }
   await browser.close();
+  server.close();
   console.log(problems ? `layout: ${problems} problem(s) on ${list.length} pages` : `layout: PASS (${list.length} pages x 3 widths)`);
   process.exit(problems ? 1 : 0);
 })();

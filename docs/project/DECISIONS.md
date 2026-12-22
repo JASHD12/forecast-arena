@@ -2442,3 +2442,10 @@ Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
 - The archive's first page lists 14 batch days and links one part per ISO week. Search reads `data/questions-index.json` (204 KB, about 21 KB compressed) on first use. What a visitor types is kept after `#`, which browsers do not send to the server; older links with `?` still work and are rewritten.
 - The smoke test after each deploy weighs the key pages, because CI only sees a small demo build. It fails above 600 KB and notes above 500 KB; `play.html` (578 KB) only gets a note until T623.
 - Text no longer moves when the two web fonts arrive. CI found this: with its fonts, five pages were over the new limit (up to 0.169), and with Arial as the only font 19 measurements were (up to 0.291). `style.css` now names a stand-in per font: Arial, Liberation Sans or Roboto, scaled to the width and line height of the real font (measured on the paragraphs and headings of every page). After it, the largest shift is 0.079. `font-display: optional` would also stop the jump but would leave a slow first visit without the site's fonts. A device with none of the three fonts still sees the old jump.
+
+## 2026-12-22 - Fair game: how a round is chosen and what the page asks for (T623)
+
+Context: the old game embedded 300 questions, showed no data and linked to the answer.
+Decision: one fixed round of five charted questions per batch day, chosen only by the SHA-256 of `play-v1:` plus the question id (`src/arena/site/rounds.py`). A round is a small file (`data/play/<day>.json`), loaded when it is played. The visitor's numbers stay after `#` in the address. The four headline forecasters are compared with the visitor on the questions both answered. The accessibility and layout checks now open pages over HTTP, because the game loads its round with `fetch`.
+Alternatives: random rounds (no fair comparison between two people); rounds picked for interest (would need a look at forecasts or answers).
+Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)

@@ -31,7 +31,7 @@ from arena.site.content import (
     STACK_LIBRARIES,
     TEMPLATE_VERSION_NOTES,
 )
-from arena.site.qchart import ChartData, chart_data, series_svg
+from arena.site.qchart import ChartData, chart_data, chart_key, series_svg
 
 
 def library_versions() -> list[dict[str, str]]:
@@ -241,9 +241,14 @@ def _runs(ledger: Ledger, limit: int = 20) -> list[RunManifest]:
 
 
 def _question_chart(
-    ledger: Ledger, snaps: dict[tuple[str, date], dict[str, Any]], q: Question, res: Any
+    ledger: Ledger,
+    snaps: dict[tuple[str, date], dict[str, Any]],
+    q: Question,
+    res: Any,
+    uid: str = "",
 ) -> dict[str, Any] | None:
-    """Chart (SVG and table rows) from the morning snapshot of the question's batch."""
+    """Chart (SVG and table rows) from the morning snapshot of the question's batch. `uid` keeps
+    the element ids apart when a page shows several charts."""
     key = (q.domain, q.batch_date)
     if key not in snaps:
         rel = f"{layout.snapshot_dir(q.domain, q.batch_date)}/morning_context.json.gz"
@@ -256,7 +261,8 @@ def _question_chart(
     cd = chart_data(q, ctx, None if res is None else res.observed_value)
     if cd is None or not any(pts for _, pts in cd.series):
         return None
-    return {"svg": series_svg(cd), "data": cd, "mood": mood_panel(q, ctx)}
+    cd.uid = uid
+    return {"svg": series_svg(cd), "key": chart_key(cd), "data": cd, "mood": mood_panel(q, ctx)}
 
 
 def mood_panel(q: Question, ctx: dict[str, Any]) -> dict[str, Any] | None:

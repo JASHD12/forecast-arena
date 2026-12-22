@@ -15,6 +15,7 @@ from arena.domains.chart_data import ChartData, chart_data  # noqa: F401 (re-exp
 
 W, H = 640, 240
 PAD = (14, 16, 30, 54)  # top, right, bottom, left
+SMALL = (260, 108, (10, 18, 26, 42))  # the home card: one drawing for both widths
 NARROW = (300, 240, (14, 20, 28, 40))  # phones: text in viewBox units stays readable
 
 
@@ -35,7 +36,34 @@ def series_svg(cd: ChartData) -> Markup:
     return Markup(f"{wide}{_series_one(cd, *NARROW, 'narrow')}") if wide else Markup("")  # noqa: S704
 
 
-def _series_one(cd: ChartData, W: int, H: int, PAD: tuple[int, int, int, int], sfx: str) -> Markup:  # noqa: C901
+def chart_key(cd: ChartData) -> Markup:
+    """The names of the lines, where a chart has more than one."""
+    if len(cd.series) < 2:
+        return Markup("")
+    names = [html.escape(name[:1].upper() + name[1:]) for name, _ in cd.series]
+    items = "".join(
+        f'<li><span class="dot-key s-{i}" aria-hidden="true"></span>{name}</li>'
+        for i, name in enumerate(names, 1)
+    )
+    return Markup(f'<ul class="legend">{items}</ul>')  # noqa: S704 - names are escaped above
+
+
+def small_svg(cd: ChartData) -> Markup:
+    """The compact drawing of the home card."""
+    return _series_one(cd, *SMALL, "small", ticks=3)
+
+
+def _description(cd: ChartData, sfx: str) -> str:
+    parts = [f"{cd.title} in {cd.unit} as known at forecast time"]
+    parts += [", with the threshold"] if cd.reference else []
+    parts += [" and the observed value"] if cd.observed is not None else []
+    parts += ["."] if sfx == "small" else [". The values are also in the table below."]
+    return "".join(parts)
+
+
+def _series_one(  # noqa: C901
+    cd: ChartData, W: int, H: int, PAD: tuple[int, int, int, int], sfx: str, ticks: int = 5
+) -> Markup:
     """A small line chart; days on x (target day last when observed), values on y."""
     days = sorted({d for _, pts in cd.series for d, _ in pts})
     if cd.observed is not None and cd.target_day not in days:
@@ -65,13 +93,10 @@ def _series_one(cd: ChartData, W: int, H: int, PAD: tuple[int, int, int, int], s
         f'<svg class="qchart qchart-{sfx}" viewBox="0 0 {W} {H}" role="img" '
         f'aria-labelledby="qc{cd.uid}-t-{sfx} qc{cd.uid}-d-{sfx}">',
         f'<title id="qc{cd.uid}-t-{sfx}">{e(cd.title)}</title>',
-        f'<desc id="qc{cd.uid}-d-{sfx}">{e(cd.title)} in {e(cd.unit)} as known at forecast time'
-        f"{', with the threshold' if cd.reference else ''}"
-        f"{' and the observed value' if cd.observed is not None else ''}. "
-        "The values are also in the table below.</desc>",
+        f'<desc id="qc{cd.uid}-d-{sfx}">{e(_description(cd, sfx))}</desc>',
     ]
-    for k in range(5):
-        v = lo + (hi - lo) * k / 4
+    for k in range(ticks):
+        v = lo + (hi - lo) * k / (ticks - 1)
         p.append(
             f'<line class="grid" x1="{left}" x2="{left + w}" y1="{y(v):.1f}" y2="{y(v):.1f}"/>'
         )

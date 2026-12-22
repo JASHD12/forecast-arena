@@ -1,170 +1,245 @@
-// The game on play.html: the visitor gives a probability, then sees the answer and the scores.
-// Loaded by that page only (T621). Source of src/arena/site/static/play.js: edit this file and run
-// `make site-ts`.
+// The fair game on play.html (T623): five questions of one day, the chart as known at forecast time
+// first, then the visitor's probability, then the forecasters and the answer. The visitor's numbers
+// live in this page and in the part of the address after "#", which browsers never send anywhere.
+// The rounds are chosen by arena.site.rounds. Source of src/arena/site/static/play.js: edit this
+// file and run `make site-ts`.
 (function (): void {
   'use strict';
 
-  interface SeriesRow { day: string; value: number | null }
-  interface GameItem {
-    topic: string; title: string; rule: string; unit: string;
-    threshold?: number | null; series?: SeriesRow[]; url?: string;
-    outcome: 0 | 1; forecasts: Record<string, number>;
+  interface Item {
+    id: string; title: string; topic: string; text: string; rule: string; url: string;
+    chart: string; chart_key: string; chart_note: string; lock: string; due: string;
+    points: Record<string, [string, number][]>;
+    forecasts: Record<string, number>;
+    state: 'open' | 'resolved' | 'void'; outcome: 0 | 1 | null; observed: number | null; unit: string;
   }
-  interface GameData {
-    names?: Record<string, string>; live: GameItem[]; practice: GameItem[];
-    [deck: string]: GameItem[] | Record<string, string> | undefined;
-  }
-  interface Played { p: number; y: number; f: Record<string, number> }
-  interface Totals { s: number; n: number }
+  interface Round { day: string; questions: Item[] }
+  interface Place { day: string; picks: number[] | null }
+  interface Row { id: string; n: number; theirs: number; yours: number }
 
-  function brier(p: number, y: number): number { return (p - y) * (p - y); }
-  function pct(p: number): string { return Math.round(p * 100) + '%'; }
+  /** Brier score with the project's clipping to 1 and 99 percent. */
+  function brier(p: number, y: number): number {
+    const c = Math.min(0.99, Math.max(0.01, p));
+    return (c - y) * (c - y);
+  }
+
+  /** `#day=2026-12-20&p=60-35-80-50-20`: an unknown day opens the newest round, and numbers that are
+   * not whole percentages from 1 to 99 are ignored. */
+  function parsePlace(hash: string, days: string[]): Place {
+    const q = new URLSearchParams(hash.replace(/^#/, ''));
+    const asked = q.get('day') || '';
+    const known = days.indexOf(asked) >= 0;
+    const parts = (q.get('p') || '').split('-');
+    const ok = known && parts.every((x) => /^[1-9]\d?$/.test(x));
+    return { day: known ? asked : days[0] || '', picks: ok ? parts.map(Number) : null };
+  }
+  function formatPlace(day: string, picks: number[] | null): string {
+    return '#day=' + day + (picks && picks.length ? '&p=' + picks.join('-') : '');
+  }
+
+  /** Mean Brier score over the answered questions; null while none is answered. */
+  function mine(round: Round, picks: number[]): { n: number; mean: number | null } {
+    const s = round.questions.map((q, i) => (q.outcome === null ? null : brier(picks[i] / 100, q.outcome)))
+      .filter((x): x is number => x !== null);
+    return { n: s.length, mean: s.length ? s.reduce((a, b) => a + b, 0) / s.length : null };
+  }
+  /** Each forecaster against the visitor, on the answered questions that this forecaster answered. */
+  function compare(round: Round, picks: number[], ids: string[]): Row[] {
+    return ids.map((id) => {
+      const row = { id, n: 0, theirs: 0, yours: 0 };
+      round.questions.forEach((q, i) => {
+        if (q.outcome === null || q.forecasts[id] === undefined) return;
+        row.n += 1; row.theirs += brier(q.forecasts[id], q.outcome); row.yours += brier(picks[i] / 100, q.outcome);
+      });
+      if (row.n) { row.theirs /= row.n; row.yours /= row.n; }
+      return row;
+    });
+  }
+  /** The result as text to paste anywhere; the link starts the same round without the numbers. */
+  function resultText(round: Round, picks: number[], names: Record<string, string>, link: string): string {
+    const me = mine(round, picks);
+    const open = round.questions.filter((q) => q.state === 'open').length;
+    const lines = ['Forecast Arena, round of ' + round.day + ' (practice, not part of the record)'];
+    lines.push(me.mean === null ? 'No answer yet.'
+      : 'My mean Brier score: ' + me.mean.toFixed(3) + ' over ' + me.n + ' answered. Lower is better.');
+    compare(round, picks, Object.keys(names)).filter((r) => r.n).forEach((r) => {
+      lines.push(names[r.id] + ': ' + r.theirs.toFixed(3) + ' against my ' + r.yours.toFixed(3) + ' on ' + r.n +
+        ' shared question' + (r.n === 1 ? '' : 's'));
+    });
+    if (open) lines.push(open + ' still open.');
+    lines.push('Same round: ' + link);
+    return lines.join('\n');
+  }
+
+  if (typeof module !== 'undefined' && module && typeof document === 'undefined') {
+    module.exports = { brier, parsePlace, formatPlace, mine, compare, resultText };
+    return;
+  }
+
   function el(tag: string, attrs?: Record<string, string>, text?: string): HTMLElement {
     const e = document.createElement(tag);
     Object.keys(attrs || {}).forEach((k) => { e.setAttribute(k, (attrs as Record<string, string>)[k]); });
     if (text !== undefined) e.textContent = text;
     return e;
   }
-  function shuffle<T>(a: T[]): T[] {
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t;
-    }
-    return a;
-  }
-  function must<T extends Element>(root: ParentNode, sel: string): T {
+  function must<T extends HTMLElement = HTMLElement>(root: ParentNode, sel: string): T {
     const node = root.querySelector<T>(sel);
     if (!node) throw new Error('missing element ' + sel);
     return node;
   }
+  function table(caption: string, head: string[], rows: string[][]): HTMLElement {
+    const wrap = el('div', { 'class': 'table-scroll', tabindex: '0', role: 'region', 'aria-label': caption });
+    const t = el('table'); t.appendChild(el('caption', {}, caption));
+    const tr = el('tr'); head.forEach((h, i) => { tr.appendChild(el('th', i ? { scope: 'col', 'class': 'num' } : { scope: 'col' }, h)); });
+    const th = el('thead'); th.appendChild(tr); t.appendChild(th);
+    const tb = el('tbody');
+    rows.forEach((r) => {
+      const line = el('tr');
+      r.forEach((c, i) => { line.appendChild(i ? el('td', { 'class': 'num' }, c) : el('th', { scope: 'row' }, c)); });
+      tb.appendChild(line);
+    });
+    t.appendChild(tb); wrap.appendChild(t);
+    return wrap;
+  }
+  const pct = (p: number): string => (p >= 0.995 ? '>99%' : p <= 0.005 ? '<1%' : Math.round(p * 100) + '%');
 
-  function initGame(root: HTMLElement): void {
-    const dataEl = document.getElementById('game-data');
-    if (!dataEl) return;
-    const data = JSON.parse(dataEl.textContent || '{}') as GameData;
-    const names = data.names || {};
-    const q = <T extends HTMLElement = HTMLElement>(sel: string): T => must<T>(root, sel);
-    const slider = q<HTMLInputElement>('#game-p');
-    const out = q('#game-out');
-    const lockBtn = q<HTMLButtonElement>('.game-lock');
-    const nextBtn = q<HTMLButtonElement>('.game-next');
-    const state = { deck: data.live.length ? 'live' : 'practice', order: [] as number[], i: 0, played: [] as Played[] };
+  function start(game: HTMLElement): void {
+    const names = JSON.parse(game.dataset.names || '{}') as Record<string, string>;
+    const select = must<HTMLSelectElement>(game, '#game-day');
+    const days = Array.from(select.options).map((o) => o.value);
+    const fallback = document.querySelector<HTMLElement>('.game-static');
+    const card = must(game, '.game-card');
+    const done = must(game, '.game-done');
+    const slider = must<HTMLInputElement>(game, '#game-p');
+    const out = must(game, '#game-out');
+    const lock = must<HTMLButtonElement>(game, '.game-lock');
+    const next = must<HTMLButtonElement>(game, '.game-next');
+    const reveal = must(game, '.game-reveal');
+    const note = must(game, '.game-note');
+    let round: Round | null = null;
+    let picks: number[] = [];
 
-    function deckItems(): GameItem[] { return (data[state.deck] as GameItem[] | undefined) || []; }
-    function current(): GameItem | undefined { return deckItems()[state.order[state.i]]; }
-
-    function setDeck(name: string): void {
-      state.deck = name; state.i = 0; state.played = [];
-      state.order = shuffle(deckItems().map((_, k) => k));
-      root.querySelectorAll<HTMLElement>('.deck').forEach((b) => {
-        b.setAttribute('aria-pressed', String(b.getAttribute('data-deck') === name));
-      });
-      root.querySelectorAll<HTMLElement>('.game-deck-note').forEach((n) => {
-        n.hidden = n.getAttribute('data-for') !== name;
-      });
-      renderScore(); show();
+    function answer(q: Item): string {
+      if (q.state === 'void') return 'Void: the source gave no valid answer, so nobody is scored.';
+      if (q.outcome === null) return 'Still open. The answer is due after ' + q.due + '.';
+      return 'The answer was ' + (q.outcome ? 'YES' : 'NO') +
+        (q.observed === null ? '' : ' (observed: ' + q.observed + (q.unit ? ' ' + q.unit : '') + ')') + '.';
     }
-
-    function show(): void {
-      const g = current();
-      const card = q('.game-card');
-      q('.game-reveal').textContent = '';
-      nextBtn.hidden = true; lockBtn.hidden = false; slider.disabled = false;
-      if (!g) {
-        q('.game-title').textContent = deckItems().length
-          ? 'You have played every question in this deck.' : 'No questions in this deck yet.';
-        q('.game-topic').textContent = ''; q('.game-rule').textContent = '';
-        q('.game-series').textContent = '';
-        lockBtn.hidden = true; slider.disabled = true;
-        return;
+    function show(focus: boolean): void {
+      const q = (round as Round).questions[picks.length];
+      card.hidden = false; done.hidden = true;
+      must(game, '.game-topic').textContent = 'Question ' + (picks.length + 1) + ' of ' + (round as Round).questions.length + ' · ' + q.topic;
+      const title = must(game, '.game-title'); title.textContent = q.title;
+      must(game, '.game-rule').textContent = q.text + ' ' + q.rule;
+      // the drawing comes from this site's own build, which escapes every label in it
+      must(game, '.game-chart').innerHTML = q.chart;
+      must(game, '.game-key').innerHTML = q.chart_key;
+      must(game, '.game-chart-note').textContent = q.chart_note;
+      const data = must(game, '.game-points'); data.textContent = '';
+      const cols = Object.keys(q.points);
+      data.appendChild(table('Chart data', ['Day'].concat(cols), (q.points[cols[0]] || []).map((p, i) =>
+        [p[0]].concat(cols.map((c) => String(q.points[c][i] ? q.points[c][i][1] : '–'))))));
+      must<HTMLDetailsElement>(game, '.game-data').open = false;
+      slider.value = '50'; slider.disabled = false; out.textContent = '50%';
+      reveal.textContent = ''; lock.hidden = false; next.hidden = true;
+      if (focus) title.focus();
+    }
+    function guess(): void {
+      const r = round as Round; const q = r.questions[picks.length];
+      picks.push(slider.valueAsNumber);
+      const p = slider.valueAsNumber / 100;
+      reveal.appendChild(el('p', { 'class': 'game-answer' }, answer(q)));
+      const scored = q.outcome !== null;
+      const rows = [['You', pct(p)].concat(scored ? [brier(p, q.outcome as number).toFixed(3)] : [])];
+      Object.keys(names).forEach((id) => {
+        const f = q.forecasts[id];
+        rows.push([names[id], f === undefined ? 'no forecast' : pct(f)]
+          .concat(scored ? [f === undefined ? '–' : brier(f, q.outcome as number).toFixed(3)] : []));
+      });
+      reveal.appendChild(table('You and the forecasters', ['Forecaster', 'Chance of YES'].concat(scored ? ['Brier score'] : []), rows));
+      slider.disabled = true; lock.hidden = true; next.hidden = false;
+      next.textContent = picks.length < r.questions.length ? 'Next question' : 'See my result';
+      next.focus();
+    }
+    function finish(focus: boolean): void {
+      const r = round as Round; const me = mine(r, picks);
+      const open = r.questions.filter((q) => q.state === 'open');
+      card.hidden = true; done.hidden = false;
+      const place = formatPlace(r.day, picks);
+      if (location.hash !== place) history.replaceState(null, '', place);
+      const head = must(done, 'h2');
+      head.textContent = me.mean === null ? 'No answer yet' : 'Your mean Brier score: ' + me.mean.toFixed(3);
+      const box = must(done, '.game-summary'); box.textContent = '';
+      const total = r.questions.length;
+      box.appendChild(el('p', {}, me.n + ' of ' + total + ' questions answered so far. Lower is better; always saying 50% scores 0.250.' +
+        (open.length ? ' The last answer is due after ' + open.map((q) => q.due).sort()[open.length - 1] + '. Open your link again then.' : '')));
+      if (me.n) {
+        box.appendChild(table('Mean score on shared questions', ['Forecaster', 'Its score', 'Yours', 'Shared'],
+          compare(r, picks, Object.keys(names)).map((x) => [names[x.id], x.n ? x.theirs.toFixed(3) : '–', x.n ? x.yours.toFixed(3) : '–', String(x.n)])));
       }
-      card.hidden = false;
-      q('.game-topic').textContent = g.topic + (state.deck === 'practice' ? ' · practice' : '');
-      q('.game-title').textContent = g.title;
-      q('.game-rule').textContent = g.rule;
-      const s = q('.game-series'); s.textContent = '';
-      if (g.series && g.series.length) {
-        const t = el('table', { 'class': 'game-mini' });
-        const cap = el('caption', {}, 'Known before the forecast (' + g.unit + ')' +
-          (g.threshold !== null && g.threshold !== undefined ? ', threshold ' + g.threshold : ''));
-        t.appendChild(cap);
-        const tb = el('tbody');
-        g.series.forEach((r) => {
-          const tr = el('tr'); tr.appendChild(el('th', { scope: 'row' }, r.day));
-          tr.appendChild(el('td', { 'class': 'num' }, r.value === null ? '–' : String(r.value)));
-          tb.appendChild(tr);
-        });
-        t.appendChild(tb); s.appendChild(t);
-      } else if (g.url) {
-        const a = el('a', { href: (root.getAttribute('data-root') || '') + g.url }, 'See the data on the question page');
-        a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener');
-        s.appendChild(a);
-      }
-      slider.value = '50'; out.textContent = '50%';
-      slider.focus();
-    }
-
-    function reveal(): void {
-      const g = current(); if (!g) return;
-      const p = Number(slider.value) / 100, y = g.outcome;
-      state.played.push({ p, y, f: g.forecasts });
-      const box = q('.game-reveal'); box.textContent = '';
-      box.appendChild(el('p', { 'class': 'game-answer ' + (y ? 'yes' : 'no') },
-        'The answer was ' + (y ? 'YES' : 'NO') + '. Your score on this question: ' +
-        brier(p, y).toFixed(3) + ' (lower is better).'));
-      const ul = el('ul', { 'class': 'plain' });
-      Object.keys(g.forecasts).sort().forEach((fid) => {
-        const fp = g.forecasts[fid];
-        ul.appendChild(el('li', {}, (names[fid] || fid) + ' said ' + pct(fp) + ': score ' +
-          brier(fp, y).toFixed(3) + (brier(p, y) < brier(fp, y) ? ' (you were closer)' : '')));
+      box.appendChild(table('Your forecasts', ['Question', 'You', 'Answer'], r.questions.map((q, i) =>
+        [q.title, picks[i] + '%', q.state === 'void' ? 'void' : q.outcome === null ? 'open' : q.outcome ? 'YES' : 'NO'])));
+      const list = el('p', { 'class': 'note' }, 'Every question with its data and evidence: ');
+      r.questions.forEach((q, i) => {
+        if (i) list.appendChild(document.createTextNode(' · '));
+        list.appendChild(el('a', { href: q.url }, String(i + 1)));
       });
-      box.appendChild(ul);
-      lockBtn.hidden = true; nextBtn.hidden = false; slider.disabled = true;
-      nextBtn.focus();
-      renderScore();
+      box.appendChild(list);
+      const here = location.href.split('#')[0];
+      must<HTMLInputElement>(done, '#game-link').value = here + place;
+      must<HTMLTextAreaElement>(done, '#game-text').value = resultText(r, picks, names, here + formatPlace(r.day, null));
+      if (focus) head.focus();
     }
+    function say(text: string): void { note.textContent = text; }
 
-    function renderScore(): void {
-      const box = q('.game-score'); box.textContent = '';
-      if (!state.played.length) {
-        box.appendChild(el('p', { 'class': 'empty' }, 'Play a question to see your score.'));
-        return;
+    async function open(focus: boolean): Promise<void> {
+      const place = parsePlace(location.hash, days);
+      select.value = place.day;
+      if (!round || round.day !== place.day) {
+        const res = await fetch('data/play/' + place.day + '.json', { credentials: 'omit' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const got = await res.json() as Round;
+        if (select.value !== place.day) return;  // another day was chosen meanwhile
+        round = got;
       }
-      const rows: Record<string, Totals> = { you: { s: 0, n: 0 } };
-      state.played.forEach((r) => {
-        rows.you.s += brier(r.p, r.y); rows.you.n += 1;
-        Object.keys(r.f).forEach((fid) => {
-          rows[fid] = rows[fid] || { s: 0, n: 0 };
-          rows[fid].s += brier(r.f[fid], r.y); rows[fid].n += 1;
-        });
-      });
-      const t = el('table');
-      t.appendChild(el('caption', {}, 'Mean Brier score over ' + state.played.length + ' question(s)'));
-      const tb = el('tbody');
-      Object.keys(rows).sort((a, b) => rows[a].s / rows[a].n - rows[b].s / rows[b].n)
-        .forEach((k) => {
-          const tr = el('tr');
-          tr.appendChild(el('th', { scope: 'row' }, k === 'you' ? 'You' : (names[k] || k)));
-          tr.appendChild(el('td', { 'class': 'num' }, (rows[k].s / rows[k].n).toFixed(3)));
-          tb.appendChild(tr);
-        });
-      t.appendChild(tb); box.appendChild(t);
+      const whole = place.picks !== null && place.picks.length === round.questions.length;
+      picks = whole ? place.picks as number[] : [];
+      if (fallback) fallback.hidden = true;
+      say(whole ? 'This is a personal link with five numbers in it. The page cannot check who typed them, or when.' : '');
+      if (whole) finish(focus); else show(focus);
     }
+    const go = (focus: boolean): void => {
+      open(focus).catch(() => {
+        card.hidden = done.hidden = true;
+        if (fallback) fallback.hidden = false;
+        say('This round could not be loaded. The latest answered round is listed below.');
+      });
+    };
+    const to = (day: string): void => {
+      const place = formatPlace(day, null);
+      if (location.hash === place) go(true); else location.hash = place;
+    };
 
     slider.addEventListener('input', () => { out.textContent = slider.value + '%'; });
-    lockBtn.addEventListener('click', reveal);
-    nextBtn.addEventListener('click', () => { state.i += 1; show(); });
-    root.querySelectorAll<HTMLElement>('.deck').forEach((b) => {
-      b.addEventListener('click', () => { setDeck(b.getAttribute('data-deck') || 'live'); });
+    lock.addEventListener('click', guess);
+    next.addEventListener('click', () => { if (picks.length < (round as Round).questions.length) show(true); else finish(true); });
+    select.addEventListener('change', () => { to(select.value); });
+    must(game, '.game-today').addEventListener('click', () => { to(days[0]); });
+    must(done, '.game-again').addEventListener('click', () => { to((round as Round).day); });
+    window.addEventListener('hashchange', () => { go(true); });
+    ([['.game-copy-link', '#game-link'], ['.game-copy-text', '#game-text']] as const).forEach(([button, field]) => {
+      must(done, button).addEventListener('click', () => {
+        const source = must<HTMLInputElement | HTMLTextAreaElement>(done, field);
+        source.select();
+        const copied = navigator.clipboard ? navigator.clipboard.writeText(source.value) : Promise.reject(new Error('no clipboard'));
+        copied.then(() => { say('Copied.'); }, () => { say('Selected. Press Ctrl+C, or Cmd+C on a Mac, to copy.'); });
+      });
     });
-    setDeck(state.deck);
+    go(false);
   }
 
-  if (typeof module !== 'undefined' && module && typeof document === 'undefined') {
-    module.exports = { brier };
-    return;
-  }
   document.addEventListener('DOMContentLoaded', () => {
-    const g = document.getElementById('game');
-    if (g) initGame(g);
+    const game = document.getElementById('game');
+    if (game) start(game);
   });
 })();

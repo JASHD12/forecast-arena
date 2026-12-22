@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import json
+from datetime import date
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
-
-from markupsafe import Markup
 
 from arena.analytics.sql import (
     COLUMN_DOCS,
@@ -19,10 +18,13 @@ from arena.analytics.sql import (
 )
 from arena.analytics.sql import connect as sql_connect
 from arena.naming import FORECASTER_NAMES
+from arena.ops.jobs import LOCK as LOCK_TIME
+from arena.scoring.boards import COMMON_GROUP
 from arena.site.api import ENDPOINTS
 from arena.site.game import live_deck, practice_deck
-from arena.site.ops_status import players_state
 from arena.site.pages.context import Pages, SiteContext
+from arena.site.rounds import RULE as ROUND_RULE
+from arena.site.rounds import rounds
 
 
 def https_origin(url: str | None) -> str | None:
@@ -40,47 +42,40 @@ def _game(ctx: SiteContext) -> dict[str, list[dict[str, Any]]]:
     )
 
 
-#: The play page carries the newest answered questions only, so that it stays under the page
-#: weight budget (T582); `data/game.json` keeps every one.
-PLAY_PAGE_ITEMS = 300
+def _game_payload(ctx: SiteContext) -> str:
+    return json.dumps({**_game(ctx), "names": FORECASTER_NAMES}, sort_keys=True)
 
 
-def _game_payload(ctx: SiteContext, newest: int | None = None) -> str:
-    game = _game(ctx)
-    if newest is not None:
-        game = {**game, "live": newest_first(ctx, game["live"])[:newest]}
-    return json.dumps({**game, "names": FORECASTER_NAMES}, sort_keys=True)
+def _rounds(ctx: SiteContext) -> dict[date, dict[str, Any]]:
+    return ctx.memo("rounds", lambda: rounds(ctx.ledger, ctx.rec))
 
 
-def newest_first(ctx: SiteContext, live: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Answered questions, latest target day first (ties by id, so the order is fixed)."""
-    target = {g["id"]: ctx.rec.questions[g["id"]].target_date for g in live}
-    by_id = sorted(live, key=lambda g: g["id"])
-    return sorted(by_id, key=lambda g: target[g["id"]], reverse=True)
+def _play(ctx: SiteContext) -> dict[str, Any]:
+    """The values of `play.html`; the page loads one round at a time from `data/play/`."""
+    every = list(_rounds(ctx).values())
+    states = [[q["state"] for q in r["questions"]] for r in every]
+    return {
+        "days": [
+            {"day": r["day"], "open": s.count("open")} for r, s in zip(every, states, strict=True)
+        ],
+        "names": {f: FORECASTER_NAMES[f] for f in COMMON_GROUP},
+        "static": next(
+            (r for r, s in zip(every, states, strict=True) if "open" not in s and "resolved" in s),
+            None,
+        ),
+        "lock_utc": LOCK_TIME.strftime("%H:%M"),
+        "rule": ROUND_RULE,
+    }
 
 
 def pages(ctx: SiteContext, tmp: Path) -> Pages:
     """`play.html`, `data.html` (writes the data files into `tmp`), `api.html`, `ask.html`,
     and `value.html` when its result exists."""
-    game = _game(ctx)
-    live = newest_first(ctx, game["live"])[:PLAY_PAGE_ITEMS]
-    payload = _game_payload(ctx, PLAY_PAGE_ITEMS)
     con = sql_connect(ctx.rec)
     ask_origin = https_origin(ctx.settings.ask_api_url)
     out: Pages = {
         "api.html": ("JSON API", {"endpoints": ENDPOINTS}),
-        "play.html": (
-            "Can you beat the AI?",
-            {
-                "players": players_state(ctx.ledger, ctx.clock.now().date()),
-                "live": live,
-                "live_n": len(live),
-                "live_all": len(game["live"]),
-                "practice_n": len(game["practice"]),
-                # A JSON data block is never executed; "</" is escaped so it cannot end it.
-                "game_json": Markup(payload.replace("</", "<\\/")),  # noqa: S704
-            },
-        ),
+        "play.html": ("Can you beat the AI?", _play(ctx)),
         "data.html": (
             "Open data & SQL",
             {
@@ -106,7 +101,12 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
 
 
 def write(ctx: SiteContext, tmp: Path) -> None:
-    """The game deck and the euro-value data files."""
+    """The rounds of the game, the full game deck and the euro-value data files."""
+    (tmp / "data" / "play").mkdir()
+    for day, one in _rounds(ctx).items():
+        (tmp / "data" / "play" / f"{day}.json").write_text(
+            json.dumps(one, sort_keys=True) + "\n", encoding="utf-8"
+        )
     (tmp / "data" / "game.json").write_text(_game_payload(ctx) + "\n", encoding="utf-8")
     value = ctx.value_page
     if value is None:

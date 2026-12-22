@@ -41,6 +41,7 @@
 {% if chart %}<section class="card" aria-labelledby="qc-h">
 <h2 id="qc-h">The data at forecast time</h2>
 {{ chart.svg }}
+{{ chart.key }}
 <p class="note">{{ chart.data.title }} ({{ chart.data.unit }}), as the forecasters saw it in the morning{% if chart.data.reference %}; dashed line: {{ chart.data.reference[1] }}{% endif %}{% if chart.data.observed is not none %}; ringed dot: the observed value on {{ chart.data.target_day }}{% endif %}.</p>
 <details class="faq"><summary>Data table</summary>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Chart data"><table>

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_agent_run.html" import agent_run %}
 {% block content %}
 <p class="crumbs"><a href="{{ root }}questions/index.html">All questions</a> › <a href="{{ root }}questions/topic-{{ q.domain }}.html">{{ dname(q.domain) }}</a></p>
 <div class="qhead">
@@ -61,13 +62,10 @@
 </details></section>{% endif %}
 
 {% if traces %}<h2>How the AI forecasters worked</h2>
-<p class="note">Every model call and tool call, as traced at forecast time. No prompt or answer text is stored here.</p>
+<p class="note">Every model call and tool call, as traced at forecast time. Costs are estimates from list prices. No prompt or answer text is stored here.</p>
 {% for t in traces %}<details class="faq"><summary><strong>{{ fname(t.forecaster_id) }}</strong>: {{ t.outcome|replace("_", " ") or "–" }}{% if t.graph_path %} · steps: {{ t.graph_path|join(" → ") }}{% endif %}</summary>
-{% if t.tool_calls %}<p>Tool calls:</p><ul class="plain">{% for c in t.tool_calls %}<li>{% if c.ok %}<span class="yes">✓</span>{% else %}<span class="no">✗</span>{% endif %} <code>{{ c.tool }}</code>{% if c.sources %} · {{ c.sources|length }} source(s){% endif %}{% if c.error %} <span class="note">({{ c.error }})</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
-{% if t.spans %}<div class="table-scroll" tabindex="0" role="region" aria-label="Model calls"><table>
-<thead><tr><th scope="col">#</th><th scope="col">Model</th><th scope="col" class="num">Tokens in / out</th><th scope="col" class="num">Time</th><th scope="col">Asked for tools</th><th scope="col">Note</th></tr></thead>
-<tbody>{% for s in t.spans %}<tr><th scope="row">{{ s.seq + 1 }}</th><td><code>{{ s.model }}</code></td><td class="num">{{ s.input_tokens }} / {{ s.output_tokens }}</td><td class="num">{{ "%.1f s"|format(s.duration_ms / 1000) }}</td><td>{{ s.tools_requested|join(", ") or "–" }}</td><td>{% if s.repair %}repair request{% endif %}{% if s.error %}<span class="no">{{ s.error }}</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
-</details>{% endfor %}{% endif %}
+{{ agent_run(t.run, fname(t.forecaster_id)) }}
+</details>{% endfor %}<script src="{{ root }}static/run.js" defer></script>{% endif %}
 
 {% set rats = forecasts|selectattr("rationale")|list %}
 {% if rats %}<details class="faq"><summary>What the AI forecasters wrote ({{ rats|length }})</summary>

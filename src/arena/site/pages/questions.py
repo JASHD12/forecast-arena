@@ -15,6 +15,7 @@ from arena.naming import FORECASTER_NAMES, domain_name, forecaster_name, plain_t
 from arena.scoring.boards import COMMON_GROUP
 from arena.scoring.core import excluded
 from arena.site import archive
+from arena.site.agent_run import timeline
 from arena.site.api import build_api
 from arena.site.cards_page import load_cards
 from arena.site.content import FEED_BATCHES, INFORMATION_SETS
@@ -248,7 +249,7 @@ def _question_pages(ctx: SiteContext, env: Environment, tmp: Path) -> None:
                 resolution=res_q,
                 void=rec.voids.get(q.question_id),
                 before_lock=now < q.lock_time,
-                traces=qtraces.get(q.question_id, []),
+                traces=[{**t, "run": timeline(t)} for t in qtraces.get(q.question_id, [])],
                 chart=_question_chart(ctx.ledger, snaps, q, res_q),
                 prev_q=neighbours[q.question_id][0],
                 next_q=neighbours[q.question_id][1],

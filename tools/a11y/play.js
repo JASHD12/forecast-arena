@@ -273,6 +273,27 @@ function fail(msg) { console.error('FAIL ' + msg); process.exitCode = 1; }
   }
   await cheat.close();
 
+  // T625: a recorded agent run steps forward; without a click every step is visible.
+  const run = await ctx.newPage();
+  run.on('pageerror', (e) => fail('agent run error ' + String(e)));
+  await run.goto(site + 'llm-engineering.html', { waitUntil: 'networkidle' });
+  if (!await run.locator('[data-run] .run-next').count()) {
+    console.log('skip agent run: no featured run with two steps in this build');
+  } else {
+    const later = () => run.locator('[data-run]').first().locator('.run-later').count();
+    const total = await run.locator('[data-run]').first().locator('.run-step').count();
+    if (await later()) fail('agent run: steps are faded before a click');
+    await run.click('.run-next');
+    if (await later() !== total - 1) fail('agent run: Next does not start at the first step');
+    await run.click('.run-play');
+    await run.waitForFunction(() => /Step [3-9]|Step 2 of 2/.test(document.querySelector('.run-status').textContent));
+    await run.emulateMedia({ reducedMotion: 'reduce' }); await run.reload();
+    if (await run.locator('.run-play').first().isVisible()) fail('agent run: Play shows although motion is reduced');
+    if (!await run.locator('.run-next').first().isVisible()) fail('agent run: no Next with reduced motion');
+    console.log('ok   agent run: next, play and reduced motion');
+  }
+  await run.close();
+
   // T203: no top-level page may scroll sideways at phone or laptop width.
   const tops = fs.readdirSync(root).filter((f) => f.endsWith('.html') && f !== '404.html');
   // one question page too: its line chart has a phone layout of its own (names with % need no escaping here)

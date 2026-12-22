@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "macros.html" import page_head %}
+{% from "_agent_run.html" import agent_run %}
 {% block content %}
 {{ page_head("AI / LLM engineering", "What I measured about LLMs", (llm.rows|length ~ " experiments on adapting, shrinking, routing, judging and orchestrating language models for forecasting, each with its cost and the decision it led to. Negative results are kept.")) }}
 <p class="note"><strong>Evaluation, not live results.</strong> Every figure on this page is read from the committed result files by code. The open-model rows are scored on the same {{ llm.n }} frozen test questions (October and early November 2026, power and markets); lower Brier is better and 0.25 is what always saying 50% scores. Total paid spend for the paid runs listed here: US${{ "%.2f"|format(llm.total_cost) }}. Research project, not advice.</p>
@@ -9,6 +10,12 @@
 <ul class="audit-key" aria-label="Colour key">{% for c, name in llm.classes.items() %}<li><span class="dot-key {{ c }}" aria-hidden="true"></span>{{ name }}</li>{% endfor %}</ul>
 <figcaption>Brier score on the same {{ llm.n }} test questions, best first. The classical model and the paid model sit clearly ahead of every small open model I adapted.</figcaption></figure>
 </section>
+
+{% if run %}<section class="card" aria-labelledby="l-run"><h2 id="l-run">Watch an agent work</h2>
+<p><a href="{{ run.href }}">{{ plain_title(run.question) }}</a> · {{ fname(run.forecaster_id) }}, {{ run.question.batch_date }}{% if run.probability is not none %} · its answer: {{ "%.0f%%"|format(run.probability * 100) }} chance of YES{% endif %}{% if run.outcome is not none %} · the answer was {{ "YES" if run.outcome else "NO" }}{% endif %}</p>
+{{ agent_run(run.timeline, fname(run.forecaster_id)) }}
+<p class="note"><strong>Not a typical run.</strong> It was picked because no other agent run of that day has more tool calls. The headline {{ fname("agent") }} used a tool in {{ run.used_day[0] }} of its {{ run.used_day[1] }} answers that day, and in {{ run.used_all[0] }} of {{ run.used_all[1] }} over the whole record. Costs are estimates from list prices.</p>
+</section><script src="{{ root }}static/run.js" defer></script>{% endif %}
 
 <h2 id="l-table">The experiments</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Experiments, results, costs and decisions"><table class="proof">

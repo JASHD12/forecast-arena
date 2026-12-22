@@ -462,6 +462,7 @@ def agent_trace_of_day(
         "href": question_href(qid),
         "forecaster_id": t["forecaster_id"],
         "tools": [c.get("tool") for c in t.get("tool_calls") or []],
+        "trace": t,
         "probability": None if fc is None else fc.probability,
         "outcome": None if qid not in rec.resolutions else rec.resolutions[qid].outcome,
     }

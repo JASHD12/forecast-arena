@@ -17,6 +17,7 @@ from arena.analytics.sql import (
     run_queries,
 )
 from arena.analytics.sql import connect as sql_connect
+from arena.hub.links import mcp_url
 from arena.naming import FORECASTER_NAMES
 from arena.ops.jobs import LOCK as LOCK_TIME
 from arena.scoring.boards import COMMON_GROUP
@@ -72,9 +73,10 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
     """`play.html`, `data.html` (writes the data files into `tmp`), `api.html`, `ask.html`,
     and `value.html` when its result exists."""
     con = sql_connect(ctx.rec)
+    ns = ctx.settings.hf_namespace
     ask_origin = https_origin(ctx.settings.ask_api_url)
     out: Pages = {
-        "api.html": ("JSON API", {"endpoints": ENDPOINTS}),
+        "api.html": ("JSON API", {"endpoints": ENDPOINTS, "mcp_url": mcp_url(ns) if ns else None}),
         "play.html": ("Can you beat the AI?", _play(ctx)),
         "data.html": (
             "Open data & SQL",

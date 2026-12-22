@@ -19,6 +19,7 @@ from arena.layers import LAYERS
 from arena.ops.weekly import summaries as weekly_summaries
 from arena.scoring.findings import power_table
 from arena.site.cards_page import headline_backtest
+from arena.site.chatpack import _estimate_gate
 from arena.site.industry import mirror_rows
 from arena.site.llm_obs import load_spans, totals, usage_rows
 from arena.site.ops_status import source_freshness
@@ -31,7 +32,8 @@ from arena.site.recruiters import (
     measured_numbers,
     role_cards,
 )
-from arena.site.shaping import eval_runs, json_validity_change, version_changelog
+from arena.site.shaping import eval_runs, json_validity_change, question_href, version_changelog
+from arena.site.what_if import threshold_tool
 
 
 @dataclass(frozen=True)
@@ -221,6 +223,135 @@ ROLES: tuple[Role, ...] = (
 )  # fmt: skip
 
 
+@dataclass(frozen=True)
+class Decision:
+    """The design decision at the top of a role page."""
+
+    title: str
+    approach: str
+    limit: str
+    demo: str
+    action: str
+    code: str
+    test: str
+    metric: str
+
+
+#: Per role page. The text was in `role.html` until T627.
+DECISIONS: dict[str, Decision] = {
+    "for-ai-engineer.html": Decision(
+        "Catch a regression before deploying an agent",
+        "I replayed a fixed set of prompts and measured which answers could be parsed"
+        " on the first attempt. The evaluation exposed truncated responses.",
+        "Valid JSON can still contain a bad estimate. I would test calibration "
+        "separately on held-out topics.",
+        "lab.html",
+        "Compare fine-tuned models",
+        "evals/run.py",
+        "test_evals.py",
+        "json_change",
+    ),
+    "for-ml-engineer.html": Decision(
+        "Keep future observations out of training",
+        "I required forecasts to use only observations available at the cutoff and "
+        "evaluated candidate models on later days.",
+        "A historical improvement may disappear in a new price regime. I would "
+        "compare candidates across seasons before promotion.",
+        "value.html",
+        "Simulate a dispatch decision",
+        "lab/tsfm",
+        "test_tsfm_parity.py",
+        "backtest_days",
+    ),
+    "for-data-scientist.html": Decision(
+        "Compare forecasts on identical questions",
+        "I paired models on the same questions and used day-level resampling to "
+        "account for related outcomes.",
+        "A small sample can hide a meaningful difference. I would estimate the "
+        "observation period needed before adding a new comparison.",
+        "data.html#sql-explorer",
+        "Query the data",
+        "scoring/stats.py",
+        "test_scoring.py",
+        "scored",
+    ),
+    "for-software-engineer.html": Decision(
+        "Make every published forecast auditable",
+        "I chose an append-only record and a verification pass that checks timestamps"
+        " and the chain of hashes before publication.",
+        "A valid chain alone cannot prove when every record first became public. I "
+        "would add an independent timestamp witness.",
+        "index.html#spotlight",
+        "Inspect a locked forecast",
+        "ledger/verify.py",
+        "test_ledger_seal_verify.py",
+        "late",
+    ),
+}
+
+
+@dataclass(frozen=True)
+class Try:
+    """One thing a visitor can do now: the words and the address."""
+
+    label: str
+    href: str
+
+
+#: "Try it in 90 seconds": the first link shows the project at its best for that role. `threshold`
+#: and `mcp` stand for an address that is known only when the site is built.
+TRIES: dict[str, tuple[Try, ...]] = {
+    "for-ai-engineer.html": (
+        Try("Watch an agent work", "llm-engineering.html#l-run"),
+        Try("Ask a question", "ask.html#q=How+does+the+AI+agent+work%3F"),
+        Try("Connect an AI client", "mcp"),
+    ),
+    "for-ml-engineer.html": (
+        Try("Move the threshold", "threshold"),
+        Try("Play today's round", "play.html"),
+        Try("Model cards", "backtests.html"),
+    ),
+    "for-data-scientist.html": (
+        Try("Play today's round", "play.html"),
+        Try("Calibration", "calibration.html"),
+        Try("How long until we know?", "findings.html#pw-title"),
+    ),
+    "for-software-engineer.html": (
+        Try("Try to cheat the record", "guide.html#cheat"),
+        Try("What breaks first", "case-study.html#cs-load"),
+        Try("System status", "status.html"),
+    ),
+}
+
+
+def tries_of(href: str, ready: set[str], special: dict[str, str]) -> list[Try]:
+    """The links of one role that exist in this build: `ready` holds pages and `page#section`s."""
+    out = []
+    for t in TRIES[href]:
+        address = special.get(t.href, t.href)
+        page, _, part = address.partition("#")
+        found = page in ready and (not part or "=" in part or address in ready)
+        if found or address == special.get("threshold"):
+            label = "Read the data as JSON" if address == "api.html" else t.label
+            out.append(Try(label, address))
+    return out
+
+
+def newest_threshold(ctx: SiteContext) -> str | None:
+    """The newest question page with the threshold tool."""
+    gate = _estimate_gate(REPO_ROOT / "evals" / "results")
+    by_q: dict[str, list[Any]] = {}
+    for f in ctx.rec.forecasts:
+        if f.forecaster_id == "ml":
+            by_q.setdefault(f.question_id, []).append(f)
+    asked = [ctx.rec.questions[i] for i in by_q if i in ctx.rec.questions]
+    for q in sorted(asked, key=lambda q: (q.batch_date, q.question_id), reverse=True):
+        tool = threshold_tool(q, by_q[q.question_id], gate)
+        if tool and not tool["closed"]:
+            return question_href(q.question_id) + "#what-if"
+    return None
+
+
 def _json(name: str) -> dict[str, Any]:
     try:
         data = json.loads((REPO_ROOT / "evals" / "results" / name).read_text(encoding="utf-8"))
@@ -302,7 +433,16 @@ def rows_of(role: Role, nums: dict[str, str], built: set[str]) -> list[dict[str,
     ]
 
 
-def pages(ctx: SiteContext, tmp: Path, built: set[str]) -> Pages:
+def try_links(ctx: SiteContext, ready: set[str]) -> dict[str, list[Try]]:
+    """The links to try, per role page. `ready` holds the pages of this build and the
+    `page#section` addresses that exist only in some builds."""
+    special = {"mcp": "api.html#mcp" if ctx.settings.hf_namespace else "api.html"}
+    if threshold := newest_threshold(ctx):
+        special["threshold"] = threshold
+    return {href: tries_of(href, ready | {"api.html#mcp"}, special) for href in TRIES}
+
+
+def pages(ctx: SiteContext, tmp: Path, built: set[str], tries: dict[str, list[Try]]) -> Pages:
     """The four role pages."""
     nums = ctx.memo("role_numbers", lambda: numbers(ctx))
     notes = {n.slug: n for n in NOTES}
@@ -314,6 +454,8 @@ def pages(ctx: SiteContext, tmp: Path, built: set[str]) -> Pages:
             {
                 "template": "role.html",
                 "role": role,
+                "decision": DECISIONS[role.href],
+                "tries": tries[role.href],
                 "numbers": nums,
                 "rows": rows_of(role, nums, built),
                 # a note is built only when its facts exist (not in the Docker image, which

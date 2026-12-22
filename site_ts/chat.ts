@@ -933,7 +933,7 @@
   const api = {
     tokens, terms, BM25, guard, parseDate, parseDomain, choose, answer, matchQuestions,
     grounded, factsOf, studentSf, normalSf, probAbove, probBelow, parseThreshold, estimateReply, stepsAfter,
-    classify, routeRules, routeHybrid, answerRules, intentOf, matchFaq, sourceHref,
+    classify, routeRules, routeHybrid, answerRules, intentOf, matchFaq, sourceHref, questionOf,
   };
 
   // ---- Page --------------------------------------------------------------------------------
@@ -1022,6 +1022,11 @@
     }).catch(() => { note.textContent = 'Tier 2 failed; the answer above stands.'; });
   }
 
+  /** The question of an address like `#q=How+does+it+work%3F`, at most 200 characters. */
+  function questionOf(hash: string): string {
+    return (new URLSearchParams(hash.replace(/^#/, '')).get('q') || '').trim().slice(0, 200);
+  }
+
   // The pack (several hundred KB) loads on first use, not with the page (T582): focus on the
   // box, an example or a question starts it, and the greeting comes just before the first answer.
   function init(load: () => Promise<Pack>): void {
@@ -1061,12 +1066,19 @@
     };
     ['How does the AI agent work?', 'Does the AI agent beat the ML model?', 'Show a question the AI got wrong', 'What went wrong so far?', 'Weather in Berlin tomorrow', 'Who is winning the leaderboard?']
       .forEach((t) => { add(t, false); });
+    // ask.html#q=...: a link that asks a question. The part after "#" is never sent to a server.
+    const linked = (): void => {
+      const q = questionOf(location.hash);
+      if (q) { input.value = q; ask(q); }
+    };
+    window.addEventListener('hashchange', linked);
     let first = false;
     const more = (pack: Pack): void => {
       const q = pack.questions.filter((x) => x.state === 'open')[0];
       if (q && !first) { first = true; add('What was forecast for: ' + q.title.replace(/\?+$/, '') + '?', true); }
     };
     function ready(): Promise<Pack> { return load().then((p) => { more(p); return p; }); }
+    linked();
   }
 
   if (typeof module !== 'undefined' && module && typeof document === 'undefined') {

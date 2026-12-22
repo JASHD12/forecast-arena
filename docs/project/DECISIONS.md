@@ -2462,3 +2462,8 @@ Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
 - The load table adds one limit the plan did not list: the 90-minute limit of the morning job, which breaks before the 09:30 UTC lock. The job limits are read from the workflow files; a row whose source is missing in a build is left out.
 - The case study is rendered twice, because the size of the site is known only at the end of the build.
 Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
+
+## 2026-12-22 - "Try it in 90 seconds" links only to what the build has (T627)
+
+Decision: the three links per role live in `src/arena/site/pages/roles.py`, with the design decision that stood in `role.html`. A link is left out when its page or section is missing in a build (a young record has no sealed day, for example). While the Hugging Face links are off (H104), "Connect an AI client" becomes "Read the data as JSON". A question in an address stands after `#`, so it reaches no server.
+Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)

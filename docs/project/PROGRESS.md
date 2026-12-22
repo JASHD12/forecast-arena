@@ -7,6 +7,15 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 **Part 15, Live use (2026-12-21, branch `claude/sweet-bohr-rwx8aq`).** The owner approved `docs/project/handoff/live-use.md` and asked this session to build it: phase A (T615 to T620), then B, then C, one pull request each. The daily Part 14 check (T545a from 2026-12-24) keeps running in the same session. T609 to T614 and H113 belong to the agent-memory plan of another agent.
 
+**Session report (2026-12-22, Part 15 phase B, T621 to T627).** Four features on existing pages, US$0, nothing stored or sent:
+
+- **Fair game** (`play.html`): five fixed questions per day, data before the guess, a personal link after `#`. The page went from 648 KB to about 263 KB, files, fonts and data included.
+- **Try to cheat the record** (`guide.html#cheat`): forge a copy of a sealed day. For 11 forgeries in the tests, the browser and `arena ledger verify` give the same verdict.
+- **Watch an agent work** (`llm-engineering.html#l-run` and question pages): 2,314 of 2,357 recorded runs with a counter add up exactly; the other 43 broke off, and their pages show both counts.
+- **What-if tools**: a threshold slider on electricity questions, and "What breaks first" on the case study. The token cap breaks first (1.5 times the load of 2026-12-21), then the 90-minute limit of the morning job (2.4 times), not the 09:30 lock as `docs/DESIGN.md` said.
+
+Question pages open with the four headline forecasters; every forecast and skip is still on the page. Two-line charts now name their lines. Known limits: with DejaVu Sans as the only font, some pages still shift by more than 0.1 while loading (up to 0.17); three to six of them did so before this phase. The commits of T621 and T626 alone fail the line-length lint; the next commit fixes it. Running costs: none. Phase A went live on 2026-12-22 at 00:21 UTC: layout shift on the live home, game and archive pages is 0.012 or less at both widths, and the sampled sitemap addresses answer 200. The smoke test has one problem left, the old game page above 600 KB, which this phase replaces. Open owner items: H21 (merge), H114 (try the features and read the texts), H100, H102, H104, H108, H109, H110, H112.
+
 **Session report (2026-12-21, Part 15 phase A, T615 to T620).** Live: unchanged until the owner merges the pull request and Pages deploys. Before and after, measured on a build from the real ledger:
 
 | What | Before | After |
@@ -33,7 +42,7 @@ Also fixed: the site names the official start (2026-11-23) instead of "rehearsal
 
 ## In progress
 
-- Part 15, phase A: pull request 1. Phase B (T621 to T627) starts after the owner has merged it.
+- Part 15, phase B: pull request 2. Phase C (T628 to T633) starts after the owner has merged it.
 
 ## Open risks and surprises
 
@@ -57,6 +66,13 @@ Also fixed: the site names the official start (2026-11-23) instead of "rehearsal
 
 ## Done log
 
+- 2026-12-22 · T627: three links to try per role, `ask.html#q=`, MCP address on `api.html` when the Hugging Face links are on, README line.
+- 2026-12-22 · T626: threshold slider for electricity questions; the case study computes which limit breaks first.
+- 2026-12-22 · T625: recorded agent runs as a timeline, with play, next and reduced motion.
+- 2026-12-22 · T624: visitors forge a copy of a sealed day and see which check notices.
+- 2026-12-22 · T623: fixed daily rounds with data, personal link, result text; chart on the home card.
+- 2026-12-21 · T622: question pages open with four forecasters; the rest folds.
+- 2026-12-21 · T621: game and distribution maths in their own scripts; script logic tested in Node.
 - 2026-12-21 · T620: archive shows 14 days and links one part per week; search loads its index on first use; page weight checked by `smoke_site.py`; tested with a synthetic year.
 - 2026-12-21 · T619: space reserved for scripted controls, layout-shift gate in `budget.js`, theme button removed (the system setting decides).
 - 2026-12-21 · T618: page addresses quoted in the sitemap, canonical links and share tags; the link check resolves them.

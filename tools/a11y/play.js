@@ -320,6 +320,21 @@ function fail(msg) { console.error('FAIL ' + msg); process.exitCode = 1; }
   }
   await wi.close();
 
+  // T627: ask.html#q= asks a question; the text is inserted as text and appears in no request.
+  const link = await ctx.newPage();
+  const askedFor = [];
+  link.on('request', (r) => askedFor.push(r.url()));
+  link.on('pageerror', (e) => fail('ask link error ' + String(e)));
+  await link.goto(site + 'ask.html#q=' + encodeURIComponent('How does the AI agent work? <img src=x onerror=zzqq()>'), { waitUntil: 'networkidle' });
+  await link.waitForSelector('#ask-log .ask-msg.user');
+  if (!(await link.locator('#ask-log .ask-msg.user').textContent()).includes('<img src=x')) fail('ask link: the question is not shown as text');
+  if (await link.locator('#ask-log .user img').count()) fail('ask link: the question became HTML');
+  if (askedFor.some((u) => /zzqq|agent%20work/.test(u))) fail('ask link: the question was sent in a request');
+  await link.evaluate(() => { location.hash = '#q=Who+is+winning%3F'; });
+  await link.waitForFunction(() => document.querySelectorAll('#ask-log .ask-msg.user').length === 2);
+  await link.close();
+  console.log('ok   ask link: asks, stays text, and is sent nowhere');
+
   // T203: no top-level page may scroll sideways at phone or laptop width.
   const tops = fs.readdirSync(root).filter((f) => f.endsWith('.html') && f !== '404.html');
   // one question page too: its line chart has a phone layout of its own (names with % need no escaping here)

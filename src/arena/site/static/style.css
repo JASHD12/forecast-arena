@@ -995,6 +995,9 @@ main p, main li, main dd, main figcaption { overflow-wrap: break-word; }
 .me-flow .flow-text { fill: var(--fg); font-size: 14px; }
 .me-flow .flow-arrow { fill: none; stroke: var(--accent); stroke-width: 1.5; }
 .me-roles { list-style: none; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.try-list { list-style: none; padding: 0; margin: .75rem 0 0; display: grid; gap: .3rem 1.25rem; font-size: .95rem; }
+.try-list li { margin: 0; }
+@media (min-width: 72rem) { .try-list { grid-template-columns: repeat(2, auto); justify-content: start; } }
 .me-role { display: block; height: 100%; text-decoration: none; color: var(--fg); }
 .me-role span { display: block; color: var(--muted); font-size: .9rem; margin-top: .3rem; }
 @media (max-width: 48rem) {

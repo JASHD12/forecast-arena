@@ -118,7 +118,8 @@ def load_table(
     rows.append(
         _row("Size of the published site", site_bytes / 1e6, PAGES_LIMIT_BYTES / 1e6, "MB",
              "Keep the pages of old days as a downloadable archive.",
-             "this build, against the size limit of GitHub Pages; the site also grows with every day at today's load"),
+             "this build, against the size limit of GitHub Pages; "
+             "the site also grows with every day at today's load"),
     )  # fmt: skip
     timing, minutes = _json(results / "ledger-timing-r1.json"), _job_minutes(root, "resolve")
     if timing and minutes:

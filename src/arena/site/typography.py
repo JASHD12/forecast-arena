@@ -4,27 +4,26 @@ from __future__ import annotations
 
 import re
 
-_TAG = re.compile(r"(<[^>]*>)")
 _DATE = re.compile(r"(?<![\w\"'=/#.\-])(\d{4}-\d{2}-\d{2})(?![\w\-])")
-_SKIP_OPEN = ("<script", "<style", "<pre", "<textarea")
-_SKIP_CLOSE = ("</script", "</style", "</pre", "</textarea")
+#: Parts that keep their text as it is, and tags, whose attributes hold dates too.
+_KEEP = re.compile(r"<(script|style|pre|textarea)\b.*?</\1", re.IGNORECASE | re.DOTALL)
 
 
 def nowrap_dates(html: str) -> str:
-    """Wrap ISO dates in the page body in `<span class="nw">` (text only, never attributes)."""
+    """Wrap ISO dates in the page body in `<span class="nw">` (text only, never attributes).
+
+    It looks at the few dates of a page, not at each of its tags (T629)."""
     start, end = html.find("<main"), html.find("</main>")
     if start < 0 or end < start:
         return html
-    out: list[str] = []
-    skipping = False
-    for part in _TAG.split(html[start:end]):
-        if part.startswith("<"):
-            low = part.lower()
-            if low.startswith(_SKIP_OPEN):
-                skipping = True
-            elif low.startswith(_SKIP_CLOSE):
-                skipping = False
-            out.append(part)
-        else:
-            out.append(part if skipping else _DATE.sub(r'<span class="nw">\1</span>', part))
-    return html[:start] + "".join(out) + html[end:]
+    body = html[start:end]
+    kept = [m.span() for m in _KEEP.finditer(body)]
+
+    def wrap(m: re.Match[str]) -> str:
+        at = m.start()
+        in_tag = body.rfind("<", 0, at) > body.rfind(">", 0, at)
+        if in_tag or any(a <= at < b for a, b in kept):
+            return m[0]
+        return f'<span class="nw">{m[0]}</span>'
+
+    return html[:start] + _DATE.sub(wrap, body) + html[end:]

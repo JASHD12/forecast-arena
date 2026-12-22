@@ -18,6 +18,7 @@ from arena.lab.docs_assistant import DOC_PATHS, Chunk, load_chunks
 from arena.naming import DOMAIN_NAMES, FORECASTER_NAMES, plain_title
 from arena.scoring.boards import Board
 from arena.scoring.core import Record, clip, excluded
+from arena.site.by_question import ByQuestion
 
 PACK_VERSION = 2
 MAX_BYTES = 1_500_000
@@ -215,16 +216,14 @@ def _docs(chunks: list[Chunk]) -> list[dict[str, str]]:
     ]
 
 
-def _question(rec: Record, q: Any) -> dict[str, Any]:
+def _question(rec: Record, q: Any, rows: ByQuestion) -> dict[str, Any]:
     qid = q.question_id
     res = rec.resolutions.get(qid)
     voided = qid in rec.voids or excluded(rec, qid)
     state = "void" if voided else ("resolved" if res is not None else "open")
     outcome = res.outcome if res is not None and not voided else None
     forecasts: dict[str, list[float | None]] = {}
-    for f in rec.forecasts:
-        if f.question_id != qid:
-            continue
+    for f in rows.forecasts.get(qid, []):
         brier = None if outcome is None else round((clip(f.probability) - outcome) ** 2, 4)
         forecasts[f.forecaster_id] = [round(f.probability, 4), brier]
     return {
@@ -278,8 +277,9 @@ def build_pack(
     and the short answers (`arena.site.faq`)."""
     batches = sorted({q.batch_date for q in rec.questions.values()})
     keep = set(batches[-RECENT_BATCH_DAYS:])
+    grouped = ByQuestion.of(rec)
     questions = [
-        _question(rec, q)
+        _question(rec, q, grouped)
         for q in sorted(rec.questions.values(), key=lambda q: (q.batch_date, q.question_id))
         if q.batch_date in keep
     ]

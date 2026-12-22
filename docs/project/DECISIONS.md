@@ -2475,3 +2475,9 @@ Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
 - The weekly tests fit their small model once and copy it. The cloud retrain tests train the champion with 20 boosting rounds instead of 150; they check the job and its determinism, not the score.
 - No test was removed. On a 4-core container the unit tests went from 6 min 9 s (parallel only) to 3 min 16 s (all changes).
 Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
+
+## 2026-12-22 - The site build reads the record once per page family, not once per question (T629)
+
+Context: T482 (2026-12-17) left the build alone because it was a small share of the job. The build has grown with the record since. Profile on the ledger of 2026-12-21 (1,585 questions, 11,227 forecasts, 58 s under the profiler): the question pages, the API and the chat pack scanned every forecast and skip once per question, about 16 s together and growing with the square of the record; wrapping dates in the finished pages took 7 s; writing the OTLP traces 5.5 s; loading and verifying the ledger 6 s and 3.6 s.
+Decision: `arena.site.by_question` groups the record once, and `nowrap_dates` looks at the dates of a page instead of each tag. The build went from 25.4 s and 24.1 s to 15.2 s and 14.1 s (two alternating pairs on the same container). `scripts/golden_hash.py` and all files of a build from the real ledger are unchanged, byte for byte. The rest grows in a straight line and stays as it is.
+Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)

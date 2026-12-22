@@ -141,10 +141,7 @@ def build_site(  # noqa: PLR0913
     for family in FAMILIES:
         pages.update(family.pages(ctx, tmp))
     sealed = record_check.sealed_day(ledger)
-    tries = roles.try_links(ctx, {*pages, "guide.html", *_sections(ctx, pages, sealed)})
-    title, about = pages["recruiters.html"]
-    pages["recruiters.html"] = (title, {**about, "tries": tries})
-    pages.update(roles.pages(ctx, tmp, set(pages), tries))
+    _add_role_pages(ctx, tmp, pages, sealed)
     short = faq.answers(ctx, {*pages, "guide.html"})
     pages["guide.html"] = (
         "Guide",
@@ -199,6 +196,16 @@ def _render(env: Environment, ctx: SiteContext, tmp: Path, pages: Pages) -> None
             html_text = fold_tables(html_text)
         (tmp / name).parent.mkdir(parents=True, exist_ok=True)
         (tmp / name).write_text(html_text, encoding="utf-8")
+
+
+def _add_role_pages(
+    ctx: SiteContext, tmp: Path, pages: Pages, sealed: dict[str, Any] | None
+) -> None:
+    """The role pages, and their links to try on `recruiters.html`: both need the other pages."""
+    tries = roles.try_links(ctx, {*pages, "guide.html", *_sections(ctx, pages, sealed)})
+    title, about = pages["recruiters.html"]
+    pages["recruiters.html"] = (title, {**about, "tries": tries})
+    pages.update(roles.pages(ctx, tmp, set(pages), tries))
 
 
 def _sections(ctx: SiteContext, pages: Pages, sealed: dict[str, Any] | None) -> set[str]:

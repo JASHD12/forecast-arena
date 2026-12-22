@@ -34,8 +34,8 @@
  "source_files": 336,
  "source_lines": 54999,
  "test_files": 298,
- "test_functions": 1745,
- "test_lines": 31873,
+ "test_functions": 1746,
+ "test_lines": 31880,
  "tests_badge": "1800+ passing",
  "workflows": 36
 }

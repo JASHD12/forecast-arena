@@ -2494,3 +2494,10 @@ Context: `base.html` loaded `style.css`, `portfolio.css` and `forecast.css`. The
 Decision: one `style.css`, with the rules of the other two after its own in the old order, because later rules win. 92 selectors went: those that name a class no template, Python file or script writes. The other selectors that matched nothing on 295 built pages stay, because they belong to a state (no JavaScript, an open menu, a failed check, a colour slot not in use) or cost nothing. The file is 79 KB instead of 87 KB, in one request instead of three. `tests/unit/test_stylesheet.py` fails on a new unused class.
 Checked: the browser reads the same 822 rules in the same order as before, apart from the removed ones. Screenshots of 129 pages (1366 px and 390 px, light and dark, and print; 645 pairs) are identical. 16 pairs differed in the first run; repeated, the old build differed from itself in the same way.
 Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
+
+## 2026-12-22 - One workflow audit a day (T632)
+
+Context: `workflow-evidence.yml` ran after every scheduled run and twice a day besides. It wrote 32 to 34 near-identical files a day, 62.7 MB of the ledger on 2026-12-21. Only the official-start check (`src/arena/ops/official.py`) reads them, and that date is fixed.
+Decision: one run a day at 04:10 UTC for the two last completed days. Every day is then audited twice, so a dropped schedule or a late re-run is still seen. All old files stay (I2). `workflow_dispatch` still takes 1 to 30 days for a gap.
+Cost: a failed workflow is on the audit record the next morning, not within minutes. The `incident` issues and the smoke test still report it at once.
+Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)

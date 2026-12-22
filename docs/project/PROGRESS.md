@@ -12,7 +12,7 @@ move older "Done log" lines to `docs/progress-archive.md`.
 | What | Before | After |
 |---|---|---|
 | Site build, real ledger of 2026-12-21 (1,585 questions) | 24.1 and 25.4 s | 14.1 and 15.2 s, same bytes |
-| CI job `check` | 839 s when planned, 622 s on pull request 140 | measured on the pull request (T631 is ticked after two runs of 420 s or less) |
+| CI job `check` | 839 s when planned, 622 s on pull request 140 | 533 s on pull request 141, 332 s on pull request 142 (first run) |
 | Strict mypy | 8 core packages, 73 errors elsewhere | whole package, 0 errors; 27 ignores, each with its reason |
 | Stylesheets | 3 files, 87 KB | 1 file, 79 KB, same rules and screenshots |
 | Workflow audit files | about 34 a day | 2 a day |
@@ -54,7 +54,7 @@ Also fixed: the site names the official start (2026-11-23) instead of "rehearsal
 
 ## In progress
 
-- Part 15, phase C: pull request 3. Open after it: T631 (two CI runs), T632 (two days after the merge), and the live check of phase B once the site is rebuilt after 2026-12-22 14:11 UTC.
+- Part 15: phase C merged (pull request 141, 2026-12-22 15:45 UTC). Open: T632 (two days after the merge) and a smoke test once phase C is live. T631 is ticked on pull request 142; its second CI run must also stay within 420 s, else untick it. Phase B checked live on 2026-12-22: smoke test clean, all four features work.
 
 ## Open risks and surprises
 
@@ -78,6 +78,7 @@ Also fixed: the site names the official start (2026-11-23) instead of "rehearsal
 
 ## Done log
 
+- 2026-12-22 · T631: unit tests run on every core, mypy cache kept in CI; the `check` job went from 839 s to 332 s.
 - 2026-12-22 · T633: explainer `docs/explainers/29-live-use.md` and the report of phase C.
 - 2026-12-22 · T632: the workflow audit runs once a day for two days (waits for its live check).
 - 2026-12-22 · T628: one stylesheet; rules for classes nothing writes are gone, and a test keeps it so.

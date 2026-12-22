@@ -2506,5 +2506,6 @@ Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
 
 Context: with parallel tests the `check` job took 533 s on pull request 141 (installing 112 s, mypy 73 s, unit tests 281 s, end-to-end tests 48 s). The target is 420 s. `pytest -n auto` counts physical cores when `psutil` is installed, as it is in CI; a runner with 4 vCPUs can have two.
 Decision: `-n logical` starts one worker per vCPU, and `actions/cache` keeps `.mypy_cache` between runs, keyed on the requirements and `pyproject.toml`. mypy compares file hashes itself, so a changed file, or one that imports it, is still checked.
+Measured on pull request 142, first run, cache still empty: 332 s (installing 84 s, mypy 47 s, unit tests 156 s, end-to-end tests 31 s), with the same 2,189 passed tests and the same coverage. Part of the gain may be a faster runner, because the unchanged parts were quicker too.
 Limit: the first run after a change of requirements has no cache.
 Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)

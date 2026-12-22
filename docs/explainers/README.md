@@ -25,3 +25,4 @@ questions with honest answers.
 | `27-left-overs.md` | Part 13 | T524-T528 |
 | `25-own-transformer-and-autoresearch.md` | Part 13 | T514 to T521 |
 | `28-site-and-code-polish.md` | Part 12 (README, site and code polish) | T569 to T591 |
+| `29-live-use.md` | Part 15 (live use) | T615 to T633 |

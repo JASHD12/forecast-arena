@@ -1273,4 +1273,4 @@ One pull request per phase: A (T615 to T620), B (T621 to T627), C (T628 to T633)
 - [x] T630 · Strict types everywhere (deps: T627). Done when: the whole package is strict in `pyproject.toml`, mypy passes and every remaining ignore names its error code and reason.
 - [ ] T631 · Faster CI (deps: T627). Do: `pytest-xdist` for development, smaller slow tests. Done when: the `check` job takes at most half the time in two runs, with no test removed and the coverage gate unchanged.
 - [!] T632 · One workflow audit a day (deps: T627). Do: `workflow-evidence.yml` once a day with `--days 2`, no `workflow_run` trigger; old files stay (I2). Done when: two days later each day has its audit and `arena ledger verify` passes. Built on 2026-12-22; the two days count from the merge of the phase C pull request (first run at 04:10 UTC the day after). WAIT(until=2026-12-25)
-- [ ] T633 · Explainer and report (deps: T628, T629, T630, T631). Do: `docs/explainers/NN-live-use.md` with ten interview questions; session report.
+- [x] T633 · Explainer and report (deps: T628, T629, T630, T631). Do: `docs/explainers/NN-live-use.md` with ten interview questions; session report.

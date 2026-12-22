@@ -7,6 +7,18 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 **Part 15, Live use (2026-12-21, branch `claude/sweet-bohr-rwx8aq`).** The owner approved `docs/project/handoff/live-use.md` and asked this session to build it: phase A (T615 to T620), then B, then C, one pull request each. The daily Part 14 check (T545a from 2026-12-24) keeps running in the same session. T609 to T614 and H113 belong to the agent-memory plan of another agent.
 
+**Session report (2026-12-22, Part 15 phase C, T628 to T633).** Code quality only; no page changes its content apart from the counts and one sentence on types.
+
+| What | Before | After |
+|---|---|---|
+| Site build, real ledger of 2026-12-21 (1,585 questions) | 24.1 and 25.4 s | 14.1 and 15.2 s, same bytes |
+| CI job `check` | 839 s when planned, 622 s on pull request 140 | measured on the pull request (T631 is ticked after two runs of 420 s or less) |
+| Strict mypy | 8 core packages, 73 errors elsewhere | whole package, 0 errors; 27 ignores, each with its reason |
+| Stylesheets | 3 files, 87 KB | 1 file, 79 KB, same rules and screenshots |
+| Workflow audit files | about 34 a day | 2 a day |
+
+T632 waits for two days after the merge (`WAIT(until=2026-12-25)`): then check that each day has its audit and that `arena ledger verify` passes. Running costs: none.
+
 **Session report (2026-12-22, Part 15 phase B, T621 to T627).** Four features on existing pages, US$0, nothing stored or sent:
 
 - **Fair game** (`play.html`): five fixed questions per day, data before the guess, a personal link after `#`. The page went from 648 KB to about 263 KB, files, fonts and data included.
@@ -42,7 +54,7 @@ Also fixed: the site names the official start (2026-11-23) instead of "rehearsal
 
 ## In progress
 
-- Part 15, phase B: pull request 2. Phase C (T628 to T633) starts after the owner has merged it.
+- Part 15, phase C: pull request 3. Open after it: T631 (two CI runs), T632 (two days after the merge), and the live check of phase B once the site is rebuilt after 2026-12-22 14:11 UTC.
 
 ## Open risks and surprises
 
@@ -66,6 +78,11 @@ Also fixed: the site names the official start (2026-11-23) instead of "rehearsal
 
 ## Done log
 
+- 2026-12-22 · T633: explainer `docs/explainers/29-live-use.md` and the report of phase C.
+- 2026-12-22 · T632: the workflow audit runs once a day for two days (waits for its live check).
+- 2026-12-22 · T628: one stylesheet; rules for classes nothing writes are gone, and a test keeps it so.
+- 2026-12-22 · T630: strict types for the whole package.
+- 2026-12-22 · T629: the build groups the record by question once.
 - 2026-12-22 · T627: three links to try per role, `ask.html#q=`, MCP address on `api.html` when the Hugging Face links are on, README line.
 - 2026-12-22 · T626: threshold slider for electricity questions; the case study computes which limit breaks first.
 - 2026-12-22 · T625: recorded agent runs as a timeline, with play, next and reduced motion.

@@ -2455,3 +2455,10 @@ Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
 Decision: the guide serves one sealed day (questions, forecasts, batch seal) and its own and the next two day seals as exact ledger bytes, about 510 KB, loaded only on a click. The visitor edits text, never re-serialised records. The batch seal is included because `ledger verify` also compares it; without it a "full rewrite" in the browser would still fail the real check. A test applies every forgery to a real ledger folder and requires the same verdict from `arena ledger verify`.
 Honest limit: after a full rewrite every check passes, and the page says so. A time after the lock cannot be repaired by new seals.
 Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
+
+## 2026-12-22 - What-if tools: where they show and what they assume (T626)
+
+- The threshold tool shows only where the ML model published a quantile distribution, the pre-registered check of estimates has not failed for the topic, and the formula gives the published probability at the real threshold within 0.001. That is electricity today. Weather, crypto and exchange rates get one line that says why there is none.
+- The load table adds one limit the plan did not list: the 90-minute limit of the morning job, which breaks before the 09:30 UTC lock. The job limits are read from the workflow files; a row whose source is missing in a build is left out.
+- The case study is rendered twice, because the size of the site is known only at the end of the build.
+Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)

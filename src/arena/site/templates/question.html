@@ -61,6 +61,8 @@
 <tbody>{% for d, tone, n in chart.mood.rows %}<tr><th scope="row">{{ d }}</th><td class="num">{{ tone if tone is not none else "–" }}</td><td class="num">{{ n|int if n is not none else "–" }}</td></tr>{% endfor %}</tbody></table></div>
 </details></section>{% endif %}
 
+{% include "_what_if.html" %}
+
 {% if traces %}<h2>How the AI forecasters worked</h2>
 <p class="note">Every model call and tool call, as traced at forecast time. Costs are estimates from list prices. No prompt or answer text is stored here.</p>
 {% for t in traces %}<details class="faq"><summary><strong>{{ fname(t.forecaster_id) }}</strong>: {{ t.outcome|replace("_", " ") or "–" }}{% if t.graph_path %} · steps: {{ t.graph_path|join(" → ") }}{% endif %}</summary>

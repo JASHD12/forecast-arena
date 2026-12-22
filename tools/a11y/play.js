@@ -294,6 +294,32 @@ function fail(msg) { console.error('FAIL ' + msg); process.exitCode = 1; }
   }
   await run.close();
 
+  // T626: the what-if sliders start at the published number and follow the visitor.
+  const wi = await ctx.newPage();
+  wi.on('pageerror', (e) => fail('what-if error ' + String(e)));
+  const slide = async (sel, value) => { await wi.locator(sel).evaluate((x, v) => { x.value = v; x.dispatchEvent(new Event('input')); }, String(value)); };
+  const withTool = fs.readdirSync(path.join(root, 'questions')).find((f) => f.startsWith('power-') && fs.readFileSync(path.join(root, 'questions', f), 'utf8').includes('threshold-tool'));
+  if (!withTool) console.log('skip threshold slider: no published distribution in this build');
+  else {
+    await wi.goto(site + 'questions/' + encodeURIComponent(withTool), { waitUntil: 'networkidle' });
+    const p = () => wi.locator('#wi-p').textContent();
+    const real = (await wi.locator('section:has(#what-if) tr.rowhl td').textContent()).trim();
+    if (await p() !== real) fail(`threshold slider starts at ${await p()}, the table says ${real}`);
+    await slide('#wi-x', await wi.locator('#wi-x').getAttribute('max'));
+    if (await p() === real) fail('threshold slider does not move the chance');
+    console.log('ok   threshold slider starts at the published chance and moves it');
+  }
+  await wi.goto(site + 'case-study.html', { waitUntil: 'networkidle' });
+  if (!await wi.locator('#load-tool').count()) console.log('skip load slider: no run with an LLM in this build');
+  else {
+    await slide('#load-x', 0);
+    if (!/1×/.test(await wi.locator('#load-n').textContent())) fail('load slider does not start at 1');
+    await slide('#load-x', 300);
+    if (!/limits? broken/.test(await wi.locator('#load-said').textContent())) fail('load slider: nothing breaks at 1,000 times');
+    console.log('ok   load slider: ' + await wi.locator('#load-said').textContent() + ' at 1,000 times');
+  }
+  await wi.close();
+
   // T203: no top-level page may scroll sideways at phone or laptop width.
   const tops = fs.readdirSync(root).filter((f) => f.endsWith('.html') && f !== '404.html');
   // one question page too: its line chart has a phone layout of its own (names with % need no escaping here)

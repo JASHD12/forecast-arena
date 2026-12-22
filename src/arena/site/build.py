@@ -53,6 +53,7 @@ from arena.site.shaping import (  # noqa: F401 (re-exported for tests and caller
 from arena.site.standings import build_snapshot, render_svg
 from arena.site.toc import FOLD_PAGES, FOLD_TABLE_PAGES, TOC_PAGES, add_toc, fold_tables, mark_fold
 from arena.site.typography import nowrap_dates
+from arena.site.what_if import load_table
 
 __all__ = ["START_RULE", "SiteResult", "build_site"]
 
@@ -154,6 +155,7 @@ def build_site(  # noqa: PLR0913
     tools.write(ctx, tmp)
     record_check.write(ledger, sealed, tmp)
     _write_charts(ctx, tmp)
+    _render_load(env, ctx, tmp, pages)
     for page_file in tmp.rglob("*.html"):
         page_file.write_text(nowrap_dates(page_file.read_text(encoding="utf-8")), encoding="utf-8")
     pack = build_pack(
@@ -193,6 +195,14 @@ def _render(env: Environment, ctx: SiteContext, tmp: Path, pages: Pages) -> None
             html_text = fold_tables(html_text)
         (tmp / name).parent.mkdir(parents=True, exist_ok=True)
         (tmp / name).write_text(html_text, encoding="utf-8")
+
+
+def _render_load(env: Environment, ctx: SiteContext, tmp: Path, pages: Pages) -> None:
+    """The case study again, now that the size of the site is known (T626)."""
+    size = sum(f.stat().st_size for f in tmp.rglob("*") if f.is_file())
+    load = load_table(ctx.ledger, ctx.rec, size, REPO_ROOT / "evals" / "results", REPO_ROOT)
+    title, values = pages["case-study.html"]
+    _render(env, ctx, tmp, {"case-study.html": (title, {**values, "load": load})})
 
 
 def _write_charts(ctx: SiteContext, tmp: Path) -> None:

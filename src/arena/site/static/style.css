@@ -605,6 +605,11 @@ ul.plain { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; 
 @media (max-width: 40rem) { .game-chart { aspect-ratio: 5 / 4; } }
 .game-chart-note { min-height: 1.5em; }
 .game-answer { font-weight: 700; }
+/* the what-if sliders (T626) */
+.threshold-tool input, #load-tool input { display: block; width: 100%; min-height: 2.65rem; accent-color: var(--accent); }
+.threshold-tool label, #load-tool label, .wi-answer { font-weight: 700; }
+.threshold-tool output, #load-tool output { font-variant-numeric: tabular-nums; color: var(--accent-strong); }
+
 /* the timeline of an agent run (T625) */
 .run-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .5rem 0; }
 .run-steps { list-style: none; margin: .6rem 0; padding: 0 0 0 1rem; border-left: 3px solid var(--line-strong); }

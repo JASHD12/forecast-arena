@@ -1,0 +1,12 @@
+{# "Move the threshold" on a question page (T626). The table works without the script. #}
+{% if what_if and what_if.closed %}<p class="note" id="what-if">No what-if tool for this topic: estimates at other thresholds <a href="{{ root }}lab/estimates-r1.html">failed their check of calibration</a> for {{ dname(q.domain)|lower }} questions, so this page does not offer them.</p>
+{% elif what_if %}<section class="card" aria-labelledby="what-if"><h2 id="what-if">Move the threshold</h2>
+<p>The ML model published a whole distribution, not only one number. This is its chance that the value is {{ "below" if what_if.below else "above" }} another threshold.</p>
+<div class="threshold-tool needs-js" data-tool='{{ what_if.script|tojson }}'>
+<label for="wi-x">Threshold: <output id="wi-t" for="wi-x"></output> {{ what_if.unit }}</label>
+<input id="wi-x" type="range" step="1">
+<p class="wi-answer">Chance of YES: <output id="wi-p" for="wi-x"></output></p></div>
+<table><caption>Five thresholds</caption><thead><tr><th scope="col">Threshold ({{ what_if.unit }})</th><th scope="col" class="num">Chance of YES</th></tr></thead>
+<tbody>{% for r in what_if.rows %}<tr{% if r.real %} class="rowhl"{% endif %}><th scope="row">{{ "%g"|format(r.threshold) }}{% if r.real %} (the question){% endif %}</th><td class="num">{{ "%.1f%%"|format(r.p * 100) }}</td></tr>{% endfor %}</tbody></table>
+<p class="note">Estimate from the model of {{ q.batch_date }}, not a locked forecast, not part of the record. Research project, not advice. Calibration at other thresholds is not measured yet for electricity.</p>
+</section><script src="{{ root }}static/dist.js" defer></script><script src="{{ root }}static/what_if.js" defer></script>{% endif %}

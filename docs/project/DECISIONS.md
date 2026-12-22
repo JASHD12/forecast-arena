@@ -2487,3 +2487,10 @@ Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
 Context: T586 made eight core packages strict; 73 strict errors remained in 40 other files, and 50 ignores gave no reason.
 Decision: the strict flags apply to all of `arena` and no module has an override. Names are imported from the module that owns them, values from untyped libraries get a declared type where they enter, and 23 ignores became real types. The 27 that stay name their error code and reason; `tests/unit/test_strict_types.py` fails on a new one without. Only types changed: `scripts/golden_hash.py` gives the same ledger and site hash.
 Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
+
+## 2026-12-22 - One stylesheet (T628)
+
+Context: `base.html` loaded `style.css`, `portfolio.css` and `forecast.css`. The plan counted 134 unused selectors on 43 pages.
+Decision: one `style.css`, with the rules of the other two after its own in the old order, because later rules win. 92 selectors went: those that name a class no template, Python file or script writes. The other selectors that matched nothing on 295 built pages stay, because they belong to a state (no JavaScript, an open menu, a failed check, a colour slot not in use) or cost nothing. The file is 79 KB instead of 87 KB, in one request instead of three. `tests/unit/test_stylesheet.py` fails on a new unused class.
+Checked: the browser reads the same 822 rules in the same order as before, apart from the removed ones. Screenshots of 129 pages (1366 px and 390 px, light and dark, and print; 645 pairs) are identical. 16 pairs differed in the first run; repeated, the old build differed from itself in the same way.
+Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)

@@ -5,6 +5,8 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
+**Session report (2026-12-23, NSE's MCP servers, T634, branch `claude/keen-meitner-i1m4k7`).** Live: unchanged; documents only. The owner asked whether the free MCP servers of India's stock exchange can feed the project. They work from here and hold the Nifty 50 history, but NSE's terms ask for written permission to republish, and the ledger cannot be undone. The owner chose to ask first: H115 has the facts and questions, DECISIONS (2026-12-23) says what each answer means, and T635 to T637 wait for H115 and the second read-out (T545b, about 26 January if no day is missed). Checks: the three parts of `make check` pass on Python 3.12, the version CI uses (2,189 unit tests, 12 end-to-end tests). On the container's own Python 3.13 one test fails, `test_the_command_tree_is_unchanged`, on an untouched `main` too; open pull request 120 fixes it. CI has not run for this branch: it starts only on `main` and on pull requests. Known limit: NSE's own pages answered HTTP 503, so their terms are known from search excerpts only. Running costs: none. New open owner item: H115.
+
 **Part 15, Live use (2026-12-21, branch `claude/sweet-bohr-rwx8aq`).** The owner approved `docs/project/handoff/live-use.md` and asked this session to build it: phase A (T615 to T620), then B, then C, one pull request each. The daily Part 14 check (T545a from 2026-12-24) keeps running in the same session. T609 to T614 and H113 belong to the agent-memory plan of another agent.
 
 **Session report (2026-12-22, Part 15 phase C, T628 to T633).** Code quality only; no page changes its content apart from the counts and one sentence on types.
@@ -78,6 +80,7 @@ Also fixed: the site names the official start (2026-11-23) instead of "rehearsal
 
 ## Done log
 
+- 2026-12-23 · T634: NSE's MCP servers checked; the owner asks NSE for permission first (H115), nothing is built before a written yes.
 - 2026-12-22 · T631: unit tests run on every core, mypy cache kept in CI; the `check` job went from 839 s to 332 s.
 - 2026-12-22 · T633: explainer `docs/explainers/29-live-use.md` and the report of phase C.
 - 2026-12-22 · T632: the workflow audit runs once a day for two days (waits for its live check).

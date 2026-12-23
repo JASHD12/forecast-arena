@@ -2509,3 +2509,24 @@ Decision: `-n logical` starts one worker per vCPU, and `actions/cache` keeps `.m
 Measured on pull request 142, first run, cache still empty: 332 s (installing 84 s, mypy 47 s, unit tests 156 s, end-to-end tests 31 s), with the same 2,189 passed tests and the same coverage. Part of the gain may be a faster runner, because the unchanged parts were quicker too.
 Limit: the first run after a change of requirements has no cache.
 Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
+
+## 2026-12-23 - NSE's free MCP servers: access is not permission; ask first, build nothing yet (T634)
+
+Context: the owner asked whether the project can use the MCP servers of the National Stock Exchange of India (NSE), which need no login and no key. On 2026-11-12 the project had ruled NSE data out because it needs a licence or written permission (H08). What is new is the access: the servers answer from the agent's container and hold what a next-day question on the Nifty 50 needs (SOURCES, 2026-12-23). Three obstacles stay:
+- The ledger is public and append-only (SPEC 2.2, I2). A value written there cannot be taken back, so permission has to come before the first record. As far as the agent could read them, NSE's terms ask for prior written permission to republish and give no licence to train AI models. SPEC 7.4 asks for "clearly compatible terms".
+- The Indian regulator lets exchanges share price data for education only with a 30-day delay and a legal agreement. With that delay a next-day question is impossible. A full yes is therefore unlikely (the agent's reading, not a legal opinion).
+- The second read-out counts every topic in its window (`common_set` in `src/arena/analytics/readout.py` makes no exception for a new one), so a topic that starts before T545b is published would change a registered result.
+
+Decision (the owner's choice in chat, 2026-12-23): ask NSE first. H115 holds the facts and the questions; the owner writes and sends the request. Until NSE agrees in writing, H08 stays "no", the project fetches, stores and shows nothing of NSE's, and no code is written for it. What each answer means is fixed now, before the answer is known (letters as in H115):
+
+| NSE's written answer | What happens |
+|---|---|
+| Yes to a, c and d, with no 30-day delay | the full topic (T635 to T637) |
+| No to a, yes to b, c and d, with no delay | a smaller topic with percentages and results only: no index value is written anywhere, the evidence is a hash and a link; it needs the owner's OK for an exception to SPEC 7.0 (stored inputs) |
+| Anything else, or no answer by 2027-02-28 | nothing is built; T635 to T637 are closed as not built and H08 as "no" |
+
+In both yes cases the owner first decides whether to get legal advice on EU rules for investment recommendations (`docs/COMPLIANCE.md`).
+
+Design, if it is built: one index, never single shares; end-of-day values only; the two questions of the exchange-rate topic; the close of the batch day and the next close are both unknown at the 09:30 UTC lock, because NSE closes at 10:00 UTC. The `ml` forecaster is the exchange-rate formula with its fixed constants, so nothing is trained on NSE data, and the topic stays out of every step that learns from the record. Agents get the values through the as-of gateway and never NSE's own tools: those return today's data whatever the date of the question (I3), and one of them acts on NSE's server (`force_gc`). Test files use made-up numbers, because they are public too.
+Alternatives: publish only outcomes without asking (automated collection and AI use would still lack permission); fetch now and publish later (the snapshots are part of the public record from the first day); questions on single shares (the investment-recommendation duties named on 2026-11-12); connect the agent to the servers directly (leakage, see above); EUR/INR from the ECB, a source already in use (offered to the owner, not chosen; in a one-off calculation from the ECB series, not committed, it moved in the same direction as EUR/USD on 71% of the last 250 days, so it would add less than a new topic).
+Made by: owner (choice), agent (research, design, recording)

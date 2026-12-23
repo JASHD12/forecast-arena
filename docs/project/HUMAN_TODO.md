@@ -55,6 +55,8 @@ Keep the first line of each item in exactly this shape; the status script parses
 - [ ] H08 · Optional decisions (default is no)
   - A second market domain with an equity index, only if you find a data source whose
     terms clearly allow it.
+    2026-12-23: NSE's free MCP servers were looked at; it stays "no" until NSE agrees in
+    writing (H115).
   - A remote experiment-tracking server.
   - Record your answer in `docs/project/DECISIONS.md`.
 
@@ -622,3 +624,24 @@ Do these first, in this order (revision 4 of the plan, 2026-12-17): H102; H106 (
 - [ ] H114 · Try the four live features on a phone and read their texts (after pull request B of Part 15; T617, T626, T627)
   - Open the game, "Try to cheat the record" on the guide, an agent run on a question page and the threshold slider on an electricity question. Tell the agent what is unclear.
   - Read the short answers of Ask the Arena, the what-if texts and the "Try it in 90 seconds" links: they stand beside your name. Correct anything you would not say yourself, then tick this item.
+
+## Part 16 · Nifty 50 topic (your choice of 2026-12-23: ask NSE first)
+
+- [ ] H115 · Ask NSE for written permission to use its index data (T635 to T637)
+  - Tick this item only if NSE says yes in writing. If the answer is no, a 30-day delay, or nothing has come by 2027-02-28, say so in the chat and the agent closes T635 to T637. What each answer leads to is fixed in `docs/project/DECISIONS.md` (2026-12-23).
+  - 1. Open https://www.nseindia.in/nse-mcp and https://www.nseindia.com/static/nse-terms-of-use in your browser and paste the passages on permitted use into the chat. Both pages answered HTTP 503 to the agent, so it knows them only from search excerpts.
+  - 2. Write to NSE's Economic Policy & Research department, nseri@nse.co.in. Check the address first on https://www.nseindia.com/static/research/research-initiatives, which also mentions a request form.
+  - 3. Paste the answer into the chat.
+  - 4. Only after a yes: decide whether to get legal advice on the EU rules for investment recommendations before the topic goes live (`docs/COMPLIANCE.md`).
+  - Facts for the request (the final wording is yours):
+    - Forecast Arena, https://jashd12.github.io/forecast-arena/, is a non-commercial research site. Computer models publish probabilities for yes/no questions about the next day and are then scored. No trading, no advice.
+    - Planned use: one index (Nifty 50), end-of-day values only, from the public MCP server, with fewer than 20 small automated requests a day.
+    - The record of the project is public and permanent: what is written there cannot be deleted later.
+    - The code is written with an AI coding agent (keep or reword this line).
+  - Questions to ask:
+    - a. May the site show the daily closing values, and thresholds computed from them, with credit to NSE, and keep them permanently in that public record?
+    - b. If not: may it show only percentages and yes/no results, without index values?
+    - c. May a program request the index history from the MCP server every day?
+    - d. May a fixed formula and AI models read the values to make a forecast, without being trained on them?
+    - e. Does the 30-day delay of SEBI's circular of 8 May 2026 (HO/47/17/12(11)2025-MRD-POD3/I/11107/2026) apply to this use?
+    - f. How should the credit and the name of the index be worded?

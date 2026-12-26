@@ -1,0 +1,2333 @@
+{
+ "schema_version": 1,
+ "target_day": "2026-12-25",
+ "observed_at": "2026-12-26T10:55:10.549250Z",
+ "inventory_complete": true,
+ "expected_attempts": [
+  "51863818006:1",
+  "51849692105:1",
+  "51849013047:1",
+  "51843879846:1",
+  "51840343445:1",
+  "51832353057:1",
+  "51828318733:1",
+  "51815620625:1",
+  "51813653059:1",
+  "51810698936:1",
+  "51806196607:1",
+  "51784142110:1",
+  "51773736004:1",
+  "51773702586:1",
+  "51762046898:1",
+  "51755667630:1",
+  "51751757218:1",
+  "51747866140:1",
+  "51743934230:1",
+  "51740019710:1",
+  "51738667057:1",
+  "51736144479:1",
+  "51732378915:1",
+  "51728616432:1",
+  "51716165989:1",
+  "51715893513:1",
+  "51703596438:1",
+  "51702018297:1",
+  "51693087759:1",
+  "47900352472:1"
+ ],
+ "attempts": [
+  {
+   "key": "51863818006:1",
+   "job": "morning",
+   "event": "schedule",
+   "created_at": "2026-12-25T23:24:06Z",
+   "started_at": "2026-12-25T23:24:06Z",
+   "ended_at": "2026-12-25T23:24:20Z",
+   "intended_date": null,
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": true,
+   "code_sha": null,
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "gate / Set up job": "success",
+    "gate / Manual runs are always due": "skipped",
+    "gate / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "gate / Is the morning job due?": "success",
+    "gate / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "gate / Complete job": "success",
+    "job: gate": "success",
+    "job: deploy": "skipped",
+    "job: run": "skipped"
+   },
+   "health": null
+  },
+  {
+   "key": "51849692105:1",
+   "job": "resolve",
+   "event": "workflow_dispatch",
+   "created_at": "2026-12-25T21:20:37Z",
+   "started_at": "2026-12-25T21:20:37Z",
+   "ended_at": "2026-12-25T21:23:22Z",
+   "intended_date": "2026-12-25",
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": false,
+   "code_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "run / Set up job": "success",
+    "run / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Install pinned dependencies": "success",
+    "run / Cache key (one entry a day, not one a run)": "success",
+    "run / Restore cached source data": "success",
+    "run / Mode": "success",
+    "run / Let git push the ledger branch with the built-in token": "success",
+    "run / Record application execution identity": "success",
+    "run / resolve job": "success",
+    "run / Verify the ledger": "success",
+    "run / Build the site from the ledger": "success",
+    "run / Upload the site for Pages": "success",
+    "run / Health check (SPEC 12)": "success",
+    "run / Open, update or close the incident issue": "success",
+    "run / Official start (SPEC 2.9; records the health report, writes the start once)": "success",
+    "run / Fail the run when a health check failed": "skipped",
+    "run / Post Restore cached source data": "success",
+    "run / Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Complete job": "success",
+    "deploy / Set up job": "success",
+    "deploy / Run actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346": "success",
+    "deploy / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Smoke-test the published site (T182)": "success",
+    "deploy / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Complete job": "success",
+    "job: run": "success",
+    "job: deploy": "success"
+   },
+   "health": {
+    "job": "resolve",
+    "at": "2026-12-25T21:22:48.379975+00:00",
+    "ok": true,
+    "checks": [
+     {
+      "name": "batch_sealed",
+      "ok": true,
+      "detail": "43 questions sealed at 03:44 UTC"
+     },
+     {
+      "name": "nothing_overdue",
+      "ok": true,
+      "detail": "none"
+     },
+     {
+      "name": "sources_fresh",
+      "ok": true,
+      "detail": "5 domain(s) fresh"
+     },
+     {
+      "name": "forecaster_coverage",
+      "ok": true,
+      "detail": "expected 215 forecast-or-skip pairs; complete"
+     },
+     {
+      "name": "ml_available",
+      "ok": true,
+      "detail": "0 ML model_missing/error skips"
+     },
+     {
+      "name": "parse_failures",
+      "ok": true,
+      "detail": "0 of 24 LLM answers unparseable (0%)"
+     },
+     {
+      "name": "ledger_verify",
+      "ok": true,
+      "detail": "ledger verify: PASS: 5221 files, 42 batch seals, 43 day seals, 10801 forecasts checked"
+     }
+    ],
+    "workflow_run_id": "51849692105",
+    "workflow_attempt": "1"
+   }
+  },
+  {
+   "key": "51849013047:1",
+   "job": "evening",
+   "event": "schedule",
+   "created_at": "2026-12-25T21:14:55Z",
+   "started_at": "2026-12-25T21:14:55Z",
+   "ended_at": "2026-12-25T21:15:23Z",
+   "intended_date": null,
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": true,
+   "code_sha": null,
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "gate / Set up job": "success",
+    "gate / Manual runs are always due": "skipped",
+    "gate / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "gate / Is the evening job due?": "success",
+    "gate / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "gate / Complete job": "success",
+    "job: gate": "success",
+    "job: run": "skipped",
+    "job: deploy": "skipped"
+   },
+   "health": null
+  },
+  {
+   "key": "51843879846:1",
+   "job": "evening",
+   "event": "workflow_dispatch",
+   "created_at": "2026-12-25T20:30:57Z",
+   "started_at": "2026-12-25T20:30:57Z",
+   "ended_at": "2026-12-25T20:33:40Z",
+   "intended_date": "2026-12-25",
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": false,
+   "code_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "gate / Set up job": "success",
+    "gate / Manual runs are always due": "success",
+    "gate / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "skipped",
+    "gate / Is the evening job due?": "skipped",
+    "gate / Complete job": "success",
+    "run / Set up job": "success",
+    "run / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Install pinned dependencies": "success",
+    "run / Cache key (one entry a day, not one a run)": "success",
+    "run / Restore cached source data": "success",
+    "run / Mode": "success",
+    "run / Let git push the ledger branch with the built-in token": "success",
+    "run / Record application execution identity": "success",
+    "run / evening job": "success",
+    "run / Measure when SMARD publishes tomorrow's generation forecasts (T222b, measurement only)": "success",
+    "run / Verify the ledger": "success",
+    "run / Build the site from the ledger": "success",
+    "run / Upload the site for Pages": "success",
+    "run / Health check (SPEC 12)": "success",
+    "run / Open, update or close the incident issue": "success",
+    "run / Persist evening health (including failed checks)": "success",
+    "run / Fail the run when a health check failed": "skipped",
+    "run / Post Restore cached source data": "success",
+    "run / Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Complete job": "success",
+    "deploy / Set up job": "success",
+    "deploy / Run actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346": "success",
+    "deploy / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Smoke-test the published site (T182)": "success",
+    "deploy / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Complete job": "success",
+    "job: gate": "success",
+    "job: run": "success",
+    "job: deploy": "success"
+   },
+   "health": {
+    "job": "evening",
+    "at": "2026-12-25T20:33:03.281677+00:00",
+    "ok": true,
+    "checks": [
+     {
+      "name": "batch_sealed",
+      "ok": true,
+      "detail": "43 questions sealed at 03:44 UTC"
+     },
+     {
+      "name": "next_batch_published",
+      "ok": true,
+      "detail": "43 questions for 2026-12-26"
+     },
+     {
+      "name": "nothing_overdue",
+      "ok": true,
+      "detail": "none"
+     },
+     {
+      "name": "sources_fresh",
+      "ok": true,
+      "detail": "5 domain(s) fresh"
+     },
+     {
+      "name": "forecaster_coverage",
+      "ok": true,
+      "detail": "expected 215 forecast-or-skip pairs; complete"
+     },
+     {
+      "name": "ml_available",
+      "ok": true,
+      "detail": "0 ML model_missing/error skips"
+     },
+     {
+      "name": "parse_failures",
+      "ok": true,
+      "detail": "0 of 24 LLM answers unparseable (0%)"
+     },
+     {
+      "name": "ledger_verify",
+      "ok": true,
+      "detail": "ledger verify: PASS: 5218 files, 42 batch seals, 43 day seals, 10801 forecasts checked"
+     }
+    ],
+    "workflow_run_id": "51843879846",
+    "workflow_attempt": "1"
+   }
+  },
+  {
+   "key": "51840343445:1",
+   "job": "evening",
+   "event": "workflow_dispatch",
+   "created_at": "2026-12-25T20:01:09Z",
+   "started_at": "2026-12-25T20:01:09Z",
+   "ended_at": "2026-12-25T20:03:53Z",
+   "intended_date": "2026-12-25",
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": false,
+   "code_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "gate / Set up job": "success",
+    "gate / Manual runs are always due": "success",
+    "gate / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "skipped",
+    "gate / Is the evening job due?": "skipped",
+    "gate / Complete job": "success",
+    "run / Set up job": "success",
+    "run / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Install pinned dependencies": "success",
+    "run / Cache key (one entry a day, not one a run)": "success",
+    "run / Restore cached source data": "success",
+    "run / Mode": "success",
+    "run / Let git push the ledger branch with the built-in token": "success",
+    "run / Record application execution identity": "success",
+    "run / evening job": "success",
+    "run / Measure when SMARD publishes tomorrow's generation forecasts (T222b, measurement only)": "success",
+    "run / Verify the ledger": "success",
+    "run / Build the site from the ledger": "success",
+    "run / Upload the site for Pages": "success",
+    "run / Health check (SPEC 12)": "success",
+    "run / Open, update or close the incident issue": "success",
+    "run / Persist evening health (including failed checks)": "success",
+    "run / Fail the run when a health check failed": "skipped",
+    "run / Post Restore cached source data": "success",
+    "run / Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Complete job": "success",
+    "deploy / Set up job": "success",
+    "deploy / Run actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346": "success",
+    "deploy / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Smoke-test the published site (T182)": "success",
+    "deploy / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Complete job": "success",
+    "job: gate": "success",
+    "job: run": "success",
+    "job: deploy": "success"
+   },
+   "health": {
+    "job": "evening",
+    "at": "2026-12-25T20:03:20.370221+00:00",
+    "ok": true,
+    "checks": [
+     {
+      "name": "batch_sealed",
+      "ok": true,
+      "detail": "43 questions sealed at 03:44 UTC"
+     },
+     {
+      "name": "next_batch_published",
+      "ok": true,
+      "detail": "43 questions for 2026-12-26"
+     },
+     {
+      "name": "nothing_overdue",
+      "ok": true,
+      "detail": "none"
+     },
+     {
+      "name": "sources_fresh",
+      "ok": true,
+      "detail": "5 domain(s) fresh"
+     },
+     {
+      "name": "forecaster_coverage",
+      "ok": true,
+      "detail": "expected 215 forecast-or-skip pairs; complete"
+     },
+     {
+      "name": "ml_available",
+      "ok": true,
+      "detail": "0 ML model_missing/error skips"
+     },
+     {
+      "name": "parse_failures",
+      "ok": true,
+      "detail": "0 of 24 LLM answers unparseable (0%)"
+     },
+     {
+      "name": "ledger_verify",
+      "ok": true,
+      "detail": "ledger verify: PASS: 5215 files, 42 batch seals, 43 day seals, 10801 forecasts checked"
+     }
+    ],
+    "workflow_run_id": "51840343445",
+    "workflow_attempt": "1"
+   }
+  },
+  {
+   "key": "51832353057:1",
+   "job": "resolve",
+   "event": "schedule",
+   "created_at": "2026-12-25T18:53:55Z",
+   "started_at": "2026-12-25T18:53:55Z",
+   "ended_at": "2026-12-25T18:56:33Z",
+   "intended_date": "2026-12-25",
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": false,
+   "code_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "run / Set up job": "success",
+    "run / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Install pinned dependencies": "success",
+    "run / Cache key (one entry a day, not one a run)": "success",
+    "run / Restore cached source data": "success",
+    "run / Mode": "success",
+    "run / Let git push the ledger branch with the built-in token": "success",
+    "run / Record application execution identity": "success",
+    "run / resolve job": "success",
+    "run / Verify the ledger": "success",
+    "run / Build the site from the ledger": "success",
+    "run / Upload the site for Pages": "success",
+    "run / Health check (SPEC 12)": "success",
+    "run / Open, update or close the incident issue": "success",
+    "run / Official start (SPEC 2.9; records the health report, writes the start once)": "success",
+    "run / Fail the run when a health check failed": "skipped",
+    "run / Post Restore cached source data": "success",
+    "run / Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Complete job": "success",
+    "deploy / Set up job": "success",
+    "deploy / Run actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346": "success",
+    "deploy / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Smoke-test the published site (T182)": "success",
+    "deploy / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Complete job": "success",
+    "job: run": "success",
+    "job: deploy": "success"
+   },
+   "health": {
+    "job": "resolve",
+    "at": "2026-12-25T18:55:49.707129+00:00",
+    "ok": true,
+    "checks": [
+     {
+      "name": "batch_sealed",
+      "ok": true,
+      "detail": "43 questions sealed at 03:44 UTC"
+     },
+     {
+      "name": "nothing_overdue",
+      "ok": true,
+      "detail": "none"
+     },
+     {
+      "name": "sources_fresh",
+      "ok": true,
+      "detail": "5 domain(s) fresh"
+     },
+     {
+      "name": "forecaster_coverage",
+      "ok": true,
+      "detail": "expected 215 forecast-or-skip pairs; complete"
+     },
+     {
+      "name": "ml_available",
+      "ok": true,
+      "detail": "0 ML model_missing/error skips"
+     },
+     {
+      "name": "parse_failures",
+      "ok": true,
+      "detail": "0 of 24 LLM answers unparseable (0%)"
+     },
+     {
+      "name": "ledger_verify",
+      "ok": true,
+      "detail": "ledger verify: PASS: 5211 files, 42 batch seals, 43 day seals, 10801 forecasts checked"
+     }
+    ],
+    "workflow_run_id": "51832353057",
+    "workflow_attempt": "1"
+   }
+  },
+  {
+   "key": "51828318733:1",
+   "job": "resolve",
+   "event": "workflow_dispatch",
+   "created_at": "2026-12-25T18:20:40Z",
+   "started_at": "2026-12-25T18:20:40Z",
+   "ended_at": "2026-12-25T18:23:08Z",
+   "intended_date": "2026-12-25",
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": false,
+   "code_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "run / Set up job": "success",
+    "run / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Install pinned dependencies": "success",
+    "run / Cache key (one entry a day, not one a run)": "success",
+    "run / Restore cached source data": "success",
+    "run / Mode": "success",
+    "run / Let git push the ledger branch with the built-in token": "success",
+    "run / Record application execution identity": "success",
+    "run / resolve job": "success",
+    "run / Verify the ledger": "success",
+    "run / Build the site from the ledger": "success",
+    "run / Upload the site for Pages": "success",
+    "run / Health check (SPEC 12)": "success",
+    "run / Open, update or close the incident issue": "success",
+    "run / Official start (SPEC 2.9; records the health report, writes the start once)": "success",
+    "run / Fail the run when a health check failed": "skipped",
+    "run / Post Restore cached source data": "success",
+    "run / Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Complete job": "success",
+    "deploy / Set up job": "success",
+    "deploy / Run actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346": "success",
+    "deploy / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Smoke-test the published site (T182)": "success",
+    "deploy / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Complete job": "success",
+    "job: run": "success",
+    "job: deploy": "success"
+   },
+   "health": {
+    "job": "resolve",
+    "at": "2026-12-25T18:22:34.220233+00:00",
+    "ok": true,
+    "checks": [
+     {
+      "name": "batch_sealed",
+      "ok": true,
+      "detail": "43 questions sealed at 03:44 UTC"
+     },
+     {
+      "name": "nothing_overdue",
+      "ok": true,
+      "detail": "none"
+     },
+     {
+      "name": "sources_fresh",
+      "ok": true,
+      "detail": "5 domain(s) fresh"
+     },
+     {
+      "name": "forecaster_coverage",
+      "ok": true,
+      "detail": "expected 215 forecast-or-skip pairs; complete"
+     },
+     {
+      "name": "ml_available",
+      "ok": true,
+      "detail": "0 ML model_missing/error skips"
+     },
+     {
+      "name": "parse_failures",
+      "ok": true,
+      "detail": "0 of 24 LLM answers unparseable (0%)"
+     },
+     {
+      "name": "ledger_verify",
+      "ok": true,
+      "detail": "ledger verify: PASS: 5208 files, 42 batch seals, 43 day seals, 10801 forecasts checked"
+     }
+    ],
+    "workflow_run_id": "51828318733",
+    "workflow_attempt": "1"
+   }
+  },
+  {
+   "key": "51815620625:1",
+   "job": "players",
+   "event": "schedule",
+   "created_at": "2026-12-25T16:36:36Z",
+   "started_at": "2026-12-25T16:36:36Z",
+   "ended_at": "2026-12-25T16:36:50Z",
+   "intended_date": null,
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": true,
+   "code_sha": null,
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "gate / Set up job": "success",
+    "gate / Manual runs are always due": "skipped",
+    "gate / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "gate / Is the players job due?": "success",
+    "gate / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "gate / Complete job": "success",
+    "job: gate": "success",
+    "job: run": "skipped"
+   },
+   "health": null
+  },
+  {
+   "key": "51813653059:1",
+   "job": "players",
+   "event": "schedule",
+   "created_at": "2026-12-25T16:20:49Z",
+   "started_at": "2026-12-25T16:20:49Z",
+   "ended_at": "2026-12-25T16:21:01Z",
+   "intended_date": null,
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": true,
+   "code_sha": null,
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "gate / Set up job": "success",
+    "gate / Manual runs are always due": "skipped",
+    "gate / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "gate / Is the players job due?": "success",
+    "gate / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "gate / Complete job": "success",
+    "job: gate": "success",
+    "job: run": "skipped"
+   },
+   "health": null
+  },
+  {
+   "key": "51810698936:1",
+   "job": "players",
+   "event": "schedule",
+   "created_at": "2026-12-25T15:57:11Z",
+   "started_at": "2026-12-25T15:57:11Z",
+   "ended_at": "2026-12-25T15:57:25Z",
+   "intended_date": null,
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": true,
+   "code_sha": null,
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "gate / Set up job": "success",
+    "gate / Manual runs are always due": "skipped",
+    "gate / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "gate / Is the players job due?": "success",
+    "gate / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "gate / Complete job": "success",
+    "job: gate": "success",
+    "job: run": "skipped"
+   },
+   "health": null
+  },
+  {
+   "key": "51806196607:1",
+   "job": "resolve",
+   "event": "workflow_dispatch",
+   "created_at": "2026-12-25T15:20:36Z",
+   "started_at": "2026-12-25T15:20:36Z",
+   "ended_at": "2026-12-25T15:23:05Z",
+   "intended_date": "2026-12-25",
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": false,
+   "code_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "run / Set up job": "success",
+    "run / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Install pinned dependencies": "success",
+    "run / Cache key (one entry a day, not one a run)": "success",
+    "run / Restore cached source data": "success",
+    "run / Mode": "success",
+    "run / Let git push the ledger branch with the built-in token": "success",
+    "run / Record application execution identity": "success",
+    "run / resolve job": "success",
+    "run / Verify the ledger": "success",
+    "run / Build the site from the ledger": "success",
+    "run / Upload the site for Pages": "success",
+    "run / Health check (SPEC 12)": "success",
+    "run / Open, update or close the incident issue": "success",
+    "run / Official start (SPEC 2.9; records the health report, writes the start once)": "success",
+    "run / Fail the run when a health check failed": "skipped",
+    "run / Post Restore cached source data": "success",
+    "run / Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Complete job": "success",
+    "deploy / Set up job": "success",
+    "deploy / Run actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346": "success",
+    "deploy / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Smoke-test the published site (T182)": "success",
+    "deploy / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Complete job": "success",
+    "job: run": "success",
+    "job: deploy": "success"
+   },
+   "health": {
+    "job": "resolve",
+    "at": "2026-12-25T15:22:36.063147+00:00",
+    "ok": true,
+    "checks": [
+     {
+      "name": "batch_sealed",
+      "ok": true,
+      "detail": "43 questions sealed at 03:44 UTC"
+     },
+     {
+      "name": "nothing_overdue",
+      "ok": true,
+      "detail": "none"
+     },
+     {
+      "name": "sources_fresh",
+      "ok": true,
+      "detail": "5 domain(s) fresh"
+     },
+     {
+      "name": "forecaster_coverage",
+      "ok": true,
+      "detail": "expected 215 forecast-or-skip pairs; complete"
+     },
+     {
+      "name": "ml_available",
+      "ok": true,
+      "detail": "0 ML model_missing/error skips"
+     },
+     {
+      "name": "parse_failures",
+      "ok": true,
+      "detail": "0 of 24 LLM answers unparseable (0%)"
+     },
+     {
+      "name": "ledger_verify",
+      "ok": true,
+      "detail": "ledger verify: PASS: 5205 files, 42 batch seals, 43 day seals, 10801 forecasts checked"
+     }
+    ],
+    "workflow_run_id": "51806196607",
+    "workflow_attempt": "1"
+   }
+  },
+  {
+   "key": "51784142110:1",
+   "job": "resolve",
+   "event": "workflow_dispatch",
+   "created_at": "2026-12-25T12:20:36Z",
+   "started_at": "2026-12-25T12:20:36Z",
+   "ended_at": "2026-12-25T12:23:05Z",
+   "intended_date": "2026-12-25",
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": false,
+   "code_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "run / Set up job": "success",
+    "run / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Install pinned dependencies": "success",
+    "run / Cache key (one entry a day, not one a run)": "success",
+    "run / Restore cached source data": "success",
+    "run / Mode": "success",
+    "run / Let git push the ledger branch with the built-in token": "success",
+    "run / Record application execution identity": "success",
+    "run / resolve job": "success",
+    "run / Verify the ledger": "success",
+    "run / Build the site from the ledger": "success",
+    "run / Upload the site for Pages": "success",
+    "run / Health check (SPEC 12)": "success",
+    "run / Open, update or close the incident issue": "success",
+    "run / Official start (SPEC 2.9; records the health report, writes the start once)": "success",
+    "run / Fail the run when a health check failed": "skipped",
+    "run / Post Restore cached source data": "success",
+    "run / Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Complete job": "success",
+    "deploy / Set up job": "success",
+    "deploy / Run actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346": "success",
+    "deploy / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Smoke-test the published site (T182)": "success",
+    "deploy / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Complete job": "success",
+    "job: run": "success",
+    "job: deploy": "success"
+   },
+   "health": {
+    "job": "resolve",
+    "at": "2026-12-25T12:22:34.456771+00:00",
+    "ok": true,
+    "checks": [
+     {
+      "name": "batch_sealed",
+      "ok": true,
+      "detail": "43 questions sealed at 03:44 UTC"
+     },
+     {
+      "name": "nothing_overdue",
+      "ok": true,
+      "detail": "none"
+     },
+     {
+      "name": "sources_fresh",
+      "ok": true,
+      "detail": "5 domain(s) fresh"
+     },
+     {
+      "name": "forecaster_coverage",
+      "ok": true,
+      "detail": "expected 215 forecast-or-skip pairs; complete"
+     },
+     {
+      "name": "ml_available",
+      "ok": true,
+      "detail": "0 ML model_missing/error skips"
+     },
+     {
+      "name": "parse_failures",
+      "ok": true,
+      "detail": "0 of 24 LLM answers unparseable (0%)"
+     },
+     {
+      "name": "ledger_verify",
+      "ok": true,
+      "detail": "ledger verify: PASS: 5202 files, 42 batch seals, 43 day seals, 10801 forecasts checked"
+     }
+    ],
+    "workflow_run_id": "51784142110",
+    "workflow_attempt": "1"
+   }
+  },
+  {
+   "key": "51773736004:1",
+   "job": "morning",
+   "event": "schedule",
+   "created_at": "2026-12-25T10:54:44Z",
+   "started_at": "2026-12-25T10:54:44Z",
+   "ended_at": "2026-12-25T10:56:51Z",
+   "intended_date": null,
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": true,
+   "code_sha": null,
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "gate / Set up job": "success",
+    "gate / Manual runs are always due": "skipped",
+    "gate / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "gate / Is the morning job due?": "success",
+    "gate / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "gate / Complete job": "success",
+    "job: gate": "success",
+    "job: deploy": "skipped",
+    "job: run": "skipped"
+   },
+   "health": null
+  },
+  {
+   "key": "51773702586:1",
+   "job": "resolve",
+   "event": "schedule",
+   "created_at": "2026-12-25T10:54:27Z",
+   "started_at": "2026-12-25T10:54:27Z",
+   "ended_at": "2026-12-25T10:56:26Z",
+   "intended_date": "2026-12-25",
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": false,
+   "code_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "run / Set up job": "success",
+    "run / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Install pinned dependencies": "success",
+    "run / Cache key (one entry a day, not one a run)": "success",
+    "run / Restore cached source data": "success",
+    "run / Mode": "success",
+    "run / Let git push the ledger branch with the built-in token": "success",
+    "run / Record application execution identity": "success",
+    "run / resolve job": "success",
+    "run / Verify the ledger": "success",
+    "run / Build the site from the ledger": "success",
+    "run / Upload the site for Pages": "success",
+    "run / Health check (SPEC 12)": "success",
+    "run / Open, update or close the incident issue": "success",
+    "run / Official start (SPEC 2.9; records the health report, writes the start once)": "success",
+    "run / Fail the run when a health check failed": "skipped",
+    "run / Post Restore cached source data": "success",
+    "run / Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Complete job": "success",
+    "deploy / Set up job": "success",
+    "deploy / Run actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346": "success",
+    "deploy / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Smoke-test the published site (T182)": "success",
+    "deploy / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Complete job": "success",
+    "job: run": "success",
+    "job: deploy": "success"
+   },
+   "health": {
+    "job": "resolve",
+    "at": "2026-12-25T10:55:51.770293+00:00",
+    "ok": true,
+    "checks": [
+     {
+      "name": "batch_sealed",
+      "ok": true,
+      "detail": "43 questions sealed at 03:44 UTC"
+     },
+     {
+      "name": "nothing_overdue",
+      "ok": true,
+      "detail": "none"
+     },
+     {
+      "name": "sources_fresh",
+      "ok": true,
+      "detail": "5 domain(s) fresh"
+     },
+     {
+      "name": "forecaster_coverage",
+      "ok": true,
+      "detail": "expected 215 forecast-or-skip pairs; complete"
+     },
+     {
+      "name": "ml_available",
+      "ok": true,
+      "detail": "0 ML model_missing/error skips"
+     },
+     {
+      "name": "parse_failures",
+      "ok": true,
+      "detail": "0 of 24 LLM answers unparseable (0%)"
+     },
+     {
+      "name": "ledger_verify",
+      "ok": true,
+      "detail": "ledger verify: PASS: 5197 files, 42 batch seals, 43 day seals, 10801 forecasts checked"
+     }
+    ],
+    "workflow_run_id": "51773702586",
+    "workflow_attempt": "1"
+   }
+  },
+  {
+   "key": "51762046898:1",
+   "job": "resolve",
+   "event": "workflow_dispatch",
+   "created_at": "2026-12-25T09:20:37Z",
+   "started_at": "2026-12-25T09:20:37Z",
+   "ended_at": "2026-12-25T09:23:18Z",
+   "intended_date": "2026-12-25",
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": false,
+   "code_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "run / Set up job": "success",
+    "run / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Install pinned dependencies": "success",
+    "run / Cache key (one entry a day, not one a run)": "success",
+    "run / Restore cached source data": "success",
+    "run / Mode": "success",
+    "run / Let git push the ledger branch with the built-in token": "success",
+    "run / Record application execution identity": "success",
+    "run / resolve job": "success",
+    "run / Verify the ledger": "success",
+    "run / Build the site from the ledger": "success",
+    "run / Upload the site for Pages": "success",
+    "run / Health check (SPEC 12)": "success",
+    "run / Open, update or close the incident issue": "success",
+    "run / Official start (SPEC 2.9; records the health report, writes the start once)": "success",
+    "run / Fail the run when a health check failed": "skipped",
+    "run / Post Restore cached source data": "success",
+    "run / Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Complete job": "success",
+    "deploy / Set up job": "success",
+    "deploy / Run actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346": "success",
+    "deploy / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Smoke-test the published site (T182)": "success",
+    "deploy / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Complete job": "success",
+    "job: run": "success",
+    "job: deploy": "success"
+   },
+   "health": {
+    "job": "resolve",
+    "at": "2026-12-25T09:22:24.772207+00:00",
+    "ok": true,
+    "checks": [
+     {
+      "name": "batch_sealed",
+      "ok": true,
+      "detail": "not due before the 09:30 UTC lock"
+     },
+     {
+      "name": "nothing_overdue",
+      "ok": true,
+      "detail": "none"
+     },
+     {
+      "name": "sources_fresh",
+      "ok": true,
+      "detail": "5 domain(s) fresh"
+     },
+     {
+      "name": "parse_failures",
+      "ok": true,
+      "detail": "0 of 24 LLM answers unparseable (0%)"
+     },
+     {
+      "name": "ledger_verify",
+      "ok": true,
+      "detail": "ledger verify: PASS: 5194 files, 42 batch seals, 43 day seals, 10801 forecasts checked"
+     }
+    ],
+    "workflow_run_id": "51762046898",
+    "workflow_attempt": "1"
+   }
+  },
+  {
+   "key": "51755667630:1",
+   "job": "morning",
+   "event": "workflow_dispatch",
+   "created_at": "2026-12-25T08:30:58Z",
+   "started_at": "2026-12-25T08:30:58Z",
+   "ended_at": "2026-12-25T08:37:16Z",
+   "intended_date": "2026-12-25",
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": false,
+   "code_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "gate / Set up job": "success",
+    "gate / Manual runs are always due": "success",
+    "gate / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "skipped",
+    "gate / Is the morning job due?": "skipped",
+    "gate / Complete job": "success",
+    "run / Set up job": "success",
+    "run / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Install pinned dependencies": "success",
+    "run / Install the A2A SDK (agent_committee only; the run does not depend on it otherwise)": "success",
+    "run / Install the local LLM runtime (llm_local; a failure only skips llm_local)": "success",
+    "run / Restore cached model weights (Qwen2.5-1.5B-Instruct GGUF, pinned revision)": "success",
+    "run / Restore cached fine-tuned model (llm_local_ft; keyed by the pin file)": "success",
+    "run / Cache key (one entry a day, not one a run)": "success",
+    "run / Restore cached source data": "success",
+    "run / Mode": "success",
+    "run / Let git push the ledger branch with the built-in token": "success",
+    "run / Record application execution identity": "success",
+    "run / morning job": "success",
+    "run / Measure when SMARD publishes tomorrow's generation forecasts (T222b, measurement only)": "success",
+    "run / Verify the ledger": "success",
+    "run / Build the site from the ledger": "success",
+    "run / Upload the site for Pages": "success",
+    "run / Health check (SPEC 12)": "success",
+    "run / Open, update or close the incident issue": "success",
+    "run / Official start (SPEC 2.9; records the health report, writes the start once)": "success",
+    "run / Fail the run when a health check failed": "skipped",
+    "run / Post Restore cached source data": "success",
+    "run / Post Restore cached fine-tuned model (llm_local_ft; keyed by the pin file)": "success",
+    "run / Post Restore cached model weights (Qwen2.5-1.5B-Instruct GGUF, pinned revision)": "success",
+    "run / Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Complete job": "success",
+    "deploy / Set up job": "success",
+    "deploy / Run actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346": "success",
+    "deploy / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Smoke-test the published site (T182)": "success",
+    "deploy / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Complete job": "success",
+    "job: gate": "success",
+    "job: run": "success",
+    "job: deploy": "success"
+   },
+   "health": {
+    "job": "morning",
+    "at": "2026-12-25T08:36:47.277592+00:00",
+    "ok": true,
+    "checks": [
+     {
+      "name": "batch_sealed",
+      "ok": true,
+      "detail": "43 questions sealed at 03:44 UTC"
+     },
+     {
+      "name": "data_contracts",
+      "ok": true,
+      "detail": "43 contexts checked, 0 violations"
+     },
+     {
+      "name": "nothing_overdue",
+      "ok": true,
+      "detail": "none"
+     },
+     {
+      "name": "sources_fresh",
+      "ok": true,
+      "detail": "5 domain(s) fresh"
+     },
+     {
+      "name": "forecaster_coverage",
+      "ok": true,
+      "detail": "expected 645 forecast-or-skip pairs; complete"
+     },
+     {
+      "name": "ml_available",
+      "ok": true,
+      "detail": "0 ML model_missing/error skips"
+     },
+     {
+      "name": "parse_failures",
+      "ok": true,
+      "detail": "0 of 24 LLM answers unparseable (0%)"
+     },
+     {
+      "name": "ledger_verify",
+      "ok": true,
+      "detail": "ledger verify: PASS: 5191 files, 42 batch seals, 43 day seals, 10801 forecasts checked"
+     }
+    ],
+    "workflow_run_id": "51755667630",
+    "workflow_attempt": "1"
+   }
+  },
+  {
+   "key": "51751757218:1",
+   "job": "morning",
+   "event": "workflow_dispatch",
+   "created_at": "2026-12-25T08:01:10Z",
+   "started_at": "2026-12-25T08:01:10Z",
+   "ended_at": "2026-12-25T08:08:35Z",
+   "intended_date": "2026-12-25",
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": false,
+   "code_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "gate / Set up job": "success",
+    "gate / Manual runs are always due": "success",
+    "gate / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "skipped",
+    "gate / Is the morning job due?": "skipped",
+    "gate / Complete job": "success",
+    "run / Set up job": "success",
+    "run / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Install pinned dependencies": "success",
+    "run / Install the A2A SDK (agent_committee only; the run does not depend on it otherwise)": "success",
+    "run / Install the local LLM runtime (llm_local; a failure only skips llm_local)": "success",
+    "run / Restore cached model weights (Qwen2.5-1.5B-Instruct GGUF, pinned revision)": "success",
+    "run / Restore cached fine-tuned model (llm_local_ft; keyed by the pin file)": "success",
+    "run / Cache key (one entry a day, not one a run)": "success",
+    "run / Restore cached source data": "success",
+    "run / Mode": "success",
+    "run / Let git push the ledger branch with the built-in token": "success",
+    "run / Record application execution identity": "success",
+    "run / morning job": "success",
+    "run / Measure when SMARD publishes tomorrow's generation forecasts (T222b, measurement only)": "success",
+    "run / Verify the ledger": "success",
+    "run / Build the site from the ledger": "success",
+    "run / Upload the site for Pages": "success",
+    "run / Health check (SPEC 12)": "success",
+    "run / Open, update or close the incident issue": "success",
+    "run / Official start (SPEC 2.9; records the health report, writes the start once)": "success",
+    "run / Fail the run when a health check failed": "skipped",
+    "run / Post Restore cached source data": "success",
+    "run / Post Restore cached fine-tuned model (llm_local_ft; keyed by the pin file)": "success",
+    "run / Post Restore cached model weights (Qwen2.5-1.5B-Instruct GGUF, pinned revision)": "success",
+    "run / Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Complete job": "success",
+    "deploy / Set up job": "success",
+    "deploy / Run actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346": "success",
+    "deploy / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Smoke-test the published site (T182)": "success",
+    "deploy / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Complete job": "success",
+    "job: gate": "success",
+    "job: run": "success",
+    "job: deploy": "success"
+   },
+   "health": {
+    "job": "morning",
+    "at": "2026-12-25T08:08:03.741309+00:00",
+    "ok": true,
+    "checks": [
+     {
+      "name": "batch_sealed",
+      "ok": true,
+      "detail": "43 questions sealed at 03:44 UTC"
+     },
+     {
+      "name": "data_contracts",
+      "ok": true,
+      "detail": "43 contexts checked, 0 violations"
+     },
+     {
+      "name": "nothing_overdue",
+      "ok": true,
+      "detail": "none"
+     },
+     {
+      "name": "sources_fresh",
+      "ok": true,
+      "detail": "5 domain(s) fresh"
+     },
+     {
+      "name": "forecaster_coverage",
+      "ok": true,
+      "detail": "expected 645 forecast-or-skip pairs; complete"
+     },
+     {
+      "name": "ml_available",
+      "ok": true,
+      "detail": "0 ML model_missing/error skips"
+     },
+     {
+      "name": "parse_failures",
+      "ok": true,
+      "detail": "0 of 24 LLM answers unparseable (0%)"
+     },
+     {
+      "name": "ledger_verify",
+      "ok": true,
+      "detail": "ledger verify: PASS: 5188 files, 42 batch seals, 43 day seals, 10801 forecasts checked"
+     }
+    ],
+    "workflow_run_id": "51751757218",
+    "workflow_attempt": "1"
+   }
+  },
+  {
+   "key": "51747866140:1",
+   "job": "morning",
+   "event": "workflow_dispatch",
+   "created_at": "2026-12-25T07:31:02Z",
+   "started_at": "2026-12-25T07:31:02Z",
+   "ended_at": "2026-12-25T07:38:48Z",
+   "intended_date": "2026-12-25",
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": false,
+   "code_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "gate / Set up job": "success",
+    "gate / Manual runs are always due": "success",
+    "gate / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "skipped",
+    "gate / Is the morning job due?": "skipped",
+    "gate / Complete job": "success",
+    "run / Set up job": "success",
+    "run / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Install pinned dependencies": "success",
+    "run / Install the A2A SDK (agent_committee only; the run does not depend on it otherwise)": "success",
+    "run / Install the local LLM runtime (llm_local; a failure only skips llm_local)": "success",
+    "run / Restore cached model weights (Qwen2.5-1.5B-Instruct GGUF, pinned revision)": "success",
+    "run / Restore cached fine-tuned model (llm_local_ft; keyed by the pin file)": "success",
+    "run / Cache key (one entry a day, not one a run)": "success",
+    "run / Restore cached source data": "success",
+    "run / Mode": "success",
+    "run / Let git push the ledger branch with the built-in token": "success",
+    "run / Record application execution identity": "success",
+    "run / morning job": "success",
+    "run / Measure when SMARD publishes tomorrow's generation forecasts (T222b, measurement only)": "success",
+    "run / Verify the ledger": "success",
+    "run / Build the site from the ledger": "success",
+    "run / Upload the site for Pages": "success",
+    "run / Health check (SPEC 12)": "success",
+    "run / Open, update or close the incident issue": "success",
+    "run / Official start (SPEC 2.9; records the health report, writes the start once)": "success",
+    "run / Fail the run when a health check failed": "skipped",
+    "run / Post Restore cached source data": "success",
+    "run / Post Restore cached fine-tuned model (llm_local_ft; keyed by the pin file)": "success",
+    "run / Post Restore cached model weights (Qwen2.5-1.5B-Instruct GGUF, pinned revision)": "success",
+    "run / Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Complete job": "success",
+    "deploy / Set up job": "success",
+    "deploy / Run actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346": "success",
+    "deploy / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Smoke-test the published site (T182)": "success",
+    "deploy / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Complete job": "success",
+    "job: gate": "success",
+    "job: run": "success",
+    "job: deploy": "success"
+   },
+   "health": {
+    "job": "morning",
+    "at": "2026-12-25T07:38:14.881728+00:00",
+    "ok": true,
+    "checks": [
+     {
+      "name": "batch_sealed",
+      "ok": true,
+      "detail": "43 questions sealed at 03:44 UTC"
+     },
+     {
+      "name": "data_contracts",
+      "ok": true,
+      "detail": "43 contexts checked, 0 violations"
+     },
+     {
+      "name": "nothing_overdue",
+      "ok": true,
+      "detail": "none"
+     },
+     {
+      "name": "sources_fresh",
+      "ok": true,
+      "detail": "5 domain(s) fresh"
+     },
+     {
+      "name": "forecaster_coverage",
+      "ok": true,
+      "detail": "expected 645 forecast-or-skip pairs; complete"
+     },
+     {
+      "name": "ml_available",
+      "ok": true,
+      "detail": "0 ML model_missing/error skips"
+     },
+     {
+      "name": "parse_failures",
+      "ok": true,
+      "detail": "0 of 24 LLM answers unparseable (0%)"
+     },
+     {
+      "name": "ledger_verify",
+      "ok": true,
+      "detail": "ledger verify: PASS: 5185 files, 42 batch seals, 43 day seals, 10801 forecasts checked"
+     }
+    ],
+    "workflow_run_id": "51747866140",
+    "workflow_attempt": "1"
+   }
+  },
+  {
+   "key": "51743934230:1",
+   "job": "morning",
+   "event": "workflow_dispatch",
+   "created_at": "2026-12-25T07:01:12Z",
+   "started_at": "2026-12-25T07:01:12Z",
+   "ended_at": "2026-12-25T07:08:16Z",
+   "intended_date": "2026-12-25",
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": false,
+   "code_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "gate / Set up job": "success",
+    "gate / Manual runs are always due": "success",
+    "gate / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "skipped",
+    "gate / Is the morning job due?": "skipped",
+    "gate / Complete job": "success",
+    "run / Set up job": "success",
+    "run / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Install pinned dependencies": "success",
+    "run / Install the A2A SDK (agent_committee only; the run does not depend on it otherwise)": "success",
+    "run / Install the local LLM runtime (llm_local; a failure only skips llm_local)": "success",
+    "run / Restore cached model weights (Qwen2.5-1.5B-Instruct GGUF, pinned revision)": "success",
+    "run / Restore cached fine-tuned model (llm_local_ft; keyed by the pin file)": "success",
+    "run / Cache key (one entry a day, not one a run)": "success",
+    "run / Restore cached source data": "success",
+    "run / Mode": "success",
+    "run / Let git push the ledger branch with the built-in token": "success",
+    "run / Record application execution identity": "success",
+    "run / morning job": "success",
+    "run / Measure when SMARD publishes tomorrow's generation forecasts (T222b, measurement only)": "success",
+    "run / Verify the ledger": "success",
+    "run / Build the site from the ledger": "success",
+    "run / Upload the site for Pages": "success",
+    "run / Health check (SPEC 12)": "success",
+    "run / Open, update or close the incident issue": "success",
+    "run / Official start (SPEC 2.9; records the health report, writes the start once)": "success",
+    "run / Fail the run when a health check failed": "skipped",
+    "run / Post Restore cached source data": "success",
+    "run / Post Restore cached fine-tuned model (llm_local_ft; keyed by the pin file)": "success",
+    "run / Post Restore cached model weights (Qwen2.5-1.5B-Instruct GGUF, pinned revision)": "success",
+    "run / Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Complete job": "success",
+    "deploy / Set up job": "success",
+    "deploy / Run actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346": "success",
+    "deploy / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Smoke-test the published site (T182)": "success",
+    "deploy / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Complete job": "success",
+    "job: gate": "success",
+    "job: run": "success",
+    "job: deploy": "success"
+   },
+   "health": {
+    "job": "morning",
+    "at": "2026-12-25T07:07:44.654938+00:00",
+    "ok": true,
+    "checks": [
+     {
+      "name": "batch_sealed",
+      "ok": true,
+      "detail": "43 questions sealed at 03:44 UTC"
+     },
+     {
+      "name": "data_contracts",
+      "ok": true,
+      "detail": "43 contexts checked, 0 violations"
+     },
+     {
+      "name": "nothing_overdue",
+      "ok": true,
+      "detail": "none"
+     },
+     {
+      "name": "sources_fresh",
+      "ok": true,
+      "detail": "5 domain(s) fresh"
+     },
+     {
+      "name": "forecaster_coverage",
+      "ok": true,
+      "detail": "expected 645 forecast-or-skip pairs; complete"
+     },
+     {
+      "name": "ml_available",
+      "ok": true,
+      "detail": "0 ML model_missing/error skips"
+     },
+     {
+      "name": "parse_failures",
+      "ok": true,
+      "detail": "0 of 24 LLM answers unparseable (0%)"
+     },
+     {
+      "name": "ledger_verify",
+      "ok": true,
+      "detail": "ledger verify: PASS: 5182 files, 42 batch seals, 43 day seals, 10801 forecasts checked"
+     }
+    ],
+    "workflow_run_id": "51743934230",
+    "workflow_attempt": "1"
+   }
+  },
+  {
+   "key": "51740019710:1",
+   "job": "morning",
+   "event": "workflow_dispatch",
+   "created_at": "2026-12-25T06:30:55Z",
+   "started_at": "2026-12-25T06:30:55Z",
+   "ended_at": "2026-12-25T06:36:54Z",
+   "intended_date": "2026-12-25",
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": false,
+   "code_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "gate / Set up job": "success",
+    "gate / Manual runs are always due": "success",
+    "gate / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "skipped",
+    "gate / Is the morning job due?": "skipped",
+    "gate / Complete job": "success",
+    "run / Set up job": "success",
+    "run / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Install pinned dependencies": "success",
+    "run / Install the A2A SDK (agent_committee only; the run does not depend on it otherwise)": "success",
+    "run / Install the local LLM runtime (llm_local; a failure only skips llm_local)": "success",
+    "run / Restore cached model weights (Qwen2.5-1.5B-Instruct GGUF, pinned revision)": "success",
+    "run / Restore cached fine-tuned model (llm_local_ft; keyed by the pin file)": "success",
+    "run / Cache key (one entry a day, not one a run)": "success",
+    "run / Restore cached source data": "success",
+    "run / Mode": "success",
+    "run / Let git push the ledger branch with the built-in token": "success",
+    "run / Record application execution identity": "success",
+    "run / morning job": "success",
+    "run / Measure when SMARD publishes tomorrow's generation forecasts (T222b, measurement only)": "success",
+    "run / Verify the ledger": "success",
+    "run / Build the site from the ledger": "success",
+    "run / Upload the site for Pages": "success",
+    "run / Health check (SPEC 12)": "success",
+    "run / Open, update or close the incident issue": "success",
+    "run / Official start (SPEC 2.9; records the health report, writes the start once)": "success",
+    "run / Fail the run when a health check failed": "skipped",
+    "run / Post Restore cached source data": "success",
+    "run / Post Restore cached fine-tuned model (llm_local_ft; keyed by the pin file)": "success",
+    "run / Post Restore cached model weights (Qwen2.5-1.5B-Instruct GGUF, pinned revision)": "success",
+    "run / Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Complete job": "success",
+    "deploy / Set up job": "success",
+    "deploy / Run actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346": "success",
+    "deploy / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Smoke-test the published site (T182)": "success",
+    "deploy / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Complete job": "success",
+    "job: gate": "success",
+    "job: run": "success",
+    "job: deploy": "success"
+   },
+   "health": {
+    "job": "morning",
+    "at": "2026-12-25T06:36:24.999974+00:00",
+    "ok": true,
+    "checks": [
+     {
+      "name": "batch_sealed",
+      "ok": true,
+      "detail": "43 questions sealed at 03:44 UTC"
+     },
+     {
+      "name": "data_contracts",
+      "ok": true,
+      "detail": "43 contexts checked, 0 violations"
+     },
+     {
+      "name": "nothing_overdue",
+      "ok": true,
+      "detail": "none"
+     },
+     {
+      "name": "sources_fresh",
+      "ok": true,
+      "detail": "5 domain(s) fresh"
+     },
+     {
+      "name": "forecaster_coverage",
+      "ok": true,
+      "detail": "expected 645 forecast-or-skip pairs; complete"
+     },
+     {
+      "name": "ml_available",
+      "ok": true,
+      "detail": "0 ML model_missing/error skips"
+     },
+     {
+      "name": "parse_failures",
+      "ok": true,
+      "detail": "0 of 24 LLM answers unparseable (0%)"
+     },
+     {
+      "name": "ledger_verify",
+      "ok": true,
+      "detail": "ledger verify: PASS: 5179 files, 42 batch seals, 43 day seals, 10801 forecasts checked"
+     }
+    ],
+    "workflow_run_id": "51740019710",
+    "workflow_attempt": "1"
+   }
+  },
+  {
+   "key": "51738667057:1",
+   "job": "resolve",
+   "event": "workflow_dispatch",
+   "created_at": "2026-12-25T06:20:37Z",
+   "started_at": "2026-12-25T06:20:37Z",
+   "ended_at": "2026-12-25T06:23:20Z",
+   "intended_date": "2026-12-25",
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": false,
+   "code_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "run / Set up job": "success",
+    "run / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Install pinned dependencies": "success",
+    "run / Cache key (one entry a day, not one a run)": "success",
+    "run / Restore cached source data": "success",
+    "run / Mode": "success",
+    "run / Let git push the ledger branch with the built-in token": "success",
+    "run / Record application execution identity": "success",
+    "run / resolve job": "success",
+    "run / Verify the ledger": "success",
+    "run / Build the site from the ledger": "success",
+    "run / Upload the site for Pages": "success",
+    "run / Health check (SPEC 12)": "success",
+    "run / Open, update or close the incident issue": "success",
+    "run / Official start (SPEC 2.9; records the health report, writes the start once)": "success",
+    "run / Fail the run when a health check failed": "skipped",
+    "run / Post Restore cached source data": "success",
+    "run / Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Complete job": "success",
+    "deploy / Set up job": "success",
+    "deploy / Run actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346": "success",
+    "deploy / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Smoke-test the published site (T182)": "success",
+    "deploy / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Complete job": "success",
+    "job: run": "success",
+    "job: deploy": "success"
+   },
+   "health": {
+    "job": "resolve",
+    "at": "2026-12-25T06:22:44.121785+00:00",
+    "ok": true,
+    "checks": [
+     {
+      "name": "batch_sealed",
+      "ok": true,
+      "detail": "not due before the 09:30 UTC lock"
+     },
+     {
+      "name": "nothing_overdue",
+      "ok": true,
+      "detail": "none"
+     },
+     {
+      "name": "sources_fresh",
+      "ok": true,
+      "detail": "5 domain(s) fresh"
+     },
+     {
+      "name": "parse_failures",
+      "ok": true,
+      "detail": "0 of 24 LLM answers unparseable (0%)"
+     },
+     {
+      "name": "ledger_verify",
+      "ok": true,
+      "detail": "ledger verify: PASS: 5176 files, 42 batch seals, 43 day seals, 10801 forecasts checked"
+     }
+    ],
+    "workflow_run_id": "51738667057",
+    "workflow_attempt": "1"
+   }
+  },
+  {
+   "key": "51736144479:1",
+   "job": "morning",
+   "event": "workflow_dispatch",
+   "created_at": "2026-12-25T06:01:11Z",
+   "started_at": "2026-12-25T06:01:11Z",
+   "ended_at": "2026-12-25T06:07:43Z",
+   "intended_date": "2026-12-25",
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": false,
+   "code_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "gate / Set up job": "success",
+    "gate / Manual runs are always due": "success",
+    "gate / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "skipped",
+    "gate / Is the morning job due?": "skipped",
+    "gate / Complete job": "success",
+    "run / Set up job": "success",
+    "run / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Install pinned dependencies": "success",
+    "run / Install the A2A SDK (agent_committee only; the run does not depend on it otherwise)": "success",
+    "run / Install the local LLM runtime (llm_local; a failure only skips llm_local)": "success",
+    "run / Restore cached model weights (Qwen2.5-1.5B-Instruct GGUF, pinned revision)": "success",
+    "run / Restore cached fine-tuned model (llm_local_ft; keyed by the pin file)": "success",
+    "run / Cache key (one entry a day, not one a run)": "success",
+    "run / Restore cached source data": "success",
+    "run / Mode": "success",
+    "run / Let git push the ledger branch with the built-in token": "success",
+    "run / Record application execution identity": "success",
+    "run / morning job": "success",
+    "run / Measure when SMARD publishes tomorrow's generation forecasts (T222b, measurement only)": "success",
+    "run / Verify the ledger": "success",
+    "run / Build the site from the ledger": "success",
+    "run / Upload the site for Pages": "success",
+    "run / Health check (SPEC 12)": "success",
+    "run / Open, update or close the incident issue": "success",
+    "run / Official start (SPEC 2.9; records the health report, writes the start once)": "success",
+    "run / Fail the run when a health check failed": "skipped",
+    "run / Post Restore cached source data": "success",
+    "run / Post Restore cached fine-tuned model (llm_local_ft; keyed by the pin file)": "success",
+    "run / Post Restore cached model weights (Qwen2.5-1.5B-Instruct GGUF, pinned revision)": "success",
+    "run / Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Complete job": "success",
+    "deploy / Set up job": "success",
+    "deploy / Run actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346": "success",
+    "deploy / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Smoke-test the published site (T182)": "success",
+    "deploy / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Complete job": "success",
+    "job: gate": "success",
+    "job: run": "success",
+    "job: deploy": "success"
+   },
+   "health": {
+    "job": "morning",
+    "at": "2026-12-25T06:07:14.669375+00:00",
+    "ok": true,
+    "checks": [
+     {
+      "name": "batch_sealed",
+      "ok": true,
+      "detail": "43 questions sealed at 03:44 UTC"
+     },
+     {
+      "name": "data_contracts",
+      "ok": true,
+      "detail": "43 contexts checked, 0 violations"
+     },
+     {
+      "name": "nothing_overdue",
+      "ok": true,
+      "detail": "none"
+     },
+     {
+      "name": "sources_fresh",
+      "ok": true,
+      "detail": "5 domain(s) fresh"
+     },
+     {
+      "name": "forecaster_coverage",
+      "ok": true,
+      "detail": "expected 645 forecast-or-skip pairs; complete"
+     },
+     {
+      "name": "ml_available",
+      "ok": true,
+      "detail": "0 ML model_missing/error skips"
+     },
+     {
+      "name": "parse_failures",
+      "ok": true,
+      "detail": "0 of 24 LLM answers unparseable (0%)"
+     },
+     {
+      "name": "ledger_verify",
+      "ok": true,
+      "detail": "ledger verify: PASS: 5173 files, 42 batch seals, 43 day seals, 10801 forecasts checked"
+     }
+    ],
+    "workflow_run_id": "51736144479",
+    "workflow_attempt": "1"
+   }
+  },
+  {
+   "key": "51732378915:1",
+   "job": "morning",
+   "event": "workflow_dispatch",
+   "created_at": "2026-12-25T05:30:58Z",
+   "started_at": "2026-12-25T05:30:58Z",
+   "ended_at": "2026-12-25T05:37:09Z",
+   "intended_date": "2026-12-25",
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": false,
+   "code_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "gate / Set up job": "success",
+    "gate / Manual runs are always due": "success",
+    "gate / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "skipped",
+    "gate / Is the morning job due?": "skipped",
+    "gate / Complete job": "success",
+    "run / Set up job": "success",
+    "run / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Install pinned dependencies": "success",
+    "run / Install the A2A SDK (agent_committee only; the run does not depend on it otherwise)": "success",
+    "run / Install the local LLM runtime (llm_local; a failure only skips llm_local)": "success",
+    "run / Restore cached model weights (Qwen2.5-1.5B-Instruct GGUF, pinned revision)": "success",
+    "run / Restore cached fine-tuned model (llm_local_ft; keyed by the pin file)": "success",
+    "run / Cache key (one entry a day, not one a run)": "success",
+    "run / Restore cached source data": "success",
+    "run / Mode": "success",
+    "run / Let git push the ledger branch with the built-in token": "success",
+    "run / Record application execution identity": "success",
+    "run / morning job": "success",
+    "run / Measure when SMARD publishes tomorrow's generation forecasts (T222b, measurement only)": "success",
+    "run / Verify the ledger": "success",
+    "run / Build the site from the ledger": "success",
+    "run / Upload the site for Pages": "success",
+    "run / Health check (SPEC 12)": "success",
+    "run / Open, update or close the incident issue": "success",
+    "run / Official start (SPEC 2.9; records the health report, writes the start once)": "success",
+    "run / Fail the run when a health check failed": "skipped",
+    "run / Post Restore cached source data": "success",
+    "run / Post Restore cached fine-tuned model (llm_local_ft; keyed by the pin file)": "success",
+    "run / Post Restore cached model weights (Qwen2.5-1.5B-Instruct GGUF, pinned revision)": "success",
+    "run / Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Complete job": "success",
+    "deploy / Set up job": "success",
+    "deploy / Run actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346": "success",
+    "deploy / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Smoke-test the published site (T182)": "success",
+    "deploy / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Complete job": "success",
+    "job: gate": "success",
+    "job: run": "success",
+    "job: deploy": "success"
+   },
+   "health": {
+    "job": "morning",
+    "at": "2026-12-25T05:36:38.569000+00:00",
+    "ok": true,
+    "checks": [
+     {
+      "name": "batch_sealed",
+      "ok": true,
+      "detail": "43 questions sealed at 03:44 UTC"
+     },
+     {
+      "name": "data_contracts",
+      "ok": true,
+      "detail": "43 contexts checked, 0 violations"
+     },
+     {
+      "name": "nothing_overdue",
+      "ok": true,
+      "detail": "none"
+     },
+     {
+      "name": "sources_fresh",
+      "ok": true,
+      "detail": "5 domain(s) fresh"
+     },
+     {
+      "name": "forecaster_coverage",
+      "ok": true,
+      "detail": "expected 645 forecast-or-skip pairs; complete"
+     },
+     {
+      "name": "ml_available",
+      "ok": true,
+      "detail": "0 ML model_missing/error skips"
+     },
+     {
+      "name": "parse_failures",
+      "ok": true,
+      "detail": "0 of 24 LLM answers unparseable (0%)"
+     },
+     {
+      "name": "ledger_verify",
+      "ok": true,
+      "detail": "ledger verify: PASS: 5170 files, 42 batch seals, 43 day seals, 10801 forecasts checked"
+     }
+    ],
+    "workflow_run_id": "51732378915",
+    "workflow_attempt": "1"
+   }
+  },
+  {
+   "key": "51728616432:1",
+   "job": "morning",
+   "event": "workflow_dispatch",
+   "created_at": "2026-12-25T05:01:14Z",
+   "started_at": "2026-12-25T05:01:14Z",
+   "ended_at": "2026-12-25T05:08:07Z",
+   "intended_date": "2026-12-25",
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": false,
+   "code_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "gate / Set up job": "success",
+    "gate / Manual runs are always due": "success",
+    "gate / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "skipped",
+    "gate / Is the morning job due?": "skipped",
+    "gate / Complete job": "success",
+    "run / Set up job": "success",
+    "run / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Install pinned dependencies": "success",
+    "run / Install the A2A SDK (agent_committee only; the run does not depend on it otherwise)": "success",
+    "run / Install the local LLM runtime (llm_local; a failure only skips llm_local)": "success",
+    "run / Restore cached model weights (Qwen2.5-1.5B-Instruct GGUF, pinned revision)": "success",
+    "run / Restore cached fine-tuned model (llm_local_ft; keyed by the pin file)": "success",
+    "run / Cache key (one entry a day, not one a run)": "success",
+    "run / Restore cached source data": "success",
+    "run / Mode": "success",
+    "run / Let git push the ledger branch with the built-in token": "success",
+    "run / Record application execution identity": "success",
+    "run / morning job": "success",
+    "run / Measure when SMARD publishes tomorrow's generation forecasts (T222b, measurement only)": "success",
+    "run / Verify the ledger": "success",
+    "run / Build the site from the ledger": "success",
+    "run / Upload the site for Pages": "success",
+    "run / Health check (SPEC 12)": "success",
+    "run / Open, update or close the incident issue": "success",
+    "run / Official start (SPEC 2.9; records the health report, writes the start once)": "success",
+    "run / Fail the run when a health check failed": "skipped",
+    "run / Post Restore cached source data": "success",
+    "run / Post Restore cached fine-tuned model (llm_local_ft; keyed by the pin file)": "success",
+    "run / Post Restore cached model weights (Qwen2.5-1.5B-Instruct GGUF, pinned revision)": "success",
+    "run / Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Complete job": "success",
+    "deploy / Set up job": "success",
+    "deploy / Run actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346": "success",
+    "deploy / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Smoke-test the published site (T182)": "success",
+    "deploy / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Complete job": "success",
+    "job: gate": "success",
+    "job: run": "success",
+    "job: deploy": "success"
+   },
+   "health": {
+    "job": "morning",
+    "at": "2026-12-25T05:07:27.118462+00:00",
+    "ok": true,
+    "checks": [
+     {
+      "name": "batch_sealed",
+      "ok": true,
+      "detail": "43 questions sealed at 03:44 UTC"
+     },
+     {
+      "name": "data_contracts",
+      "ok": true,
+      "detail": "43 contexts checked, 0 violations"
+     },
+     {
+      "name": "nothing_overdue",
+      "ok": true,
+      "detail": "none"
+     },
+     {
+      "name": "sources_fresh",
+      "ok": true,
+      "detail": "5 domain(s) fresh"
+     },
+     {
+      "name": "forecaster_coverage",
+      "ok": true,
+      "detail": "expected 645 forecast-or-skip pairs; complete"
+     },
+     {
+      "name": "ml_available",
+      "ok": true,
+      "detail": "0 ML model_missing/error skips"
+     },
+     {
+      "name": "parse_failures",
+      "ok": true,
+      "detail": "0 of 24 LLM answers unparseable (0%)"
+     },
+     {
+      "name": "ledger_verify",
+      "ok": true,
+      "detail": "ledger verify: PASS: 5167 files, 42 batch seals, 43 day seals, 10801 forecasts checked"
+     }
+    ],
+    "workflow_run_id": "51728616432",
+    "workflow_attempt": "1"
+   }
+  },
+  {
+   "key": "51716165989:1",
+   "job": "resolve",
+   "event": "workflow_dispatch",
+   "created_at": "2026-12-25T03:20:38Z",
+   "started_at": "2026-12-25T03:20:38Z",
+   "ended_at": "2026-12-25T03:48:34Z",
+   "intended_date": "2026-12-25",
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": false,
+   "code_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "run / Set up job": "success",
+    "run / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Install pinned dependencies": "success",
+    "run / Cache key (one entry a day, not one a run)": "success",
+    "run / Restore cached source data": "success",
+    "run / Mode": "success",
+    "run / Let git push the ledger branch with the built-in token": "success",
+    "run / Record application execution identity": "success",
+    "run / resolve job": "success",
+    "run / Verify the ledger": "success",
+    "run / Build the site from the ledger": "success",
+    "run / Upload the site for Pages": "success",
+    "run / Health check (SPEC 12)": "success",
+    "run / Open, update or close the incident issue": "success",
+    "run / Official start (SPEC 2.9; records the health report, writes the start once)": "success",
+    "run / Fail the run when a health check failed": "skipped",
+    "run / Post Restore cached source data": "success",
+    "run / Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Complete job": "success",
+    "deploy / Set up job": "success",
+    "deploy / Run actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346": "success",
+    "deploy / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Smoke-test the published site (T182)": "success",
+    "deploy / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Complete job": "success",
+    "job: run": "success",
+    "job: deploy": "success"
+   },
+   "health": {
+    "job": "resolve",
+    "at": "2026-12-25T03:47:56.913582+00:00",
+    "ok": true,
+    "checks": [
+     {
+      "name": "batch_sealed",
+      "ok": true,
+      "detail": "not due before the 09:30 UTC lock"
+     },
+     {
+      "name": "nothing_overdue",
+      "ok": true,
+      "detail": "none"
+     },
+     {
+      "name": "sources_fresh",
+      "ok": true,
+      "detail": "5 domain(s) fresh"
+     },
+     {
+      "name": "parse_failures",
+      "ok": true,
+      "detail": "0 of 24 LLM answers unparseable (0%)"
+     },
+     {
+      "name": "ledger_verify",
+      "ok": true,
+      "detail": "ledger verify: PASS: 5164 files, 42 batch seals, 43 day seals, 10801 forecasts checked"
+     }
+    ],
+    "workflow_run_id": "51716165989",
+    "workflow_attempt": "1"
+   }
+  },
+  {
+   "key": "51715893513:1",
+   "job": "morning",
+   "event": "schedule",
+   "created_at": "2026-12-25T03:18:30Z",
+   "started_at": "2026-12-25T03:18:30Z",
+   "ended_at": "2026-12-25T03:46:30Z",
+   "intended_date": "2026-12-25",
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": false,
+   "code_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "gate / Set up job": "success",
+    "gate / Manual runs are always due": "skipped",
+    "gate / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "gate / Is the morning job due?": "success",
+    "gate / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "gate / Complete job": "success",
+    "run / Set up job": "success",
+    "run / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Install pinned dependencies": "success",
+    "run / Install the A2A SDK (agent_committee only; the run does not depend on it otherwise)": "success",
+    "run / Install the local LLM runtime (llm_local; a failure only skips llm_local)": "success",
+    "run / Restore cached model weights (Qwen2.5-1.5B-Instruct GGUF, pinned revision)": "success",
+    "run / Restore cached fine-tuned model (llm_local_ft; keyed by the pin file)": "success",
+    "run / Cache key (one entry a day, not one a run)": "success",
+    "run / Restore cached source data": "success",
+    "run / Mode": "success",
+    "run / Let git push the ledger branch with the built-in token": "success",
+    "run / Record application execution identity": "success",
+    "run / morning job": "success",
+    "run / Measure when SMARD publishes tomorrow's generation forecasts (T222b, measurement only)": "success",
+    "run / Verify the ledger": "success",
+    "run / Build the site from the ledger": "success",
+    "run / Upload the site for Pages": "success",
+    "run / Health check (SPEC 12)": "success",
+    "run / Open, update or close the incident issue": "success",
+    "run / Official start (SPEC 2.9; records the health report, writes the start once)": "success",
+    "run / Fail the run when a health check failed": "skipped",
+    "run / Post Restore cached source data": "success",
+    "run / Post Restore cached fine-tuned model (llm_local_ft; keyed by the pin file)": "success",
+    "run / Post Restore cached model weights (Qwen2.5-1.5B-Instruct GGUF, pinned revision)": "success",
+    "run / Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Complete job": "success",
+    "deploy / Set up job": "success",
+    "deploy / Run actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346": "success",
+    "deploy / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Smoke-test the published site (T182)": "success",
+    "deploy / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Complete job": "success",
+    "job: gate": "success",
+    "job: run": "success",
+    "job: deploy": "success"
+   },
+   "health": {
+    "job": "morning",
+    "at": "2026-12-25T03:45:39.890993+00:00",
+    "ok": true,
+    "checks": [
+     {
+      "name": "batch_sealed",
+      "ok": true,
+      "detail": "43 questions sealed at 03:44 UTC"
+     },
+     {
+      "name": "data_contracts",
+      "ok": true,
+      "detail": "43 contexts checked, 0 violations"
+     },
+     {
+      "name": "nothing_overdue",
+      "ok": true,
+      "detail": "none"
+     },
+     {
+      "name": "sources_fresh",
+      "ok": true,
+      "detail": "5 domain(s) fresh"
+     },
+     {
+      "name": "forecaster_coverage",
+      "ok": true,
+      "detail": "expected 645 forecast-or-skip pairs; complete"
+     },
+     {
+      "name": "ml_available",
+      "ok": true,
+      "detail": "0 ML model_missing/error skips"
+     },
+     {
+      "name": "parse_failures",
+      "ok": true,
+      "detail": "0 of 24 LLM answers unparseable (0%)"
+     },
+     {
+      "name": "ledger_verify",
+      "ok": true,
+      "detail": "ledger verify: PASS: 5161 files, 42 batch seals, 43 day seals, 10801 forecasts checked"
+     }
+    ],
+    "workflow_run_id": "51715893513",
+    "workflow_attempt": "1"
+   }
+  },
+  {
+   "key": "51703596438:1",
+   "job": "evening",
+   "event": "schedule",
+   "created_at": "2026-12-25T01:41:51Z",
+   "started_at": "2026-12-25T01:41:51Z",
+   "ended_at": "2026-12-25T01:42:04Z",
+   "intended_date": null,
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": true,
+   "code_sha": null,
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "gate / Set up job": "success",
+    "gate / Manual runs are always due": "skipped",
+    "gate / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "gate / Is the evening job due?": "success",
+    "gate / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "gate / Complete job": "success",
+    "job: gate": "success",
+    "job: run": "skipped",
+    "job: deploy": "skipped"
+   },
+   "health": null
+  },
+  {
+   "key": "51702018297:1",
+   "job": "resolve",
+   "event": "schedule",
+   "created_at": "2026-12-25T01:29:31Z",
+   "started_at": "2026-12-25T01:29:31Z",
+   "ended_at": "2026-12-25T01:31:38Z",
+   "intended_date": "2026-12-25",
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": false,
+   "code_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "run / Set up job": "success",
+    "run / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Install pinned dependencies": "success",
+    "run / Cache key (one entry a day, not one a run)": "success",
+    "run / Restore cached source data": "success",
+    "run / Mode": "success",
+    "run / Let git push the ledger branch with the built-in token": "success",
+    "run / Record application execution identity": "success",
+    "run / resolve job": "success",
+    "run / Verify the ledger": "success",
+    "run / Build the site from the ledger": "success",
+    "run / Upload the site for Pages": "success",
+    "run / Health check (SPEC 12)": "success",
+    "run / Open, update or close the incident issue": "success",
+    "run / Official start (SPEC 2.9; records the health report, writes the start once)": "success",
+    "run / Fail the run when a health check failed": "skipped",
+    "run / Post Restore cached source data": "success",
+    "run / Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Complete job": "success",
+    "deploy / Set up job": "success",
+    "deploy / Run actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346": "success",
+    "deploy / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Smoke-test the published site (T182)": "success",
+    "deploy / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Complete job": "success",
+    "job: run": "success",
+    "job: deploy": "success"
+   },
+   "health": {
+    "job": "resolve",
+    "at": "2026-12-25T01:31:09.999334+00:00",
+    "ok": true,
+    "checks": [
+     {
+      "name": "batch_sealed",
+      "ok": true,
+      "detail": "not due before the 09:30 UTC lock"
+     },
+     {
+      "name": "nothing_overdue",
+      "ok": true,
+      "detail": "none"
+     },
+     {
+      "name": "sources_fresh",
+      "ok": true,
+      "detail": "5 domain(s) fresh"
+     },
+     {
+      "name": "parse_failures",
+      "ok": true,
+      "detail": "0 of 0 LLM answers unparseable (0%)"
+     },
+     {
+      "name": "ledger_verify",
+      "ok": true,
+      "detail": "ledger verify: PASS: 5151 files, 41 batch seals, 43 day seals, 10605 forecasts checked"
+     }
+    ],
+    "workflow_run_id": "51702018297",
+    "workflow_attempt": "1"
+   }
+  },
+  {
+   "key": "51693087759:1",
+   "job": "resolve",
+   "event": "workflow_dispatch",
+   "created_at": "2026-12-25T00:20:38Z",
+   "started_at": "2026-12-25T00:20:38Z",
+   "ended_at": "2026-12-25T00:23:25Z",
+   "intended_date": "2026-12-25",
+   "mode": "live",
+   "conclusion": "success",
+   "no_op": false,
+   "code_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "event_sha": "3c26b6f4f571f03ed810f4456d1820f6ae975062",
+   "stages": {
+    "run / Set up job": "success",
+    "run / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Install pinned dependencies": "success",
+    "run / Cache key (one entry a day, not one a run)": "success",
+    "run / Restore cached source data": "success",
+    "run / Mode": "success",
+    "run / Let git push the ledger branch with the built-in token": "success",
+    "run / Record application execution identity": "success",
+    "run / resolve job": "success",
+    "run / Verify the ledger": "success",
+    "run / Build the site from the ledger": "success",
+    "run / Upload the site for Pages": "success",
+    "run / Health check (SPEC 12)": "success",
+    "run / Open, update or close the incident issue": "success",
+    "run / Official start (SPEC 2.9; records the health report, writes the start once)": "success",
+    "run / Fail the run when a health check failed": "skipped",
+    "run / Post Restore cached source data": "success",
+    "run / Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "success",
+    "run / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "run / Complete job": "success",
+    "deploy / Set up job": "success",
+    "deploy / Run actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346": "success",
+    "deploy / Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Smoke-test the published site (T182)": "success",
+    "deploy / Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "success",
+    "deploy / Complete job": "success",
+    "job: run": "success",
+    "job: deploy": "success"
+   },
+   "health": {
+    "job": "resolve",
+    "at": "2026-12-25T00:22:48.836912+00:00",
+    "ok": true,
+    "checks": [
+     {
+      "name": "batch_sealed",
+      "ok": true,
+      "detail": "not due before the 09:30 UTC lock"
+     },
+     {
+      "name": "nothing_overdue",
+      "ok": true,
+      "detail": "none"
+     },
+     {
+      "name": "sources_fresh",
+      "ok": true,
+      "detail": "5 domain(s) fresh"
+     },
+     {
+      "name": "parse_failures",
+      "ok": true,
+      "detail": "0 of 0 LLM answers unparseable (0%)"
+     },
+     {
+      "name": "ledger_verify",
+      "ok": true,
+      "detail": "ledger verify: PASS: 5147 files, 41 batch seals, 43 day seals, 10605 forecasts checked"
+     }
+    ],
+    "workflow_run_id": "51693087759",
+    "workflow_attempt": "1"
+   }
+  },
+  {
+   "key": "47900352472:1",
+   "job": "resolve",
+   "event": "workflow_dispatch",
+   "created_at": "2026-12-07T19:23:50Z",
+   "started_at": "2026-12-07T19:23:50Z",
+   "ended_at": null,
+   "intended_date": null,
+   "mode": "unknown",
+   "conclusion": null,
+   "no_op": false,
+   "code_sha": null,
+   "event_sha": "05f6d125e8d1b5b7a22e62708cf2b20bd8b7027a",
+   "stages": {},
+   "health": null
+  }
+ ],
+ "incident_numbers": [],
+ "open_incident_numbers": [],
+ "players_required": false
+}

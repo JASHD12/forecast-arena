@@ -44,7 +44,7 @@ What to look at (a few minutes):
 3. The repository's **Actions** tab: the last morning and resolve runs are green.
 4. Open issues labelled `incident`. After every morning, resolve and real weekly run, the
    health checks (`arena health check`: batch sealed before lock, nothing overdue, sources
-   fresh, LLM parse failures under 20%, ledger verify) run; a failed job or check opens one
+   fresh, LLM parse failures under 20%, AI provider calls working, ledger verify) run; a failed job or check opens one
    issue titled "Forecast Arena incident: a job or health check failed" (or comments on
    the open one), and the next healthy run closes it. The run summary shows the table.
 
@@ -82,7 +82,8 @@ new correcting records.
 | `ledger verify` fails | A sealed file changed or a forecast is after its lock | Stop: this is an integrity incident. Do not "fix" the ledger. Open an issue, compare with an older clone, and investigate the commit history. |
 | Site not updated | The Pages deploy job failed | Re-run the workflow from `main`; Settings > Pages must have source "GitHub Actions". "Branch ... is not allowed to deploy to github-pages" means it was started from another branch. |
 | `promote` fails ("not an ancestor") | `stable` diverged from `main` | Investigate; never force-push `stable`. |
-| LLM forecasters show `budget_exhausted` | The daily caps were reached (150000 tokens/day in the workflows: the owner's ~$1/month ceiling) | Expected behaviour (SPEC 9.4). Raise caps only deliberately, via Actions variables, and only with the owner's agreement on cost. |
+| `llm_available` fails; AI forecasters show `error` with "credit balance is too low" | The prepaid Anthropic credit is used up (24 to 27 December 2026) | The owner buys credit at platform.claude.com/spending/billing (H115). Then run Actions > llm-smoke. The next batch works again; missed forecasts stay missing (I1). The incident closes after the first batch that works. |
+| LLM forecasters show `budget_exhausted` | The daily caps were reached (1,500,000 tokens and 600 requests a day in `morning.yml`; normal use is about 960,000 tokens) | Expected behaviour (SPEC 9.4). Raise caps only deliberately, via Actions variables, and only with the owner's agreement on cost. |
 | LLM forecasters show `model_missing` | No key or model configured | H04 in docs/project/HUMAN_TODO.md. |
 
 ## Hugging Face (dataset, models, Space)

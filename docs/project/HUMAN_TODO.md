@@ -622,3 +622,7 @@ Do these first, in this order (revision 4 of the plan, 2026-12-17): H102; H106 (
 - [ ] H114 · Try the four live features on a phone and read their texts (after pull request B of Part 15; T617, T626, T627)
   - Open the game, "Try to cheat the record" on the guide, an agent run on a question page and the threshold slider on an electricity question. Tell the agent what is unclear.
   - Read the short answers of Ask the Arena, the what-if texts and the "Try it in 90 seconds" links: they stand beside your name. Correct anything you would not say yourself, then tick this item.
+- [ ] H115 · Decide on auto-reload for the Anthropic credit (T634)
+  - The prepaid credit ran out during the morning run of 2026-12-24, and all AI forecasts of 25, 26 and 27 December are missing. You added credit on 2026-12-27; a test call worked at 23:00 UTC.
+  - Without auto-reload this happens again when the credit is used up. At https://platform.claude.com/spending/billing, section "Credit balance", choose "Set up auto-reload" with a trigger and a target amount. If the balance is already under the trigger, you are charged at once. This is your money and your decision; the agent changes nothing there.
+  - For the size: 14 to 23 December used about 859,000 input and 103,000 output tokens a day in the morning runs. At the list prices in `src/arena/llm/pricing.py` that is about US$0.14 a day, or US$4 a month (an estimate, without lab runs; the Billing page shows the real use).

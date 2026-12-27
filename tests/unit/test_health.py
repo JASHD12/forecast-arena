@@ -8,9 +8,11 @@ from arena.ledger import Ledger, layout
 from arena.ledger.seal import seal_batch
 from arena.models import Skip
 from arena.ops.health import (
+    API_FORECASTERS,
     CORE_FORECASTERS,
     INCIDENT_LABEL,
     INCIDENT_TITLE,
+    call_days,
     run_checks,
     sync_incident,
 )
@@ -111,3 +113,90 @@ def test_incident_opens_once_comments_then_closes() -> None:
     assert sync_incident(True, "fine", run=gh) == "healthy, nothing open"
     other = FakeGh([{"number": 3, "title": "something else"}])
     assert sync_incident(True, "fine", run=other) == "healthy, nothing open"
+
+
+NO_CREDIT = (
+    "LLMError: anthropic HTTP 400: Error code: 400 - {'type': 'error', 'error': {'type': "
+    "'invalid_request_error', 'message': 'Your credit balance is too low to access the API.'}}"
+)
+PARSE = "skeptic failed: ValueError: no JSON object in the reply"
+
+
+def _calls(tmp_path, answered: int, skips: list[tuple[str, str]], batch=B):
+    """A sealed batch with `answered` agent forecasts and one agent skip per (code, detail)."""
+    led = Ledger(tmp_path)
+    qs = [question(entity=f"E{i}", batch=batch) for i in range(answered + len(skips))]
+    t = datetime.combine(batch, datetime.min.time(), tzinfo=UTC) + timedelta(hours=5)
+    out = [
+        Skip(
+            question_id=q.question_id,
+            forecaster_id="agent",
+            reason_code=code,
+            detail=detail,
+            created_at=t,
+        )
+        for q, (code, detail) in zip(qs[answered:], skips, strict=True)
+    ]
+    led.append(layout.questions_path(batch), qs)
+    led.append(layout.forecasts_path(batch), [*[forecast(q, "agent") for q in qs[:answered]], *out])
+    seal_batch(led, batch, FixedClock(t))
+    return led
+
+
+def _llm_check(led, job="morning", now=AFTER_LOCK):
+    return by_name(run_checks(led, job, now))["llm_available"]
+
+
+def test_a_provider_outage_fails_the_check_and_names_the_cause(tmp_path) -> None:
+    c = _llm_check(_calls(tmp_path / "all", 0, [("error", NO_CREDIT)] * 12))
+    assert not c.ok and "12 of 12" in c.detail and "H115" in c.detail
+    # 2026-12-24: the credit ran out in the middle of the run
+    assert not _llm_check(_calls(tmp_path / "part", 6, [("error", NO_CREDIT)] * 9)).ok
+    # one call refused for the bill or the key is enough: the next batch would fail too
+    assert not _llm_check(_calls(tmp_path / "one", 20, [("error", NO_CREDIT)])).ok
+    key = [("error", "LLMError: anthropic HTTP 401: invalid x-api-key")]
+    assert not _llm_check(_calls(tmp_path / "key", 20, key)).ok
+    # an unknown error counts by its share
+    c = _llm_check(_calls(tmp_path / "other", 4, [("error", PARSE)]))
+    assert not c.ok and "see the recorded skips" in c.detail
+
+
+def test_normal_days_pass_the_provider_check(tmp_path) -> None:
+    stray = [("error", "LLMError: anthropic HTTP 503: credential validation failed")]
+    assert _llm_check(_calls(tmp_path / "stray", 15, stray)).ok
+    assert _llm_check(_calls(tmp_path / "parse", 14, [("error", PARSE)])).ok
+    assert _llm_check(_calls(tmp_path / "few", 0, [("error", PARSE)] * 4)).ok  # under 5 attempts
+    idle = [("not_sampled", ""), ("model_missing", "no LLM configured")]
+    c = _llm_check(_calls(tmp_path / "idle", 0, idle * 3))
+    assert c.ok and "no AI provider calls were due" in c.detail
+    assert _llm_check(Ledger(tmp_path / "empty")).ok
+    assert "llm_local" not in API_FORECASTERS and "agent" in API_FORECASTERS
+
+
+def test_an_outage_stays_open_until_a_batch_works_again(tmp_path) -> None:
+    led = _calls(tmp_path, 0, [("error", NO_CREDIT)] * 6)
+    next_day = B + timedelta(days=1)
+    early = datetime.combine(next_day, datetime.min.time(), tzinfo=UTC) + timedelta(hours=1)
+    assert not _llm_check(led, "resolve", early).ok  # before the next morning run
+    qs = [question(entity=f"N{i}", batch=next_day) for i in range(6)]
+    led.append(layout.questions_path(next_day), qs)
+    assert not _llm_check(led, "resolve", early).ok  # questions are out, nothing answered yet
+    led.append(layout.forecasts_path(next_day), [forecast(q, "agent") for q in qs])
+    assert _llm_check(led, "resolve", early).ok
+    from arena.scoring.core import load
+
+    assert [(d.failed, d.attempts, d.ok) for d in call_days(load(led))] == [
+        (6, 6, False),
+        (0, 6, True),
+    ]
+
+
+def test_only_the_morning_run_turns_red(tmp_path) -> None:
+    led = _calls(tmp_path, 0, [("error", NO_CREDIT)] * 6)
+    morning = run_checks(led, "morning", AFTER_LOCK)
+    assert by_name(morning)["llm_available"].fatal and not morning.exit_ok
+    for job in ("resolve", "evening", "weekly"):
+        rep = run_checks(led, job, AFTER_LOCK)
+        failed = {c.name for c in rep.failed()}
+        assert "llm_available" in failed and not rep.ok  # so the incident opens
+        assert rep.exit_ok is (failed == {"llm_available"})

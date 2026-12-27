@@ -38,7 +38,7 @@ from arena.cli import (
 def health_check(
     obj: Ctx, job: str, report_path: Path | None, force_fail: bool, record: bool
 ) -> None:
-    """Run the health checks against the ledger; exit 1 if any fails."""
+    """Run the health checks against the ledger; exit 1 if one fails that should stop the run."""
     from arena.ops.health import expected_forecasters, run_checks
     from arena.ops.official import record_health
 
@@ -55,7 +55,7 @@ def health_check(
         report_path.write_text(report_json, encoding="utf-8")
     if record:
         click.echo(f"recorded: {record_health(obj.ledger, report_json, job, now.date())}")
-    sys.exit(0 if rep.ok else 1)
+    sys.exit(0 if rep.exit_ok else 1)
 
 
 @health.command("execution")

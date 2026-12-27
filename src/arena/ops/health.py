@@ -10,6 +10,9 @@ Checks (each pass/fail with a one-line detail):
 - `sources_fresh`: every domain that asked questions in the last week asked some within
   36 hours (96 for markets, whose source publishes on working days only).
 - `parse_failures`: under 20% of today's LLM answers failed the output contract.
+- `llm_available`: the calls to the AI provider worked in the latest batch (T634). It opens an
+  incident after any job, but only a morning run turns red: the copies on Hugging Face and AWS
+  follow successful runs, and an unpaid provider bill must not stop them.
 - `ledger_verify`: `ledger verify` passes.
 
 Alerts: a failed job or failed check opens one GitHub issue labelled `incident` (or
@@ -32,6 +35,7 @@ from arena.config import Settings
 from arena.forecasters.catalog import CORE_FORECASTERS, expected_roster
 from arena.ledger import Ledger, layout
 from arena.ledger.verify import verify
+from arena.llm.failures import Cause, failure_cause
 from arena.models import BatchSeal, Forecast, Question, Skip
 from arena.ops.jobs import EVENING_EARLIEST
 
@@ -66,6 +70,16 @@ LLM_FORECASTERS = frozenset(
         "llm_own",
     }
 )
+#: Models that run on the runner itself: no provider, no key, no bill.
+LOCAL_FORECASTERS = frozenset({"llm_local", "llm_local_ft", "llm_own"})
+API_FORECASTERS = LLM_FORECASTERS - LOCAL_FORECASTERS
+MAX_CALL_FAILURE_RATE = 0.20
+MIN_CALL_ATTEMPTS = 5
+CAUSE_TEXT: dict[Cause, str] = {
+    "credit": "the provider credit or spend limit is used up (HUMAN_TODO H115)",
+    "access": "the provider refused the API key (HUMAN_TODO H04)",
+    "provider": "the provider refused or failed the calls",
+}
 INCIDENT_LABEL = "incident"
 INCIDENT_TITLE = "Forecast Arena incident: a job or health check failed"
 
@@ -82,6 +96,26 @@ class Check:
     name: str
     ok: bool
     detail: str
+    #: False: a failure opens the incident but does not turn the workflow run red.
+    fatal: bool = True
+
+
+@dataclass(frozen=True)
+class CallDay:
+    """How the API forecasters fared on one batch day."""
+
+    batch: date
+    attempts: int  # sampled forecasts that were tried
+    failed: int  # of these, `error` skips
+    cause: Cause | None  # the worst cause named in the skips
+
+    @property
+    def ok(self) -> bool:
+        """False when the bill or the key is the problem, or when too many attempts failed."""
+        if self.cause in ("credit", "access"):
+            return False
+        rate = self.failed / self.attempts if self.attempts else 0.0
+        return self.attempts < MIN_CALL_ATTEMPTS or rate < MAX_CALL_FAILURE_RATE
 
 
 @dataclass
@@ -96,6 +130,11 @@ class HealthReport:
     def ok(self) -> bool:
         """True when every check passed."""
         return all(c.ok for c in self.checks)
+
+    @property
+    def exit_ok(self) -> bool:
+        """True when no failed check should turn the workflow run red."""
+        return all(c.ok or not c.fatal for c in self.checks)
 
     def failed(self) -> list[Check]:
         """The failed checks."""
@@ -146,6 +185,7 @@ def run_checks(
     if job == "morning" or now >= lock:
         rep.checks.extend(_check_coverage(rec, todays_ids, roster, today))
     rep.checks.append(_check_parse_failures(rec, todays_ids))
+    rep.checks.append(_check_llm_available(rec, job))
     v = verify(ledger)
     rep.checks.append(Check("ledger_verify", v.ok, v.summary()))
     if force_fail:
@@ -285,6 +325,52 @@ def _check_parse_failures(rec: Record, todays_ids: set[str]) -> Check:
     return Check(
         "parse_failures", ok, f"{failures} of {total} LLM answers unparseable ({rate:.0%})"
     )
+
+
+def call_days(rec: Record) -> list[CallDay]:
+    """Every batch day with a record of an API forecaster, oldest first."""
+    attempts: Counter[date] = Counter()
+    failed: Counter[date] = Counter()
+    causes: dict[date, set[Cause]] = {}
+    for f in rec.forecasts:
+        if f.forecaster_id in API_FORECASTERS and f.question_id in rec.questions:
+            day = rec.questions[f.question_id].batch_date
+            causes.setdefault(day, set())
+            attempts[day] += 1
+    for s in rec.skips:
+        if s.forecaster_id not in API_FORECASTERS or s.question_id not in rec.questions:
+            continue
+        day = rec.questions[s.question_id].batch_date
+        found = causes.setdefault(day, set())
+        if s.reason_code in ("not_sampled", "model_missing"):
+            continue  # no call was due
+        attempts[day] += 1
+        if s.reason_code == "error":
+            failed[day] += 1
+            if cause := failure_cause(s.detail):
+                found.add(cause)
+    order: tuple[Cause, ...] = ("credit", "access", "provider")
+    return [
+        CallDay(d, attempts[d], failed[d], next((c for c in order if c in causes[d]), None))
+        for d in sorted(causes)
+    ]
+
+
+def _check_llm_available(rec: Record, job: str) -> Check:
+    """The calls to the AI provider worked in the latest batch.
+
+    The latest batch, not today's: a resolve run before the morning job must not close the
+    incident of an outage that still lasts.
+    """
+    fatal = job == "morning"
+    days = call_days(rec)
+    if not days or not days[-1].attempts:
+        return Check("llm_available", True, "no AI provider calls were due", fatal)
+    last = days[-1]
+    detail = f"{last.failed} of {last.attempts} AI forecasts failed in batch {last.batch}"
+    if not last.ok:
+        detail += f": {CAUSE_TEXT[last.cause]}" if last.cause else ": see the recorded skips"
+    return Check("llm_available", last.ok, detail, fatal)
 
 
 Runner = Callable[[Sequence[str]], str]

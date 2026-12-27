@@ -12,6 +12,7 @@ from arena.forecasters.catalog import (  # noqa: F401 (re-exported)
     INFORMATION_SETS,
     RETIRED_FORECASTERS,
 )
+from arena.llm.failures import Cause, failure_cause
 from arena.sources.brightsky import ATTRIBUTION as WX_ATTRIBUTION
 from arena.sources.brightsky import LICENCE as WX_LICENCE
 from arena.sources.ecb import ATTRIBUTION as ECB_ATTRIBUTION
@@ -137,9 +138,27 @@ SKIP_HELP = {
     "not_sampled": "the AI forecasters answer a fixed daily sample per topic, to cap cost",
     "budget_exhausted": "the daily AI token or request cap was reached",
     "parse_failure": "the AI answer did not match the required JSON format, even after a repair",
-    "model_missing": "no model or required configuration available",
-    "error": "the forecaster raised an error (for example missing input data)",
+    "model_missing": "no model, setting or (for the ensemble) member forecast was available",
+    "error": "the forecaster could not finish (for example, the AI provider refused the call)",
 }
+
+
+#: T635: the cause named in a skip's recorded detail, in plain words.
+CAUSE_HELP: dict[Cause, str] = {
+    "credit": "the AI provider refused the call: this project's prepaid credit had run out",
+    "access": "the AI provider refused this project's key",
+    "provider": "the call to the AI provider failed",
+}
+MEMBER_MISSING = "it combines other forecasters, and at least one of them has no forecast here"
+
+
+def skip_text(code: str, detail: str = "") -> str:
+    """Why a forecaster did not answer: the recorded cause if it names one, else the code's text."""
+    if code == "error" and (cause := failure_cause(detail)):
+        return CAUSE_HELP[cause]
+    if code == "model_missing" and detail.startswith("no forecast from "):
+        return MEMBER_MISSING
+    return SKIP_HELP.get(code, code)
 
 
 #: Libraries shown on the tech-stack page, with the version installed where the site is

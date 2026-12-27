@@ -13,8 +13,8 @@
 {% if missing %}
 <details class="faq bars-missing"><summary>{{ missing|length }} forecaster{{ "s" if missing|length != 1 }} did not answer this one</summary>
 <ul class="missing-list">
-{% for f in missing %}{% set code = row.why.get(f) %}
-<li><strong>{{ fname(f) }}</strong> · {{ skip_help.get(code, code) if code else "no forecast recorded" }}</li>
+{% for f in missing %}
+<li><strong>{{ fname(f) }}</strong> · {{ row.why_text.get(f, "no forecast recorded") }}</li>
 {% endfor %}</ul>
 <p class="note"><a href="{{ root }}status.html">Check run status and coverage</a></p></details>
 {% endif %}

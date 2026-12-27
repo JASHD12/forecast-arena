@@ -31,6 +31,7 @@ from arena.site.charts import reliability_svg
 from arena.site.content import (
     STACK_LIBRARIES,
     TEMPLATE_VERSION_NOTES,
+    skip_text,
 )
 from arena.site.qchart import chart_key, series_svg
 
@@ -199,8 +200,11 @@ def _rows(
     pn: dict[str, dict[str, float]] = {}
     fids: set[str] = set()
     why: dict[str, dict[str, str]] = {}
+    why_text: dict[str, dict[str, str]] = {}
     for sk in rec.skips:  # the recorded reason, so a missing bar can say why (display only)
         why.setdefault(sk.question_id, {})[sk.forecaster_id] = sk.reason_code
+        text = skip_text(sk.reason_code, sk.detail)
+        why_text.setdefault(sk.question_id, {})[sk.forecaster_id] = text
     for f in rec.forecasts:
         by_q.setdefault(f.question_id, {})[f.forecaster_id] = _fmt_p(f.probability)
         pn.setdefault(f.question_id, {})[f.forecaster_id] = f.probability
@@ -219,6 +223,7 @@ def _rows(
                 "domain": q.domain,
                 "pn": pn.get(q.question_id, {}),
                 "why": why.get(q.question_id, {}),
+                "why_text": why_text.get(q.question_id, {}),
                 "lock": q.lock_time.strftime("%Y-%m-%d %H:%M UTC"),
                 "p": by_q.get(q.question_id, {}),
                 "outcome": None if r is None else r.outcome,

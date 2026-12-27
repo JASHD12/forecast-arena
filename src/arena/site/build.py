@@ -25,6 +25,7 @@ from arena.naming import FORECASTER_NAMES, domain_name, forecaster_name, plain_t
 from arena.site import faq, record_check, seo
 from arena.site.charts import forest_svg, race_svg, series_class
 from arena.site.chatpack import build_pack, write_pack
+from arena.site.content import skip_text
 from arena.site.forecast_audit import CHART_CLASS
 from arena.site.forecast_audit import NAMES as AUDIT_NAMES
 from arena.site.pages import (
@@ -86,6 +87,7 @@ def _env() -> Environment:
         race_svg=race_svg,
         forest_svg=forest_svg,
         series_class=series_class,
+        skip_text=skip_text,
         all_names=FORECASTER_NAMES,
         audit_names=AUDIT_NAMES,
         audit_class=CHART_CLASS,

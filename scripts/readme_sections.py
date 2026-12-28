@@ -13,6 +13,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -110,8 +111,7 @@ def highlights() -> str:
         "after its question locked. Failures are recorded as skips, never filled in.",
         "- **Runs itself:** scheduled GitHub Actions jobs, CI-gated promotion to a stable "
         "branch, health checks with incident issues, Docker, Kubernetes (kind), dbt and "
-        'Airflow validated in CI. Live record: "too early to tell" until the statistics '
-        "can decide.",
+        "Airflow validated in CI.",
         *lab,
         *_inference_bullets(),
     ]
@@ -297,6 +297,14 @@ def _evaluation_bullet(res: Path) -> str:
     )
 
 
+def live_line() -> str:
+    """One sentence on the live record for the long result block."""
+    verdict = live_verdict()
+    if not verdict:
+        return "Whether LLM agents beat the classical model is **too early to tell**."
+    return f"First pre-registered read-out: {verdict}"
+
+
 def headline() -> str:
     """The README's 'Result so far' block (P3): one backtest result, its caveat, live status."""
     power = _card("power")
@@ -318,7 +326,7 @@ def headline() -> str:
         "**Live record:** the first batch was 2026-11-13; days before 2026-11-23 are rehearsal and "
         "do not count towards the headline scores, and the official record has run since "
         "2026-11-23 (`meta/official_start.json` on the ledger branch). "
-        "Whether LLM agents beat the classical model is **too early to tell**; the "
+        f"{live_line()} The "
         "[Status page](https://jashd12.github.io/forecast-arena/status.html) shows the "
         "current counts."
     )
@@ -564,21 +572,58 @@ def skills() -> str:
     return "\n".join(rows)
 
 
+def _readout_r1() -> dict[str, Any]:
+    """The first read-out as the technical report committed it (T545a)."""
+    data = json.loads((ROOT / "docs" / "report" / "readout.json").read_text(encoding="utf-8"))
+    return dict(data["readout"]["r1"])
+
+
+def live_verdict() -> str:
+    """The first read-out in the words registered for its outcome, or "" while it is pending."""
+    r1 = _readout_r1()
+    if r1["status"] != "complete":
+        return ""
+    pairs = {(c["a"], c["b"]): c for c in r1["overall"]}
+
+    def text(a: str, b: str) -> str:
+        c = pairs[a, b]
+        return f"{c['diff']:+.4f} [{c['low']:+.4f}, {c['high']:+.4f}]"
+
+    first = f"in the first {r1['official_days']} official days"
+    verdict = {
+        "supported: agent is better": f"{first} the LLM agent beat the classical model",
+        "supported: ml is better": f"{first} the classical model beat the LLM agent",
+    }.get(
+        pairs["agent", "ml"]["label"],
+        f"{first} the data cannot tell the LLM agent and the classical model apart",
+    )
+    sanity = pairs["ml", "base_rate"]
+    known = "beats" if sanity["label"] == "supported: ml is better" else "does not clearly beat"
+    return (
+        f"{verdict} (Brier difference {text('agent', 'ml')} on {r1['common_questions']} questions; "
+        f"negative favours the agent). The classical model {known} the base rate "
+        f"({text('ml', 'base_rate')})."
+    )
+
+
 def answer() -> str:
     """One plain sentence with the current answer to the research question (T574, I5)."""
     from datetime import date, timedelta
 
     from arena.analytics.readout import WINDOWS
 
+    if verdict := live_verdict():
+        r1 = _readout_r1()
+        second = date.fromisoformat(r1["last_day"]) + timedelta(days=WINDOWS["r2"] - WINDOWS["r1"])
+        return (
+            f"**The answer so far:** {verdict} The rules were fixed in advance "
+            "([pre-registration](lab/prereg/live-readout-r1.md), "
+            "[result with every topic](docs/report/forecast-arena-report.md#results)). "
+            f"The second read-out is at {WINDOWS['r2']} official days ({second} or later)."
+        )
     s = _standings()
     start = date.fromisoformat(s["official_start"])
     day30 = start + timedelta(days=WINDOWS["r1"] - 1)
-    readout = ROOT / "evals" / "results" / "live-readout-r1.json"
-    if readout.is_file():
-        return (
-            f"**The answer so far:** the pre-registered {WINDOWS['r1']}-day read-out is in "
-            "([technical report](docs/report/forecast-arena-report.md))."
-        )
     return (
         f"**The answer so far:** too early to tell. The official record started on {start}; "
         f"the first pre-registered read-out is on day {WINDOWS['r1']} ({day30} or later), "
@@ -595,12 +640,19 @@ def results_table() -> str:
     d, ci, ok = _diff(power, "ml - base_rate")
     b = _lab("decision-value-r1")["metrics"]["battery / model_risk"]
     c = _lab("agent-committee-r2")["paired"][0]
+    live = "too early to tell until the day-30 read-out; the chart above is rebuilt daily"
+    if live_verdict():
+        r1 = _readout_r1()
+        a = next(x for x in r1["overall"] if (x["a"], x["b"]) == ("agent", "ml"))
+        live = (
+            f"agent vs classical model, {r1['official_days']} days: Brier difference "
+            f"{a['diff']:+.4f} [{a['low']:+.4f}, {a['high']:+.4f}], {a['label']}"
+        )
     return "\n".join(
         [
             "| Result | Number | Kind |",
             "|---|---|---|",
-            f"| Live record, official since {s['official_start']} | too early to tell until the "
-            "day-30 read-out; the chart above is rebuilt daily | "
+            f"| Live record, official since {s['official_start']} | {live} | "
             "[live leaderboard](https://jashd12.github.io/forecast-arena/leaderboard.html) |",
             f"| Gradient-boosted model vs base rate, German electricity | Brier "
             f"{_brier(power, 'ml')} vs {_brier(power, 'base_rate')}; difference {d} {ci}"

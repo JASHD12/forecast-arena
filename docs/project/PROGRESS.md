@@ -5,6 +5,8 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
+**Part 17, retirement after the live test (2026-12-28, branch `claude/amazing-franklin-l0ddou`).** The owner approved six forecasters to retire (H112): `llm_local_ft`, `agent_skills`, `agent_committee`, `agent_hybrid`, `agent_graph_skills`, `agent_hybrid_skills`. Each first finishes its 30 own official days; the rules were pushed before any score (`4cd1358`, DECISIONS 2026-12-28). Day counts: `python scripts/live_agents.py LEDGER_DIR`. Expected last days: 2026-12-31 (`agent_skills`), 2027-01-01 (hybrid and graph variants), 2027-01-05 (`agent_committee`, because `skeptic-r4` restarted its window). T545a is published: `agent` against `ml` +0.0063 [-0.0079, +0.0208] on 420 questions, no difference shown. The session of Part 14 is paused by the owner; its daily check also names T545a and T596, so read this section first. T601 (read-out page) is still open.
+
 **Part 16, AI provider outage (2026-12-27, branch `claude/amazing-franklin-l0ddou`).** The prepaid Anthropic credit ran out in the morning run of 2026-12-24: 70 AI forecasts failed that day and 92 on each of 25, 26 and 27 December, while every health check passed. The owner added credit on 2026-12-27; `llm-smoke` worked at 23:00 UTC (run 52184803485). T634: health check `llm_available`. T635: the site names the recorded cause. Both go live when the owner merges; the forecasts come back without the merge. The first read-out is not affected (its 30 days end with 2026-12-23 and all its common questions are answered); the second is (DECISIONS 2026-12-27). Confirmed on 2026-12-28: the batch sealed at 03:32 UTC has 15 forecasts each from `llm_context`, `agent` and `ensemble` and no credit error. Open: H115 (auto-reload).
 
 **Part 15, Live use (2026-12-21, branch `claude/sweet-bohr-rwx8aq`).** The owner approved `docs/project/handoff/live-use.md` and asked this session to build it: phase A (T615 to T620), then B, then C, one pull request each. The daily Part 14 check (T545a from 2026-12-24) keeps running in the same session. T609 to T614 and H113 belong to the agent-memory plan of another agent.
@@ -80,6 +82,8 @@ Also fixed: the site names the official start (2026-11-23) instead of "rehearsal
 
 ## Done log
 
+- 2026-12-28 · T638: the registered live comparison as code; day counts only until all eight windows are complete.
+- 2026-12-28 · T545a: first read-out published as found (30 days, 420 common questions, ledger `922926df`).
 - 2026-12-27 · T635: home, question and Status pages say why a forecaster did not answer, from the recorded detail.
 - 2026-12-27 · T634: health check `llm_available`; replayed over 44 batches it fires on 2026-11-13 and 2026-12-24 to 27 only.
 - 2026-12-22 · T631: unit tests run on every core, mypy cache kept in CI; the `check` job went from 839 s to 332 s.
@@ -111,6 +115,3 @@ Also fixed: the site names the official start (2026-11-23) instead of "rehearsal
 - 2026-12-16 · T593 (owner follow-up): no purple anywhere (sky, slate, teal; agent line navy), the student and relocation phrases removed at their sources; `make a11y` green.
 - 2026-12-16 · T592 (site look): light blue look after the owner's DataPilot site, Plus Jakarta Sans and DM Sans self-hosted, new mark and og.png; `make a11y` green in both themes.
 - 2026-12-16 · T557, T559 (Hugging Face, live): the record, the fine-tuning set and three models published keylessly from `main` (Custom OIDC publisher rows; DECISIONS); T562 waits on a 60-character Space description fix.
-- 2026-12-16 · T569 to T591 (README, site and code polish, one PR): golden hashes, race chart on the headline group, front files and 12 ADRs, README in the open, layer rule, `build_site` split, five-item menu and SEO basics, six notes, About and four role pages, lab index, page budgets in `make a11y`, chart style and colour-vision check, CLI split, size limits, strict core types, quality report, wider lint, invariant properties, test map, shared setup action and SHA pins.
-- 2026-12-16 · T554 to T556, T558, T560, T561, T564 (Hugging Face, offline): status ids, ground rules, dataset builder, model folders and cards, Space core and app with MCP, open-weights prereg and dry run; workflows for T557, T559, T562, T565 committed, blocked on H96 and H97.
-- 2026-12-15 · T540 to T553 (big-tech plan, one PR): experienced-hire recruiter page, one-screen README, authorship page, CV drafts, grouped lab, read-out pre-registered with Holm (T545 waits for 30 official days), technical report, batch endpoint and load test (H-S2 not met), DESIGN.md, owner exercises and application kit; owner items H90 to H94.

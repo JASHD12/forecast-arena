@@ -6,6 +6,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -132,7 +134,7 @@ def test_readme_answer_and_results_are_generated() -> None:
 
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     assert rs.answer() in text and rs.results_table() in text
-    assert "too early to tell" in rs.answer() or "read-out is in" in rs.answer()
+    assert rs.live_verdict() in rs.answer()
     assert rs.results_table().count("\n") == 5  # header, rule, four rows
     assert "<!-- built:start -->" in text and "docs/HOW_THIS_WAS_BUILT.md" in text
 
@@ -162,3 +164,37 @@ def test_lab_table_never_links_to_none() -> None:
     rows = rs.lab()
     assert "](None)" not in rows
     assert "(docs/lab/agent-committee-r3.md)" in rows
+
+
+@pytest.mark.parametrize(
+    ("label", "words"),
+    [
+        ("no difference shown", "the data cannot tell the LLM agent and the classical model apart"),
+        ("supported: ml is better", "the classical model beat the LLM agent"),
+        ("supported: agent is better", "the LLM agent beat the classical model"),
+    ],
+)
+def test_the_answer_uses_the_words_registered_for_each_outcome(
+    monkeypatch: pytest.MonkeyPatch, label: str, words: str
+) -> None:
+    """`lab/prereg/live-readout-r1.md` fixed the sentence for each result before it was known."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import readme_sections as rs
+
+    pair = {"diff": 0.01, "low": -0.02, "high": 0.03, "label": label}
+    r1 = {
+        "status": "complete",
+        "official_days": 30,
+        "last_day": "2026-12-23",
+        "common_questions": 420,
+        "overall": [
+            {**pair, "a": "agent", "b": "ml"},
+            {**pair, "a": "ml", "b": "base_rate", "label": "no difference shown"},
+        ],
+    }
+    monkeypatch.setattr(rs, "_readout_r1", lambda: r1)
+    assert words in rs.answer() and "+0.0100 [-0.0200, +0.0300] on 420 questions" in rs.answer()
+    assert "does not clearly beat the base rate" in rs.answer()
+    assert "2027-01-22" in rs.answer()
+    monkeypatch.setattr(rs, "_readout_r1", lambda: {"status": "pending"})
+    assert rs.live_verdict() == "" and "too early to tell" in rs.answer()

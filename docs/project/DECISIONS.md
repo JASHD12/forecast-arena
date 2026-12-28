@@ -2509,3 +2509,13 @@ Decision: `-n logical` starts one worker per vCPU, and `actions/cache` keeps `.m
 Measured on pull request 142, first run, cache still empty: 332 s (installing 84 s, mypy 47 s, unit tests 156 s, end-to-end tests 31 s), with the same 2,189 passed tests and the same coverage. Part of the gain may be a faster runner, because the unchanged parts were quicker too.
 Limit: the first run after a change of requirements has no cache.
 Made by: agent (under the approved plan `docs/project/handoff/live-use.md`)
+
+## 2026-12-27 - The AI provider outage of 24 to 27 December (T634, T635)
+
+Context: the prepaid Anthropic credit ran out during the morning run of 2026-12-24. From then on the provider refused every call with HTTP 400. The forecasters recorded 70 `error` skips that day and 92 on each of the next three (I6), and the ensemble skipped too. Every health check passed: a skip counts as coverage, and only `ml` was checked for errors. The site said "for example missing input data". The owner noticed on 2026-12-27 and added credit.
+Decision: a check `llm_available` reads the latest batch with records of the forecasters that call the provider. It fails when 20% or more of at least 5 sampled forecasts are `error` skips, or when a single one names the bill or the key. It uses the latest batch and not today's, so that a resolve run in the night does not close the incident. It turns only the morning run red, because `hf-publish` and `aws-mirror` run only after a successful run and must not stop for a provider bill.
+Decision: the pages read the cause from the recorded detail. A new reason code would have changed the ledger schema and left the four days unexplained.
+Checked: replayed over all 44 batches, the check fires on 2026-11-13 and on 2026-12-24 to 27, and on no other day. The eleven other days with `error` skips had at most 10% of them.
+Effect on the record: the missing forecasts stay missing (I1, I2). The first read-out is not affected: its 30 days are 2026-11-23 to 2026-12-23. The second loses questions: 6 common questions on 2026-12-24 and none on 25 to 27 December. The registered text says that a missed day is not in the window; `window_days` counts these days, because the other forecasters have resolved forecasts. Neither is changed now, after the fact; the second read-out has to name these days.
+Rejected: a second provider as a fallback (I6: another model under the same name), a larger daily sample (cost, and it changes the questions in the middle of the second window), and changes to `jobs.py` (freeze T594).
+Made by: agent (plan approved by the owner in chat, 2026-12-27)

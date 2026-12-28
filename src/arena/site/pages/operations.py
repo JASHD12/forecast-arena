@@ -8,12 +8,13 @@ from arena.forecasters.catalog import INFORMATION_SETS, status_of
 from arena.llm.otlp import otlp_names, write_otlp
 from arena.llm.pricing import CACHE_READ_MULT, PRICE_SOURCE
 from arena.naming import FORECASTER_NAMES
+from arena.ops.health import call_days
 from arena.ops.jobs import LOCK as LOCK_TIME
 from arena.ops.model_health import model_health
 from arena.ops.official import STREAK
 from arena.ops.weekly import summaries as weekly_summaries
 from arena.scoring.core import counts
-from arena.site.content import SKIP_HELP
+from arena.site.content import CAUSE_HELP, SKIP_HELP
 from arena.site.llm_obs import (
     load_spans,
     tool_use_rows,
@@ -104,6 +105,8 @@ def status(ctx: SiteContext) -> dict[str, object]:
         "streak": ctx.decision,
         "streak_needed": STREAK,
         "missed": missed_days(ledger, now.date(), after_lock=now.time() >= LOCK_TIME),
+        "provider_days": [d for d in call_days(rec) if not d.ok],
+        "cause_help": CAUSE_HELP,
         "health": latest_health(ledger),
         "usage": llm_usage(ledger, now.date()),
         "token_cap": ctx.settings.llm_token_cap,

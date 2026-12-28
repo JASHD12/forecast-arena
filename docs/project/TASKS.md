@@ -1274,3 +1274,10 @@ One pull request per phase: A (T615 to T620), B (T621 to T627), C (T628 to T633)
 - [x] T631 · Faster CI (deps: T627). Do: `pytest-xdist` for development, smaller slow tests. Done when: the `check` job takes at most half the time in two runs, with no test removed and the coverage gate unchanged.
 - [!] T632 · One workflow audit a day (deps: T627). Do: `workflow-evidence.yml` once a day with `--days 2`, no `workflow_run` trigger; old files stay (I2). Done when: two days later each day has its audit and `arena ledger verify` passes. Built on 2026-12-22; the two days count from the merge of the phase C pull request (first run at 04:10 UTC the day after). WAIT(until=2026-12-25)
 - [x] T633 · Explainer and report (deps: T628, T629, T630, T631). Do: `docs/explainers/NN-live-use.md` with ten interview questions; session report.
+
+## Part 16 - AI provider outage (approved by the owner in chat, 2026-12-27)
+
+The prepaid API credit ran out on 2026-12-24. No forecaster, prompt, sample or line of `src/arena/ops/jobs.py` changes here (freeze T594, I8).
+
+- [x] T634 · Notice when the AI provider stops answering (deps: T033). Do: health check `llm_available` on the latest batch; incident after any job, red run only for the morning job. Done when: replayed over the real ledger it fires on 2026-11-13 and 2026-12-24 to 27 and on no other day; tests cover a full outage, a partial one, a stray error and the hours before the next morning run.
+- [x] T635 · Say why a forecaster did not answer (deps: T634). Do: home, question and Status pages read the cause from the recorded skip detail; the ledger and its schema stay as they are. Done when: the pages built from the real ledger name the used-up credit, and a detail that names no cause keeps the general text.

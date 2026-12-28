@@ -589,7 +589,8 @@ stays usable without JavaScript.
   everything else runs.
 - **Health checks** after every job: today's batch exists and was sealed before lock;
   nothing overdue beyond its grace period; each source fresh within 36 hours; parse
-  failures under 20%; `ledger verify` passes.
+  failures under 20%; calls to the AI provider worked in the latest batch (T634); `ledger
+  verify` passes.
 - **Alerts**: on a failed job or failed health check, open or update one GitHub issue
   labelled `incident` (deduplicated by title); close it when healthy again. An open
   incident breaks the clean-day streak of principle 2.9.

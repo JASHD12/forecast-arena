@@ -5,6 +5,8 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
+**Part 16, AI provider outage (2026-12-27, branch `claude/amazing-franklin-l0ddou`).** The prepaid Anthropic credit ran out in the morning run of 2026-12-24: 70 AI forecasts failed that day and 92 on each of 25, 26 and 27 December, while every health check passed. The owner added credit on 2026-12-27; `llm-smoke` worked at 23:00 UTC (run 52184803485). T634: health check `llm_available`. T635: the site names the recorded cause. Both go live when the owner merges; the forecasts come back without the merge. The first read-out is not affected (its 30 days end with 2026-12-23 and all its common questions are answered); the second is (DECISIONS 2026-12-27). Confirmed on 2026-12-28: the batch sealed at 03:32 UTC has 15 forecasts each from `llm_context`, `agent` and `ensemble` and no credit error. Open: H115 (auto-reload).
+
 **Part 15, Live use (2026-12-21, branch `claude/sweet-bohr-rwx8aq`).** The owner approved `docs/project/handoff/live-use.md` and asked this session to build it: phase A (T615 to T620), then B, then C, one pull request each. The daily Part 14 check (T545a from 2026-12-24) keeps running in the same session. T609 to T614 and H113 belong to the agent-memory plan of another agent.
 
 **Session report (2026-12-22, Part 15 phase C, T628 to T633).** Code quality only; no page changes its content apart from the counts and one sentence on types.
@@ -78,6 +80,8 @@ Also fixed: the site names the official start (2026-11-23) instead of "rehearsal
 
 ## Done log
 
+- 2026-12-27 · T635: home, question and Status pages say why a forecaster did not answer, from the recorded detail.
+- 2026-12-27 · T634: health check `llm_available`; replayed over 44 batches it fires on 2026-11-13 and 2026-12-24 to 27 only.
 - 2026-12-22 · T631: unit tests run on every core, mypy cache kept in CI; the `check` job went from 839 s to 332 s.
 - 2026-12-22 · T633: explainer `docs/explainers/29-live-use.md` and the report of phase C.
 - 2026-12-22 · T632: the workflow audit runs once a day for two days (waits for its live check).

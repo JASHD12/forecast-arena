@@ -33,6 +33,10 @@ Code: `.github/workflows/`, `src/arena/ops/` (`jobs.py`, `health.py`, `official.
    - `sources_fresh`: every active domain asked questions within 36 hours (96 for
      markets);
    - `parse_failures`: under 20% of today's LLM answers broke the output contract;
+   - `llm_available`: in the latest batch, under 20% of the sampled AI forecasts failed, and
+     no call was refused because of the bill or the key. Only a morning run turns red for
+     it; after the other jobs it keeps the incident open. Added after 24 to 27 December
+     2026, when the prepaid credit ran out and every check still passed;
    - `ledger_verify`: the full verification passes.
    On real runs the report is written to `health/...` in the ledger and sealed with the
    day.

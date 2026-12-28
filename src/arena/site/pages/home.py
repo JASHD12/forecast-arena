@@ -12,7 +12,6 @@ from arena.ops.jobs import LOCK as LOCK_TIME
 from arena.scoring.boards import MIN_COMMON, MIN_DAYS
 from arena.scoring.core import clip, counts
 from arena.site.cards_page import headline_backtest
-from arena.site.content import SKIP_HELP
 from arena.site.llm_obs import traces_by_question
 from arena.site.pages.context import Pages, SiteContext
 from arena.site.pages.data import HomeData
@@ -122,7 +121,6 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
                 demos=examples,
                 min_days=MIN_DAYS,
                 min_common=MIN_COMMON,
-                skip_help=SKIP_HELP,
                 topics=domain_stats(rec),
                 forecast_count=len(rec.forecasts),
                 ml_live=any(f.forecaster_id == "ml" for f in rec.forecasts),

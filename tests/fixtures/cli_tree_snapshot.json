@@ -642,7 +642,7 @@
  },
  "arena health check": {
   "group": false,
-  "help": "Run the health checks against the ledger; exit 1 if any fails.",
+  "help": "Run the health checks against the ledger; exit 1 if one fails that should stop the run.",
   "hidden": false,
   "params": [
    {

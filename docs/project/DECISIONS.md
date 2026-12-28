@@ -2553,3 +2553,11 @@ Memory: no live forecaster has a memory of its own record. `agent_memory` stays 
 The second read-out must name the switch-off date under its limits (T596).
 Rejected: switching off at once (leaves a registered test unfinished), and keeping the six for the second read-out (they are not in its common group).
 Made by: owner in chat, 2026-12-28 (list, timing, memory); agent (the reading of the registration)
+
+## 2026-12-28 - One switch-off for all six forecasters (T596, H112)
+
+Context: the 30-day window of `agent_committee` restarted on 2026-12-04 and ends about 2027-01-05, four days after the last of the other five.
+Decision: all six stop together once the last window is complete. The first batch without them is expected on 2027-01-06. This replaces "each one stops after its own 30th day" in the entry above; the windows, the test and the exception do not change, and days after a window is complete never enter it.
+Reason: one merge, and one date for the second read-out to name under its limits. Cost: about US$0.25 at list prices for the extra days of the other five.
+Rejected: two steps, 2027-01-02 and 2027-01-06.
+Made by: owner in chat, 2026-12-28

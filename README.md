@@ -13,7 +13,7 @@
 **Use it in your browser:** [play today's round against the AI](https://jashd12.github.io/forecast-arena/play.html), [try to cheat the record](https://jashd12.github.io/forecast-arena/guide.html#cheat), [watch an agent work](https://jashd12.github.io/forecast-arena/llm-engineering.html#l-run) or [see what breaks first as the load grows](https://jashd12.github.io/forecast-arena/case-study.html#cs-load).
 
 <!-- answer:start -->
-**The answer so far:** too early to tell. The official record started on 2026-11-23; the first pre-registered read-out is on day 30 (2026-12-22 or later), with its rules fixed in advance ([pre-registration](lab/prereg/live-readout-r1.md)).
+**The answer so far:** in the first 30 official days the data cannot tell the LLM agent and the classical model apart (Brier difference +0.0063 [-0.0079, +0.0208] on 420 questions; negative favours the agent). The classical model beats the base rate (-0.0825 [-0.1071, -0.0597]). The rules were fixed in advance ([pre-registration](lab/prereg/live-readout-r1.md), [result with every topic](docs/report/forecast-arena-report.md#results)). The second read-out is at 60 official days (2027-01-22 or later).
 <!-- answer:end -->
 
 ## The problem
@@ -72,7 +72,7 @@ Four design decisions carry the project (all twelve are in [`docs/adr/`](docs/ad
 <!-- resultstable:start -->
 | Result | Number | Kind |
 |---|---|---|
-| Live record, official since 2026-11-23 | too early to tell until the day-30 read-out; the chart above is rebuilt daily | [live leaderboard](https://jashd12.github.io/forecast-arena/leaderboard.html) |
+| Live record, official since 2026-11-23 | agent vs classical model, 30 days: Brier difference +0.0063 [-0.0079, +0.0208], no difference shown | [live leaderboard](https://jashd12.github.io/forecast-arena/leaderboard.html) |
 | Gradient-boosted model vs base rate, German electricity | Brier 0.1930 vs 0.2466; difference -0.0536 [-0.0655, -0.0414], supported | backtest, 365 days ([card](docs/models/power.md)) |
 | Home battery scheduled on the forecast | 481 EUR a year [444.3, 514.8], 93.2% of perfect foresight | backtest, 348 days ([card](docs/lab/decision-value-r1.md)) |
 | Committee of agents vs one agent with skills (negative) | Brier difference +0.006 [-0.004, +0.015], no gain at higher cost | evaluation, 87 questions ([card](docs/lab/agent-committee-r2.md)) |
@@ -153,18 +153,18 @@ the design document: [`docs/DESIGN.md`](docs/DESIGN.md).
 <!-- glance:end -->
 
 <!-- engineering:start -->
-**Engineering in numbers:** 54,999 lines of Python in 336 modules · 1,746 test functions (1800+ passing), 87% coverage · strict mypy on the whole package · ruff rule families B, BLE, C4, C90, DTZ, E, F, I, PERF, PIE, PLR, PT, PTH, RET, RUF, S, SIM, T20, UP, W · 63 functions over 60 lines, the longest 217 · 55 named size-limit exceptions, a list that can only shrink · measured by [`scripts/quality_report.py`](scripts/quality_report.py)
+**Engineering in numbers:** 55,358 lines of Python in 338 modules · 1,764 test functions (1800+ passing), 87% coverage · strict mypy on the whole package · ruff rule families B, BLE, C4, C90, DTZ, E, F, I, PERF, PIE, PLR, PT, PTH, RET, RUF, S, SIM, T20, UP, W · 63 functions over 60 lines, the longest 217 · 55 named size-limit exceptions, a list that can only shrink · measured by [`scripts/quality_report.py`](scripts/quality_report.py)
 <!-- engineering:end -->
 
 ## Limits and what I would do next
 
-- With few official days almost every live comparison is "too early to tell"; the read-out
-  rules were fixed before the data ([pre-registration](lab/prereg/live-readout-r1.md)).
+- Thirty official days are few: most comparisons per topic show no difference yet
+  ([read-out](docs/report/forecast-arena-report.md#results)).
 - Git timestamps are evidence, not cryptographic proof of time; a trusted timestamping
   service would close that gap.
 - Backtests replay past days through today's code; forecasts that were never archived
   cannot be backtested. The full list is in [`docs/METHODS.md`](docs/METHODS.md#known-limitations).
-- Next: the day-30 and day-60 read-outs, then a human forecasting panel on the same questions.
+- Next: the day-60 read-out, then a human forecasting panel on the same questions.
 
 ## How this was built
 

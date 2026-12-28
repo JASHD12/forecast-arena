@@ -62,7 +62,7 @@ def _highlights() -> str:
 def _headline() -> str:
     """The generated result paragraph without its long caveat, then the live-record verdict."""
     first, _, live = rs.headline().partition("\n\n")
-    verdict = live[live.index("Whether") :]
+    verdict = live[live.index(rs.live_line()) :]
     return first.split(" Caveat:")[0] + "\n\n**Live record:** " + verdict
 
 

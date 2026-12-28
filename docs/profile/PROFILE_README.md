@@ -20,7 +20,7 @@ A live, public benchmark: simple baselines, a classical ML model and LLM forecas
 
 **Result so far (backtest, not the live record):** over 365 days of German day-ahead electricity, the gradient-boosted model scores Brier 0.1930 against 0.2205 for "same as last time" and 0.2466 for the base rate (lower is better; always saying 50% scores 0.25). Paired difference to persistence: -0.0275 [-0.0378, -0.0162], supported.
 
-**Live record:** Whether LLM agents beat the classical model is **too early to tell**; the [Status page](https://jashd12.github.io/forecast-arena/status.html) shows the current counts.
+**Live record:** First pre-registered read-out: in the first 30 official days the data cannot tell the LLM agent and the classical model apart (Brier difference +0.0063 [-0.0079, +0.0208] on 420 questions; negative favours the agent). The classical model beats the base rate (-0.0825 [-0.1071, -0.0597]). The [Status page](https://jashd12.github.io/forecast-arena/status.html) shows the current counts.
 
 - **A classical model that clearly beats the base rate** (backtest, 365 days of German electricity): Brier 0.1930 vs 0.2466, paired difference -0.0536 [-0.0655, -0.0414]. Calibrated gradient-boosted quantile regression.
 - **Forecasts locked before the truth:** an append-only, hash-chained ledger on a git branch; `arena ledger verify --git` lets anyone check that no forecast was written after its question locked. Failures are recorded as skips, never filled in.

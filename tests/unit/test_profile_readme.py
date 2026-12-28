@@ -18,7 +18,8 @@ def test_committed_draft_is_current() -> None:
 def test_draft_leads_with_the_project_and_keeps_the_caveats() -> None:
     text = pr.render()
     assert text.index("Forecast Arena") < text.index("Experience")
-    assert "too early to tell" in text and "not advice" in text
+    # the live verdict stands there as generated: pending, or the read-out with its interval
+    assert pr.rs.live_line() in text and "not advice" in text
     assert "backtest, not the live record" in text
     assert "[FILL IN" not in text and "TODO" not in text
 

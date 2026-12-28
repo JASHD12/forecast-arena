@@ -1,7 +1,7 @@
 {
- "any_uses": 1293,
+ "any_uses": 1297,
  "coverage_badge": "87%",
- "functions": 2342,
+ "functions": 2357,
  "functions_over_60_lines": 63,
  "longest_function": {
   "lines": 217,
@@ -31,11 +31,11 @@
   "W"
  ],
  "size_exceptions": 55,
- "source_files": 336,
- "source_lines": 54999,
- "test_files": 298,
- "test_functions": 1746,
- "test_lines": 31880,
+ "source_files": 338,
+ "source_lines": 55358,
+ "test_files": 299,
+ "test_functions": 1764,
+ "test_lines": 32228,
  "tests_badge": "1800+ passing",
  "workflows": 36
 }

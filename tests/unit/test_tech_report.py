@@ -30,7 +30,15 @@ def test_every_number_in_the_report_is_in_its_json() -> None:
     data = (ROOT / "docs" / "report" / "readout.json").read_text(encoding="utf-8")
     text = re.sub(r"\(\.\./[^)]*\)|https://\S+|`[^`]*`", "", text)  # paths, links and code
     numbers = set(re.findall(r"(?<![\w.])\d+(?:\.\d+)?", text))
-    stray = sorted(n for n in numbers if n not in data and n not in METHOD)
+    # the read-out table rounds: differences to 4 decimals, p-values to 3
+    rounded = {
+        f"{abs(c[key]):.{digits}f}"
+        for r in json.loads(data)["readout"].values()
+        for c in [*r.get("overall", []), *r.get("topics", [])]
+        for key, digits in (("diff", 4), ("low", 4), ("high", 4), ("p_holm", 3))
+        if c[key] is not None
+    }
+    stray = sorted(n for n in numbers if n not in data and n not in METHOD | rounded)
     assert not stray, f"numbers typed into the report text: {stray}"
 
 

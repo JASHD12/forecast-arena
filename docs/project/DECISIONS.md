@@ -2519,3 +2519,37 @@ Checked: replayed over all 44 batches, the check fires on 2026-11-13 and on 2026
 Effect on the record: the missing forecasts stay missing (I1, I2). The first read-out is not affected: its 30 days are 2026-11-23 to 2026-12-23. The second loses questions: 6 common questions on 2026-12-24 and none on 25 to 27 December. The registered text says that a missed day is not in the window; `window_days` counts these days, because the other forecasters have resolved forecasts. Neither is changed now, after the fact; the second read-out has to name these days.
 Rejected: a second provider as a fallback (I6: another model under the same name), a larger daily sample (cost, and it changes the questions in the middle of the second window), and changes to `jobs.py` (freeze T594).
 Made by: agent (plan approved by the owner in chat, 2026-12-27)
+
+## 2026-12-28 - Six experimental forecasters retire after their 30-day test (H112, T596); how the test is read (T638)
+
+Written before any live score of the compared forecasters is computed for this test. The public leaderboard has shown running scores since 2026-11-23, so this fixes the reading, not the data.
+
+Context: the owner asked on 2026-12-28 to retire forecasters that show no improvement and approved the list that the rule of T596 names. Each reason is the one already recorded in `catalog.py` or its card, not a live result (I8) and not the first read-out, which is not computed yet:
+
+| Forecaster | Recorded reason |
+|---|---|
+| `llm_local_ft` | no measurable edge in its evaluation (`docs/lab/qlora-r1.md`) |
+| `agent_skills` | its rule was not met (`docs/lab/agent-skills-r2.md`) |
+| `agent_committee` | its rules were not met (`docs/lab/agent-committee-r3.md`) |
+| `agent_hybrid`, `agent_graph_skills`, `agent_hybrid_skills` | no evaluation of their own |
+
+For the record: `agent_skills` was better than `agent` in the memory replay (`docs/lab/agent-memory-r1.md`). That was not its own rule, and it is a reason to finish the live test first.
+
+Decision, live set afterwards: `base_rate`, `persistence`, `ml`, `llm_context`, `agent`, `agent_graph`, `agent_analyst`, `llm_local`, `bandit_hedge`, `ensemble`. The ensemble and `bandit_hedge` read only the common group, so neither changes. Old records, cards and code stay (I2).
+
+Decision, timing: each forecaster first finishes `lab/prereg/live-agents-comparison.md`. How that text is read:
+
+- An official batch day of a forecaster is a day from 2026-11-23 on for which it has a forecast that was scored, as in the first read-out. The outage days 2026-12-25 to 27 therefore do not count for the forecasters that call the provider. A day still waiting for answers keeps the window open.
+- A new version restarts the window. `agent_committee` changed on 2026-12-04 (`skeptic-r4`, T429), so its window starts there.
+- Pairs are the questions that the forecaster and the reference (`agent`, `ml`, `base_rate`) both answered. Intervals are the day-block intervals of SPEC 10. The registration has no correction for comparing eight forecasters; the result says so.
+- Cost per question (H-L4) is the recorded tokens at the list prices of `arena.llm.pricing`, for the forecaster and for `agent` on the same questions.
+- The compared set is every experimental forecaster that is live on 2026-12-28: the six, `agent_analyst` and `bandit_hedge`. The last two stay on whatever the result.
+
+Expected last days, if no batch is missed: `llm_local_ft` has passed it; `agent_skills` 2026-12-31; `agent_hybrid`, `agent_graph_skills` and `agent_hybrid_skills` 2027-01-01; `agent_committee` 2027-01-05. The day count decides, not the calendar.
+
+Decision, exception: a forecaster of the six stays only if it meets H-L1 (better than `agent`) and H-L4 (cost at most 1.5 times `agent`). From the tokens of 14 to 23 December, `agent_hybrid` (about 1.0 times) and `llm_local_ft` (no API cost) can meet H-L4; the other four cost about 1.8 to 3.7 times as much.
+
+Memory: no live forecaster has a memory of its own record. `agent_memory` stays off (`agent-memory-r1`: recalled in 3 of 330 questions, no gain). A retest with the record written into the prompt is T640, after the second read-out because of the freeze (T594).
+The second read-out must name the switch-off date under its limits (T596).
+Rejected: switching off at once (leaves a registered test unfinished), and keeping the six for the second read-out (they are not in its common group).
+Made by: owner in chat, 2026-12-28 (list, timing, memory); agent (the reading of the registration)

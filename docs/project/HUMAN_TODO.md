@@ -617,7 +617,8 @@ Do these first, in this order (revision 4 of the plan, 2026-12-17): H102; H106 (
   - After the second read-out: a few paragraphs in your own words over the numbers the page generates (own transformer against LightGBM, the electricity alert case, both read-outs, the rain-cover replay). The agent only assembles the numbers and the limits.
 - [ ] H111 · Optional: a DOI for the dataset on the Hub (after the first read-out, T545a; revision 4 of the plan)
   - Decide whether to give the Hugging Face dataset `Jash700/forecast-arena` a DOI (the current steps are in Hugging Face's documentation on DOIs; read them first). A DOI fixes the repository's name for good: afterwards deleting, renaming or hiding the dataset needs Hugging Face support, and your full name goes to DataCite. Tell the agent your decision; it then adds the DOI to the dataset card's citation.
-- [ ] H112 · Approve the retirement list (T596; split from H107 on 2026-12-17)
+- [x] H112 · Approve the retirement list (T596; split from H107 on 2026-12-17)
+  - Approved by the owner in chat on 2026-12-28: `llm_local_ft`, `agent_skills`, `agent_committee`, `agent_hybrid`, `agent_graph_skills` and `agent_hybrid_skills`, each after its 30-day live test (DECISIONS 2026-12-28).
   - After the first read-out the agent writes the list of experimental forecasters to retire (T596), each with the line from `src/arena/forecasters/catalog.py` that says why. Tick this item when you agree with the list, or write in the chat which forecaster stays and why. The list you approve is the live set after T596 (on 2026-12-17 the rule named six of the 16 forecasters that wrote forecasts that day).
 - [ ] H114 · Try the four live features on a phone and read their texts (after pull request B of Part 15; T617, T626, T627)
   - Open the game, "Try to cheat the record" on the guide, an agent run on a question page and the threshold slider on an electricity question. Tell the agent what is unclear.

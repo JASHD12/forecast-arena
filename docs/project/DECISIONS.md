@@ -2553,3 +2553,12 @@ Memory: no live forecaster has a memory of its own record. `agent_memory` stays 
 The second read-out must name the switch-off date under its limits (T596).
 Rejected: switching off at once (leaves a registered test unfinished), and keeping the six for the second read-out (they are not in its common group).
 Made by: owner in chat, 2026-12-28 (list, timing, memory); agent (the reading of the registration)
+
+## 2026-12-29 - Website: evolve the look, hiring managers first, the home part of T598 now (T641 to T650)
+
+Context: the owner asked for a more appealing and easier website and answered three questions in chat. Plan: `docs/project/handoff/website-evolve.md`.
+
+Decision: (1) keep the light-blue palette and both fonts; add hierarchy, topic icons and better charts, and use white cards only for what a reader opens or operates. (2) The first reader is a hiring manager: result, something to try and author within 30 seconds. (3) The home part of T598 is built now, with links to existing pages; menu labels, the merge of the About pages and new pages stay in T598.
+Decision, stylesheet: seven text sizes, three corners and five page widths, enforced by `tests/unit/test_stylesheet.py`. Text inside an SVG keeps the drawing's own units.
+Rejected: a redesign from scratch (the palette and fonts work), and raising a page budget to make room.
+Made by: owner in chat, 2026-12-29 (1 to 3); agent (stylesheet)

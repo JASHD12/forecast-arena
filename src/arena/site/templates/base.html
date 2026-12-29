@@ -51,7 +51,8 @@
 <script type="application/json" id="directory">{{ directory|default([])|tojson }}</script>
 </dialog>
 <main id="main"><div class="wrap" data-root="{{ root }}" data-page="{{ page }}">
-{% if page != "index.html" and "/" not in page and not page.startswith("for-") and page_lang|default("en") == "en" %}
+{# A page of the menu is already marked there; only the pages below it need the trail. #}
+{% if page not in nav|map(attribute=0)|list and "/" not in page and not page.startswith("for-") and page_lang|default("en") == "en" %}
 <nav class="trail" aria-label="Breadcrumb"><a href="{{ root }}index.html">Today</a>
 {% for href,name in nav if group == href and page != href and group != 'index.html' %}<a href="{{ root }}{{ href }}">{{ name }}</a>{% endfor %}
 <span aria-current="page">{{ title }}</span></nav>
@@ -59,23 +60,28 @@
 {% block content %}{% endblock %}
 </div></main>
 <footer{% if page_lang|default('en') != 'en' %} lang="en"{% endif %}><div class="wrap">
-<div class="footer-grid">
-<div>
+<nav class="footer-grid" aria-label="Footer">
+<div><p class="footer-title">Results</p><ul class="footer-links">
+<li><a href="{{ root }}leaderboard.html">Leaderboard</a></li>
+<li><a href="{{ root }}questions/index.html">All questions</a></li>
+<li><a href="{{ root }}lab.html">Experiments</a></li>
+<li><a href="{{ root }}data.html">Open data &amp; SQL</a></li>
+</ul></div>
+<div><p class="footer-title">How it works</p><ul class="footer-links">
+<li><a href="{{ root }}guide.html">Guide &amp; FAQ</a></li>
+<li><a href="{{ root }}methods.html">Methods and limits</a></li>
+<li><a href="{{ root }}status.html">Status of the daily runs</a></li>
+<li><a href="{{ repo_url }}">Source code and ledger</a></li>
+</ul></div>
+<div><p class="footer-title">Project</p><ul class="footer-links">
+<li><a href="{{ root }}recruiters.html#contribution">My contribution</a></li>
+<li><a href="{{ root }}pages.html">All pages</a> · <a href="{{ root }}feed.xml">Feed (Atom)</a></li>
+<li><a href="{{ root }}de.html" lang="de" hreflang="de">Auf Deutsch</a></li>
+<li><a href="{{ root }}imprint.html">Imprint</a> · <a href="{{ root }}privacy.html">Privacy</a></li>
+</ul></div>
+</nav>
 <p><strong>Research project, not advice.</strong> Forecast Arena is a research benchmark. Nothing on this site is financial, investment, energy-purchasing or any other kind of advice. Probabilities are experimental outputs and may be wrong.</p>
 <p><strong>AI disclosure.</strong> Forecasters labelled "AI" are generated automatically by a large language model; their numbers and rationales are machine-generated and published without human editing.</p>
-</div>
-<nav aria-label="Footer"><ul class="footer-links">
-<li><a href="{{ root }}pages.html">All pages</a></li>
-<li><a href="{{ root }}recruiters.html#contribution">My contribution</a></li>
-<li><a href="{{ root }}de.html" lang="de" hreflang="de">Auf Deutsch</a></li>
-<li><a href="{{ root }}guide.html">Guide &amp; FAQ</a></li>
-<li><a href="{{ root }}imprint.html">Imprint</a></li>
-<li><a href="{{ root }}privacy.html">Privacy</a></li>
-<li><a href="{{ root }}data.html">Open data &amp; SQL</a></li>
-<li><a href="{{ root }}feed.xml">Feed (Atom)</a></li>
-<li><a href="{{ repo_url }}">Source code and ledger</a></li>
-</ul></nav>
-</div>
 <p class="attrib">Data: {% for a in attributions %}{{ a }}{% if not loop.last %}; {% endif %}{% endfor %}.{% if has_crypto %} Crypto prices: <a href="https://www.coingecko.com">Data provided by CoinGecko</a>.{% endif %}</p>
 <p>Built {{ built_at }} from the public ledger. No cookies, no trackers, no third-party requests unless you opt in on Ask the Arena.</p>
 </div></footer>

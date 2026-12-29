@@ -5,6 +5,10 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
+**Part 18, website evolved (2026-12-29, branch `claude/intelligent-einstein-ovn04i`).** The owner approved `docs/project/handoff/website-evolve.md` and asked this session to build it. The live site changes only after the owner merges. Done so far:
+- T641: One-row header, grouped footer, size and corner tokens, open sections
+<!-- part18 -->
+
 **Part 17, retirement after the live test (2026-12-28, branch `claude/amazing-franklin-l0ddou`).** The owner approved six forecasters to retire (H112): `llm_local_ft`, `agent_skills`, `agent_committee`, `agent_hybrid`, `agent_graph_skills`, `agent_hybrid_skills`. Each first finishes its 30 own official days; the rules were pushed before any score (`4cd1358`, DECISIONS 2026-12-28). Day counts: `python scripts/live_agents.py LEDGER_DIR`. Expected last days: 2026-12-31 (`agent_skills`), 2027-01-01 (hybrid and graph variants), 2027-01-05 (`agent_committee`, because `skeptic-r4` restarted its window). T545a is published: `agent` against `ml` +0.0063 [-0.0079, +0.0208] on 420 questions, no difference shown. The session of Part 14 is paused by the owner; its daily check also names T545a and T596, so read this section first. T601 (read-out page) is still open.
 
 **Part 16, AI provider outage (2026-12-27, branch `claude/amazing-franklin-l0ddou`).** The prepaid Anthropic credit ran out in the morning run of 2026-12-24: 70 AI forecasts failed that day and 92 on each of 25, 26 and 27 December, while every health check passed. The owner added credit on 2026-12-27; `llm-smoke` worked at 23:00 UTC (run 52184803485). T634: health check `llm_available`. T635: the site names the recorded cause. Both go live when the owner merges; the forecasts come back without the merge. The first read-out is not affected (its 30 days end with 2026-12-23 and all its common questions are answered); the second is (DECISIONS 2026-12-27). Confirmed on 2026-12-28: the batch sealed at 03:32 UTC has 15 forecasts each from `llm_context`, `agent` and `ensemble` and no credit error. Open: H115 (auto-reload).

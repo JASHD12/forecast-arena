@@ -60,3 +60,41 @@ def test_every_class_in_the_stylesheet_is_written_somewhere() -> None:
 def test_a_leftover_class_is_found() -> None:
     css = "@media (min-width: 1px) { .card, .left-over:hover { color: red; } } /* .gone {} */"
     assert _css_classes(css) - _written_classes() == {"left-over"}
+
+
+def _size_and_corner_offenders(css: str) -> list[str]:
+    """Text sizes, corners and page widths outside the tokens of T641.
+
+    Text inside an SVG (a rule with `fill`) follows the drawing's own units, and paper uses pt.
+    """
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.DOTALL)
+    bad: list[str] = []
+    for body in re.findall(r"\{([^{}]*)\}", css):
+        sizes = re.findall(r"font-size:\s*([^;}]+)", body)
+        sizes += re.findall(r"\bfont:\s*([^;}]+)", body)
+        if "fill:" not in body:
+            bad += [
+                v
+                for v in sizes
+                if not re.search(r"var\(--t-[1-7]\)|^inherit$|^[\d.]+pt$", v.strip())
+            ]
+        for value in re.findall(r"border-radius:\s*([^;}]+)", body):
+            rest = re.sub(r"var\(--(r-small|radius|r-pill)\)|\binherit\b|\b0\b", "", value)
+            if rest.strip():
+                bad.append(value)
+    allowed = {"26rem", "40rem", "48rem", "56rem", "72rem"}
+    bad += [w for w in re.findall(r"(?:max|min)-width:\s*(\w+)\)", css) if w not in allowed]
+    return bad
+
+
+def test_text_sizes_corners_and_page_widths_use_the_tokens() -> None:
+    css = (SITE / "static" / "style.css").read_text(encoding="utf-8")
+    assert _size_and_corner_offenders(css) == []
+
+
+def test_a_size_outside_the_tokens_is_found() -> None:
+    css = (
+        "a { font-size: .93rem; } b { border-radius: 10px; } text { fill: red; font-size: 12px; }"
+        "@media (max-width: 700px) { i { font: 700 1.2rem/1 x; } }"
+    )
+    assert _size_and_corner_offenders(css) == [".93rem", "10px", "700 1.2rem/1 x", "700px"]

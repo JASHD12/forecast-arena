@@ -1,0 +1,63 @@
+{
+ "job": "morning",
+ "at": "2026-12-29T07:07:34.143878+00:00",
+ "ok": true,
+ "checks": [
+  {
+   "name": "batch_sealed",
+   "ok": true,
+   "detail": "47 questions sealed at 03:03 UTC",
+   "fatal": true
+  },
+  {
+   "name": "data_contracts",
+   "ok": true,
+   "detail": "47 contexts checked, 0 violations",
+   "fatal": true
+  },
+  {
+   "name": "nothing_overdue",
+   "ok": true,
+   "detail": "none",
+   "fatal": true
+  },
+  {
+   "name": "sources_fresh",
+   "ok": true,
+   "detail": "5 domain(s) fresh",
+   "fatal": true
+  },
+  {
+   "name": "forecaster_coverage",
+   "ok": true,
+   "detail": "expected 705 forecast-or-skip pairs; complete",
+   "fatal": true
+  },
+  {
+   "name": "ml_available",
+   "ok": true,
+   "detail": "0 ML model_missing/error skips",
+   "fatal": true
+  },
+  {
+   "name": "parse_failures",
+   "ok": true,
+   "detail": "2 of 144 LLM answers unparseable (1%)",
+   "fatal": true
+  },
+  {
+   "name": "llm_available",
+   "ok": true,
+   "detail": "1 of 115 AI forecasts failed in batch 2026-12-29",
+   "fatal": true
+  },
+  {
+   "name": "ledger_verify",
+   "ok": true,
+   "detail": "ledger verify: PASS: 5500 files, 46 batch seals, 47 day seals, 11884 forecasts checked",
+   "fatal": true
+  }
+ ],
+ "workflow_run_id": "52469153412",
+ "workflow_attempt": "1"
+}

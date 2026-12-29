@@ -8,6 +8,7 @@ move older "Done log" lines to `docs/progress-archive.md`.
 **Part 18, website evolved (2026-12-29, branch `claude/intelligent-einstein-ovn04i`).** The owner approved `docs/project/handoff/website-evolve.md` and asked this session to build it. The live site changes only after the owner merges. Done so far:
 - T641: One-row header, grouped footer, size and corner tokens, open sections
 - T643: Round axis values, threshold label clear of the line, readable chart dates, dots with intervals
+- T644: Home shows the published verdict, three actions, a fact strip and probability strips
 <!-- part18 -->
 
 **Part 17, retirement after the live test (2026-12-28, branch `claude/amazing-franklin-l0ddou`).** The owner approved six forecasters to retire (H112): `llm_local_ft`, `agent_skills`, `agent_committee`, `agent_hybrid`, `agent_graph_skills`, `agent_hybrid_skills`. Each first finishes its 30 own official days; the rules were pushed before any score (`4cd1358`, DECISIONS 2026-12-28). Day counts: `python scripts/live_agents.py LEDGER_DIR`. Expected last days: 2026-12-31 (`agent_skills`), 2027-01-01 (hybrid and graph variants), 2027-01-05 (`agent_committee`, because `skeptic-r4` restarted its window). T545a is published: `agent` against `ml` +0.0063 [-0.0079, +0.0208] on 420 questions, no difference shown. The session of Part 14 is paused by the owner; its daily check also names T545a and T596, so read this section first. T601 (read-out page) is still open.

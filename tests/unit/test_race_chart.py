@@ -5,6 +5,7 @@ from datetime import date, timedelta
 
 from arena.naming import FORECASTER_NAMES
 from arena.site.charts import RACE_MIN_DAYS, RACE_NARROW, RACE_WIDE, race_highlights, race_svg
+from arena.site.typography import short_day
 
 
 def _series(days: int):
@@ -72,9 +73,9 @@ def test_days_axis_shows_several_days_not_just_two() -> None:
     series, ds = _series(10)
     wide = race_svg(series, FORECASTER_NAMES, ds).split("race-narrow")[0]
     day_labels = re.findall(
-        r'class="tick" x="[\d.]+" y="\d+" text-anchor="\w+">(\d\d-\d\d)</text>', wide
+        r'class="tick" x="[\d.]+" y="\d+" text-anchor="\w+">(\d+ [A-Z][a-z]{2})</text>', wide
     )
-    assert 5 <= len(day_labels) <= 8 and day_labels[0] == "11-16" and day_labels[-1] == "11-25"
+    assert 5 <= len(day_labels) <= 8 and day_labels[0] == "16 Nov" and day_labels[-1] == "25 Nov"
 
 
 def test_every_day_is_labelled_and_the_coin_label_sits_in_the_margin() -> None:
@@ -82,7 +83,8 @@ def test_every_day_is_labelled_and_the_coin_label_sits_in_the_margin() -> None:
     out = race_svg(series, FORECASTER_NAMES, ds)
     wide, narrow = out.split("race-narrow")[0], "race-narrow" + out.split("race-narrow")[1]
     for d in ds:  # no gap in the axis, on either layout
-        assert wide.count(f">{d[5:]}</text>") == 1 and narrow.count(f">{d[5:]}</text>") == 1
+        label = f">{short_day(d)}</text>"
+        assert wide.count(label) == 1 and narrow.count(label) == 1
     left, right = RACE_WIDE[2][3], RACE_WIDE[2][1]
     m = re.search(r'class="tick coin coin-margin" x="([\d.]+)" y="([\d.]+)"', wide)
     assert m and float(m.group(1)) >= RACE_WIDE[0] - right  # in the right margin, off the lines

@@ -23,7 +23,7 @@ from arena.ledger import Ledger
 from arena.ledger.meta import official_start  # noqa: F401 (re-exported)
 from arena.naming import FORECASTER_NAMES, domain_name, forecaster_name, plain_title
 from arena.site import faq, record_check, seo
-from arena.site.charts import forest_svg, race_svg, series_class
+from arena.site.charts import forest_svg, mark_svg, race_svg, series_class, strip_svg
 from arena.site.chatpack import build_pack, write_pack
 from arena.site.content import skip_text
 from arena.site.forecast_audit import CHART_CLASS
@@ -54,7 +54,7 @@ from arena.site.shaping import (  # noqa: F401 (re-exported for tests and caller
 )
 from arena.site.standings import build_snapshot, render_svg
 from arena.site.toc import FOLD_PAGES, FOLD_TABLE_PAGES, TOC_PAGES, add_toc, fold_tables, mark_fold
-from arena.site.typography import nowrap_dates
+from arena.site.typography import day_html, nowrap_dates
 from arena.site.what_if import load_table
 
 __all__ = ["START_RULE", "SiteResult", "build_site"]
@@ -71,7 +71,7 @@ class SiteResult:
     pages: list[str]
 
 
-def _env() -> Environment:
+def _env(today: date | None = None) -> Environment:
     env = Environment(
         loader=PackageLoader("arena.site", "templates"),
         autoescape=select_autoescape(["html", "xml"]),
@@ -79,6 +79,8 @@ def _env() -> Environment:
         lstrip_blocks=True,
     )
     env.globals.update(
+        strip_svg=strip_svg,
+        mark_svg=mark_svg,
         plain_title=plain_title,
         fname=forecaster_name,
         dname=domain_name,
@@ -94,6 +96,7 @@ def _env() -> Environment:
     )
     # T571: one number format on every page (scores to 3 decimals).
     env.filters.update(score=fmt_score, signed=fmt_signed, plain_ids=plain_ids)
+    env.filters["day"] = lambda value: day_html(value, today)  # T642: dates for visitors
     return env
 
 
@@ -137,7 +140,7 @@ def build_site(  # noqa: PLR0913
         dashboard_url, marts_dir, official_not_before, audit_dir, ask_api_url, hf_namespace,
     )  # fmt: skip
     ctx = SiteContext.load(ledger, clock, settings)
-    env = _env()
+    env = _env(clock.now().date())
     tmp = _fresh_folder(out_dir)
     pages: Pages = {}
     for family in FAMILIES:

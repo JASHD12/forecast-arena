@@ -2562,3 +2562,10 @@ Decision: (1) keep the light-blue palette and both fonts; add hierarchy, topic i
 Decision, stylesheet: seven text sizes, three corners and five page widths, enforced by `tests/unit/test_stylesheet.py`. Text inside an SVG keeps the drawing's own units.
 Rejected: a redesign from scratch (the palette and fonts work), and raising a page budget to make room.
 Made by: owner in chat, 2026-12-29 (1 to 3); agent (stylesheet)
+
+### 2026-12-29 - Website: small departures from the handover (T642 to T644)
+
+- Topic icons are masks in `style.css`, not a `_icons.html` macro. `archive.ts` builds the same rows in the browser, and one CSS rule serves the templates and the script.
+- Headings show dates as "Thu 12 Nov". Three assertions in `test_site_evening.py` and `test_site_audit.py` expected the ISO form and now expect the new one; what they check is the same. The stub in `test_disagreement_card.py` follows the removal of `bar_class`.
+- The quiet buttons on the home page use a new class `btn-quiet`. `btn-ghost` stays reserved for the hero, as `test_site_layout_markup.py` demands.
+- The race chart draws a dot per day only up to 16 days. With 33 days the dots cut the lines into dashes; the values stay in the tooltips and the data table.

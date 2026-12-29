@@ -102,7 +102,13 @@ def race_data(
                     tot += (clip(s.probability) - s.outcome) ** 2
                     cnt += 1
             series[f].append((d.isoformat(), tot / cnt))
-    return {"days": [d.isoformat() for d in days], "series": series, "n": len(common), "fids": fids}
+    return {
+        "days": [d.isoformat() for d in days],
+        "series": series,
+        "n": len(common),
+        "fids": fids,
+        "leader": min(fids, key=lambda f: series[f][-1][1]),
+    }
 
 
 def pick_cards(rows: Sequence[dict[str, Any]], k: int = 6) -> list[dict[str, Any]]:

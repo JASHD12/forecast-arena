@@ -80,8 +80,10 @@
 <li><a href="{{ root }}imprint.html">Imprint</a> · <a href="{{ root }}privacy.html">Privacy</a></li>
 </ul></div>
 </nav>
+<div class="footer-legal">
 <p><strong>Research project, not advice.</strong> Forecast Arena is a research benchmark. Nothing on this site is financial, investment, energy-purchasing or any other kind of advice. Probabilities are experimental outputs and may be wrong.</p>
 <p><strong>AI disclosure.</strong> Forecasters labelled "AI" are generated automatically by a large language model; their numbers and rationales are machine-generated and published without human editing.</p>
+</div>
 <p class="attrib">Data: {% for a in attributions %}{{ a }}{% if not loop.last %}; {% endif %}{% endfor %}.{% if has_crypto %} Crypto prices: <a href="https://www.coingecko.com">Data provided by CoinGecko</a>.{% endif %}</p>
 <p>Built {{ built_at }} from the public ledger. No cookies, no trackers, no third-party requests unless you opt in on Ask the Arena.</p>
 </div></footer>

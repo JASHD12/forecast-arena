@@ -14,11 +14,13 @@ from markupsafe import Markup
 
 from arena.scoring.boards import Board
 from arena.scoring.core import Counts
+from arena.site.verdict import Verdict
 
 
 class HomeData(TypedDict):
     """`index.html`."""
 
+    verdict: Verdict | None
     race: dict[str, Any]
     race_scope: str
     featured: dict[str, Any] | None

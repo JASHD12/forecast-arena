@@ -50,10 +50,10 @@ def _build(tmp_path: Path, now: datetime, answered: bool = True) -> Path:
 def test_evening_shows_the_answered_batch_and_announces_the_next_one(tmp_path: Path) -> None:
     out = _build(tmp_path, EVENING)
     home = _text(out / "index.html")
-    assert f"Questions for {B}" in home and "62.0%" in home and "41.0%" in home
-    assert f"1 question for {B + timedelta(days=1)} is already published" in home
+    assert f"Questions for {B:%a} {B.day} {B:%b}" in home and "62.0%" in home and "41.0%" in home
+    assert "1 question for Fri 13 Nov is already published" in home
     assert "No forecaster has answered yet" not in home and "were locked for today" not in home
-    assert f"How {B - timedelta(days=1)} turned out: 1 of 1 answered" in home
+    assert "How Wed 11 Nov turned out: 1 of 1 answered" in home
 
 
 def test_evening_estimates_come_from_the_answered_batch(tmp_path: Path) -> None:
@@ -76,7 +76,7 @@ def test_a_missed_batch_is_said_once_its_lock_has_passed(tmp_path: Path) -> None
     after_lock = datetime(tomorrow.year, tomorrow.month, tomorrow.day, 10, tzinfo=UTC)
     home = _text(_build(tmp_path, after_lock) / "index.html")
     assert "No forecasts were locked for today" in home and "already published" not in home
-    assert f"Questions for {B}" in home
+    assert f"Questions for {B:%a} {B.day} {B:%b}" in home
 
 
 def test_a_new_record_without_any_forecast_shows_its_questions(tmp_path: Path) -> None:

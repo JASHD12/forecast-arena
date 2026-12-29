@@ -15,3 +15,12 @@
 {% if lead %}<p class="lead">{{ lead }}</p>{% endif %}
 </header>
 {% endmacro %}
+{# The published read-out in a few words (T642). The words carry the meaning, the colour only repeats it. #}
+{% macro verdict_chip(v) %}<strong class="verdict-chip">{{ v.label }}</strong>{% endmacro %}
+{# A score as a dot on its 95% interval; `lo` and `hi` are the ends of the shared scale. #}
+{% macro interval_mark(fid, at, lo, hi, low=none, high=none) %}<span class="span-mark {{ series_class(fid) }}" aria-hidden="true">{% if low is not none %}<i style="left:{{ '%.1f'|format((low - lo) / (hi - lo) * 100) }}%;width:{{ '%.1f'|format((high - low) / (hi - lo) * 100) }}%"></i>{% endif %}<b style="left:{{ '%.1f'|format((at - lo) / (hi - lo) * 100) }}%"></b></span>{% endmacro %}
+{# Chances of YES: one line with a mark per forecaster, and the numbers next to it as text. #}
+{% macro chance_strip(pn, fids) %}{% set shown = fids|select("in", pn)|list %}
+{% if shown %}<div class="chances">{{ strip_svg(pn, shown) }}
+<p class="qprobs">{% for f in shown %}<span class="qprob">{{ mark_svg(f) }}{{ fname(f) }} <strong>{{ "%.0f"|format(100 * pn[f]) }}%</strong></span>{% endfor %}</p></div>
+{% else %}<p class="qprobs"><span class="muted">No headline forecast yet</span></p>{% endif %}{% endmacro %}

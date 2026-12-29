@@ -8,26 +8,51 @@ question is resolved, so the chart shows exactly what was known and what happene
 from __future__ import annotations
 
 import html
+import math
+from itertools import pairwise
 
 from markupsafe import Markup
 
 from arena.domains.chart_data import ChartData, chart_data  # noqa: F401 (re-exported)
+from arena.site.typography import short_day
 
 W, H = 640, 240
 PAD = (14, 16, 30, 54)  # top, right, bottom, left
-SMALL = (260, 108, (10, 18, 26, 42))  # the home card: one drawing for both widths
+SMALL = (260, 108, (10, 20, 26, 50))  # the home card: one drawing for both widths
 NARROW = (300, 240, (14, 20, 28, 40))  # phones: text in viewBox units stays readable
 
 
 def _fmt(v: float) -> str:
     a = abs(v)
+    if a == 0:
+        return "0"
     if a >= 1000:
         return f"{v:,.0f}"
     if a >= 10:
-        return f"{v:.0f}"
+        return f"{v:.1f}".removesuffix(".0")
     if a >= 1:
         return f"{v:.2f}"
     return f"{v:.4f}"
+
+
+def nice_ticks(lo: float, hi: float, count: int) -> list[float]:
+    """About `count` round values (steps of 1, 2 or 5 times a power of ten) around `lo` to `hi`.
+
+    They start at or below `lo` and end at or above `hi`, and stay at zero or above when no
+    value is below zero."""
+    if hi == lo:
+        pad = abs(lo) * 0.1 or 1.0
+        lo, hi = (max(0.0, lo - pad) if lo >= 0 else lo - pad), hi + pad
+    raw = (hi - lo) / max(1, count - 1)
+    size = 10.0 ** math.floor(math.log10(raw))
+    step = next(m * size for m in (1, 2, 5, 10) if m * size >= raw * 0.999)
+    first, last = math.floor(lo / step + 1e-9), math.ceil(hi / step - 1e-9)
+    return [k * step for k in range(first, last + 1)]
+
+
+def _tick(v: float, step: float) -> str:
+    decimals = max(0, -math.floor(math.log10(step) + 1e-9))
+    return f"{v + 0.0:,.{decimals}f}"
 
 
 def series_svg(cd: ChartData) -> Markup:
@@ -61,6 +86,35 @@ def _description(cd: ChartData, sfx: str) -> str:
     return "".join(parts)
 
 
+def _label_spot(
+    lines: list[list[tuple[float, float]]],
+    ref_y: float,
+    plot: tuple[float, float, float, float],
+    chars: int,
+) -> tuple[float, float]:
+    """Where the threshold label crosses the lines least: above or below, left, middle or right."""
+    left, right, top, bottom = plot
+    wide = 6.2 * chars
+    drawn = [
+        (x0 + (x1 - x0) * k / 10, y0 + (y1 - y0) * k / 10)
+        for line in lines
+        for (x0, y0), (x1, y1) in pairwise(line)
+        for k in range(11)
+    ]
+    spots = [
+        (x, y)
+        for y in (ref_y - 6, ref_y + 14)
+        for x in (left + 6, (left + right - wide) / 2, right - wide - 6)
+        if y - 10 >= top - 6 and y <= bottom
+    ] or [(left + 6, ref_y - 6)]
+
+    def crossed(spot: tuple[float, float]) -> int:
+        x, y = spot
+        return sum(x - 4 <= px <= x + wide + 4 and y - 13 <= py <= y + 5 for px, py in drawn)
+
+    return min(spots, key=crossed)
+
+
 def _series_one(  # noqa: C901
     cd: ChartData, W: int, H: int, PAD: tuple[int, int, int, int], sfx: str, ticks: int = 5
 ) -> Markup:
@@ -72,11 +126,8 @@ def _series_one(  # noqa: C901
     vals += [x for x in (cd.reference[0] if cd.reference else None, cd.observed) if x is not None]
     if not days or not vals:
         return Markup("")
-    lo, hi = min(vals), max(vals)
-    if hi == lo:
-        lo, hi = lo - 1, hi + 1
-    pad = (hi - lo) * 0.08
-    lo, hi = lo - pad, hi + pad
+    marks = nice_ticks(min(vals), max(vals), ticks)
+    lo, hi = marks[0], marks[-1]
     top, right, bottom, left = PAD
     w, h = W - left - right, H - top - bottom
     n = max(1, len(days) - 1)
@@ -95,28 +146,23 @@ def _series_one(  # noqa: C901
         f'<title id="qc{cd.uid}-t-{sfx}">{e(cd.title)}</title>',
         f'<desc id="qc{cd.uid}-d-{sfx}">{e(_description(cd, sfx))}</desc>',
     ]
-    for k in range(ticks):
-        v = lo + (hi - lo) * k / (ticks - 1)
+    for v in marks:
         p.append(
             f'<line class="grid" x1="{left}" x2="{left + w}" y1="{y(v):.1f}" y2="{y(v):.1f}"/>'
         )
         p.append(
             f'<text class="tick" x="{left - 6}" y="{y(v) + 4:.1f}" text-anchor="end">'
-            f"{e(_fmt(v))}</text>"
+            f"{e(_tick(v, marks[1] - marks[0]))}</text>"
         )
-    for d in (days[0], days[-1]):
+    for d, anchor in ((days[0], "start"), (days[-1], "end")):
         p.append(
-            f'<text class="tick" x="{x(d):.1f}" y="{H - 8}" text-anchor="middle">{e(d[5:])}</text>'
+            f'<text class="tick" x="{x(d):.1f}" y="{H - 8}" text-anchor="{anchor}">'
+            f"{e(short_day(d))}</text>"
         )
     if cd.reference:
         ry = y(cd.reference[0])
         p.append(
             f'<line class="ref-line" x1="{left}" x2="{left + w}" y1="{ry:.1f}" y2="{ry:.1f}"/>'
-        )
-        label = f"{e(cd.reference[1])} {e(_fmt(cd.reference[0]))}"
-        p.append(
-            f'<text class="tick ref-label" x="{left + 6}" y="{ry - 5:.1f}" '
-            f'text-anchor="start">{label}</text>'
         )
     for i, (name, pts) in enumerate(cd.series):
         if not pts:
@@ -130,6 +176,11 @@ def _series_one(  # noqa: C901
                 f'<circle class="qdot s-{i + 1}" cx="{x(d):.1f}" cy="{y(v):.1f}" r="2.5">'
                 f"<title>{e(d)}: {e(_fmt(v))}</title></circle>"
             )
+    if cd.reference:  # last, so that its halo covers the line where the two must cross
+        text = f"{cd.reference[1]} {_fmt(cd.reference[0])}"
+        lines = [[(x(d), y(v)) for d, v in pts] for _, pts in cd.series]
+        lx, ly = _label_spot(lines, y(cd.reference[0]), (left, left + w, top, top + h), len(text))
+        p.append(f'<text class="tick ref-label" x="{lx:.1f}" y="{ly:.1f}">{e(text)}</text>')
     if cd.observed is not None:
         ox, oy = x(cd.target_day), y(cd.observed)
         label = f"observed on {e(cd.target_day)}: {e(_fmt(cd.observed))}"

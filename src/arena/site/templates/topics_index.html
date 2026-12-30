@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% from "macros.html" import page_head %}
 {% block content %}
-{{ page_head("What we forecast", "Topics", "Each topic has its own official data source, its own kinds of question and its own leaderboard.") }}
-<ul class="index-cards">{% for t in topics %}<li><a href="{{ t.domain }}.html"><strong>{{ dname(t.domain) }}</strong></a><span class="note">{{ t.about }}</span><span class="muted"><span class="nw">{{ t.n_questions }} questions</span> · <span class="nw">{{ t.n_resolved }} answered</span> · <span class="nw">{{ t.kinds|length }} kind{{ "" if t.kinds|length == 1 else "s" }}</span></span></li>{% endfor %}</ul>
+{{ page_head("What we forecast", "Topics", "What the questions are about. Each topic has its own official data source.") }}
+<ul class="row-list">{% for t in topics %}<li><a class="row-main" href="{{ t.domain }}.html"><span class="chip chip-{{ t.domain }}">{{ dname(t.domain) }}</span></a>
+<span class="row-text">{{ t.short }}</span>
+<span class="row-side">{% if t.lead %}Lowest score: <strong>{{ fname(t.lead.forecaster_id) }}</strong> {{ t.lead.brier.estimate|score }}{% if t.base and t.lead.forecaster_id != "base_rate" %}<br><span class="muted">base rate {{ t.base.brier.estimate|score }}, same {{ t.board.questions }} questions</span>{% endif %}{% else %}<span class="muted">No scores yet</span>{% endif %}</span></li>{% endfor %}</ul>
+<p class="note">Brier score, lower is better ({{ scope }}). The lowest score so far does not have to be a real difference: each topic page shows the 95% intervals.</p>
 {% endblock %}

@@ -26,6 +26,26 @@ MODEL_CARDS: dict[str, list[tuple[str, str]]] = {
     ],
 }
 CALLS = 5
+#: What a forecaster sees, in a few plain words, for the list (the exact text is on Methods).
+SEES_SHORT = {
+    "base_rate": "How often this kind of question was answered YES before",
+    "persistence": "The last answer to the same question",
+    "ml": "All data that was public at forecast time",
+    "llm_plain": "Only the question and its rule",
+    "llm_context": "The question and a short text version of the data",
+    "agent": "The same as AI with data, plus tools to look things up",
+    "llm_local": "The same as AI with data, answered by a small open model",
+    "agent_graph": "The same as the agent, in fixed steps with a self-check",
+    "agent_committee": "Four specialist agents and a chair that decides",
+    "agent_vision": "The same as the agent, plus a chart as a picture",
+    "agent_analyst": "The ML forecast, changed only for a reason",
+    "llm_context_cal": "The answer of AI with data, corrected by a fixed rule",
+    "llm_vision": "The same as AI with data, plus a chart as a picture",
+    "agent_quant": "The same as the agent, plus a calculator",
+    "agent_skills": "The agent with a calculator, plus short notes on each topic",
+    "agent_graph_skills": "The agent in fixed steps, plus a calculator and topic notes",
+    "agent_hybrid_skills": "The agent with a better search, a calculator and topic notes",
+}
 
 
 def _cumulative(ss: Sequence[Scored]) -> list[tuple[str, float]]:
@@ -54,6 +74,7 @@ def profile(
     out: dict[str, Any] = {
         "fid": fid,
         "sees": info.get(fid, ("", ""))[0],
+        "short": SEES_SHORT.get(fid) or info.get(fid, ("", ""))[0],
         "cadence": info.get(fid, ("", ""))[1],
         "cards": MODEL_CARDS.get(fid, []),
         "versions": [r for r in changelog if r["forecaster"] == fid],

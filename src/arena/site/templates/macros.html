@@ -33,3 +33,8 @@
 {% if shown %}<div class="chances">{{ strip_svg(pn, shown) }}
 <p class="qprobs">{% for f in shown %}<span class="qprob">{{ mark_svg(f) }}{{ fname(f) }} <strong>{{ "%.0f"|format(100 * pn[f]) }}%</strong></span>{% endfor %}</p></div>
 {% else %}<p class="qprobs"><span class="muted">No headline forecast yet</span></p>{% endif %}{% endmacro %}
+{# A small standings list: one row per forecaster with its 95% interval (T655). #}
+{% macro short_board(b) %}{% set lo = ([0.2] + b.rows|map(attribute="brier.low")|list)|min - 0.01 %}{% set hi = ([0.25] + b.rows|map(attribute="brier.high")|list)|max + 0.01 %}
+<ol class="st-list st-wide">
+{% for r in b.rows|sort(attribute="brier.estimate") %}<li><span class="st-name"><a href="{{ root }}forecasters/{{ r.forecaster_id }}.html">{{ fname(r.forecaster_id) }}</a></span>{{ interval_mark(r.forecaster_id, r.brier.estimate, lo, hi, r.brier.low, r.brier.high) }}<span class="st-val">{{ r.brier.estimate|score }}</span></li>
+{% endfor %}</ol>{% endmacro %}

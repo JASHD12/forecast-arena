@@ -1,8 +1,13 @@
 {% extends "base.html" %}
 {% from "macros.html" import page_head %}
+{% macro rows(ps) %}<ul class="row-list">{% for p in ps %}<li><a class="row-main" href="{{ p.fid }}.html"><span class="dot-key {{ series_class(p.fid) }}" aria-hidden="true"></span>{{ fname(p.fid) }}</a>
+<span class="row-text">{{ p.short|plain_ids or "–" }}{% if is_ai(p.fid) %} <span class="label">AI</span>{% endif %}</span>
+<span class="row-side">{% if p.brier_same is defined %}Brier <strong>{{ "%.3f"|format(p.brier_same) }}</strong><br><span class="muted">base rate {{ "%.3f"|format(p.base_brier) }}, same {{ p.n_same }} questions</span>{% elif p.brier is not none %}Brier <strong>{{ "%.3f"|format(p.brier) }}</strong><br><span class="muted">{{ p.n }} questions</span>{% else %}<span class="muted">No scores yet</span>{% endif %}</span></li>
+{% endfor %}</ul>{% endmacro %}
 {% block content %}
-{{ page_head("Who is forecasting", "Forecasters", "Baselines, a classical ML model, AI models with different information, an AI agent with tools, and an open model running on our own CPU. Each page shows what it sees, how it scored and how its versions changed.") }}
-<ul class="index-cards">
-{% for p in profiles %}<li><a href="{{ p.fid }}.html"><strong>{{ fname(p.fid) }}</strong>{% if is_ai(p.fid) %} <span class="label">AI</span>{% endif %}</a><span class="note">{{ p.sees or "–" }}</span><span class="muted">{{ p.n_forecasts }} forecasts{% if p.brier is not none %} · Brier {{ "%.3f"|format(p.brier) }} on {{ p.n }}{% endif %}</span></li>
-{% endfor %}</ul>
+{{ page_head("Who is forecasting", "Forecasters", "Everyone who answers the questions, from a simple base rate to an AI agent with tools.") }}
+<p class="note"><strong>This is not a ranking.</strong> Each forecaster answered different questions, so compare a score only with the base rate beside it. The ranking is on the <a href="{{ root }}leaderboard.html">leaderboard</a>.</p>
+{% for title, ps in groups %}{% if loop.first %}<section aria-labelledby="fg-main"><h2 id="fg-main">{{ title }}</h2>{{ rows(ps) }}</section>
+{% else %}{% if loop.index == 2 %}<h2>More forecasters</h2>{% endif %}<details class="faq"><summary>{{ title }} ({{ ps|length }})</summary>{{ rows(ps) }}</details>
+{% endif %}{% endfor %}
 {% endblock %}

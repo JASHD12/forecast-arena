@@ -717,12 +717,18 @@ main > .wrap > h3 { margin: var(--s-5) 0 var(--s-3); }
 .nw { white-space: nowrap; }
 table code, .table-scroll code { overflow-wrap: break-word; }
 .grid-cards { align-items: start; }
-.index-cards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-  gap: var(--s-4); }
-.index-cards > li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: var(--s-4) var(--s-5); box-shadow: var(--shadow); display: grid; gap: var(--s-2); align-content: start; }
-.index-cards > li > a { font-size: var(--t-3); text-decoration: none; }
-.index-cards > li > a:hover { text-decoration: underline; }
+/* one line per thing: name, a few words, the number */
+.row-list { list-style: none; margin: 0 0 1rem; padding: 0; }
+.row-list li { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 17rem); gap: .25rem 1.5rem; align-items: baseline;
+  border-top: 1px solid var(--line); margin: 0; padding: .8rem 0; }
+.row-main { font-weight: 700; text-decoration: none; }
+.row-main:hover { text-decoration: underline; }
+.row-side { font-size: var(--t-2); font-variant-numeric: tabular-nums; }
+@media (max-width: 48rem) { .row-list li { grid-template-columns: minmax(0, 1fr); } }
+.st-list.st-wide li { grid-template-columns: minmax(0, 13rem) minmax(4rem, 1fr) 3.5rem; }
+.topic-board, .topic-race { max-width: 46rem; }
+.topic-kinds { max-width: 46rem; }
+.two-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 0 2.5rem; }
 .card > .timeline:last-child { margin-bottom: 0; }
 /* a visible cue (edge shadow) only while a table can still scroll sideways */
 .table-scroll { background:
@@ -904,10 +910,10 @@ details.fold-table[open] > summary { margin-bottom: .5rem; }
 
 /* T592: the light look. Cards lift a little on hover where they are links; labels are small tinted tags. */
 .label { border-radius: var(--r-small); font-weight: 600; font-size: var(--t-1); border-color: var(--line); }
-.card, .qcard, .kpi, .index-cards > li, .skills li { border-color: var(--line); }
+.card, .qcard, .kpi, .skills li { border-color: var(--line); }
 @media (prefers-reduced-motion: no-preference) {
-  .qcard, .index-cards > li, .me-tiles a { transition: border-color .15s ease, box-shadow .15s ease; }
-  .qcard:hover, .index-cards > li:hover { box-shadow: var(--shadow-lift); }
+  .qcard, .me-tiles a { transition: border-color .15s ease, box-shadow .15s ease; }
+  .qcard:hover { box-shadow: var(--shadow-lift); }
 }
 .page-head .kicker, .page-head .eyebrow { color: var(--accent-strong); }
 thead th { font-family: var(--sans); font-weight: 650; letter-spacing: .01em; }

@@ -9,7 +9,12 @@ from typing import Any
 
 from jinja2 import Environment
 
-from arena.forecasters.catalog import INFORMATION_SETS
+from arena.forecasters.catalog import (
+    CORE_FORECASTERS,
+    EXPERIMENTAL_FORECASTERS,
+    INFORMATION_SETS,
+    RETIRED_FORECASTERS,
+)
 from arena.ledger import layout
 from arena.models import Question, Resolution, Void
 from arena.naming import FORECASTER_NAMES, domain_name, forecaster_name, plain_title
@@ -34,7 +39,7 @@ from arena.site.shaping import (
     race_data,
     version_changelog,
 )
-from arena.site.topics import topic
+from arena.site.topics import standing, topic
 from arena.site.what_if import threshold_tool
 
 
@@ -90,6 +95,22 @@ def _profiles(ctx: SiteContext) -> list[dict[str, Any]]:
     return out
 
 
+def _groups(ctx: SiteContext) -> list[tuple[str, list[dict[str, Any]]]]:
+    """The forecasters in four groups; the headline forecasters come first (T655)."""
+    main = [f for b in ctx.headline[:1] for f in b.forecasters] or sorted(CORE_FORECASTERS)
+
+    def group(fid: str) -> str:
+        if fid in main:
+            return "In the headline comparison"
+        if fid in RETIRED_FORECASTERS:
+            return "Retired"
+        return "Experimental" if fid in EXPERIMENTAL_FORECASTERS else "Also forecasting live"
+
+    names = ("In the headline comparison", "Also forecasting live", "Experimental", "Retired")
+    found = {name: [p for p in profiles(ctx) if group(p["fid"]) == name] for name in names}
+    return [(name, ps) for name, ps in found.items() if ps]
+
+
 def pages(ctx: SiteContext, tmp: Path) -> Pages:
     """The index pages of questions, forecasters and topics."""
     return {
@@ -97,10 +118,13 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
             "Questions",
             _archive_values(ctx),
         ),
-        "forecasters/index.html": ("Forecasters", {"profiles": profiles(ctx)}),
+        "forecasters/index.html": ("Forecasters", {"groups": _groups(ctx)}),
         "topics/index.html": (
             "Topics",
-            {"topics": [topic(d, ctx.rec) for d in ctx.domains]},
+            {
+                "topics": [{**topic(d, ctx.rec), **standing(d, ctx.boards)} for d in ctx.domains],
+                "scope": ctx.scope,
+            },
         ),
     }
 
@@ -146,7 +170,7 @@ def write(ctx: SiteContext, env: Environment, tmp: Path) -> None:
             ttpl.render(
                 **ctx.head(f"topics/{dom}.html", "topics/index.html"),
                 title=domain_name(dom),
-                t=topic(dom, ctx.rec),
+                t={**topic(dom, ctx.rec), **standing(dom, ctx.boards)},
                 boards=[b for b in ctx.boards if b.domain == dom],
                 scope=ctx.scope,
                 race=race_data([s for s in ctx.scored_view if s.domain == dom]),

@@ -1304,3 +1304,16 @@ Plan, limits and pinned checks: `docs/project/handoff/website-evolve.md`. Presen
 - [x] T648 · Long reading pages (deps: T642). Do: section T648 of the plan. Done when: no paragraph is wider than 75ch on these pages; no two folds on a page share a name; `layout.js` passes at 1366, 1024 and 390 px.
 - [x] T649 · Recruiter pages (deps: T642). Do: section T649 of the plan. Done when: `test_recruiter_cards.py` and `test_home_hero.py` pass unchanged and the height is under 2,800 px.
 - [x] T650 · Images, records, final check (deps: T644, T645, T646, T647, T648, T649). Do: section T650 of the plan. Done when: the full verification below passes on the final commit.
+
+## Part 19 - Website, second round (approved by the owner in chat, 2026-12-30)
+
+Plan, limits and pinned checks: `docs/project/handoff/website-round-two.md`. Presentation only: no new address, no change to `src/arena/ops/jobs.py`, scoring, hypothesis rules or forecasters.
+
+- [x] T651 · Fix what is broken on the live site, and catch it next time (deps: -). Do: section T651 of the plan. Done when: all six bugs are gone on the real-data build; each new check fails on the old code and passes on the new.
+- [ ] T652 · Shared frame (deps: T651). Do: section T652 of the plan. Done when: every page in a section with three or more pages shows the section row; no page has two trails; `layout.js` passes at 390, 1024 and 1366 px; the height limits hold.
+- [ ] T653 · Experiment pages (deps: T652). Do: section T653 of the plan. Done when: no raw id is visible outside `code` and `title` on any experiment page; no table is cut at 1280 px; `test_lab_results.py` passes unchanged.
+- [ ] T654 · Evidence pages (deps: T653). Do: section T654 of the plan. Done when: no heading is a run id; the backtest and evaluation labels are still at the top of their pages.
+- [ ] T655 · Topics and forecasters (deps: T652). Do: section T655 of the plan. Done when: the base rate is visible in the forecaster list; `test_topics.py` and `test_profiles.py` pass.
+- [ ] T656 · Engineering pages (deps: T652). Do: section T656 of the plan. Done when: `stack.html` and `llm-engineering.html` are under 6,000 px at 1280; no fold sits inside a fold.
+- [ ] T657 · Merge the About pages (deps: T656). Do: section T657 of the plan. Done when: `test_recruiter_cards.py` and `test_try_links.py` pass unchanged; the old address forwards; no visitor page links to it.
+- [ ] T658 · Records and final check (deps: T651, T652, T653, T654, T655, T656, T657). Do: section T658 of the plan. Done when: the full verification of the plan passes on the final commit.

@@ -2594,3 +2594,10 @@ Page heights in pixels on the same ledger, before (`f0d765c`) and after. The val
 | `methods.html` | 5380 | 5612 | 3354 | 3611 |
 | `guide.html` | 5877 | 5769 | 8159 | 8171 |
 | `recruiters.html` | 2790 | 2709 | 5530 | 5712 |
+
+### 2026-12-30 - Website, second round: the owner's choices and T651
+
+- The owner chose in chat: charts first on every results, experiment and engineering page (no motion, no colour per section); "About this project" merges into the Case study now; a row under the header shows the pages of the current section.
+- The anomaly experiment printed program code where its two thresholds should be. The thresholds were never stored. The broken clause was removed from `evals/results/lab-anomaly.json` and its card instead of typing numbers in; every metric is unchanged. A future run writes the thresholds correctly.
+- The Pareto charts number their dots and name them in a key beside the plot. Names next to the dots overlapped, and moving them apart left it unclear which name belonged to which dot. The points are the committed ones.
+- T643 was ticked although date labels still touched on real data. `tools/a11y/layout.js` now checks every chart label on every forecaster and topic page and one question page per topic.

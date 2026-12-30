@@ -92,10 +92,7 @@ def lab_anomaly(obj: Ctx, out: Path) -> None:
         notes=[
             f"{res['n_windows']} real 28-day windows from {test[0]} to {test[1]} (every third "
             f"day); thresholds from clean windows of {train[0]} to {train[1]} for about 5% false "
-            f"alarms: {{k: round(v, 3) for k, v in res['threshold'].items()}}.".replace(
-                "{{k: round(v, 3) for k, v in res['threshold'].items()}}",
-                str({k: round(v, 3) for k, v in res["threshold"].items()}),
-            ),
+            f"alarms: {', '.join(f'{k} {v:.3f}' for k, v in res['threshold'].items())}.",
             "Faults are injected into the latest day only: a spike (one hour times 8), a unit "
             "error (prices divided by 1000), a flat feed and a repeated day.",
         ],

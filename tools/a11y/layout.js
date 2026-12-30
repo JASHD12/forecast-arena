@@ -102,6 +102,21 @@ function audit() {
     const slack = cr.bottom - parseFloat(getComputedStyle(card).paddingBottom) - kids[kids.length - 1].getBoundingClientRect().bottom;
     if (slack > 90) note(`empty space (${Math.round(slack)} px) at the bottom of ${name(card)}`);
   }
+  // ---- T651: labels of one chart must not touch each other or leave the picture ----
+  for (const s of document.querySelectorAll('main svg')) {
+    const box = s.getBoundingClientRect();
+    if (!box.width) continue;
+    const ts = Array.from(s.querySelectorAll('text')).map((t) => [t.textContent, t.getBoundingClientRect()])
+      .filter((t) => t[1].width > 0);
+    ts.forEach(([text, a], i) => {
+      if (a.left < box.left - 1 || a.right > box.right + 1) note(`chart label cut off: "${text}" in ${name(s)}`);
+      for (const [other, b] of ts.slice(i + 1)) {
+        if (a.left < b.right + 1 && b.left < a.right + 1 && a.top < b.bottom - 3 && b.top < a.bottom - 3) {
+          note(`chart labels touch: "${text}" and "${other}" in ${name(s)}`);
+        }
+      }
+    });
+  }
   const heads = Array.from(document.querySelectorAll('h1, h2, h3, h4')).filter(shown);
   if (document.querySelectorAll('h1').length !== 1) note(`${document.querySelectorAll('h1').length} h1 elements`);
   let prev = 0;
@@ -128,6 +143,17 @@ function audit() {
   return out;
 }
 
+// The newest question page of every topic: their charts have different numbers.
+function perTopic(qs) {
+  const day = (p) => (p.match(/20\d\d-\d\d-\d\d/) || [''])[0];
+  const by = {};
+  for (const q of qs) {
+    const topic = path.basename(q).split('-')[0];
+    if (!by[topic] || day(q) > day(by[topic])) by[topic] = q;
+  }
+  return Object.values(by);
+}
+
 (async () => {
   const root = path.resolve(process.argv[2] || 'site');
   const all = pages(root).filter((p) => !p.endsWith('404.html'));
@@ -135,7 +161,7 @@ function audit() {
   const fc = all.filter((p) => p.includes(`${path.sep}forecasters${path.sep}`));
   const tp = all.filter((p) => p.includes(`${path.sep}topics${path.sep}`));
   const list = all.filter((p) => !qs.includes(p) && !fc.includes(p) && !tp.includes(p))
-    .concat(qs.slice(0, 3), fc.slice(0, 3), tp.slice(0, 3));
+    .concat(perTopic(qs), fc, tp);
   const server = await serve(root);
   const browser = await chromium.launch();
   let problems = 0;

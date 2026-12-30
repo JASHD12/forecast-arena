@@ -12,7 +12,7 @@ Why companies use it: Label-free anomaly detection on incoming data is how produ
 | robust_z | 122 |
 
 
-- 122 real 28-day windows from 2025-11-01 to 2026-10-31 (every third day); thresholds from clean windows of 2019-01-01 to 2024-12-31 for about 5% false alarms: {k: round(v, 3) for k, v in res['threshold'].items()}.
+- 122 real 28-day windows from 2025-11-01 to 2026-10-31 (every third day); thresholds from clean windows of 2019-01-01 to 2024-12-31 for about 5% false alarms.
 - Faults are injected into the latest day only: a spike (one hour times 8), a unit error (prices divided by 1000), a flat feed and a repeated day.
 
 ## What this does and does not show

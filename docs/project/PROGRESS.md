@@ -5,6 +5,11 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
+**Part 19, website second round (2026-12-30, branch `claude/intelligent-einstein-ovn04i`).** The owner approved `docs/project/handoff/website-round-two.md` and asked this session to build it. The live site changes only after the owner merges. Done so far:
+
+- T651: Broken sentences, touching chart labels and cut numbers fixed, with checks that catch them
+<!-- part19 -->
+
 **Part 18, website evolved (2026-12-29, branch `claude/intelligent-einstein-ovn04i`).** The owner approved `docs/project/handoff/website-evolve.md` and asked this session to build it. The live site changes only after the owner merges.
 - T641: One-row header, grouped footer, size and corner tokens, open sections
 - T643: Round axis values, threshold label clear of the line, readable chart dates, dots with intervals

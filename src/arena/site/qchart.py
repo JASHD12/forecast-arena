@@ -129,6 +129,8 @@ def _series_one(  # noqa: C901
     marks = nice_ticks(min(vals), max(vals), ticks)
     lo, hi = marks[0], marks[-1]
     top, right, bottom, left = PAD
+    names = [_tick(v, marks[1] - marks[0]) for v in marks]
+    left = max(left, math.ceil(6.6 * max(map(len, names))) + 8)  # the longest number fits
     w, h = W - left - right, H - top - bottom
     n = max(1, len(days) - 1)
     ix = {d: i for i, d in enumerate(days)}
@@ -146,13 +148,13 @@ def _series_one(  # noqa: C901
         f'<title id="qc{cd.uid}-t-{sfx}">{e(cd.title)}</title>',
         f'<desc id="qc{cd.uid}-d-{sfx}">{e(_description(cd, sfx))}</desc>',
     ]
-    for v in marks:
+    for v, name in zip(marks, names, strict=True):
         p.append(
             f'<line class="grid" x1="{left}" x2="{left + w}" y1="{y(v):.1f}" y2="{y(v):.1f}"/>'
         )
         p.append(
             f'<text class="tick" x="{left - 6}" y="{y(v) + 4:.1f}" text-anchor="end">'
-            f"{e(_tick(v, marks[1] - marks[0]))}</text>"
+            f"{e(name)}</text>"
         )
     for d, anchor in ((days[0], "start"), (days[-1], "end")):
         p.append(

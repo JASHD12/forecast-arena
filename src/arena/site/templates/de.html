@@ -14,21 +14,21 @@
 {% endif %}
 <section class="roles" aria-label="Fünf Rollen">
 <h2>Wo man je nach Rolle hinschauen kann</h2>
-{% for c in role_cards %}<article class="card role-card">
+{% for c in role_cards if c.role in ("AI engineering", "ML and MLOps", "Data science", "Cloud and platform", "LLM inference") %}<article class="card role-card">
 {% if c.role == "AI engineering" %}<h3>KI- und LLM-Entwicklung</h3>
 <ul class="plain"><li><strong>Was:</strong> LLM- und Agenten-Prognosen mit Budget, Tracing und einer Evaluation, die einen echten Fehler gefunden hat.</li>
-{% if c.values %}<li><strong>Eine Zahl:</strong> Erste Antwort als gültiges JSON: {{ c.values.before }} → {{ c.values.after }}, nachdem eine eingefrorene Testmenge eine stille Ausgabegrenze aufgedeckt hat.</li>{% endif %}
+{% if c["values"] %}<li><strong>Eine Zahl:</strong> Erste Antwort als gültiges JSON: {{ c["values"].before }} → {{ c["values"].after }}, nachdem eine eingefrorene Testmenge eine stille Ausgabegrenze aufgedeckt hat.</li>{% endif %}
 {% elif c.role == "ML and MLOps" %}<h3>ML und MLOps</h3>
 <ul class="plain"><li><strong>Was:</strong> Wöchentliches Nachtrainieren, Beförderung nach Regel, gehashte Modell-Artefakte, CI-geprüfte Releases.</li>
-{% if c.values %}<li><strong>Eine Zahl:</strong> Brier {{ c.values.ml }} gegenüber {{ c.values.persistence }} für „morgen wie heute“ über {{ c.values.days }} Backtest-Tage ({{ c.values.diff }} {{ c.values.interval }}).</li>{% endif %}
+{% if c["values"] %}<li><strong>Eine Zahl:</strong> Brier {{ c["values"].ml }} gegenüber {{ c["values"].persistence }} für „morgen wie heute“ über {{ c["values"].days }} Backtest-Tage ({{ c["values"].diff }} {{ c["values"].interval }}).</li>{% endif %}
 {% elif c.role == "Cloud and platform" %}<h3>Cloud und Plattform</h3>
 <ul class="plain"><li><strong>Was:</strong> AWS als Code ohne gespeicherte Schlüssel, eine harte Kostenbremse und Prüfungen, die laut scheitern.</li>
 {% elif c.role == "LLM inference" %}<h3>LLM-Inferenz</h3>
 <ul class="plain"><li><strong>Was:</strong> Was eine Inferenz-Engine mit Token macht: ein als Simulation gekennzeichneter Simulator und ein vorab registrierter Server-Vergleich.</li>
-{% if c.values %}<li><strong>Eine Zahl:</strong> In der Simulation (keine Messung) spart Präfix-Caching {{ c.values.hash_pct }} bis {{ c.values.radix_pct }} der Prompt-Token von {{ c.values.requests }} echten Prompts; die Läufe des Server-Vergleichs stehen noch aus.</li>{% endif %}
+{% if c["values"] %}<li><strong>Eine Zahl:</strong> In der Simulation (keine Messung) spart Präfix-Caching {{ c["values"].hash_pct }} bis {{ c["values"].radix_pct }} der Prompt-Token von {{ c["values"].requests }} echten Prompts; die Läufe des Server-Vergleichs stehen noch aus.</li>{% endif %}
 {% else %}<h3>Data Science</h3>
 <ul class="plain"><li><strong>Was:</strong> Proper Scores, Day-Block-Intervalle und ein ehrlicher Vergleich mit der Basisrate.</li>
-{% if c.values %}<li><strong>Eine Zahl:</strong> {{ c.values.questions }} Fragen und {{ c.values.forecasts }} Prognosen, jeweils vor der Antwort gesperrt, bewertet mit Day-Block-Bootstrap-Intervallen.</li>{% endif %}
+{% if c["values"] %}<li><strong>Eine Zahl:</strong> {{ c["values"].questions }} Fragen und {{ c["values"].forecasts }} Prognosen, jeweils vor der Antwort gesperrt, bewertet mit Day-Block-Bootstrap-Intervallen.</li>{% endif %}
 {% endif %}<li><strong>Code:</strong> <a href="{{ repo_url ~ "/blob/main/" ~ c.code[1] }}">{{ c.code[0] }}</a> (englisch)</li></ul>
 </article>
 {% endfor %}</section>

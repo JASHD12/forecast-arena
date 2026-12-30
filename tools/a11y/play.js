@@ -206,16 +206,11 @@ function fail(msg) { console.error('FAIL ' + msg); process.exitCode = 1; }
   // Long reference pages fold into sections on a phone; the contents link opens its section.
   const fp = await ctx.newPage();
   await fp.goto('file://' + path.join(root, 'methods.html'));
-  const btns = await fp.locator('.fold-btn').count();
-  const closed = await fp.locator('.fold-btn[aria-expanded="false"]').count();
-  if (btns < 4 || closed < 1) fail('methods.html did not fold into sections on a phone');
-  else {
-    await fp.locator('.toc summary').click();
-    await fp.locator('.toc a').last().click();
-    const opened = await fp.evaluate(() => { const h = document.getElementById(location.hash.slice(1)); const n = h && h.nextElementSibling; return !!n && !n.hidden; });
-    if (!opened) fail('contents link did not open its folded section');
-    else console.log('ok   methods: ' + btns + ' folded sections on a phone, contents link opens one');
-  }
+  if (await fp.locator('#version-changelog').evaluate((d) => d.open)) fail('methods.html: the details are not closed at first');
+  await fp.evaluate(() => { location.hash = '#version-changelog'; });
+  await fp.waitForFunction(() => document.getElementById('version-changelog').open, null, { timeout: 5000 }).catch(() => fail('a link to a closed fold did not open it'));
+  if (await fp.locator('details details').count()) fail('methods.html has a fold inside a fold');
+  console.log('ok   methods: details closed at first, a link into one opens it');
 
   const noJs = await browser.newContext({ javaScriptEnabled: false });
   const n1 = await noJs.newPage();
@@ -241,7 +236,7 @@ function fail(msg) { console.error('FAIL ' + msg); process.exitCode = 1; }
   const loaded = [];
   cheat.on('request', (r) => loaded.push(r.url()));
   cheat.on('pageerror', (e) => fail('record check error ' + String(e)));
-  await cheat.goto(site + 'guide.html', { waitUntil: 'networkidle' });
+  await cheat.goto(site + 'guide.html#cheat', { waitUntil: 'networkidle' });
   if (!await cheat.locator('#cheat-lab').count()) {
     console.log('skip record check: no sealed day with two later days in this build');
   } else {
@@ -309,7 +304,7 @@ function fail(msg) { console.error('FAIL ' + msg); process.exitCode = 1; }
     if (await p() === real) fail('threshold slider does not move the chance');
     console.log('ok   threshold slider starts at the published chance and moves it');
   }
-  await wi.goto(site + 'case-study.html', { waitUntil: 'networkidle' });
+  await wi.goto(site + 'case-study.html#cs-load', { waitUntil: 'networkidle' });
   if (!await wi.locator('#load-tool').count()) console.log('skip load slider: no run with an LLM in this build');
   else {
     await slide('#load-x', 0);

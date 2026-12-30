@@ -11,7 +11,7 @@ SITE = ROOT / "src" / "arena" / "site"
 #: Classes whose last part is filled in when a page is built or by a script.
 BUILT = re.compile(
     r"(chip-(power|weather|attention|markets|crypto)|s-(\d+|ref)|podium-[123]|hyp-[a-z-]+"
-    r"|hm-[br][123]|m-(fc|orc|yest)|(audit|forest|qchart)-(narrow|wide)|(me|note)-flow)"
+    r"|hm-[br][123]|m-(fc|orc|yest)|(audit|forest|qchart)-(narrow|wide)|(me|note)-flow|diff-(better|worse|none))"
 )
 #: Where the templates, the Python code and the scripts name classes.
 WRITTEN = (

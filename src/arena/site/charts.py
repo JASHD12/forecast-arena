@@ -3,9 +3,10 @@ every chart has a <title>/<desc>, native tooltips on marks, and a data table nex
 
 from __future__ import annotations
 
+import itertools
 import math
 import textwrap
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from html import escape
 from typing import Any
 
@@ -18,6 +19,7 @@ from arena.site.typography import short_day
 
 SIZE = 240
 PAD = 36
+DAY_CHAR, DAY_GAP = 6.4, 4  # width of a character of a day label, space between two labels
 PAD_LEFT = 48  # room for the tick labels and the turned axis title next to them
 
 
@@ -43,9 +45,11 @@ def reliability_svg(name: str, bins: Sequence[Bin]) -> Markup:
     for t in (0.0, 0.5, 1.0):
         parts.append(f'<line class="grid" x1="{x(t)}" y1="{y(0)}" x2="{x(t)}" y2="{y(1)}"/>')
         parts.append(f'<line class="grid" x1="{x(0)}" y1="{y(t)}" x2="{x(1)}" y2="{y(t)}"/>')
-        parts.append(
-            f'<text class="tick" x="{x(t)}" y="{SIZE - PAD + 14}" text-anchor="middle">{t:g}</text>'
-        )
+        if t:  # one zero at the corner is enough
+            parts.append(
+                f'<text class="tick" x="{x(t)}" y="{SIZE - PAD + 14}" '
+                f'text-anchor="middle">{t:g}</text>'
+            )
         parts.append(
             f'<text class="tick" x="{PAD_LEFT - 6}" y="{y(t) + 4}" text-anchor="end">{t:g}</text>'
         )
@@ -66,7 +70,7 @@ def reliability_svg(name: str, bins: Sequence[Bin]) -> Markup:
         f'<text class="axis" x="{x(0.5)}" y="{SIZE - 4}" text-anchor="middle">mean forecast</text>'
     )
     parts.append(
-        f'<text class="axis" transform="translate(11 {SIZE / 2}) rotate(-90)" '
+        f'<text class="axis" transform="translate(14 {SIZE / 2}) rotate(-90)" '
         'text-anchor="middle">observed frequency</text>'
     )
     parts.append("</svg>")
@@ -98,6 +102,25 @@ def _day_ticks(days: Sequence[str], limit: int) -> list[str]:
         return list(days)
     step = (len(days) - 1) / (limit - 1)
     return [days[round(i * step)] for i in range(limit)]
+
+
+def day_labels(
+    days: Sequence[str], x: Callable[[str], float], right: float, limit: int
+) -> list[tuple[float, str]]:
+    """The day labels of an x axis as (centre, text), always with the first and last day: as
+    many of `limit` as fit without touching, and none past the edge `right` of the picture."""
+    spots: list[tuple[float, str]] = []
+    for k in range(min(limit, len(days)), 0, -1):
+        spots = []
+        for d in _day_ticks(days, k) if k > 1 else days[:1]:
+            half = DAY_CHAR * len(short_day(d)) / 2
+            spots.append((min(max(x(d), half + 1), right - half - 1), short_day(d)))
+        gaps = [
+            b - a - DAY_CHAR * (len(s) + len(t)) / 2 for (a, s), (b, t) in itertools.pairwise(spots)
+        ]
+        if all(g >= DAY_GAP for g in gaps):
+            break
+    return spots
 
 
 def _race_one(  # noqa: C901
@@ -151,12 +174,11 @@ def _race_one(  # noqa: C901
             f'<text class="tick coin" x="{left + w}" y="{yc - 6:.1f}" text-anchor="end">'
             "always 50% = 0.25</text>"
         )
-    ticks = _day_ticks(days, 7 if narrow else 8)  # every day while it fits, never a gap
-    for d in ticks:
-        anchor = "start" if d == ticks[0] else "end" if d == ticks[-1] else "middle"
+    # every day while it fits, never a gap
+    for cx, text in day_labels(days, x, width, 7 if narrow else 8):
         p.append(
-            f'<text class="tick" x="{x(d):.1f}" y="{height - 10}" '
-            f'text-anchor="{anchor}">{escape(short_day(d))}</text>'
+            f'<text class="tick" x="{cx:.1f}" y="{height - 10}" '
+            f'text-anchor="middle">{escape(text)}</text>'
         )
     order = [f for f in series if f not in highlight] + [f for f in series if f in highlight]
     ends: list[list[Any]] = []
@@ -189,6 +211,12 @@ def _race_one(  # noqa: C901
     ends.sort()
     for i in range(1, len(ends)):  # at least 16 units apart, labels stay near their dots
         ends[i][0] = max(ends[i][0], ends[i - 1][0] + 16)
+    if ends:  # and the last one clear of the day labels below the plot
+        over = max(0.0, ends[-1][0] - (height - bottom))
+        floor = float("inf")
+        for end in reversed(ends):
+            end[0] = min(end[0], floor) if floor < float("inf") else end[0] - over
+            floor = end[0] - 16
     for ly, lx, fid, v in ends:
         name = names.get(fid, fid)
         name = name if len(name) <= RACE_LABEL_CHARS else name[: RACE_LABEL_CHARS - 1] + "…"

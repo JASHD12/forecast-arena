@@ -238,11 +238,11 @@ def test_role_pages_rows_resolve(tmp_path) -> None:
     )
     for role in ROLES:
         page = (res.out_dir / role.href).read_text()
-        body = page.split("<tbody>", 1)[1].split("</tbody>", 1)[0]
-        rows = re.findall(r"<tr>(.*?)</tr>", body, re.S)
+        body = page.split("<tbody", 1)[1].split("</tbody>", 1)[0]
+        rows = re.findall(r"<tr\b[^>]*>(.*?)</tr>", body, re.S)
         assert len(rows) >= 4, role.href
         for row in rows:
-            cells = re.findall(r"<td>(.*?)</td>", row, re.S)
+            cells = re.findall(r"<td\b[^>]*>(.*?)</td>", row, re.S)
             assert re.search(r"\d", cells[1]), (role.href, cells[1])
             page_link = re.search(r'<a href="([^"]+)">Page</a>', row).group(1)
             assert (res.out_dir / page_link.split("#")[0]).exists(), page_link

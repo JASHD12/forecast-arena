@@ -1,31 +1,35 @@
 {% extends "base.html" %}
 {% from "macros.html" import page_head %}
 {% block content %}
-{{ page_head("The research question", "Findings", "Four hypotheses, written down before any data was collected and never changed. Each is judged only by the official record, and only when a 95% interval excludes zero.") }}
+{{ page_head("The research question", "Findings", "Four hypotheses, written down before any data was collected. A result counts only when its 95% interval excludes zero.") }}
 {% if not official_start %}<p class="rehearsal-note" role="note"><strong>Rehearsal phase.</strong> {{ start_rule }}</p>{% endif %}
-<div class="progress-card">
-<div><strong>{{ official_days }} of {{ min_days }}</strong> official days needed before any hypothesis can be judged.</div>
-<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="{{ min_days }}" aria-valuenow="{{ official_days }}" aria-label="Official days"><span style="width: {{ '%.1f'|format([official_days / min_days, 1]|min * 100) }}%"></span></div>
-</div>
-{% if power %}
-<section class="card power-card" aria-labelledby="pw-title">
-<h2 id="pw-title">How long until we know?</h2>
+{% if official_days < min_days %}<div class="progress-card">
+<div><strong>{{ official_days }} official days.</strong> Statements start at {{ min_days }}.</div>
+<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="{{ min_days }}" aria-valuenow="{{ official_days }}" aria-label="Official days"><span style="width: {{ '%.1f'|format(official_days / min_days * 100) }}%"></span></div>
+</div>{% else %}<p class="note"><strong>{{ official_days }} official days.</strong> Statements start at {{ min_days }}.</p>{% endif %}
+{% for f in findings %}
+<section class="finding hyp-{{ f.status|replace(' ', '-') }}" aria-labelledby="h-{{ f.key }}">
+<div><h2 id="h-{{ f.key }}"><span class="hyp-key">{{ f.key }}</span> {{ f.text }}</h2>
+<p class="finding-say"><strong class="verdict-chip">{{ f.status }}</strong> {{ f.sentence }}</p>
+{% if f.thin %}<p class="note"><strong>Read with care:</strong> this status rests only on comparisons with {{ f.thin_n }} question{{ "" if f.thin_n == 1 else "s" }} or fewer. The rule was written down before the data and has no minimum number.</p>{% endif %}
+{% if f.enough > f.shown %}<p class="note">{{ f.shown }} of {{ f.enough }} comparisons shown. All of them are under Details.</p>{% elif f.note and not f.rows %}<p class="note">{{ f.note|plain_ids }}</p>{% endif %}</div>
+{% if f.svg %}<figure class="chart-fig">{{ f.svg }}</figure>{% endif %}
+</section>
+{% endfor %}
+<h2>Details</h2>
+{% if findings|selectattr("rows")|list %}<details class="faq"><summary>All comparisons as numbers</summary>
+{% for f in findings if f.rows %}<h3>{{ f.key }}: {{ f.text }}</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Comparisons for {{ f.key }}"><table class="word-table">
+<thead><tr><th scope="col">Comparison</th><th scope="col" class="num">Questions</th><th scope="col" class="num">Brier difference</th><th scope="col" class="num">95% interval</th></tr></thead>
+<tbody>{% for few, rows in f.rows|groupby("few") %}{% for c in rows %}<tr><th scope="row">{{ c.label }}{% if few %} <span class="label">too few questions to read</span>{% endif %}</th><td class="num">{{ c.n }}</td><td class="num">{{ c.by }}</td><td class="num">{{ c.span }}</td></tr>{% endfor %}{% endfor %}</tbody></table></div>
+<p class="note">Below 0, the first name scored better.{% if f.note %} {{ f.note|plain_ids }}{% endif %}</p>
+{% endfor %}</details>{% endif %}
+{% if power %}<details class="faq" id="pw-title"><summary>How long until we know?</summary>
 <p class="note">Statistical power analysis from the day-to-day spread of paired Brier differences seen so far (all days, rehearsal included). It estimates how many days are needed to detect a true gap of 0.01 or 0.02 in Brier score with 80% power at the 5% level. Planning numbers only; they decide nothing.</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Power analysis"><table>
 <thead><tr><th scope="col">Comparison</th><th scope="col" class="num">Days so far</th><th scope="col" class="num">Day-to-day spread</th><th scope="col" class="num">Days for a 0.02 gap</th><th scope="col" class="num">Days for a 0.01 gap</th></tr></thead>
 <tbody>{% for r in power %}<tr><th scope="row">{{ fname(r.a) }} vs {{ fname(r.b) }}</th><td class="num">{{ r.days }}</td><td class="num">{{ r.sd|score }}</td><td class="num">{{ r.need[0.02] if r.need[0.02] is not none else "–" }}</td><td class="num">{{ r.need[0.01] if r.need[0.01] is not none else "–" }}</td></tr>{% endfor %}</tbody></table></div>
-</section>
-{% endif %}
-<ol class="hyps">
-{% for f in findings %}
-<li class="hyp hyp-{{ f.status|replace(' ', '-') }}" aria-labelledby="h-{{ f.key }}">
-<div class="hyp-top"><span class="hyp-key">{{ f.key }}</span><span class="label status-pill">{{ f.status }}</span></div>
-<h2 id="h-{{ f.key }}">{{ f.text }}</h2>
-{% if f.comparisons %}<ul>{% for c in f.comparisons %}<li>{{ c.sentence()|plain_ids }}</li>{% endfor %}</ul>{% endif %}
-{% if f.note %}<p class="note">{{ f.note }}</p>{% endif %}
-</li>
-{% endfor %}
-</ol>
+</details>{% endif %}
 <p class="note">No causal claims are made. Any hypothesis may turn out false; this page reports whichever way it falls. An honest "it does not" is a valid result.</p>
 {% if human %}<h2>The project owner's interpretation</h2>
 <section class="prose">{{ human }}</section>{% endif %}

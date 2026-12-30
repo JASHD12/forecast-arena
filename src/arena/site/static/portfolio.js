@@ -84,7 +84,8 @@
         const apply = () => {
             let count = 0;
             groups.forEach(group => {
-                const heading = group.previousElementSibling;
+                const area = group.closest('details');
+                const heading = area.querySelector('summary');
                 let found = false;
                 group.querySelectorAll('li').forEach(row => {
                     var _a;
@@ -95,7 +96,8 @@
                         count++;
                     }
                 });
-                heading.hidden = group.hidden = !found;
+                area.hidden = !found;
+                area.open = found && (verdict !== '' || search.value.trim() !== ''); // a search opens what it finds
             });
             filter.querySelector('[role=status]').textContent = count + (count === 1 ? ' experiment' : ' experiments');
         };
@@ -143,6 +145,32 @@
             finally {
                 run.disabled = false;
             }
+        });
+    }
+    // A link to something inside a closed fold opens the fold first.
+    const reveal = () => {
+        var _a;
+        const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+        let fold = target === null || target === void 0 ? void 0 : target.closest('details');
+        if (!target || !fold)
+            return;
+        for (; fold; fold = (_a = fold.parentElement) === null || _a === void 0 ? void 0 : _a.closest('details'))
+            fold.open = true;
+        target.scrollIntoView();
+    };
+    reveal();
+    window.addEventListener('hashchange', reveal);
+    // "More" in the section row closes on Escape and on a click elsewhere.
+    const more = document.querySelector('.row-more');
+    if (more) {
+        document.addEventListener('click', e => { if (!more.contains(e.target))
+            more.open = false; });
+        more.addEventListener('keydown', e => {
+            var _a;
+            if (e.key !== 'Escape' || !more.open)
+                return;
+            more.open = false;
+            (_a = more.querySelector('summary')) === null || _a === void 0 ? void 0 : _a.focus();
         });
     }
     // Keep the entire architecture legible when scripts are disabled.

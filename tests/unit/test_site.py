@@ -117,7 +117,7 @@ def test_about_from_site_content_is_escaped(tmp_path) -> None:
     content.mkdir()
     (content / "about.md").write_text("# Me\n\nHello <script>x</script> [site](https://e.org)")
     res = build_site(Ledger(tmp_path / "l"), tmp_path / "site", CLOCK, content)
-    about = (res.out_dir / "about.html").read_text()
+    about = (res.out_dir / "case-study.html").read_text()
     assert "&lt;script&gt;" in about and '<a href="https://e.org">site</a>' in about
     assert "<script>" not in about
 

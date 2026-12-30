@@ -76,14 +76,16 @@
     const apply = () => {
       let count = 0;
       groups.forEach(group => {
-        const heading = group.previousElementSibling as HTMLElement;
+        const area = group.closest('details')!;
+        const heading = area.querySelector('summary')!;
         let found = false;
         group.querySelectorAll<HTMLElement>('li').forEach(row => {
           const label = (heading.textContent + ' ' + row.id + ' ' + row.textContent).toLowerCase();
           row.hidden = (verdict !== '' && row.querySelector('.label')?.textContent !== verdict) || !matching([{ search: label }], search.value).length;
           if (!row.hidden) { found = true; count++; }
         });
-        heading.hidden = group.hidden = !found;
+        area.hidden = !found;
+        area.open = found && (verdict !== '' || search.value.trim() !== ''); // a search opens what it finds
       });
       filter.querySelector('[role=status]')!.textContent = count + (count === 1 ? ' experiment' : ' experiments');
     };
@@ -129,6 +131,28 @@
       } finally {
         run.disabled = false;
       }
+    });
+  }
+
+  // A link to something inside a closed fold opens the fold first.
+  const reveal = () => {
+    const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    let fold = target?.closest('details');
+    if (!target || !fold) return;
+    for (; fold; fold = fold.parentElement?.closest('details')) fold.open = true;
+    target.scrollIntoView();
+  };
+  reveal();
+  window.addEventListener('hashchange', reveal);
+
+  // "More" in the section row closes on Escape and on a click elsewhere.
+  const more = document.querySelector<HTMLDetailsElement>('.row-more');
+  if (more) {
+    document.addEventListener('click', e => { if (!more.contains(e.target as Node)) more.open = false; });
+    more.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || !more.open) return;
+      more.open = false;
+      more.querySelector('summary')?.focus();
     });
   }
 

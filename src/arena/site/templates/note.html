@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import page_head %}
+{% from "macros.html" import page_head, pager %}
 {% block content %}
 <p class="crumbs"><a href="{{ root }}guide.html">How it works</a> › <a href="{{ root }}notes/index.html">Engineering notes</a></p>
 {{ page_head("Engineering note", note.title, note.summary) }}
@@ -8,4 +8,5 @@
 {{ body }}
 <p class="note">About {{ words }} words. Numbers on this page are computed from the public ledger and the committed result files when the site is built.</p>
 </article>
+{{ pager(prev, next) }}
 {% endblock %}

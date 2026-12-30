@@ -18,7 +18,11 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from arena.site.pages.roles import ROLES  # noqa: E402
+from arena.site.profile_cards import readme_banner  # noqa: E402
 from arena.site.recruiters import PROOFS  # noqa: E402
+
+SITE = "https://jashd12.github.io/forecast-arena"
 
 CARDS = (
     ("power", "Electricity: champion vs baselines"),
@@ -616,10 +620,11 @@ def answer() -> str:
         r1 = _readout_r1()
         second = date.fromisoformat(r1["last_day"]) + timedelta(days=WINDOWS["r2"] - WINDOWS["r1"])
         return (
-            f"**The answer so far:** {verdict} The rules were fixed in advance "
+            f"**The answer so far:** {verdict}\n\n"
+            "The rules were fixed before the read-out "
             "([pre-registration](lab/prereg/live-readout-r1.md), "
-            "[result with every topic](docs/report/forecast-arena-report.md#results)). "
-            f"The second read-out is at {WINDOWS['r2']} official days ({second} or later)."
+            "[every topic](docs/report/forecast-arena-report.md#results)). "
+            f"Next read-out: {WINDOWS['r2']} official days ({second} or later)."
         )
     s = _standings()
     start = date.fromisoformat(s["official_start"])
@@ -633,44 +638,121 @@ def answer() -> str:
 
 def results_table() -> str:
     """Four results, one number each, all from committed files (T574, I5)."""
-    s = _standings()
     power = _card("power")
     span = re.search(r"\((\d+) batch days\)", power)
     days = int(span.group(1)) if span else 0
     d, ci, ok = _diff(power, "ml - base_rate")
     b = _lab("decision-value-r1")["metrics"]["battery / model_risk"]
     c = _lab("agent-committee-r2")["paired"][0]
-    live = "too early to tell until the day-30 read-out; the chart above is rebuilt daily"
+    live = "Too early to tell until the day-30 read-out"
     if live_verdict():
         r1 = _readout_r1()
         a = next(x for x in r1["overall"] if (x["a"], x["b"]) == ("agent", "ml"))
         live = (
-            f"agent vs classical model, {r1['official_days']} days: Brier difference "
-            f"{a['diff']:+.4f} [{a['low']:+.4f}, {a['high']:+.4f}], {a['label']}"
+            f"{a['label'][0].upper()}{a['label'][1:]} after {r1['official_days']} days: "
+            f"{a['diff']:+.4f} [{a['low']:+.4f}, {a['high']:+.4f}]"
         )
+    committee = "Yes" if c["hi"] < 0 else "No, worse" if c["lo"] > 0 else "No gain shown"
     return "\n".join(
         [
-            "| Result | Number | Kind |",
+            "| Question | Result | Evidence |",
             "|---|---|---|",
-            f"| Live record, official since {s['official_start']} | {live} | "
-            "[live leaderboard](https://jashd12.github.io/forecast-arena/leaderboard.html) |",
-            f"| Gradient-boosted model vs base rate, German electricity | Brier "
-            f"{_brier(power, 'ml')} vs {_brier(power, 'base_rate')}; difference {d} {ci}"
-            f"{', supported' if ok else ''} | backtest, {days} days "
-            "([card](docs/models/power.md)) |",
-            f"| Home battery scheduled on the forecast | {b['saving_eur_year']:.0f} EUR a year "
-            f"{b['saving_ci']}, {b['capture_pct']}% of perfect foresight | backtest, {b['n']} days "
+            f"| Does the AI agent beat the classical model? | {live} | "
+            f"[live record]({SITE}/leaderboard.html) |",
+            f"| Does the classical model beat the base rate on electricity prices? | "
+            f"{'Yes' if ok else 'Not shown'}: Brier {_brier(power, 'ml')} vs "
+            f"{_brier(power, 'base_rate')}, difference {d} {ci} | "
+            f"backtest, {days} days ([card](docs/models/power.md)) |",
+            f"| What is the price forecast worth to a home battery? | "
+            f"{b['saving_eur_year']:.0f} EUR a year {b['saving_ci']}, {b['capture_pct']}% of "
+            f"perfect foresight | backtest, {b['n']} days "
             "([card](docs/lab/decision-value-r1.md)) |",
-            f"| Committee of agents vs one agent with skills (negative) | Brier difference "
-            f"{c['diff']:+.3f} [{c['lo']:+.3f}, {c['hi']:+.3f}], no gain at higher cost | "
+            f"| Is a committee of agents better than one agent? | "
+            f"{committee}: {c['diff']:+.3f} [{c['lo']:+.3f}, {c['hi']:+.3f}], at higher cost | "
             f"evaluation, {c['n']} questions ([card](docs/lab/agent-committee-r2.md)) |",
         ]
     )
 
 
+def banner_stats() -> list[tuple[str, str]]:
+    """The three numbers of the README banner, from committed files (T660, I5)."""
+    span = re.search(r"\((\d+) batch days\)", _card("power"))
+    stats = [
+        (f"{span.group(1)} days" if span else "", "of price backtests"),
+        (f"{_count('evals/results/lab-*.json')} lab runs", "failures included"),
+    ]
+    r1 = _readout_r1()
+    if r1["status"] == "complete":
+        asked, days = r1["common_questions"], r1["official_days"]
+        stats.insert(0, (f"{asked} questions", f"in {days} live days"))
+    return [s for s in stats if s[0]]
+
+
+def banners() -> dict[str, str]:
+    """The README banner in both themes, by repository path."""
+    return {
+        f"docs/img/banner-{theme}.svg": readme_banner(banner_stats(), theme)
+        for theme in ("light", "dark")
+    }
+
+
+def banner() -> str:
+    """The `<picture>` at the top of the README; its text alternative says what it shows."""
+    stats = ", ".join(f"{a} {b}" for a, b in banner_stats())
+    return (
+        f'<a href="{SITE}/"><picture><source media="(prefers-color-scheme: dark)" '
+        'srcset="docs/img/banner-dark.svg"><img src="docs/img/banner-light.svg" width="100%" '
+        'alt="Can an AI agent beat a classical model? Every forecast is locked before the answer '
+        f'exists. {stats}."></picture></a>'
+    )
+
+
+#: The one row of each role page that the README shows.
+ROLE_ROW = {
+    "for-ai-engineer.html": "json_change",
+    "for-ml-engineer.html": "serving_p95",
+    "for-data-scientist.html": "euro",
+    "for-software-engineer.html": "verify_s",
+}
+
+
+def _role_numbers() -> dict[str, str]:
+    """The role numbers that committed files hold (the site computes the others from the ledger)."""
+    from arena.site.shaping import eval_runs, json_validity_change
+
+    res = ROOT / "evals" / "results"
+    battery = _lab("decision-value-r1")["metrics"]["battery / model_risk"]
+    out = {"euro": f"{battery['saving_eur_year']:.0f} EUR a year (backtest)"}
+    if change := json_validity_change(eval_runs(res)):
+        out["json_change"] = f"valid JSON {change['before']} → {change['after']} (evaluation)"
+    timing = json.loads((res / "ledger-timing-r1.json").read_text(encoding="utf-8"))
+    out["verify_s"] = (
+        f"{timing['ledger']['files']:,} files verified in {timing['seconds']['verify_chain']} s"
+    )
+    load = json.loads((res / "serve-load-r1.json").read_text(encoding="utf-8"))
+    cell = next(c for c in load["cells"] if (c["mode"], c["clients"]) == ("single", 1))
+    out["serving_p95"] = f"p95 {cell['p95_ms']:g} ms with one client"
+    return out
+
+
+def roles() -> str:
+    """One thing to look at per role, from the role pages of the site (T660)."""
+    nums = _role_numbers()
+    out = ["| If you hire for | Look at | Number | Code |", "|---|---|---|---|"]
+    for role in ROLES:
+        row = next(r for r in role.rows if r.number == ROLE_ROW[role.href])
+        name = row.code.rsplit("/", 1)[-1]
+        out.append(
+            f"| **[{role.name}]({SITE}/{role.href})** | {row.asks} | "
+            f"{nums.get(row.number, '-')} | [`{name}`]({row.code}) |"
+        )
+    return "\n".join(out)
+
+
 #: Which generated blocks live in which file (T574: the README is short; detail is in docs/).
 TARGETS: dict[str, tuple[str, ...]] = {
-    "README.md": ("answer", "resultstable", "built", "contact", "glance", "engineering"),
+    "README.md": ("banner", "answer", "resultstable", "roles", "built", "contact"),
+    "docs/CODE_TOUR.md": ("glance", "engineering"),
     "docs/lab/README.md": (
         "headline",
         "top",
@@ -687,7 +769,9 @@ TARGETS: dict[str, tuple[str, ...]] = {
 def blocks() -> dict[str, str]:
     """Every generated block by name."""
     return {
+        "banner": banner(),
         "answer": answer(),
+        "roles": roles(),
         "resultstable": results_table(),
         "top": top(),
         "glance": glance(),
@@ -741,6 +825,12 @@ if __name__ == "__main__":
             stale.append(rel)
             if "--check" not in sys.argv:
                 path.write_text(new, encoding="utf-8")
+    for rel, svg in banners().items():
+        path = ROOT / rel
+        if not path.is_file() or path.read_text(encoding="utf-8") != svg:
+            stale.append(rel)
+            if "--check" not in sys.argv:
+                path.write_text(svg, encoding="utf-8")
     if "--check" in sys.argv:
         if stale:
             print(

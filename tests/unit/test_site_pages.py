@@ -264,7 +264,7 @@ def test_leaderboard_forest_and_about_architecture(tmp_path) -> None:
     assert svg.index("ML model") < svg.index("Base rate")  # best first
     assert "ML model: 0.200 (95% interval 0.150 to 0.260, n = 40)" in svg
     _, res = _site(tmp_path)
-    about = (res.out_dir / "about.html").read_text()
+    about = (res.out_dir / "case-study.html").read_text()
     assert "Jashdeep Singh" in about and "As-of gateway" in about
     assert "As-of gateway" in (res.out_dir / "methods.html").read_text()
 

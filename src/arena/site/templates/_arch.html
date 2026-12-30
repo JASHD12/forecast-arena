@@ -1,13 +1,12 @@
 <figure class="arch" aria-labelledby="arch-cap">
 <ol class="arch-flow">
-<li class="arch-step"><span class="arch-k">1 · Sources</span><strong>Live public data</strong><span>SMARD · DWD/Bright Sky · Wikimedia · ECB · GDELT{% if has_crypto %} · CoinGecko{% endif %}</span></li>
-<li class="arch-step"><span class="arch-k">2 · As-of gateway</span><strong>No look-ahead</strong><span>every value carries the time it became public; forecasters only see the past</span></li>
-<li class="arch-step"><span class="arch-k">3 · Forecasters</span><strong>Baselines · ML · LLMs · agent</strong><span>scikit-learn boosting, calibrated; Claude zero-shot, with data, with tools</span></li>
-<li class="arch-step"><span class="arch-k">4 · Ledger</span><strong>Append-only, hash-chained</strong><span>git branch, sealed before the 09:30 UTC lock</span></li>
-<li class="arch-step"><span class="arch-k">5 · Scoring</span><strong>Proper scores + uncertainty</strong><span>Brier, log, calibration, bootstrap CIs, DuckDB SQL</span></li>
-<li class="arch-step"><span class="arch-k">6 · Publish</span><strong>Static site + open data</strong><span>GitHub Pages, Parquet, Atom feed</span></li>
+<li class="arch-step"><svg class="arch-icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><strong>Public data</strong><span>Prices, weather, Wikipedia, exchange rates{% if has_crypto %}, crypto{% endif %}</span></li>
+<li class="arch-step"><svg class="arch-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><strong>As-of gateway</strong><span>Forecasters see only what was public at that time</span></li>
+<li class="arch-step"><svg class="arch-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><strong>Forecasters</strong><span>Baselines, ML models, LLMs and agents</span></li>
+<li class="arch-step"><svg class="arch-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><strong>Ledger</strong><span>Locked at 09:30 UTC, sealed with a hash chain</span></li>
+<li class="arch-step"><svg class="arch-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/></svg><strong>Scoring</strong><span>Brier score with 95% intervals</span></li>
+<li class="arch-step"><svg class="arch-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/></svg><strong>This site</strong><span>Static pages and open data</span></li>
 </ol>
 <p class="stage-explanation needs-js" aria-live="polite"></p>
-<div class="arch-ops"><strong>Orchestration:</strong> GitHub Actions (evening, morning, resolve every three hours, weekly retraining with MLflow and Evidently) · CI gate: ruff, mypy, pytest, end-to-end run, axe-core · production runs only code that passed CI</div>
-<figcaption id="arch-cap" class="note">How a forecast travels from raw data to a score.</figcaption>
+<figcaption id="arch-cap" class="note">How a forecast travels from raw data to a score. GitHub Actions runs every step on a schedule, and only code that passed all checks goes live.</figcaption>
 </figure>

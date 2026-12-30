@@ -153,7 +153,7 @@ def test_dataset_card_shows_the_audit_command_and_citation(built: tuple[Path, di
 
 
 def test_readme_command_uses_the_real_flags() -> None:
-    readme = (ROOT / "README.md").read_text()
+    readme = (ROOT / "docs" / "USAGE.md").read_text()
     line = next(x for x in readme.splitlines() if "hub audit-input" in x)
     from arena.cli import main
 

@@ -8,7 +8,6 @@ from typing import Any
 
 from arena.lab.results import (
     BUDGET_LIMIT_USD,
-    COLUMNS,
     PLANNED,
     LabResult,
     budget_spent,
@@ -19,9 +18,12 @@ from arena.lab.results import (
 )
 from arena.naming import FORECASTER_NAMES
 from arena.site.agent_run import timeline
+from arena.site.evidence_view import run_rows
 from arena.site.featured import featured_five
+from arena.site.lab_view import experiment_view
 from arena.site.llm_obs import runs_with_tools, traces_by_question
 from arena.site.pages.context import REPO_ROOT, Pages, SiteContext
+from arena.site.plain import plain_note
 from arena.site.shaping import agent_trace_of_day, eval_runs, experimental_live
 
 #: Evaluation runs shown open on `evals.html`; older ones fold (T582).
@@ -86,7 +88,7 @@ def verdict_counts(groups: list[tuple[str, list[dict[str, Any]]]]) -> list[tuple
 
 
 def index_rows(lab_all: list[LabResult]) -> list[tuple[str, list[dict[str, Any]]]]:
-    """The lab index by area: name, one-line result and verdict of every experiment."""
+    """The lab index by area: name, verdict and first difference of every experiment."""
     out = []
     for area, rows in areas(lab_all):
         items = []
@@ -96,7 +98,9 @@ def index_rows(lab_all: list[LabResult]) -> list[tuple[str, list[dict[str, Any]]
                 {
                     "experiment": r.experiment,
                     "title": r.title,
-                    "line": found[0] if found else None,
+                    "diff": next((f"{p['diff']:+.3f}" for p in r.paired if "lo" in p), None)
+                    if found
+                    else None,
                     "verdict": found[1] if found else "descriptive",
                 }
             )
@@ -104,22 +108,24 @@ def index_rows(lab_all: list[LabResult]) -> list[tuple[str, list[dict[str, Any]]
     return out
 
 
-def experiment_pages(cards: list[dict[str, Any]], lab_all: list[LabResult]) -> Pages:
+def experiment_pages(
+    cards: list[dict[str, Any]], lab_all: list[LabResult], decisions: dict[str, str]
+) -> Pages:
     """One page per experiment, `lab/<id>.html`, with its full card (T581)."""
     by = {c["experiment"]: c for c in cards}
     out: Pages = {}
     for area, rows in areas(lab_all):
-        ids = [(r.experiment, r.title) for r in rows]
-        for i, (exp, title) in enumerate(ids):
+        near = [None, *((f"{r.experiment}.html", plain_note(r.title)) for r in rows), None]
+        for i, (exp, title) in enumerate((r.experiment, r.title) for r in rows):
             out[f"lab/{exp}.html"] = (
                 title,
                 {
                     "template": "lab_experiment.html",
                     "r": by[exp],
                     "area": area,
-                    "prev": ids[i - 1] if i > 0 else None,
-                    "next": ids[i + 1] if i + 1 < len(ids) else None,
-                    "colnames": COLUMNS,
+                    "prev": near[i],
+                    "next": near[i + 2],
+                    "view": experiment_view(by[exp], decisions),
                     "description": by[exp]["why"],
                 },
             )
@@ -151,10 +157,11 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
     metrics = next((r.metrics for r in lab_all if r.experiment == "qlora-r1"), {})
     variants = {"base": "base_1_5b", "tuned": "qlora_1_5b", "ml": "ml", "rate": "base_rate"}
     replay = {k: metrics.get(f"{v} / test_all") for k, v in variants.items()}
+    rows = ctx.llm_page["rows"] if ctx.llm_page else []
     out: Pages = {
         "evals.html": (
             "LLM evals",
-            {"runs": eval_runs(ctx.settings.evals_dir), "open_runs": OPEN_RUNS},
+            {"runs": run_rows(eval_runs(ctx.settings.evals_dir)), "open_runs": OPEN_RUNS},
         ),
         "lab.html": (
             "Experiments lab",
@@ -171,7 +178,7 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
                 "live": experimental_live(ctx.rec, FORECASTER_NAMES),
             },
         ),
-        **experiment_pages(cards, lab_all),
+        **experiment_pages(cards, lab_all, {r["key"]: r["decision"] for r in rows}),
     }
     if ctx.llm_page is not None:
         values = {"llm": ctx.llm_page, "run": featured_run(ctx)}

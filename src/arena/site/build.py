@@ -7,7 +7,6 @@ pages live in `arena.site.pages`, one module per family (T576); this module load
 
 from __future__ import annotations
 
-import re
 import shutil
 from dataclasses import dataclass
 from datetime import date
@@ -42,6 +41,7 @@ from arena.site.pages import (
 )
 from arena.site.pages.context import REPO_ROOT, START_RULE, Pages, SiteContext, SiteSettings
 from arena.site.pages.lab import lab_svgs  # noqa: F401 (re-exported)
+from arena.site.plain import arm_name, plain_arms, plain_ids, plain_note
 from arena.site.shaping import (  # noqa: F401 (re-exported for tests and callers)
     featured_row,
     json_validity_change,
@@ -53,7 +53,11 @@ from arena.site.shaping import (  # noqa: F401 (re-exported for tests and caller
     version_changelog,
 )
 from arena.site.standings import build_snapshot, render_svg
-from arena.site.toc import FOLD_PAGES, FOLD_TABLE_PAGES, TOC_PAGES, add_toc, fold_tables, mark_fold
+from arena.site.tables import (
+    FOLD_TABLE_PAGES,
+    fold_tables,
+    label_cells,
+)
 from arena.site.typography import day_html, nowrap_dates
 from arena.site.what_if import load_table
 
@@ -96,7 +100,12 @@ def _env(today: date | None = None) -> Environment:
     )
     # T571: one number format on every page (scores to 3 decimals).
     env.filters.update(
-        score=fmt_score, signed=fmt_signed, plain_ids=plain_ids, plain_arms=plain_arms
+        score=fmt_score,
+        signed=fmt_signed,
+        plain_ids=plain_ids,
+        plain_arms=plain_arms,
+        plain_note=plain_note,
+        arm_name=arm_name,
     )
     env.filters["day"] = lambda value: day_html(value, today)  # T642: dates for visitors
     return env
@@ -110,19 +119,6 @@ def fmt_score(v: float | None) -> str:
 def fmt_signed(v: float | None) -> str:
     """A score difference for display: sign and 3 decimals, "–" when missing."""
     return "–" if v is None else f"{v:+.3f}"
-
-
-def plain_ids(text: str) -> str:
-    """Replace forecaster ids in a sentence by their display names, in one pass: a name
-    may itself contain an id ("AI agent with tools" contains "agent")."""
-    ids = "|".join(re.escape(f) for f in sorted(FORECASTER_NAMES, key=len, reverse=True))
-    pattern = rf"(?<![\w-])(?:{ids})(?![\w-])"
-    return re.sub(pattern, lambda m: FORECASTER_NAMES[m.group(0)], text)
-
-
-def plain_arms(text: str) -> str:
-    """`plain_ids`, and the arms of a lab experiment as words: `qlora_1_5b` is `qlora 1.5B`."""
-    return re.sub(r"(?<=\w)_(?=\w)", " ", plain_ids(re.sub(r"_(\d)_(\d)b\b", r" \1.\2B", text)))
 
 
 def build_site(  # noqa: PLR0913
@@ -162,7 +158,7 @@ def build_site(  # noqa: PLR0913
     )
     pages["pages.html"] = ("All pages", {"groups": seo.all_pages(set(pages))})
     # Include only destinations available in this build (also works in the slim image).
-    ctx.common["directory"] = seo.all_pages(set(pages))
+    ctx.common |= {"directory": seo.all_pages({*pages}), "section_rows": seo.section_rows({*pages})}
     _render(env, ctx, tmp, pages)
     questions.write(ctx, env, tmp)
     operations.write(ctx, tmp)
@@ -171,7 +167,9 @@ def build_site(  # noqa: PLR0913
     _write_charts(ctx, tmp)
     _render_load(env, ctx, tmp, pages)
     for page_file in tmp.rglob("*.html"):
-        page_file.write_text(nowrap_dates(page_file.read_text(encoding="utf-8")), encoding="utf-8")
+        page_file.write_text(
+            label_cells(nowrap_dates(page_file.read_text(encoding="utf-8"))), encoding="utf-8"
+        )
     pack = build_pack(
         ctx.rec, list(ctx.boards), ctx.phase(), REPO_ROOT, clock.now().date(),
         faq=short, repo_url=ctx.common["repo_url"],
@@ -201,10 +199,6 @@ def _render(env: Environment, ctx: SiteContext, tmp: Path, pages: Pages) -> None
     for name, (title, values) in pages.items():
         template = values.get("template") or name.replace("/", "_")
         html_text = env.get_template(template).render({**ctx.head(name), "title": title, **values})
-        if name in TOC_PAGES:
-            html_text = add_toc(html_text)
-        if name in FOLD_PAGES:
-            html_text = mark_fold(html_text)
         if name in FOLD_TABLE_PAGES:
             html_text = fold_tables(html_text)
         (tmp / name).parent.mkdir(parents=True, exist_ok=True)

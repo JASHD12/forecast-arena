@@ -5,18 +5,10 @@
 {% if verdict %}<p class="fa-say">{{ verdict_chip(verdict) }} {{ verdict.sentence }}</p>
 {% else %}<p>Predict the outcome, then compare your odds with the published forecasts.</p>{% endif %}
 </header>
-<div class="fa-cta">
-<p class="actions"><a class="btn btn-accent" href="#today">See today's forecasts</a> <a class="btn btn-quiet" href="{{ 'value.html' if has_value_page else 'play.html' }}">Try a decision</a> <a class="btn btn-quiet" href="lab.html">Inspect the research</a></p>
-{% if verdict %}<p class="fa-small">{{ "First" if verdict.window == "r1" else "Newest" }} read-out, {{ verdict.first_day|day }} to {{ verdict.last_day|day }}: Brier difference {{ verdict.diff|signed }} (95% interval {{ verdict.low|signed }} to {{ verdict.high|signed }}).{% if verdict.ml_beats_base %} The classical model beat the base rate.{% endif %} <a href="{{ repo_url }}/blob/main/docs/report/forecast-arena-report.md">Read the report</a></p>{% endif %}
-</div>
+<p class="fa-how">{% if latest %}{{ latest|length }} yes/no questions{% else %}Yes/no questions{% endif %} about the next day, on <a href="topics/index.html">{{ topics|length or "public" }} topics</a>. Each forecast is locked before the answer exists. <a href="guide.html">How it works</a></p>
 <div class="fa-pair">
 <article class="fa-predict" id="spotlight">
 {% if demos %}
-{% if demos|length > 1 %}
-<div class="fa-switch needs-js" role="group" aria-label="Choose a forecast">
-{% for demo in demos %}<button type="button" data-example="{{ loop.index0 }}" aria-controls="example-{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ "Latest forecast" if loop.first else "Resolved replay" }}</button>{% endfor %}
-</div>
-{% endif %}
 {% for demo in demos %}
 <div id="example-{{ loop.index0 }}" class="fa-demo" data-y="{{ demo.outcome if demo.outcome is not none else '' }}">
 <div class="fa-meta"><span class="chip chip-{{ demo.domain }}">{{ dname(demo.domain) }}</span>
@@ -52,6 +44,11 @@
 <div class="fa-actions"><a href="{{ qhref(demo.qid) }}#verify-forecast">Verify this forecast →</a></div>
 </div>
 {% endfor %}
+{% if demos|length > 1 %}
+<div class="fa-switch needs-js" role="group" aria-label="Choose a forecast">
+{% for demo in demos %}<button type="button" data-example="{{ loop.index0 }}" aria-controls="example-{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ "Today's question" if loop.first else "Try one with a known answer" }}</button>{% endfor %}
+</div>
+{% endif %}
 {% else %}
 <h2>Waiting for competing forecasts</h2>
 <p>A question appears here when at least two forecasters have published probabilities for it.</p>
@@ -64,7 +61,7 @@
 {% if official_start and not official_ready %}<p class="fa-small">The official record started on {{ official_start|day }}. {% if not official_days %}So far none of its questions has resolved yet.{% else %}The official board is waiting for complete coverage.{% endif %} The rehearsal results below are excluded.</p>{% endif %}
 {% if board.rows %}
 {{ scope_note(board) }}
-<p class="fa-small">The running record: average Brier score with 95% day-block intervals. Further left is better.</p>
+<p class="fa-small">Average Brier score with 95% day-block intervals. Lower is better.</p>
 {% set lo = ([0.2] + board.rows|map(attribute="brier.low")|list)|min %}{% set hi = ([0.25] + board.rows|map(attribute="brier.high")|list)|max %}
 <ol class="fa-board">
 {% for row in board.rows|sort(attribute="brier.estimate") %}
@@ -85,17 +82,7 @@
 {% if board.missing_forecasters %}<p class="fa-small">Still missing scored forecasts from {% for fid in board.missing_forecasters %}{{ fname(fid) }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
 <ul class="lineup">{% for fid in board.forecasters %}<li><span class="dot-key {{ series_class(fid) }}" aria-hidden="true"></span>{{ fname(fid) }}{% if fid == "ml" and not ml_live %} <span class="label">backtest only</span>{% endif %}</li>{% endfor %}</ul>
 {% endif %}
-<a href="leaderboard.html">Live results and intervals →</a>
+<a href="leaderboard.html">Full leaderboard →</a>
 </aside>
 </div>
-<div class="fa-facts">
-<dl>
-<div><dt>What is predicted</dt><dd>{% if latest %}{{ latest|length }} yes/no questions about the next day: {% else %}Yes/no questions about the next day: {% endif %}{% for t in topics %}{{ dname(t.domain) }}{% if not loop.last %}, {% endif %}{% else %}public data{% endfor %}.</dd></div>
-<div><dt>When it is locked</dt><dd>Daily at 09:30 UTC, before the answer exists.</dd></div>
-<div><dt>How it is scored</dt><dd>Brier score: the squared gap between the chance given and what happened.</dd></div>
-<div><dt>Is it enough to name a winner?</dt><dd>{% if verdict %}{{ verdict.label }} after {{ verdict.days }} official days.{% if verdict.next_days %} The next read-out comes at {{ verdict.next_days }}.{% endif %}{% else %}Not before {{ min_days }} official days and {{ min_common }} shared questions.{% endif %}</dd></div>
-</dl>
-<p class="fa-author">Built by <a href="recruiters.html#contribution"><strong>Jashdeep Singh</strong> →</a></p>
-</div>
-<p class="fa-record"><strong>{{ "✓ Ledger verified" if verify_ok else "✗ Ledger check failed" }}</strong> · {{ counts.questions }} questions · {{ forecast_count }} forecasts published · {{ counts.resolved }} resolved · {{ days_live }} batch days{% if official_start %} · official since {{ official_start|day }}{% endif %} · <span class="lock-countdown" data-lock-utc="09:30">Forecasts lock daily at 09:30 UTC.</span></p>
 </section>

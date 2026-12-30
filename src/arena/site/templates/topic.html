@@ -1,36 +1,38 @@
 {% extends "base.html" %}
-{% from "macros.html" import page_head, board_table with context %}
+{% from "macros.html" import page_head, board_table, short_board with context %}
 {% block content %}
 <p class="crumbs"><a href="{{ root }}leaderboard.html">Results</a> › <a href="{{ root }}topics/index.html">Topics</a></p>
 {{ page_head("Topic", dname(t.domain), t.about) }}
-<div class="kpis">
-<div class="kpi"><span class="kpi-n">{{ t.n_questions }}</span><span class="kpi-l">questions</span></div>
-<div class="kpi"><span class="kpi-n">{{ t.n_resolved }}</span><span class="kpi-l">answered</span></div>
-<div class="kpi"><span class="kpi-n">{{ t.kinds|length }}</span><span class="kpi-l">kind{{ "" if t.kinds|length == 1 else "s" }} of question</span></div>
-</div>
-<section class="card" aria-labelledby="tp-src"><h2 id="tp-src">Where the answers come from</h2>
-<p><strong>{{ t.source }}</strong>{% if t.url %} (<a href="{{ t.url }}">source</a>){% endif %}. Terms: {{ t.terms }}.</p>
-<p class="note">Every answer is computed by code from the published data and stored with its evidence; see any question page.</p></section>
-
-<h2>The kinds of question</h2>
-{% if t.kinds %}<ul class="plain topic-kinds">{% for k in t.kinds %}<li><strong>{{ k.title }}</strong> <span class="muted">({{ k.n }} so far, template <code>{{ k.template }}</code>)</span>
-<details class="faq"><summary>Exact rule</summary><p>{{ k.rule }}</p></details></li>{% endfor %}</ul>
-{% else %}<p class="empty">No questions on this topic yet. It is switched on when its data source is live.</p>{% endif %}
+<p class="note">{{ t.n_questions }} questions, {{ t.n_resolved }} answered. Source: {% if t.url %}<a href="{{ t.url }}">{{ t.source }}</a>{% else %}{{ t.source }}{% endif %}. Terms: {{ t.terms }}.</p>
 
 <h2>Who forecasts this topic best</h2>
-{% for b in boards %}{{ board_table(b, ("Questions every compared forecaster answered" if b.kind == "common" else "All questions") ~ " (" ~ scope ~ ")") }}{% else %}<p class="empty">No scored questions yet.</p>{% endfor %}
+{% if t.lead %}<p class="answer">{% if t.lead.forecaster_id == "base_rate" %}No forecaster has a lower score than the base rate so far.{% else %}{{ fname(t.lead.forecaster_id) }} has the lowest score so far. {% if t.lead.vs_reference is none %}{% elif t.lead.vs_reference.excludes_zero %}Its difference to the base rate is supported by the data.{% else %}Its difference to the base rate may be chance.{% endif %}{% endif %}</p>
+<div class="topic-board">{{ short_board(t.board) }}</div>
+<p class="note">Brier score with 95% interval, lower is better. {{ t.board.questions }} questions that all of them answered, on {{ t.board.days }} days ({{ scope }}).{% if t.board.label %} <span class="label">{{ t.board.label }}</span>{% endif %}</p>
+{% else %}<p class="empty">No scored questions yet.</p>{% endif %}
 
-<h2>The race</h2>
-{% if race.days %}<figure class="race-card">
+<h2>Score over time</h2>
+{% if race.days %}<figure class="chart-fig topic-race">
 {{ race_svg(race.series, all_names, race.days) }}
-<figcaption class="note">Running average Brier score on the {{ race.n }} {{ dname(t.domain) }} questions each plotted headline forecaster answered ({{ scope }}).</figcaption>
-<details class="faq"><summary>Data table</summary>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Race data"><table>
-<thead><tr><th scope="col">Day</th>{% for fid in race.fids %}<th scope="col" class="num">{{ fname(fid) }}</th>{% endfor %}</tr></thead>
-<tbody>{% for d in race.days %}{% set i = loop.index0 %}<tr><th scope="row">{{ d }}</th>{% for fid in race.fids %}<td class="num">{{ "%.3f"|format(race.series[fid][i][1]) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></details>
-</figure>{% else %}<p class="empty">The race appears once at least two of the four headline forecasters have answered the same questions.</p>{% endif %}
+<figcaption class="note">Running average on the {{ race.n }} questions that every line answered.</figcaption>
+</figure>{% else %}<p class="empty">The chart appears once at least two of the four headline forecasters have answered the same questions.</p>{% endif %}
+
+<h2>The kinds of question</h2>
+{% if t.kinds %}<ul class="plain topic-kinds">{% for k in t.kinds %}<li>{{ k.title }} <span class="muted">({{ k.n }})</span></li>{% endfor %}</ul>
+{% else %}<p class="empty">No questions on this topic yet. It is switched on when its data source is live.</p>{% endif %}
 
 <h2>Latest questions</h2>
-{% if t.recent %}<ul class="plain">{% for q in t.recent %}<li><a href="{{ root }}{{ qhref(q.question_id) }}">{{ plain_title(q) }}</a> <span class="muted">({{ q.batch_date }})</span></li>{% endfor %}</ul>
+{% if t.recent %}<ul class="plain topic-kinds">{% for q in t.recent %}<li><a href="{{ root }}{{ qhref(q.question_id) }}">{{ plain_title(q) }}</a></li>{% endfor %}</ul>
 <p><a href="{{ root }}questions/topic-{{ t.domain }}.html">All {{ dname(t.domain) }} questions →</a></p>{% else %}<p class="empty">None yet.</p>{% endif %}
+
+<h2>Details</h2>
+{% if boards %}<details class="faq"><summary>All forecasters, with every number</summary>
+{% for b in boards %}{{ board_table(b, ("Questions every compared forecaster answered" if b.kind == "common" else "All questions") ~ " (" ~ scope ~ ")") }}{% endfor %}</details>{% endif %}
+{% if t.kinds %}<details class="faq"><summary>Exact rules of the questions</summary>
+{% for k in t.kinds %}<h3>{{ k.title }}</h3><p>{{ k.rule }} <span class="muted">Template <code>{{ k.template }}</code>.</span></p>{% endfor %}
+<p class="note">Every answer is computed by code from the published data and stored with its evidence; see any question page.</p></details>{% endif %}
+{% if race.days %}<details class="faq"><summary>Score over time as numbers</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Race data"><table>
+<thead><tr><th scope="col">Day</th>{% for fid in race.fids %}<th scope="col" class="num">{{ fname(fid) }}</th>{% endfor %}</tr></thead>
+<tbody>{% for d in race.days %}{% set i = loop.index0 %}<tr><th scope="row">{{ d }}</th>{% for fid in race.fids %}<td class="num">{{ "%.3f"|format(race.series[fid][i][1]) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></details>{% endif %}
 {% endblock %}

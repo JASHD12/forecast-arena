@@ -46,7 +46,7 @@ SITE_PAGES: tuple[tuple[str, str, str, str], ...] = (
      "What a better forecast is worth in euros when it schedules a battery."),
     ("backtests.html", "leaderboard.html", "Backtests",
      "One-year backtests of the classical models, kept apart from the live record."),
-    ("experiments.html", "leaderboard.html", "Experiments",
+    ("experiments.html", "leaderboard.html", "Weekly retraining",
      "Weekly retraining, champion against challenger, and promotion by rule."),
     ("audit.html", "leaderboard.html", "Forecast audit",
      "One forecast traced from raw data to published probability and score."),
@@ -94,14 +94,42 @@ SITE_PAGES: tuple[tuple[str, str, str, str], ...] = (
      "An append-only ledger, restartable jobs, a dependency rule and CI: where to look."),
     ("case-study.html", "recruiters.html", "Case study",
      "The project in one page: the question, the method, the result."),
-    ("about.html", "recruiters.html", "About this project",
-     "Who runs this research project and why."),
     ("de.html", "recruiters.html", "Auf Deutsch",
      "Forecast Arena auf Deutsch: worum es geht und wo man anfängt."),
     ("pages.html", "", "All pages", "Every page of this site, grouped by the menu."),
     ("privacy.html", "", "Privacy", "What this site stores about visitors: nothing."),
     ("imprint.html", "", "Imprint", "Who is responsible for this site."),
 )  # fmt: skip
+
+#: The pages of a larger section that are always in the row under the header; the others are
+#: under "More" (the owner's choice, 2026-12-30). A smaller section shows all of its pages.
+MAIN_PAGES = frozenset({
+    "leaderboard.html", "findings.html", "topics/index.html", "forecasters/index.html",
+    "guide.html", "methods.html", "lab.html", "stack.html",
+    "recruiters.html", "case-study.html",
+})  # fmt: skip
+ROW_SHOWS_ALL = 5
+
+#: Short names for the row of section pages under the header (T652), where the full name of a
+#: page would not fit ten to a line.
+SHORT_NAMES = {
+    "experiments.html": "Retraining",
+    "audit.html": "Audit",
+    "guide.html": "Guide",
+    "notes/index.html": "Notes",
+    "stack.html": "Stack",
+    "lab.html": "Lab",
+    "evals.html": "Evals",
+    "llm-engineering.html": "LLM results",
+    "llm.html": "LLM usage",
+    "aws.html": "Cloud",
+    "play.html": "Beat the AI",
+    "data.html": "Open data",
+    "for-ai-engineer.html": "AI engineer",
+    "for-ml-engineer.html": "ML engineer",
+    "for-data-scientist.html": "Data scientist",
+    "for-software-engineer.html": "Software engineer",
+}
 
 DEFAULT_DESCRIPTION = (
     "Forecast Arena: a live research benchmark where simple baselines, a classical ML model "

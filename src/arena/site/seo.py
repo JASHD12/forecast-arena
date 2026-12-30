@@ -12,9 +12,18 @@ from pathlib import Path
 
 from markupsafe import Markup
 
-from arena.site.content import DEFAULT_DESCRIPTION, NAV, PAGE_DESCRIPTION, PAGE_GROUP
+from arena.site.content import (
+    DEFAULT_DESCRIPTION,
+    MAIN_PAGES,
+    NAV,
+    PAGE_DESCRIPTION,
+    PAGE_GROUP,
+    ROW_SHOWS_ALL,
+    SHORT_NAMES,
+    SITE_PAGES,
+)
 
-OWNER_NAME = "Jashdeep Singh"  # as on about.html and the recruiter page
+OWNER_NAME = "Jashdeep Singh"  # as on the case study and the recruiter page
 STUDENT_PREFIX = "Jashdeep Singh: AI / ML / Data Science Werkstudent portfolio. "
 NOT_INDEXED = ("404.html",)
 
@@ -32,6 +41,22 @@ def group_of(page: str) -> str:
     if page.startswith("questions/"):
         return "index.html"
     return ""
+
+
+def section_rows(built: set[str]) -> dict[str, dict[str, list[tuple[str, str]]]]:
+    """The pages of each menu section as (href, short name), for the row under the header (T652):
+    `main` is always visible, `more` opens on a click (T659). One or two pages need no row."""
+    rows: dict[str, list[tuple[str, str]]] = {}
+    for href, group, name, _ in SITE_PAGES:
+        if group and href in built:
+            rows.setdefault(group, []).append((href, SHORT_NAMES.get(href, name)))
+    out = {}
+    for group, row in rows.items():
+        if len(row) > 2:
+            short = len(row) <= ROW_SHOWS_ALL
+            main = [p for p in row if short or p[0] in MAIN_PAGES]
+            out[group] = {"main": main, "more": [p for p in row if p not in main]}
+    return out
 
 
 def description(path: str) -> str:
@@ -110,8 +135,6 @@ def write_sitemap(tmp: Path, site_url: str) -> None:
 
 def all_pages(built: set[str]) -> list[tuple[str, list[tuple[str, str, str]]]]:
     """The groups of the "All pages" page: one per menu item, then the rest."""
-    from arena.site.content import SITE_PAGES
-
     labels = [(href, label) for href, label in NAV] + [("", "Also on this site")]
     return [
         (

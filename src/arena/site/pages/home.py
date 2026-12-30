@@ -11,20 +11,15 @@ from arena.forecasters.catalog import RETIRED_FORECASTERS
 from arena.ops.jobs import LOCK as LOCK_TIME
 from arena.scoring.boards import MIN_COMMON, MIN_DAYS
 from arena.scoring.core import clip, counts
-from arena.site.cards_page import headline_backtest
-from arena.site.llm_obs import traces_by_question
 from arena.site.pages.context import REPO_ROOT, Pages, SiteContext
 from arena.site.pages.data import HomeData
 from arena.site.qchart import small_svg
 from arena.site.shaping import (
     _question_chart,
     _rows,
-    agent_trace_of_day,
     domain_stats,
     featured_row,
     pick_cards,
-    race_data,
-    split_outcomes,
 )
 from arena.site.verdict import READOUT, load_verdict
 
@@ -108,8 +103,8 @@ def next_batch(ctx: SiteContext) -> dict[str, Any] | None:
 def pages(ctx: SiteContext, tmp: Path) -> Pages:
     """`index.html`."""
     rec, now = ctx.rec, ctx.clock.now()
-    latest_b, previous_b = ctx.answered_b, ctx.prev_b
-    latest, previous = ctx.rows_of(latest_b), ctx.rows_of(previous_b)
+    latest_b = ctx.answered_b
+    latest = ctx.rows_of(latest_b)
     examples = forecast_examples(ctx)
     spotlight_ids = {row["qid"] for row in examples}
     return {
@@ -117,39 +112,29 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
             "Home",
             HomeData(
                 verdict=load_verdict(REPO_ROOT / READOUT),
-                race=race_data(ctx.scored_view),
-                race_scope=ctx.scope,
                 featured=examples[0] if examples else None,
                 demos=examples,
                 min_days=MIN_DAYS,
                 min_common=MIN_COMMON,
                 topics=domain_stats(rec),
-                forecast_count=len(rec.forecasts),
                 ml_live=any(f.forecaster_id == "ml" for f in rec.forecasts),
-                backtest=headline_backtest(ctx.settings.models_dir),
-                agent_card=agent_trace_of_day(traces_by_question(ctx.ledger), rec, latest_b),
-                days_live=len(ctx.batches),
                 counts=counts(rec),
                 verify_ok=ctx.rep.ok,
-                verify_summary=ctx.rep.summary(),
                 latest_batch=latest_b,
                 next_batch=next_batch(ctx),
                 no_batch_today=bool(latest_b and latest_b < now.date() and now.time() >= LOCK_TIME),
                 latest=latest,
                 # questions are published the evening before; the morning run writes forecasts
                 awaiting_forecasts=bool(latest) and not any(r["pn"] for r in latest),
-                cards=pick_cards([r for r in latest if r["qid"] not in spotlight_ids]),
+                cards=pick_cards([r for r in latest if r["qid"] not in spotlight_ids], 3),
                 # the cards show three headline forecasters; the question page has every one
                 card_forecasters=CARD_FORECASTERS,
-                outcomes=split_outcomes(previous),
                 # a retired forecaster is listed only while the latest batch has its rows
                 forecasters=[
                     f
                     for f in forecaster_ids(ctx)
                     if f not in RETIRED_FORECASTERS or any(f in r["pn"] for r in latest)
                 ],
-                previous_batch=previous_b,
-                previous=previous,
                 headline=ctx.headline[0],
                 rehearsal_board=ctx.rehearsal_boards[0],
                 official_days=ctx.off_days,

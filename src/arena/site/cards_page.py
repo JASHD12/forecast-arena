@@ -17,6 +17,19 @@ from markupsafe import Markup
 #: card file stem -> (title on the page, order)
 CARD_ORDER = ("power", "power-lgbm", "power-mlp", "power-ts", "attention", "markets")
 
+#: What a reader sees instead of a card's own heading, which names versions (T654).
+CARD_NAMES = {
+    "power": "Electricity: the ML model",
+    "power-lgbm": "Electricity: LightGBM challenger",
+    "power-mlp": "Electricity: PyTorch challenger",
+    "power-ts": "Electricity: time-series models",
+    "power-global": "Electricity: one LightGBM model for all statistics",
+    "power-slices": "Electricity: where the ML model beats the last value",
+    "attention": "Wikipedia: the ML model",
+    "markets": "Currencies: the ML model",
+    "llm-local-ft": "Fine-tuned open model (experimental)",
+}
+
 
 def _inline(s: str) -> str:
     s = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", s)
@@ -103,6 +116,7 @@ def load_cards(models_dir: Path | None) -> list[dict[str, Any]]:
                 "id": f"card-{stem}",
                 "stem": stem,
                 "title": title,
+                "name": CARD_NAMES.get(stem, title),
                 "html": render_card(body, title),
                 "stats": card_stats(text),
             }

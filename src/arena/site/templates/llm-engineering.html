@@ -1,37 +1,36 @@
 {% extends "base.html" %}
 {% from "macros.html" import page_head %}
 {% from "_agent_run.html" import agent_run %}
+{% macro rows_table(rows, label) %}<div class="table-scroll" tabindex="0" role="region" aria-label="{{ label }}"><table class="proof word-table">
+<thead><tr><th scope="col">Experiment</th><th scope="col">Result</th><th scope="col">Cost</th><th scope="col">Decision</th></tr></thead>
+<tbody>{% for r in rows %}<tr><th scope="row">{{ r.title }}</th><td>{{ r.result }}</td><td>{{ "US$%.2f"|format(r.cost) if r.cost else "free" }}</td><td>{{ r.decision }}</td></tr>{% endfor %}</tbody></table></div>{% endmacro %}
 {% block content %}
-{{ page_head("AI / LLM engineering", "What I measured about LLMs", (llm.rows|length ~ " experiments on adapting, shrinking, routing, judging and orchestrating language models for forecasting, each with its cost and the decision it led to. Negative results are kept.")) }}
+{{ page_head("AI / LLM engineering", "What I measured about LLMs", (llm.rows|length ~ " experiments with language models, each with its cost and the decision it led to. Negative results are kept.")) }}
 <p class="note"><strong>Evaluation, not live results.</strong> Every figure on this page is read from the committed result files by code. The open-model rows are scored on the same {{ llm.n }} frozen test questions (October and early November 2026, power and markets); lower Brier is better and 0.25 is what always saying 50% scores. Total paid spend for the paid runs listed here: US${{ "%.2f"|format(llm.total_cost) }}. Research project, not advice.</p>
 
-<section class="card" aria-labelledby="l-chart"><h2 id="l-chart">Where the models land</h2>
+<section aria-labelledby="l-chart"><h2 id="l-chart">Where the models land</h2>
 <figure class="chart-fig">{{ llm.chart }}
 <ul class="audit-key" aria-label="Colour key">{% for c, name in llm.classes.items() %}<li><span class="dot-key {{ c }}" aria-hidden="true"></span>{{ name }}</li>{% endfor %}</ul>
 <figcaption>Brier score on the same {{ llm.n }} test questions, best first. The classical model and the paid model sit clearly ahead of every small open model I adapted.</figcaption></figure>
 </section>
 
-{% if run %}<section class="card" aria-labelledby="l-run"><h2 id="l-run">Watch an agent work</h2>
+{% if run %}<section aria-labelledby="l-run"><h2 id="l-run">Watch an agent work</h2>
 <p><a href="{{ run.href }}">{{ plain_title(run.question) }}</a> · {{ fname(run.forecaster_id) }}, {{ run.question.batch_date }}{% if run.probability is not none %} · its answer: {{ "%.0f%%"|format(run.probability * 100) }} chance of YES{% endif %}{% if run.outcome is not none %} · the answer was {{ "YES" if run.outcome else "NO" }}{% endif %}</p>
 {{ agent_run(run.timeline, fname(run.forecaster_id)) }}
 <p class="note"><strong>Not a typical run.</strong> It was picked because no other agent run of that day has more tool calls. The headline {{ fname("agent") }} used a tool in {{ run.used_day[0] }} of its {{ run.used_day[1] }} answers that day, and in {{ run.used_all[0] }} of {{ run.used_all[1] }} over the whole record. Costs are estimates from list prices.</p>
 </section><script src="{{ root }}static/run.js" defer></script>{% endif %}
 
 <h2 id="l-table">The experiments</h2>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Experiments, results, costs and decisions"><table class="proof">
-<caption>One row per experiment, in the order they were run</caption>
-<thead><tr><th scope="col">Experiment</th><th scope="col">Result</th><th scope="col">Cost</th><th scope="col">Decision</th></tr></thead>
-<tbody>{% for r in llm.rows %}<tr><th scope="row">{{ r.title }}</th><td>{{ r.result }}</td><td>{{ "US$%.2f"|format(r.cost) if r.cost else "free" }}</td><td>{{ r.decision }}</td></tr>{% endfor %}</tbody></table></div>
-<p>More detail, intervals and the pre-registered rules are on the <a href="lab.html">Experiments lab</a> page.</p>
+{{ rows_table(llm.rows[:5], "The first experiments: result, cost and decision") }}
+{% if llm.rows|length > 5 %}<details class="faq"><summary>Show the other {{ llm.rows|length - 5 }} experiments</summary>{{ rows_table(llm.rows[5:], "More experiments: result, cost and decision") }}</details>{% endif %}
+<p class="note">In the order they were run. Intervals and rules are in the <a href="lab.html">Experiments lab</a>.</p>
 
-{% if llm.committee %}<section class="card" aria-labelledby="l-committee"><h2 id="l-committee">Multi-agent committee over A2A</h2>
-<p>A chair calls four specialist agents (reference estimate, base rate and similar questions, news scout, skeptic) as separate agents of the A2A protocol, then writes the answer. It is experimental and off. This is the fixed message flow; the result row above is an evaluation on a replay.</p>
+<h2>Details</h2>
+{% if llm.committee %}<details class="faq" id="l-committee"><summary>Multi-agent committee over A2A</summary><p>A chair calls four specialist agents (reference estimate, base rate and similar questions, news scout, skeptic) as separate agents of the A2A protocol, then writes the answer. It is experimental and off. This is the fixed message flow; the result row above is an evaluation on a replay.</p>
 {{ llm.committee.svg }}
 <ol><li>The chair sends the question and the as-of data to the quant analyst, the historian and the news scout in parallel.</li><li>It writes a draft from their reports and sends draft and reports to the skeptic.</li><li>It writes the final answer after the critique.</li></ol>
 {% for ver in llm.committee.versions %}<h3>Version {{ ver.label }}: the pre-registered rules applied to the stored numbers</h3><ul>{% for v in ver.verdicts %}<li><strong>{{ v.rule }}:</strong> {{ v.text }}</li>{% endfor %}</ul>
-<p class="note">{{ ver.note }}</p>{% endfor %}</section>{% endif %}
-<section class="card" aria-labelledby="l-infer"><h2 id="l-infer">Inference: what the engine does with your tokens</h2>
-<p>Serving an LLM is mostly memory management: the attention cache of every running request lives in fixed-size blocks, long prompts are processed in chunks so they do not stall short ones, and requests that share a prompt prefix can reuse each other's cached blocks. The project simulates this on its own prompts (a <strong>simulation, not a measurement</strong>).{% if llm.inference %} Over {{ llm.inference.requests }} real prompts, vLLM-style hash-chain caching saves {{ llm.inference.hash_pct }} of the prompt tokens and SGLang-style radix caching {{ llm.inference.radix_pct }}.{% endif %} A serving harness over five engines exists; its runs are pre-registered and pending, so no engine ranking is shown. See <a href="stack.html#inference">the tech stack</a> and the <a href="{{ repo_url }}/blob/main/docs/explainers/19-inference-engines.md">explainer</a>.</p></section>
-<section class="card" aria-labelledby="l-next"><h2 id="l-next">What I would do next</h2>
-<ul>{% for n in llm.next %}<li>{{ n }}</li>{% endfor %}</ul></section>
+<p class="note">{{ ver.note }}</p>{% endfor %}</details>{% endif %}
+<details class="faq" id="l-infer"><summary>Inference: what the engine does with your tokens</summary><p>Serving an LLM is mostly memory management: the attention cache of every running request lives in fixed-size blocks, long prompts are processed in chunks so they do not stall short ones, and requests that share a prompt prefix can reuse each other's cached blocks. The project simulates this on its own prompts (a <strong>simulation, not a measurement</strong>).{% if llm.inference %} Over {{ llm.inference.requests }} real prompts, vLLM-style hash-chain caching saves {{ llm.inference.hash_pct }} of the prompt tokens and SGLang-style radix caching {{ llm.inference.radix_pct }}.{% endif %} A serving harness over five engines exists; its runs are pre-registered and pending, so no engine ranking is shown. See <a href="stack.html#inference">the tech stack</a> and the <a href="{{ repo_url }}/blob/main/docs/explainers/19-inference-engines.md">explainer</a>.</p></details>
+<details class="faq" id="l-next"><summary>What I would do next</summary><ul>{% for n in llm.next %}<li>{{ n }}</li>{% endfor %}</ul></details>
 {% endblock %}

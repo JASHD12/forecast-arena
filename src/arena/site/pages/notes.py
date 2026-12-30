@@ -254,5 +254,9 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
                 "words": len(text.split()),
             },
         )
+    links = [None, *((f"{n.slug}.html", n.title) for n in shown), None]
+    for i, note in enumerate(shown):
+        title, values = out[f"notes/{note.slug}.html"]
+        out[f"notes/{note.slug}.html"] = (title, {**values, "prev": links[i], "next": links[i + 2]})
     out["notes/index.html"] = ("Engineering notes", {"notes": shown})
     return out

@@ -352,7 +352,7 @@ ENTRIES: tuple[Entry, ...] = (
         ("Is this financial advice?",),
         "No. It is a research benchmark. The probabilities are experimental outputs and may be "
         "wrong.",
-        "about.html", "About",
+        "case-study.html", "Case study",
     ),
     Entry(
         _SITE, "Does this site track me?",

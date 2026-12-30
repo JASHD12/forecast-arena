@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+from collections import Counter
+from collections.abc import Sequence
 from pathlib import Path
+
+from markupsafe import Markup
 
 from arena.forecasters.catalog import INFORMATION_SETS, status_of
 from arena.llm.otlp import otlp_names, write_otlp
 from arena.llm.pricing import CACHE_READ_MULT, PRICE_SOURCE
-from arena.naming import FORECASTER_NAMES
+from arena.naming import FORECASTER_NAMES, forecaster_name
 from arena.ops.health import call_days
 from arena.ops.jobs import LOCK as LOCK_TIME
 from arena.ops.model_health import model_health
@@ -15,7 +19,9 @@ from arena.ops.official import STREAK
 from arena.ops.weekly import summaries as weekly_summaries
 from arena.scoring.core import counts
 from arena.site.content import CAUSE_HELP, SKIP_HELP
+from arena.site.diffchart import bars_svg
 from arena.site.llm_obs import (
+    UsageRow,
     load_spans,
     tool_use_rows,
     totals,
@@ -29,6 +35,7 @@ from arena.site.ops_status import (
     missed_days,
     parse_failures,
     players_state,
+    recent_days,
     run_start_times,
     source_freshness,
 )
@@ -80,6 +87,7 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
             {
                 "rows": urows,
                 "total": totals(urows),
+                "chart": _calls_chart(urows),
                 "price_source": PRICE_SOURCE,
                 "cache_read_mult": CACHE_READ_MULT,
                 "otlp_files": otlp_names(spans),
@@ -95,17 +103,31 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
     return out
 
 
+def _calls_chart(rows: Sequence[UsageRow]) -> Markup | None:
+    """The model calls of the ten forecasters that made most of them."""
+    calls: Counter[str] = Counter()
+    for r in rows:
+        calls[r.forecaster_id] += r.calls
+    bars = [(forecaster_name(f), float(n), f"{n:,}") for f, n in calls.most_common(10)]
+    return bars_svg(bars, "Model calls per AI forecaster") if bars else None
+
+
 def status(ctx: SiteContext) -> dict[str, object]:
     """The values of `status.html`."""
     rec, ledger, now = ctx.rec, ctx.ledger, ctx.clock.now()
+    missed = missed_days(ledger, now.date(), after_lock=now.time() >= LOCK_TIME)
+    provider_days = [d for d in call_days(rec) if not d.ok]
     return {
         "counts": counts(rec),
         "runs": _runs(ledger),
         "skip_help": SKIP_HELP,
         "streak": ctx.decision,
         "streak_needed": STREAK,
-        "missed": missed_days(ledger, now.date(), after_lock=now.time() >= LOCK_TIME),
-        "provider_days": [d for d in call_days(rec) if not d.ok],
+        "missed": missed,
+        "last_days": recent_days(
+            ledger, _runs(ledger, 400), missed, now.date(), calls=provider_days
+        ),
+        "provider_days": provider_days,
         "cause_help": CAUSE_HELP,
         "health": latest_health(ledger),
         "usage": llm_usage(ledger, now.date()),

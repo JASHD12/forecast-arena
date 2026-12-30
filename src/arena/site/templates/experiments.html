@@ -1,24 +1,11 @@
 {% extends "base.html" %}
 {% from "macros.html" import page_head %}
 {% block content %}
-{{ page_head("MLOps", "Experiments", "Champion/challenger retraining every Sunday, with promotion decisions, drift reports and feature importance, published to the public ledger.") }}
-{% if timeline %}<section class="card" aria-labelledby="tl-h"><h2 id="tl-h">Model timeline</h2>
-<p class="note">Which model has been the live <code>ml</code> forecaster for each topic, and when it changed. A version change is always visible here and in the forecasts' version strings.</p>
-<ol class="timeline">{% for t in timeline %}<li><time>{{ t.day }}</time><span><strong>{{ dname(t.domain) }}</strong>: {% if t.promoted %}<span class="yes">promoted</span> <code>{{ t.promoted }}</code>{% if t.family %} ({{ t.family }}){% endif %}{% else %}kept the current model{% endif %}. <span class="note">{{ t.reason }}</span></span></li>{% endfor %}</ol></section>{% endif %}
-<p>Every weekly retraining run, newest first. Each run trains a candidate model per domain, scores it next to the current model on the last 28 days of real questions, and promotes it only if it is not worse (rule in <code>src/arena/ops/weekly.py</code>). The runs are logged with MLflow to a file; this page shows the summaries that each run publishes to the public ledger.</p>
-{% if not runs %}{% if challengers %}<section class="card" aria-labelledby="ch-h"><h2 id="ch-h">Challengers against the champion <span class="label label-warn">backtest</span></h2>
-<p>Until the weekly job has run on the live record, these are the challengers' results in the one-year electricity backtest: past days replayed through the production code, <strong>not the live record</strong>. Paired Brier difference against the champion <code>ml</code> (negative means the challenger is better), with its 95% day-block interval. The weekly job promotes a challenger only by the written rule.</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Challenger backtests (scrolls sideways on small screens)"><table>
-<thead><tr><th scope="col">Challenger</th><th scope="col">Brier</th><th scope="col">Champion</th><th scope="col">Difference</th><th scope="col">95% interval</th><th scope="col">Verdict</th></tr></thead>
-<tbody>{% for c in challengers %}<tr><th scope="row">{{ c.name }}<br><code class="muted">{{ c.challenger }}</code></th><td class="num">{{ c.brier or "-" }}</td><td class="num">{{ c.champion or "-" }}</td><td class="num">{{ c.diff }}</td><td class="num">{{ c.interval }}</td><td>{% if c.supported and c.better %}<span class="yes">better than the champion</span>{% elif c.supported %}<span class="no">worse than the champion</span>{% else %}<span class="muted">no supported difference</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
-<p class="note">From the model cards on <a href="backtests.html">Backtests</a>. The first weekly run on the live record replaces this table with its own champion/challenger results.</p></section>
-{% endif %}<p class="empty">No weekly runs on the live record yet. The first runs on Sunday at 02:00 UTC.</p>{% endif %}
-{% for r in runs %}
-<h2>{{ r.day }}{% if r.dry_run %} (dry run){% endif %}</h2>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Weekly run {{ r.day }}"><table>
-<thead><tr><th scope="col">Domain</th><th scope="col">Window</th><th scope="col" class="num">Questions</th><th scope="col" class="num">Candidate Brier</th><th scope="col" class="num">Current Brier</th><th scope="col">Decision</th></tr></thead>
-<tbody>{% for d in r.decisions %}<tr><th scope="row">{{ d.domain }}</th><td>{{ d.window_first }} to {{ d.window_last }}</td><td class="num">{{ d.n }}</td><td class="num">{{ "%.4f"|format(d.brier_candidate) if d.brier_candidate is not none else "-" }}</td><td class="num">{{ "%.4f"|format(d.brier_current) if d.brier_current is not none else "-" }}</td><td>{{ d.reason }}</td></tr>{% endfor %}</tbody></table></div>
-<details class="fold-table"><summary>Candidates, features, bands and drift of the run of {{ r.day }}</summary>
+{{ page_head("MLOps", "Weekly retraining", "Every Sunday new models are trained and compared with the current one.") }}
+{% macro run_table(r) %}<div class="table-scroll" tabindex="0" role="region" aria-label="Weekly run {{ r.day }}"><table>
+<thead><tr><th scope="col">Topic</th><th scope="col" class="num">Questions</th><th scope="col" class="num">Best candidate</th><th scope="col" class="num">Current model</th><th scope="col">Decision</th></tr></thead>
+<tbody>{% for d in r.decisions %}<tr><th scope="row">{{ dname(d.domain) }}</th><td class="num">{{ d.n }}</td><td class="num">{{ d.brier_candidate|score if d.brier_candidate is not none else "–" }}</td><td class="num">{{ d.brier_current|score if d.brier_current is not none else "–" }}</td><td>{% if d.promoted %}<span class="yes">promoted</span>{% else %}kept the current model{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endmacro %}
+{% macro run_extra(r) %}<ul class="plain">{% for d in r.decisions %}<li><strong>{{ dname(d.domain) }}</strong>, {{ d.window_first }} to {{ d.window_last }}: {{ d.reason }}</li>{% endfor %}</ul>
 {% for d in r.decisions %}{% if d.candidates and d.candidates|length > 1 %}
 <h3>Champion vs challengers: {{ dname(d.domain) }} ({{ r.day }})</h3>
 <p class="note">Every candidate model family is scored on the same {{ d.n }} questions; the best is promoted only if it is not worse than the current champion.</p>
@@ -57,6 +44,24 @@
 <div class="table-scroll" tabindex="0" role="region" aria-label="Drift {{ r.day }}"><table>
 <thead><tr><th scope="col">Domain</th><th scope="col">Metric</th><th scope="col" class="num">Value</th></tr></thead>
 <tbody>{% for m in r.drift %}<tr><td>{{ m.domain }}</td><td><code>{{ m.metric }}</code></td><td class="num">{{ m.value }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
-</details>
-{% endfor %}
+{% endmacro %}
+{% if grid.weeks %}<section aria-labelledby="tl-h"><h2 id="tl-h">Model timeline</h2>
+<p class="answer">{{ grid.promoted }} of {{ grid.decisions }} weekly decisions brought in a new model. A candidate replaces the current model only if it is not worse on the last 28 days of real questions.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Weekly decisions by topic"><table class="retrain-grid">
+<thead><tr><th scope="col">Topic</th>{% for w in grid.weeks %}<th scope="col"><time datetime="{{ w }}">{{ w|day }}</time></th>{% endfor %}</tr></thead>
+<tbody>{% for row in grid.rows %}<tr><th scope="row">{{ dname(row.domain) }}</th>{% for c in row.cells %}<td>{% if c is none %}–{% elif c.promoted %}<strong class="yes">new model</strong>{% else %}<span class="muted">kept</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></section>{% endif %}
+{% if not runs %}{% if challengers %}<section class="card" aria-labelledby="ch-h"><h2 id="ch-h">Challengers against the champion <span class="label label-warn">backtest</span></h2>
+<p><strong>Backtest, not the live record.</strong> One year of electricity questions, replayed through the production code. A negative difference means the challenger is better; the interval resamples whole days.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Challenger backtests (scrolls sideways on small screens)"><table>
+<thead><tr><th scope="col">Challenger</th><th scope="col">Brier</th><th scope="col">Champion</th><th scope="col">Difference</th><th scope="col">95% interval</th><th scope="col">Verdict</th></tr></thead>
+<tbody>{% for c in challengers %}<tr><th scope="row">{{ c.name }}<br><code class="muted">{{ c.challenger }}</code></th><td class="num">{{ c.brier or "-" }}</td><td class="num">{{ c.champion or "-" }}</td><td class="num">{{ c.diff }}</td><td class="num">{{ c.interval }}</td><td>{% if c.supported and c.better %}<span class="yes">better than the champion</span>{% elif c.supported %}<span class="no">worse than the champion</span>{% else %}<span class="muted">no supported difference</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<p class="note">From the model cards on <a href="backtests.html">Backtests</a>. The first weekly run on the live record replaces this table with its own champion/challenger results.</p></section>
+{% endif %}<p class="empty">No weekly runs on the live record yet. The first runs on Sunday at 02:00 UTC.</p>{% endif %}
+{% if runs %}<section aria-labelledby="run-new"><h2 id="run-new">Newest run, {{ runs[0].day|day }}{% if runs[0].dry_run %} (dry run){% endif %}</h2>
+{{ run_table(runs[0]) }}<p class="note">Brier score on the same questions, lower is better.</p></section>
+<h2>Details</h2>
+<details class="faq"><summary>Newest run: reasons, candidates, features, bands and drift</summary>{{ run_extra(runs[0]) }}</details>
+{% for r in runs[1:] %}<details class="faq"><summary>Run of {{ r.day|day }}{% if r.dry_run %} (dry run){% endif %}</summary>{{ run_table(r) }}{{ run_extra(r) }}</details>
+{% endfor %}{% endif %}
+<p class="note">The rule is in <code>src/arena/ops/weekly.py</code>. Each run is logged with MLflow; this page shows the summaries in the public ledger.</p>
 {% endblock %}

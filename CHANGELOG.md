@@ -8,6 +8,10 @@ This file groups the work by the phases in `docs/project/TASKS.md` (form after
 ## Unreleased
 
 ### Changed
+- Website evolved (Part 18, T641 to T650): the home page opens with the published verdict and
+  three actions; one-row header and grouped footer; topic icons; round chart axes; scores as
+  dots with intervals; shorter leaderboard, question and archive pages; verdict filter in the
+  lab; contents list beside long pages; new social card and README screenshot.
 - README refreshed (T606): screenshot of the restyled site, crypto, GDELT and Hugging Face in
   the diagram, `hub/` and `apps/` in the code map, counts regenerated.
 - No purple on the site and two phrases off the About-me page (T593): sky, slate and teal in

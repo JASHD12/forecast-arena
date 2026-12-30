@@ -52,7 +52,7 @@
 <section class="sqlblock" id="{{ r.q.slug }}">
 <h2>{{ r.q.title }}</h2>
 <p class="note">{{ r.q.why }}</p>
-<details class="faq"><summary>Show the SQL</summary><pre class="sql"><code>{{ r.q.sql }}</code></pre></details>
+<details class="faq"><summary>SQL: {{ r.q.title }}</summary><pre class="sql"><code>{{ r.q.sql }}</code></pre></details>
 {% if r.rows %}<div class="table-scroll" tabindex="0" role="region" aria-label="{{ r.q.title }}"><table>
 <thead><tr>{% for c in r.columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
 <tbody>{% for row in r.rows %}<tr>{% for v in row %}<td>{{ fname(v) if r.columns[loop.index0] == "forecaster_id" else (dname(v) if r.columns[loop.index0] == "domain" else v) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>

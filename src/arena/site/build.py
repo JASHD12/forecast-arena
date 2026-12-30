@@ -95,7 +95,9 @@ def _env(today: date | None = None) -> Environment:
         audit_class=CHART_CLASS,
     )
     # T571: one number format on every page (scores to 3 decimals).
-    env.filters.update(score=fmt_score, signed=fmt_signed, plain_ids=plain_ids)
+    env.filters.update(
+        score=fmt_score, signed=fmt_signed, plain_ids=plain_ids, plain_arms=plain_arms
+    )
     env.filters["day"] = lambda value: day_html(value, today)  # T642: dates for visitors
     return env
 
@@ -111,10 +113,16 @@ def fmt_signed(v: float | None) -> str:
 
 
 def plain_ids(text: str) -> str:
-    """Replace forecaster ids in a sentence by their display names (longest id first)."""
-    for fid in sorted(FORECASTER_NAMES, key=len, reverse=True):
-        text = re.sub(rf"(?<![\w-]){re.escape(fid)}(?![\w-])", FORECASTER_NAMES[fid], text)
-    return text
+    """Replace forecaster ids in a sentence by their display names, in one pass: a name
+    may itself contain an id ("AI agent with tools" contains "agent")."""
+    ids = "|".join(re.escape(f) for f in sorted(FORECASTER_NAMES, key=len, reverse=True))
+    pattern = rf"(?<![\w-])(?:{ids})(?![\w-])"
+    return re.sub(pattern, lambda m: FORECASTER_NAMES[m.group(0)], text)
+
+
+def plain_arms(text: str) -> str:
+    """`plain_ids`, and the arms of a lab experiment as words: `qlora_1_5b` is `qlora 1.5B`."""
+    return re.sub(r"(?<=\w)_(?=\w)", " ", plain_ids(re.sub(r"_(\d)_(\d)b\b", r" \1.\2B", text)))
 
 
 def build_site(  # noqa: PLR0913

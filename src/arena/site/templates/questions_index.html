@@ -26,7 +26,7 @@
 </nav>
 <div class="fa-days">
 {% for batch, qs in days %}
-<details class="day"{% if loop.index <= 2 %} open{% endif %}>
+<details class="day"{% if loop.first %} open{% endif %}>
 <summary class="day-head">{{ batch.strftime("%A %d %B %Y") }} <span class="muted">· {{ qs|length }} question{{ "" if qs|length == 1 else "s" }}</span></summary>
 <ul class="qlist">
 {% for q in qs %}{% set state = state_of(q.question_id) %}<li data-state="{{ 'answered' if state in ('yes', 'no') else state }}">

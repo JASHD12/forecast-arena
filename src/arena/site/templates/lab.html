@@ -10,7 +10,7 @@
 <a class="btn btn-accent" href="lab/qlora-r1.html">Inspect the experiment</a></div>
 <div><table class="comparison"><caption>Mean Brier score · lower is better</caption><tbody>
 {% for name, result in [('Qwen2.5-1.5B', replay.base), ('QLoRA', replay.tuned), ('Base rate', replay.rate), ('Gradient boosting', replay.ml)] %}
-<tr><th scope="row">{{ name }}</th><td><meter min="0" max="1" value="{{ result.brier }}" aria-label="{{ name }} Brier score"></meter></td><td>{{ result.brier }}</td></tr>
+<tr><th scope="row">{{ name }}</th><td>{{ result.brier }}</td></tr>
 {% endfor %}</tbody></table><p class="note">Same test questions for all four models. <a href="{{ repo_url }}/blob/main/docs/lab/qlora-r1.md">Methods and failures</a></p></div></section>{% endif %}
 <details class="faq" id="lab-rules">
 <summary>How the lab works · Pre-registration, test windows and costs</summary>
@@ -25,11 +25,15 @@
 <ul class="plain">{% for f in featured %}<li><strong>{{ f.tag }}.</strong> {{ f.line }} <a class="in-text" href="lab/{{ f.experiment }}.html">Details</a></li>
 {% endfor %}</ul></section>{% endif %}
 {% if groups %}<section class="card" aria-labelledby="lab-areas"><h2 id="lab-areas">All {{ count }} experiments, by area</h2>
-<p class="note">Each row shows the first registered comparison and its 95% interval verdict. Open an experiment for all results and limits.</p>
+<p class="lab-say">{% for name, n in verdicts %}<strong>{{ n }}</strong> {{ name }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+<p class="note">Each row shows the first registered comparison and what its 95% interval says. "Descriptive" means that no such comparison was made. Open an experiment for all results and limits.</p>
 <div id="lab-filter" class="needs-js"><label for="exp-search">Find experiments</label>
-<input id="exp-search" type="search" placeholder="Search by topic, method or conclusion"><span class="note" role="status"></span></div>
+<input id="exp-search" type="search" placeholder="Search by topic, method or conclusion"><span class="note" role="status"></span>
+<div class="lab-verdicts" role="group" aria-label="Filter by verdict"><button type="button" class="filter active" data-verdict="" aria-pressed="true">All {{ count }}</button>
+{% for name, n in verdicts %}<button type="button" class="filter" data-verdict="{{ name }}" aria-pressed="false">{{ name|capitalize }} {{ n }}</button>
+{% endfor %}</div></div>
 {% for area, rows in groups %}<h3>{{ area }} ({{ rows|length }})</h3>
-<ul class="lab-index">{% for x in rows %}<li id="exp-{{ x.experiment }}"><a href="lab/{{ x.experiment }}.html">{{ x.title }}</a>{% if x.verdict %} <span class="label">{{ x.verdict }}</span>{% endif %}{% if x.line %}<br><span class="muted">{{ x.line }}</span>{% endif %}</li>
+<ul class="lab-index">{% for x in rows %}<li id="exp-{{ x.experiment }}"><a href="lab/{{ x.experiment }}.html">{{ x.title|plain_arms }}</a>{% if x.verdict %} <span class="label">{{ x.verdict }}</span>{% endif %}{% if x.line %}<br><span class="muted">{{ x.line|plain_arms }}</span>{% endif %}</li>
 {% endfor %}</ul>
 {% endfor %}</section>
 {% else %}
@@ -37,7 +41,7 @@
 {% endif %}
 {% if live %}<section class="card" aria-labelledby="lab-live"><h2 id="lab-live">Running live as experimental forecasters</h2>
 <p class="note">These forecasters publish before the lock. Their <a href="leaderboard.html">live scores</a> stay outside the headline comparison.</p>
-<ul class="plain">{% for x in live %}<li><a href="forecasters/{{ x.fid }}.html">{{ x.name }}</a> <span class="muted">({{ x.n }} forecasts since {{ x.first_day }}{% if x.status %}; {{ x.status.label }}: {{ x.status.why }}{% endif %})</span></li>{% endfor %}</ul></section>{% endif %}
+<ul class="plain">{% for x in live %}<li><a href="forecasters/{{ x.fid }}.html">{{ x.name }}</a> <span class="muted">({{ x.n }} forecasts since {{ x.first_day|day }}{% if x.status %}; {{ x.status.label }}: {{ x.status.why }}{% endif %})</span></li>{% endfor %}</ul></section>{% endif %}
 {% if planned %}<h2>Planned</h2>
 <ul class="plain">{% for name, status in planned %}<li><strong>{{ name }}</strong> <span class="muted">({{ status }})</span></li>{% endfor %}</ul>{% endif %}
 <p class="note"><a href="{{ repo_url }}/blob/main/docs/project/LAB_PLAN.md">Read the lab design and rules</a>.</p>

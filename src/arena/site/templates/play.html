@@ -2,7 +2,6 @@
 {% from "macros.html" import page_head %}
 {% block content %}
 {{ page_head("Play", "Can you beat the AI?", "Five questions from one day. You see the data the forecasters had, give your own probability, and then see theirs.") }}
-<p class="note"><strong>Practice, not part of the record.</strong> The page cannot check when these numbers were typed. The forecasters locked at {{ lock_utc }} UTC on the day of the round; you may know more. Five questions prove little.</p>
 {% if days %}
 <div id="game" class="game needs-js" data-names='{{ names|tojson }}'>
 <div class="game-decks"><button type="button" class="deck game-today">Newest round</button>
@@ -37,6 +36,8 @@
 </section>
 </div>
 {% endif %}
+<details class="faq"><summary>Practice, not part of the record</summary>
+<p>The page cannot check when these numbers were typed. The forecasters locked at {{ lock_utc }} UTC on the day of the round; you may know more. Five questions prove little.</p></details>
 <section class="game-static" aria-labelledby="game-static-h">
 <h2 id="game-static-h">{% if static %}The round of {{ static.day }}{% else %}Answered rounds{% endif %}</h2>
 {% if static %}<div class="table-scroll" tabindex="0" role="region" aria-label="Latest answered round"><table>

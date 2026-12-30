@@ -21,7 +21,7 @@
 <li class="hyp hyp-{{ f.status|replace(' ', '-') }}" aria-labelledby="h-{{ f.key }}">
 <div class="hyp-top"><span class="hyp-key">{{ f.key }}</span><span class="label status-pill">{{ f.status }}</span></div>
 <h2 id="h-{{ f.key }}">{{ f.text }}</h2>
-{% if f.comparisons %}<ul>{% for c in f.comparisons %}<li>{{ c.sentence() }}</li>{% endfor %}</ul>{% endif %}
+{% if f.comparisons %}<ul>{% for c in f.comparisons %}<li>{{ c.sentence()|plain_ids }}</li>{% endfor %}</ul>{% endif %}
 {% if f.note %}<p class="note">{{ f.note }}</p>{% endif %}
 </li>
 {% endfor %}

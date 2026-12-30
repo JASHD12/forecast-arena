@@ -21,6 +21,7 @@ from arena.site.recruiters import (
     load_facts,
 )
 from arena.site.shaping import eval_runs, json_validity_change
+from arena.site.verdict import READOUT, load_verdict
 
 
 def authorship() -> dict[str, Any] | None:
@@ -100,6 +101,7 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
         backtest=backtest,
         json_change=json_validity_change(eval_runs(evals_dir)),
         tiles=proof_tiles(ctx),
+        verdict=load_verdict(REPO_ROOT / READOUT),
         system=flow_svg(SYSTEM_STEPS, "How Forecast Arena works", "me-flow"),
         role_pages=ROLE_PAGES,
         k=AboutCounts(

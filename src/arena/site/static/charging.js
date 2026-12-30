@@ -121,7 +121,7 @@
             ? { kind: 'ev', powerKw: +$('v-kw').value, energyKwh: +$('v-kwh').value, start: 0, end: +$('v-end').value, blockHours: 0 }
             : { kind: 'heatpump', powerKw: +$('v-kw').value, energyKwh: 0, start: 8, end: 17, blockHours: 3 };
         function chart(d, sc, kappa) {
-            const w = 640, h = 240, l = 44, r = 10, t = 12, b = 28;
+            const w = 640, h = 276, l = 44, r = 10, t = 12, b = 58;
             const all = d.q10.concat(d.q90, d.actual, d.yesterday);
             const lo = Math.min(...all), hi = Math.max(...all);
             const x = (i) => l + ((w - l - r) * i) / 23;
@@ -133,7 +133,7 @@
                 .map((k, i) => (k > 0 ? `<rect class="${cls}" x="${(x(i) - 5).toFixed(1)}" y="${h - b + dy}" width="10" height="6"/>` : '')).join('');
             let ticks = '';
             for (let i = 0; i < 24; i += 3)
-                ticks += `<text class="tick" x="${x(i).toFixed(1)}" y="${h - 4}" text-anchor="middle">${i}</text>`;
+                ticks += `<text class="tick" x="${x(i).toFixed(1)}" y="${h - b + 18}" text-anchor="middle">${i}</text>`;
             ticks += `<text class="tick" x="${l - 4}" y="${y(hi).toFixed(1)}" text-anchor="end">${Math.round(hi)}</text>`
                 + `<text class="tick" x="${l - 4}" y="${y(lo).toFixed(1)}" text-anchor="end">${Math.round(lo)}</text>`;
             return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-labelledby="v-t v-d" class="value-chart">`
@@ -141,7 +141,7 @@
                 + '<desc id="v-d">The forecast range from the 10th to the 90th percentile, the median forecast, yesterday\'s prices and the actual prices, in EUR per MWh by hour of the day. The hours each plan charges are marked below the axis; the costs are in the table.</desc>'
                 + `<path class="band" d="${band}"/><path class="l-yest" d="${line(d.yesterday)}"/>`
                 + `<path class="l-med" d="${line(d.q50)}"/><path class="l-act" d="${line(d.actual)}"/>`
-                + `${marks('yesterday', 2, 'm-yest')}${marks('forecast', 9, 'm-fc')}${marks('perfect', 16, 'm-orc')}${ticks}</svg>`;
+                + `${marks('yesterday', 28, 'm-yest')}${marks('forecast', 37, 'm-fc')}${marks('perfect', 46, 'm-orc')}${ticks}</svg>`;
         }
         function update() {
             const sc = scenario();
@@ -164,7 +164,6 @@
         });
         for (const id of ['v-day', 'v-kind', 'v-kw', 'v-kwh', 'v-end', 'v-kappa'])
             $(id).addEventListener('input', update);
-        root.hidden = false;
         update();
     }
     const start = () => {
@@ -181,6 +180,7 @@
                 const m = document.getElementById('value-error');
                 if (m)
                     m.hidden = false;
+                app.hidden = true;
             });
         }, { rootMargin: '600px' });
         near.observe(app.previousElementSibling || app.parentElement);

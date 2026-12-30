@@ -12,9 +12,10 @@ from arena.scoring.findings import findings, power_table
 from arena.site.cards_page import challenger_backtests, load_cards
 from arena.site.forecast_audit import lineage
 from arena.site.matrices import MIN_N, head_to_head, heatmap
-from arena.site.pages.context import Pages, SiteContext
+from arena.site.pages.context import REPO_ROOT, Pages, SiteContext
 from arena.site.pages.data import LeaderboardData
 from arena.site.shaping import calibration_panels, drift_badge, experimental_live, model_timeline
+from arena.site.verdict import READOUT, load_verdict
 
 
 def readout_from(batches: list[date], start: str | None, days: int = MIN_DAYS) -> str | None:
@@ -44,6 +45,7 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
         "leaderboard.html": (
             "Leaderboard",
             LeaderboardData(
+                verdict=load_verdict(REPO_ROOT / READOUT),
                 headline=ctx.headline,
                 rehearsal=ctx.rehearsal_boards,
                 official_days=ctx.off_days,

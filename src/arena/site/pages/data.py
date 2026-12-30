@@ -55,6 +55,7 @@ class HomeData(TypedDict):
 class LeaderboardData(TypedDict):
     """`leaderboard.html`."""
 
+    verdict: Verdict | None
     headline: list[Board]
     rehearsal: list[Board]
     official_days: int
@@ -94,6 +95,7 @@ class AboutData(TypedDict):
     backtest: dict[str, Any] | None
     json_change: dict[str, str] | None
     tiles: list[dict[str, str]]
+    verdict: Verdict | None
     system: Markup
     role_pages: tuple[tuple[str, str, str], ...]
     k: AboutCounts

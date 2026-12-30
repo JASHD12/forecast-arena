@@ -950,6 +950,12 @@
         a.href = href;
         return a;
     }
+    /** Show the newest question at the top of the conversation, so its answer reads from the start. */
+    function toLast(log) {
+        const asked = log.querySelectorAll('.user');
+        const last = asked[asked.length - 1];
+        log.scrollTop = last ? last.offsetTop - log.offsetTop : 0;
+    }
     function render(log, reply, pack, ask) {
         const box = el('div', 'ask-msg bot');
         box.appendChild(el('p', undefined, reply.text));
@@ -1002,7 +1008,7 @@
         if (reply.route)
             box.appendChild(el('p', 'ask-meta', 'Route: ' + reply.route + '.'));
         log.appendChild(box);
-        log.scrollTop = log.scrollHeight;
+        toLast(log);
         return box;
     }
     function addTier2(log, box, reply) {
@@ -1020,7 +1026,7 @@
             else {
                 note.textContent = 'Tier 2 wording rejected (' + (out === null ? 'no output' : 'a number or word not in the facts') + '); the answer above stands.';
             }
-            log.scrollTop = log.scrollHeight;
+            toLast(log);
         }).catch(() => { note.textContent = 'Tier 2 failed; the answer above stands.'; });
     }
     /** The question of an address like `#q=How+does+it+work%3F`, at most 200 characters. */
@@ -1073,7 +1079,7 @@
             else
                 ex.appendChild(b);
         };
-        ['How does the AI agent work?', 'Does the AI agent beat the ML model?', 'Show a question the AI got wrong', 'What went wrong so far?', 'Weather in Berlin tomorrow', 'Who is winning the leaderboard?']
+        ['How does the AI agent work?', 'Does the AI agent beat the ML model?', 'Show a question the AI got wrong']
             .forEach((t) => { add(t, false); });
         // ask.html#q=...: a link that asks a question. The part after "#" is never sent to a server.
         const linked = () => {

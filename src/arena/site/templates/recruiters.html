@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
+{% from "macros.html" import verdict_chip %}
 {% set audience = audience|default("experienced") %}
 {% set engineer = audience == "engineer" %}
 {% set student = audience == "student" %}
@@ -10,6 +11,7 @@
 {% if not student %}<p class="me-lead">I designed the benchmark, set the comparison rules and reviewed the evidence before merging changes. AI coding agents helped implement the code, tests and documentation.</p>{% endif %}
 {% if experience and experience.summary %}<p class="me-lead">{{ experience.summary }}</p>{% endif %}
 <p class="actions">{% if facts.email %}<a class="btn" href="mailto:{{ facts.email }}">Contact by email</a> {% endif %}{% if facts.cv_url %}<a class="btn" href="{{ facts.cv_url }}">Download CV (PDF)</a> {% endif %}<a href="case-study.html">One-page case study</a> <a href="{{ repo_url }}">Read the code</a></p>
+{% if verdict %}<p class="me-verdict">{{ verdict_chip(verdict) }} {{ verdict.sentence }}</p>{% endif %}
 {% if tiles %}<ul class="me-tiles" aria-label="Three numbers from this project">
 {% for t in tiles %}<li><a href="{{ t.href }}"><span class="me-tile-n">{{ t.n }}</span><span class="me-tile-l">{{ t.l }}</span></a></li>
 {% endfor %}</ul>{% endif %}

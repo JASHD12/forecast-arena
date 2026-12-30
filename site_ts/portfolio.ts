@@ -70,15 +70,17 @@
   if (search) {
     const filter = document.getElementById('lab-filter')!;
     const groups = Array.from(document.querySelectorAll<HTMLElement>('.lab-index'));
+    const verdicts = Array.from(filter.querySelectorAll<HTMLButtonElement>('button[data-verdict]'));
+    let verdict = '';
     search.value = query.get('experiment') || '';
     const apply = () => {
       let count = 0;
       groups.forEach(group => {
         const heading = group.previousElementSibling as HTMLElement;
         let found = false;
-        group.querySelectorAll('li').forEach(row => {
+        group.querySelectorAll<HTMLElement>('li').forEach(row => {
           const label = (heading.textContent + ' ' + row.id + ' ' + row.textContent).toLowerCase();
-          row.hidden = !matching([{ search: label }], search.value).length;
+          row.hidden = (verdict !== '' && row.querySelector('.label')?.textContent !== verdict) || !matching([{ search: label }], search.value).length;
           if (!row.hidden) { found = true; count++; }
         });
         heading.hidden = group.hidden = !found;
@@ -86,6 +88,11 @@
       filter.querySelector('[role=status]')!.textContent = count + (count === 1 ? ' experiment' : ' experiments');
     };
     apply();
+    verdicts.forEach(button => button.addEventListener('click', () => {
+      verdict = button.dataset.verdict || '';
+      verdicts.forEach(b => { b.classList.toggle('active', b === button); b.setAttribute('aria-pressed', String(b === button)); });
+      apply();
+    }));
     search.addEventListener('input', () => { apply(); updateQuery('experiment', search.value); });
   }
 

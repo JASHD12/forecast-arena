@@ -78,6 +78,8 @@
     if (search) {
         const filter = document.getElementById('lab-filter');
         const groups = Array.from(document.querySelectorAll('.lab-index'));
+        const verdicts = Array.from(filter.querySelectorAll('button[data-verdict]'));
+        let verdict = '';
         search.value = query.get('experiment') || '';
         const apply = () => {
             let count = 0;
@@ -85,8 +87,9 @@
                 const heading = group.previousElementSibling;
                 let found = false;
                 group.querySelectorAll('li').forEach(row => {
+                    var _a;
                     const label = (heading.textContent + ' ' + row.id + ' ' + row.textContent).toLowerCase();
-                    row.hidden = !matching([{ search: label }], search.value).length;
+                    row.hidden = (verdict !== '' && ((_a = row.querySelector('.label')) === null || _a === void 0 ? void 0 : _a.textContent) !== verdict) || !matching([{ search: label }], search.value).length;
                     if (!row.hidden) {
                         found = true;
                         count++;
@@ -97,6 +100,11 @@
             filter.querySelector('[role=status]').textContent = count + (count === 1 ? ' experiment' : ' experiments');
         };
         apply();
+        verdicts.forEach(button => button.addEventListener('click', () => {
+            verdict = button.dataset.verdict || '';
+            verdicts.forEach(b => { b.classList.toggle('active', b === button); b.setAttribute('aria-pressed', String(b === button)); });
+            apply();
+        }));
         search.addEventListener('input', () => { apply(); updateQuery('experiment', search.value); });
     }
     const device = document.querySelector('#device');

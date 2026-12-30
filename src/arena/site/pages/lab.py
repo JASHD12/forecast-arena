@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -75,6 +76,13 @@ def areas(lab_all: list[LabResult]) -> list[tuple[str, list[LabResult]]]:
     seen = {r.experiment for _, rows in out for r in rows}
     rest = [r for r in lab_all if r.experiment not in seen]
     return [*out, ("Other", rest)] if rest else out
+
+
+def verdict_counts(groups: list[tuple[str, list[dict[str, Any]]]]) -> list[tuple[str, int]]:
+    """How many experiments of the index have each verdict, clear results first."""
+    counts = Counter(row["verdict"] for _, rows in groups for row in rows)
+    order = ("better", "worse", "no clear difference", "descriptive")
+    return [(name, counts[name]) for name in order if counts[name]]
 
 
 def index_rows(lab_all: list[LabResult]) -> list[tuple[str, list[dict[str, Any]]]]:
@@ -154,7 +162,8 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
                 "count": len(lab_all),
                 "replay": replay if all(replay.values()) else None,
                 "featured": featured_five(lab_all),
-                "groups": index_rows(lab_all),
+                "groups": (groups := index_rows(lab_all)),
+                "verdicts": verdict_counts(groups),
                 "planned": PLANNED,
                 "limit": BUDGET_LIMIT_USD,
                 "spent": budget_spent(REPO_ROOT / "docs" / "project" / "LAB_BUDGET.md")

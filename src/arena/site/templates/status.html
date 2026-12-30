@@ -4,8 +4,10 @@
 {{ page_head("Operations", "Status", "Is the system running? Every run, every void and every skipped forecast is recorded and shown here.") }}
 {% if runs %}{% set bad = runs[:8]|selectattr("status", "ne", "ok")|list %}
 {% set hbad = health and not health.ok %}
+{% set today_runs = runs|selectattr("job", "eq", "morning")|rejectattr("dry_run")|selectattr("batch_date", "eq", now.date())|list %}
 <div class="health {{ 'health-ok' if not bad and not hbad else 'health-bad' }}" role="status">
-<span class="health-big">{% if bad %}✗ {{ bad|length }} of the last 8 runs failed{% elif hbad %}✗ Runs finished, but the latest health check failed{% else %}✓ All recent runs succeeded{% endif %}</span>
+<span class="health-big">{% if today_runs|selectattr("status", "eq", "ok")|list %}✓ Today's morning run worked{% elif today_runs %}✗ Today's morning run failed{% else %}Today's morning run is not recorded yet{% endif %}</span>
+<span>{% if bad %}✗ {{ bad|length }} of the last 8 runs failed{% elif hbad %}✗ All runs finished, but the latest health check failed{% else %}✓ All recent runs succeeded{% endif %}</span>
 {% if hbad %}<span><strong>Health check</strong> ({{ health.job }} run, {{ health.at[:16]|replace("T", " ") }} UTC): {{ health.failed|join(", ") }}. A run can finish without errors and still fail a check, for example when a day's batch was never created.</span>{% endif %}
 <span>Last run: <code>{{ runs[0].run_id }}</code> at {{ runs[0].started_at.strftime("%Y-%m-%d %H:%M UTC") }}.</span>
 </div>
@@ -41,10 +43,10 @@
 
 <div class="grid-cards">
 <section class="card"><h2>Skipped forecasts</h2>
-{% if counts.skips %}<ul class="plain">{% for k, v in counts.skips.items() %}<li><strong>{{ v }}</strong> · <code>{{ k }}</code> <span class="note">{{ skip_help.get(k, "") }}</span></li>{% endfor %}</ul>{% else %}<p class="note">None.</p>{% endif %}
+{% if counts.skips %}<ul class="plain">{% for k, v in counts.skips.items() %}<li><strong>{{ v }}</strong> · <span title="{{ k }}">{{ skip_help.get(k, k|replace("_", " ")) }}</span></li>{% endfor %}</ul>{% else %}<p class="note">None.</p>{% endif %}
 <p class="note">A skip is recorded instead of a guess; nobody fills in 50%.</p></section>
 <section class="card"><h2>Voided questions</h2>
-{% if counts.voided %}<ul class="plain">{% for k, v in counts.voided.items() %}<li><strong>{{ v }}</strong> · <code>{{ k }}</code></li>{% endfor %}</ul>{% else %}<p class="note">None. A question is voided only when its official data never arrives or is later revised.</p>{% endif %}</section>
+{% if counts.voided %}<ul class="plain">{% for k, v in counts.voided.items() %}<li><strong>{{ v }}</strong> · <span title="{{ k }}">{{ k|replace("_", " ") }}</span></li>{% endfor %}</ul>{% else %}<p class="note">None. A question is voided only when its official data never arrives or is later revised.</p>{% endif %}</section>
 </div>
 
 <div class="grid-cards">
@@ -63,7 +65,6 @@
 <tbody>{% for r in starts %}<tr><td>{{ r.day }}</td><td>{{ r.job }}</td><td>{{ r.started.strftime("%H:%M") }} UTC</td><td class="num">{{ (r.late_by.total_seconds() // 3600)|int }} h {{ ((r.late_by.total_seconds() % 3600) // 60)|int }} min{% if r.after_lock %} <span class="no">after the 09:30 lock</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
 <p class="note">GitHub can start scheduled jobs hours late, so each job is scheduled many times and the first run with work does it. A run is only recorded when it did something, so this is the delay from the day's first slot (the most a run could have waited). The lock never moves.</p>{% else %}<p class="note">No runs recorded yet.</p>{% endif %}</section>
 
-<div class="grid-cards">
 <section class="card" aria-labelledby="usage-title"><h2 id="usage-title">LLM usage (last 7 days)</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="LLM usage per day"><table>
 <thead><tr><th scope="col">Day (UTC)</th><th scope="col" class="num">Requests</th><th scope="col" class="num">Input tokens</th><th scope="col" class="num">Output tokens</th><th scope="col" class="num">Cached tokens</th><th scope="col" class="num">Reserved tokens</th><th scope="col" class="num">Total</th></tr></thead>
@@ -74,14 +75,13 @@
 <thead><tr><th scope="col">Forecaster</th><th scope="col" class="num">Forecasts</th><th scope="col" class="num">Parse failures</th><th scope="col" class="num">Rate</th><th scope="col" class="num">Other skips</th></tr></thead>
 <tbody>{% for p in parse %}<tr><th scope="row">{{ fname(p.forecaster_id) }}</th><td class="num">{{ p.forecasts }}</td><td class="num">{{ p.parse_failures }}</td><td class="num">{{ "%.1f%%"|format(100 * p.failure_rate) if p.failure_rate is not none else "–" }}</td><td class="num">{{ p.other_skips }}</td></tr>{% endfor %}</tbody></table></div>
 <p class="note">A parse failure is recorded as a skip after one repair attempt; it is never replaced by a guess.</p>{% else %}<p class="note">No LLM forecasts yet.</p>{% endif %}</section>
-</div>
 
 {% if interval %}<section class="card" aria-labelledby="interval-title"><h2 id="interval-title">Experimental 80% price range</h2>
 <p>The ML model's conformal range for electricity prices held the observed value on <strong>{{ interval.hits }} of {{ interval.n }}</strong> resolved days ({{ '%.0f'|format(interval.share * 100) }}%; the target is 80%). Experimental: with so few days this says little yet.</p></section>{% endif %}
 {% if health_rows %}<section class="card" aria-labelledby="mh-title"><h2 id="mh-title">Model health (last 14 days against each forecaster's own history)</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Model health by forecaster"><table>
 <thead><tr><th scope="col">Forecaster</th><th scope="col" class="num">Earlier n</th><th scope="col" class="num">Recent n</th><th scope="col" class="num">Brier earlier</th><th scope="col" class="num">Brier recent</th><th scope="col" class="num">Change</th><th scope="col" class="num">PSI</th><th scope="col" class="num">Mean forecast minus observed rate</th><th scope="col">Status</th></tr></thead>
-<tbody>{% for h in health_rows %}<tr><th scope="row">{{ h.forecaster_id }}</th><td class="num">{{ h.n_ref }}</td><td class="num">{{ h.n_recent }}</td><td class="num">{{ h.brier_ref }}</td><td class="num">{{ h.brier_recent }}</td><td class="num">{{ h.brier_change }}</td><td class="num">{{ h.psi }}</td><td class="num">{{ h.gap_recent }}</td><td>{{ "warning: " ~ h.reasons|join("; ") if h.status == "warn" else "ok" }}</td></tr>
+<tbody>{% for h in health_rows %}<tr><th scope="row">{{ fname(h.forecaster_id) }}</th><td class="num">{{ h.n_ref }}</td><td class="num">{{ h.n_recent }}</td><td class="num">{{ h.brier_ref }}</td><td class="num">{{ h.brier_recent }}</td><td class="num">{{ h.brier_change }}</td><td class="num">{{ h.psi }}</td><td class="num">{{ h.gap_recent }}</td><td>{{ "warning: " ~ h.reasons|join("; ") if h.status == "warn" else "ok" }}</td></tr>
 {% endfor %}</tbody></table></div>
 <p class="note">Informational and warn-only: it never fails a run and never changes a forecaster. PSI (population stability index) compares the spread of the forecast probabilities; above 0.25 is conventionally a major shift. Needs at least 30 resolved forecasts in each window, so a forecaster with fewer is not listed. Fewer questions and a short history make every figure noisy.</p></section>{% endif %}
 {% if anomaly %}<section class="card" aria-labelledby="anomaly-title"><h2 id="anomaly-title">Data anomaly check (latest batch, {{ anomaly.batch_day }})</h2>

@@ -24,3 +24,12 @@ def test_the_filter_is_not_escaped_and_not_wrapped_twice() -> None:
     page = _env(TODAY).from_string("<main>How {{ d|day }} went</main>").render(d=TODAY)
     assert page == '<main>How <time datetime="2026-12-29" class="nw">Tue 29 Dec</time> went</main>'
     assert nowrap_dates(page) == page
+
+
+def test_ids_in_a_sentence_become_names_in_one_pass() -> None:
+    from arena.site.build import plain_arms, plain_ids
+
+    assert plain_ids("agent_quant against agent") == (
+        "AI agent with a calculator (retired) against AI agent with tools"
+    )
+    assert plain_arms("qlora_1_5b against base_rate") == "qlora 1.5B against Base rate"

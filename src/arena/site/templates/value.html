@@ -35,7 +35,7 @@
 <section class="card" aria-labelledby="v-demo-h">
 <h2 id="v-demo-h">Try it</h2>
 <p class="note">Computed in your browser from a public data file of this site. Nothing you choose is sent or stored. Illustrative device settings, a backtest, research, not advice.</p>
-<div id="value-app" data-src="{{ root }}{{ value.days_file }}" hidden>
+<div id="value-app" data-src="{{ root }}{{ value.days_file }}" class="needs-js">
 <div class="value-controls">
 <label for="v-kind">Device <select id="v-kind"><option value="ev">Electric car</option><option value="heatpump">Heat pump (3-hour block)</option></select></label>
 <label for="v-kw">Power (kW) <input id="v-kw" type="number" min="1" max="22" step="0.5" value="11"></label>
@@ -44,11 +44,13 @@
 <label for="v-day">Day: <output id="v-day-out" for="v-day"></output> <input id="v-day" type="range" min="0" max="0" step="1" value="0"></label>
 <label for="v-kappa">Caution about uncertain hours: <output id="v-kappa-out" for="v-kappa">0.50</output> <input id="v-kappa" type="range" min="0" max="1" step="0.05" value="0.5"></label>
 </div>
-<div id="v-chart"></div>
-<p class="note">Lines: actual prices (dark), yesterday's prices (thin), median forecast (dashed), band = 10th to 90th percentile of the forecast. Bars under the axis show the hours charged by yesterday's-prices plan, the forecast plan and the perfect plan.</p>
+<div id="v-chart" class="value-frame"><p class="note" role="status">Loading the prices…</p></div>
+<ul class="value-legend" aria-label="Key of the chart">
+{% for mark, text in [('<path class="l-act" d="M0 5H20"/>', "Actual price"), ('<path class="l-yest" d="M0 5H20"/>', "Yesterday's price"), ('<path class="l-med" d="M0 5H20"/>', "Median forecast"), ('<rect class="band" width="20" height="10"/>', "Forecast, 10th to 90th percentile"), ('<rect class="m-yest" y="2" width="20" height="6"/>', "Hours charged on yesterday's prices"), ('<rect class="m-fc" y="2" width="20" height="6"/>', "Hours charged on the forecast"), ('<rect class="m-orc" y="2" width="20" height="6"/>', "Best hours in hindsight")] %}<li><svg class="value-chart" viewBox="0 0 20 10" aria-hidden="true">{{ mark|safe }}</svg>{{ text }}</li>
+{% endfor %}</ul>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Costs of each plan"><table>
 <thead><tr><th scope="col">Plan</th><th scope="col">Cost of this day</th><th scope="col">Saving a year vs no price information (all <span id="v-n"></span> days)</th></tr></thead>
-<tbody id="v-table"></tbody></table></div>
+<tbody id="v-table">{% for name in ["No price information", "Yesterday's prices", "Forecast (this project)", "Perfect foresight (not achievable)"] %}<tr><th scope="row">{{ name }}</th><td>…</td><td>…</td></tr>{% endfor %}</tbody></table></div>
 </div>
 <p id="value-error" class="note" hidden>The data file could not be loaded. The table above has the same results.</p>
 <noscript><p class="note">The demo needs JavaScript. The table above has the results.</p></noscript>

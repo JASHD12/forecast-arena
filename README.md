@@ -82,7 +82,7 @@ All results, the lab table (about 50 experiments, many negative) and every backt
 
 [![The home page](docs/img/home.png)](https://jashd12.github.io/forecast-arena/)
 
-*Screenshot of the site built from the public ledger on 2026-12-17. Research project, not advice.*
+*Screenshot of the site built from the public ledger on 2026-12-29. Research project, not advice.*
 
 The site is static HTML built from the ledger: light and dark themes, self-hosted fonts
 (Plus Jakarta Sans, DM Sans), no third-party requests and no cookies, and every page checked

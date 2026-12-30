@@ -46,7 +46,7 @@ SITE_PAGES: tuple[tuple[str, str, str, str], ...] = (
      "What a better forecast is worth in euros when it schedules a battery."),
     ("backtests.html", "leaderboard.html", "Backtests",
      "One-year backtests of the classical models, kept apart from the live record."),
-    ("experiments.html", "leaderboard.html", "Experiments",
+    ("experiments.html", "leaderboard.html", "Weekly retraining",
      "Weekly retraining, champion against challenger, and promotion by rule."),
     ("audit.html", "leaderboard.html", "Forecast audit",
      "One forecast traced from raw data to published probability and score."),
@@ -102,6 +102,28 @@ SITE_PAGES: tuple[tuple[str, str, str, str], ...] = (
     ("privacy.html", "", "Privacy", "What this site stores about visitors: nothing."),
     ("imprint.html", "", "Imprint", "Who is responsible for this site."),
 )  # fmt: skip
+
+#: Short names for the row of section pages under the header (T652), where the full name of a
+#: page would not fit ten to a line.
+SHORT_NAMES = {
+    "experiments.html": "Retraining",
+    "audit.html": "Audit",
+    "guide.html": "Guide",
+    "notes/index.html": "Notes",
+    "stack.html": "Stack",
+    "lab.html": "Lab",
+    "evals.html": "Evals",
+    "llm-engineering.html": "LLM results",
+    "llm.html": "LLM usage",
+    "aws.html": "Cloud",
+    "play.html": "Beat the AI",
+    "data.html": "Open data",
+    "for-ai-engineer.html": "AI engineer",
+    "for-ml-engineer.html": "ML engineer",
+    "for-data-scientist.html": "Data scientist",
+    "for-software-engineer.html": "Software engineer",
+    "about.html": "The project",
+}
 
 DEFAULT_DESCRIPTION = (
     "Forecast Arena: a live research benchmark where simple baselines, a classical ML model "

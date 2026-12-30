@@ -44,19 +44,17 @@
 {% for href, name in nav %}<li><a href="{{ root }}{{ href }}"{% if href == group %} aria-current="{{ 'page' if href == page else 'true' }}"{% endif %}>{{ name }}</a></li>
 {% endfor %}</ul></nav>
 </div></header>
-<dialog id="finder" lang="en" aria-labelledby="finder-title">
+{% set section = section_rows[group] if section_rows is defined and group in section_rows else [] %}
+{% if section %}<nav class="section-row" aria-label="Pages in this section"{% if page_lang|default('en') != 'en' %} lang="en"{% endif %}><ul>
+{% for href, name in section %}<li><a href="{{ root }}{{ href }}"{% if href == page %} aria-current="page"{% endif %}>{{ name }}</a></li>
+{% endfor %}</ul></nav>
+{% endif %}<dialog id="finder" lang="en" aria-labelledby="finder-title">
 <form method="dialog"><label id="finder-title" for="find-input">Search Forecast Arena</label><button aria-label="Close search">Close</button></form>
 <input id="find-input" type="search" placeholder="Try calibration, lab or SQL" autocomplete="off" autofocus>
 <p class="note" role="status"></p><div class="finder-list"></div>
 <script type="application/json" id="directory">{{ directory|default([])|tojson }}</script>
 </dialog>
 <main id="main"><div class="wrap" data-root="{{ root }}" data-page="{{ page }}">
-{# A page of the menu is already marked there; only the pages below it need the trail. #}
-{% if page not in nav|map(attribute=0)|list and "/" not in page and not page.startswith("for-") and page_lang|default("en") == "en" %}
-<nav class="trail" aria-label="Breadcrumb"><a href="{{ root }}index.html">Today</a>
-{% for href,name in nav if group == href and page != href and group != 'index.html' %}<a href="{{ root }}{{ href }}">{{ name }}</a>{% endfor %}
-<span aria-current="page">{{ title }}</span></nav>
-{% endif %}
 {% block content %}{% endblock %}
 </div></main>
 <footer{% if page_lang|default('en') != 'en' %} lang="en"{% endif %}><div class="wrap">
@@ -64,7 +62,7 @@
 <div><p class="footer-title">Results</p><ul class="footer-links">
 <li><a href="{{ root }}leaderboard.html">Leaderboard</a></li>
 <li><a href="{{ root }}questions/index.html">All questions</a></li>
-<li><a href="{{ root }}lab.html">Experiments</a></li>
+<li><a href="{{ root }}lab.html">Experiments lab</a></li>
 <li><a href="{{ root }}data.html">Open data &amp; SQL</a></li>
 </ul></div>
 <div><p class="footer-title">How it works</p><ul class="footer-links">

@@ -115,7 +115,8 @@ def write(ctx: SiteContext, env: Environment, tmp: Path) -> None:
     _feed(ctx, env, tmp)
     _question_pages(ctx, env, tmp)
     ftpl = env.get_template("forecaster.html")
-    for p in profiles(ctx):
+    order = [(f"{p['fid']}.html", forecaster_name(p["fid"])) for p in profiles(ctx)]
+    for i, p in enumerate(profiles(ctx)):
         _write(
             tmp / "forecasters" / f"{p['fid']}.html",
             ftpl.render(
@@ -123,6 +124,8 @@ def write(ctx: SiteContext, env: Environment, tmp: Path) -> None:
                     **ctx.head(f"forecasters/{p['fid']}.html", "forecasters/index.html"),
                     "title": forecaster_name(p["fid"]),
                     "p": p,
+                    "prev": order[i - 1] if i else None,
+                    "next": order[i + 1] if i + 1 < len(order) else None,
                 }
             ),
         )

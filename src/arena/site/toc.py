@@ -144,3 +144,39 @@ def fold_tables(html: str, max_rows: int = MAX_OPEN_ROWS) -> str:
         )
 
     return _TABLE.sub(fold, html)
+
+
+_WORDS = re.compile(r'<table class="(?P<cls>[^"]*\bword-table\b[^"]*)">(?P<body>.*?)</table>', re.S)
+_HEAD = re.compile(r"<thead.*?</thead>", re.S)
+_CELL = re.compile(r"<(?P<tag>t[hdr]|thead|tbody)(?P<attrs>(?:\s[^>]*)?)>")
+
+
+def label_cells(html: str) -> str:
+    """Give every cell of a `word-table` its column name, which a phone shows in front of it
+    (T652). The roles keep it a table for screen readers although CSS draws it as blocks."""
+
+    def table(m: re.Match[str]) -> str:
+        head = _HEAD.search(m.group("body"))
+        names = re.findall(r"<th\b[^>]*>(.*?)</th>", head.group(0), re.S) if head else []
+        names = [" ".join(_TAG.sub("", n).split()) for n in names]
+        column = -1
+
+        def cell(c: re.Match[str]) -> str:
+            nonlocal column
+            tag, attrs = c.group("tag"), c.group("attrs")
+            if tag in ("thead", "tbody"):
+                return f'<{tag}{attrs} role="rowgroup">'
+            if tag == "tr":
+                column = -1
+                return f'<tr{attrs} role="row">'
+            column += 1
+            if tag == "th":
+                role = "rowheader" if 'scope="row"' in attrs else "columnheader"
+                return f'<th{attrs} role="{role}">'
+            name = f' data-label="{names[column]}"' if column < len(names) and names[column] else ""
+            return f'<td{attrs} role="cell"{name}>'
+
+        body = _CELL.sub(cell, m.group("body"))
+        return f'<table class="{m.group("cls")}" role="table">{body}</table>'
+
+    return _WORDS.sub(table, html)

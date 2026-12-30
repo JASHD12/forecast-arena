@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "macros.html" import page_head %}
 {% block content %}
-{{ page_head("MLOps", "Experiments", "Champion/challenger retraining every Sunday, with promotion decisions, drift reports and feature importance, published to the public ledger.") }}
+{{ page_head("MLOps", "Weekly retraining", "Champion/challenger retraining every Sunday, with promotion decisions, drift reports and feature importance, published to the public ledger.") }}
 {% if timeline %}<section class="card" aria-labelledby="tl-h"><h2 id="tl-h">Model timeline</h2>
 <p class="note">Which model has been the live <code>ml</code> forecaster for each topic, and when it changed. A version change is always visible here and in the forecasts' version strings.</p>
 <ol class="timeline">{% for t in timeline %}<li><time>{{ t.day }}</time><span><strong>{{ dname(t.domain) }}</strong>: {% if t.promoted %}<span class="yes">promoted</span> <code>{{ t.promoted }}</code>{% if t.family %} ({{ t.family }}){% endif %}{% else %}kept the current model{% endif %}. <span class="note">{{ t.reason }}</span></span></li>{% endfor %}</ol></section>{% endif %}

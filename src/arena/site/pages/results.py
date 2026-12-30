@@ -83,7 +83,7 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
             },
         ),
         "experiments.html": (
-            "Experiments",
+            "Weekly retraining",
             {
                 "runs": runs_w,
                 "timeline": model_timeline(runs_w),

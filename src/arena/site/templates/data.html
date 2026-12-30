@@ -1,11 +1,8 @@
 {% extends "base.html" %}
+{% from "macros.html" import page_head %}
 {% block csp %}<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; form-action 'self'">{% endblock %}
 {% block content %}
-<section class="hero hero-small" aria-labelledby="data-title">
-<p class="kicker">Open data</p>
-<h1 id="data-title">Open data &amp; SQL</h1>
-<p>The whole public record as Parquet files, and the SQL behind the numbers below. Every query runs with DuckDB on each build of this site, straight from the ledger.</p>
-</section>
+{{ page_head("Open data", "Open data and SQL", "The whole public record as Parquet files, and the SQL behind the numbers below. Every query runs with DuckDB on each build of this site, straight from the ledger.") }}
 
 <h2>Downloads</h2>
 <ul class="filelist">{% for f in files %}<li><a href="data/{{ f }}" download><code>{{ f }}</code></a></li>{% endfor %}</ul>

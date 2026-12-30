@@ -53,7 +53,15 @@ from arena.site.shaping import (  # noqa: F401 (re-exported for tests and caller
     version_changelog,
 )
 from arena.site.standings import build_snapshot, render_svg
-from arena.site.toc import FOLD_PAGES, FOLD_TABLE_PAGES, TOC_PAGES, add_toc, fold_tables, mark_fold
+from arena.site.toc import (
+    FOLD_PAGES,
+    FOLD_TABLE_PAGES,
+    TOC_PAGES,
+    add_toc,
+    fold_tables,
+    label_cells,
+    mark_fold,
+)
 from arena.site.typography import day_html, nowrap_dates
 from arena.site.what_if import load_table
 
@@ -162,7 +170,7 @@ def build_site(  # noqa: PLR0913
     )
     pages["pages.html"] = ("All pages", {"groups": seo.all_pages(set(pages))})
     # Include only destinations available in this build (also works in the slim image).
-    ctx.common["directory"] = seo.all_pages(set(pages))
+    ctx.common |= {"directory": seo.all_pages({*pages}), "section_rows": seo.section_rows({*pages})}
     _render(env, ctx, tmp, pages)
     questions.write(ctx, env, tmp)
     operations.write(ctx, tmp)
@@ -171,7 +179,9 @@ def build_site(  # noqa: PLR0913
     _write_charts(ctx, tmp)
     _render_load(env, ctx, tmp, pages)
     for page_file in tmp.rglob("*.html"):
-        page_file.write_text(nowrap_dates(page_file.read_text(encoding="utf-8")), encoding="utf-8")
+        page_file.write_text(
+            label_cells(nowrap_dates(page_file.read_text(encoding="utf-8"))), encoding="utf-8"
+        )
     pack = build_pack(
         ctx.rec, list(ctx.boards), ctx.phase(), REPO_ROOT, clock.now().date(),
         faq=short, repo_url=ctx.common["repo_url"],

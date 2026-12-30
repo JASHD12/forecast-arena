@@ -1310,7 +1310,7 @@ Plan, limits and pinned checks: `docs/project/handoff/website-evolve.md`. Presen
 Plan, limits and pinned checks: `docs/project/handoff/website-round-two.md`. Presentation only: no new address, no change to `src/arena/ops/jobs.py`, scoring, hypothesis rules or forecasters.
 
 - [x] T651 · Fix what is broken on the live site, and catch it next time (deps: -). Do: section T651 of the plan. Done when: all six bugs are gone on the real-data build; each new check fails on the old code and passes on the new.
-- [ ] T652 · Shared frame (deps: T651). Do: section T652 of the plan. Done when: every page in a section with three or more pages shows the section row; no page has two trails; `layout.js` passes at 390, 1024 and 1366 px; the height limits hold.
+- [x] T652 · Shared frame (deps: T651). Do: section T652 of the plan. Done when: every page in a section with three or more pages shows the section row; no page has two trails; `layout.js` passes at 390, 1024 and 1366 px; the height limits hold.
 - [ ] T653 · Experiment pages (deps: T652). Do: section T653 of the plan. Done when: no raw id is visible outside `code` and `title` on any experiment page; no table is cut at 1280 px; `test_lab_results.py` passes unchanged.
 - [ ] T654 · Evidence pages (deps: T653). Do: section T654 of the plan. Done when: no heading is a run id; the backtest and evaluation labels are still at the top of their pages.
 - [ ] T655 · Topics and forecasters (deps: T652). Do: section T655 of the plan. Done when: the base rate is visible in the forecaster list; `test_topics.py` and `test_profiles.py` pass.

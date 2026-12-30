@@ -145,6 +145,29 @@
             }
         });
     }
+    // The open page of the section row is in view on a phone, where the row scrolls sideways.
+    const here = document.querySelector('.section-row [aria-current]');
+    const row = here === null || here === void 0 ? void 0 : here.closest('ul');
+    if (here && row)
+        row.scrollLeft = here.offsetLeft - (row.clientWidth - here.offsetWidth) / 2;
+    // "On this page" marks the section being read: the last heading above the upper third.
+    const entries = Array.from(document.querySelectorAll('.toc a')).flatMap(link => {
+        const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+        return heading ? [{ link, heading }] : [];
+    });
+    if (entries.length && 'IntersectionObserver' in window) {
+        const mark = () => {
+            const line = window.innerHeight / 3;
+            const passed = entries.filter(e => e.heading.getBoundingClientRect().top <= line);
+            const current = passed[passed.length - 1];
+            entries.forEach(e => { if (e === current)
+                e.link.setAttribute('aria-current', 'true');
+            else
+                e.link.removeAttribute('aria-current'); });
+        };
+        const watcher = new IntersectionObserver(mark, { rootMargin: '0px 0px -66% 0px' });
+        entries.forEach(e => watcher.observe(e.heading));
+    }
     // Keep the entire architecture legible when scripts are disabled.
     document.querySelectorAll('.arch-flow').forEach(flow => {
         var _a;

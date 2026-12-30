@@ -109,16 +109,16 @@ def experiment_pages(cards: list[dict[str, Any]], lab_all: list[LabResult]) -> P
     by = {c["experiment"]: c for c in cards}
     out: Pages = {}
     for area, rows in areas(lab_all):
-        ids = [(r.experiment, r.title) for r in rows]
-        for i, (exp, title) in enumerate(ids):
+        near = [None, *((f"{r.experiment}.html", r.title) for r in rows), None]
+        for i, (exp, title) in enumerate((r.experiment, r.title) for r in rows):
             out[f"lab/{exp}.html"] = (
                 title,
                 {
                     "template": "lab_experiment.html",
                     "r": by[exp],
                     "area": area,
-                    "prev": ids[i - 1] if i > 0 else None,
-                    "next": ids[i + 1] if i + 1 < len(ids) else None,
+                    "prev": near[i],
+                    "next": near[i + 2],
                     "colnames": COLUMNS,
                     "description": by[exp]["why"],
                 },

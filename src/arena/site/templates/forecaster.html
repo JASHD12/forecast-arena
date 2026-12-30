@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import page_head %}
+{% from "macros.html" import page_head, pager %}
 {% block content %}
 <p class="crumbs"><a href="{{ root }}leaderboard.html">Results</a> › <a href="{{ root }}forecasters/index.html">Forecasters</a></p>
 {{ page_head("Forecaster", fname(p.fid), p.sees|plain_ids or "One of the forecasters in the arena.") }}
@@ -47,5 +47,6 @@
 <thead><tr><th scope="col">In use since</th><th scope="col">Version</th></tr></thead>
 <tbody>{% for v in p.versions %}<tr><th scope="row">{{ v.since }}</th><td><code>{{ v.version }}</code></td></tr>{% endfor %}</tbody></table></div>
 {% else %}<p class="empty">No forecasts yet.</p>{% endif %}
+{{ pager(prev, next) }}
 <p><a href="{{ root }}forecasters/index.html">All forecasters →</a></p>
 {% endblock %}

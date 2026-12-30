@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% from "macros.html" import page_head %}
 {% block content %}
-<p class="crumbs"><a href="{{ root }}recruiters.html">About me</a></p>
 {{ page_head("Jashdeep Singh · My contribution", role.name, role.line) }}
 {% set d = decision %}{% set demo, action = d.demo, d.action %}
 {% if demo == 'value.html' and not has_value_page %}{% set demo = 'play.html' %}{% set action = 'Compare a prediction' %}{% endif %}

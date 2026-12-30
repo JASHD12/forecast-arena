@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import page_head %}
+{% from "macros.html" import page_head, pager %}
 {% block content %}
 <p class="crumbs"><a href="{{ root }}guide.html">How it works</a> › <a href="{{ root }}lab.html">Experiments lab</a> › {{ area }}</p>
 {{ page_head("Experiment", r.title, r.why) }}
@@ -18,5 +18,6 @@
 {% if r.limits %}<details class="faq"><summary>What this does and does not show</summary><ul>{% for x in r.limits %}<li>{{ x }}</li>{% endfor %}</ul></details>{% endif %}
 <p class="note">Paid-call cost of this experiment: US${{ "%.2f"|format(r.cost_usd) }}.{% if r.card %} Card: <a href="{{ repo_url }}/blob/main/{{ r.card }}"><code>{{ r.card }}</code></a>.{% endif %}</p>
 </section>
-<p class="note">{% if prev %}Previous in {{ area }}: <a href="{{ prev[0] }}.html">{{ prev[1] }}</a>. {% endif %}{% if next %}Next: <a href="{{ next[0] }}.html">{{ next[1] }}</a>. {% endif %}<a href="{{ root }}lab.html">All experiments</a>.</p>
+{{ pager(prev, next) }}
+<p class="note"><a href="{{ root }}lab.html">All experiments</a></p>
 {% endblock %}

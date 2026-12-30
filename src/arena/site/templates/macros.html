@@ -16,6 +16,13 @@
 {% if lead %}<p class="lead">{{ lead }}</p>{% endif %}
 </header>
 {% endmacro %}
+{# The answer of a page in one sentence, before anything else (T652). `chip` is a verdict in a word or two. #}
+{% macro answer(sentence, chip=none) %}<p class="answer">{% if chip %}<strong class="verdict-chip">{{ chip }}</strong> {% endif %}{{ sentence }}</p>{% endmacro %}
+{# The neighbours of a page: (address, title) or none. #}
+{% macro pager(prev, next) %}{% if prev or next %}<nav class="pager" aria-label="Previous and next">
+{% if prev %}<a rel="prev" href="{{ prev[0] }}"><span>Previous</span>{{ prev[1] }}</a>{% endif %}
+{% if next %}<a class="pager-next" rel="next" href="{{ next[0] }}"><span>Next</span>{{ next[1] }}</a>{% endif %}
+</nav>{% endif %}{% endmacro %}
 {# The published read-out in a few words (T642). The words carry the meaning, the colour only repeats it. #}
 {% macro verdict_chip(v) %}<strong class="verdict-chip">{{ v.label }}</strong>{% endmacro %}
 {# A score as a dot on its 95% interval; `lo` and `hi` are the ends of the shared scale. #}

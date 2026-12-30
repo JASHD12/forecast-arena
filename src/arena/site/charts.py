@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import math
 import textwrap
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from html import escape
 from typing import Any
 
@@ -14,9 +14,11 @@ from markupsafe import Markup
 from arena.forecasters.catalog import RACE_AI
 from arena.forecasters.catalog import SERIES_SLOTS as _CATALOG_SLOTS
 from arena.scoring.stats import Bin
+from arena.site.typography import short_day
 
 SIZE = 240
 PAD = 36
+PAD_LEFT = 48  # room for the tick labels and the turned axis title next to them
 
 
 def reliability_svg(name: str, bins: Sequence[Bin]) -> Markup:
@@ -26,7 +28,7 @@ def reliability_svg(name: str, bins: Sequence[Bin]) -> Markup:
     inner = SIZE - 2 * PAD
 
     def x(v: float) -> float:
-        return PAD + v * inner
+        return PAD_LEFT + v * inner
 
     def y(v: float) -> float:
         return SIZE - PAD - v * inner
@@ -45,7 +47,7 @@ def reliability_svg(name: str, bins: Sequence[Bin]) -> Markup:
             f'<text class="tick" x="{x(t)}" y="{SIZE - PAD + 14}" text-anchor="middle">{t:g}</text>'
         )
         parts.append(
-            f'<text class="tick" x="{PAD - 6}" y="{y(t) + 4}" text-anchor="end">{t:g}</text>'
+            f'<text class="tick" x="{PAD_LEFT - 6}" y="{y(t) + 4}" text-anchor="end">{t:g}</text>'
         )
     parts.append(f'<line class="ideal" x1="{x(0)}" y1="{y(0)}" x2="{x(1)}" y2="{y(1)}"/>')
     pts = [(x(b.mean_forecast), y(b.observed_rate), b) for b in bins]
@@ -61,8 +63,7 @@ def reliability_svg(name: str, bins: Sequence[Bin]) -> Markup:
             f"n={b.n}</title></circle>"
         )
     parts.append(
-        f'<text class="axis" x="{SIZE / 2}" y="{SIZE - 4}" text-anchor="middle">'
-        "mean forecast</text>"
+        f'<text class="axis" x="{x(0.5)}" y="{SIZE - 4}" text-anchor="middle">mean forecast</text>'
     )
     parts.append(
         f'<text class="axis" transform="translate(11 {SIZE / 2}) rotate(-90)" '
@@ -76,6 +77,7 @@ def reliability_svg(name: str, bins: Sequence[Bin]) -> Markup:
 #: dataviz palette script (light and dark); the base rate is the neutral reference line.
 SERIES_SLOTS = _CATALOG_SLOTS
 RACE_MIN_DAYS = 7  # a line chart over fewer days is noise, not a race
+RACE_DOT_DAYS = 16  # a dot per day up to here; more dots would cut the line into dashes
 RACE_WIDE = (700, 230, (16, 220, 34, 44))  # viewBox width, height, pad (top, right, bottom, left)
 RACE_NARROW = (360, 300, (16, 12, 34, 40))  # phones: text in viewBox units stays readable
 AI_FORECASTERS = RACE_AI
@@ -154,7 +156,7 @@ def _race_one(  # noqa: C901
         anchor = "start" if d == ticks[0] else "end" if d == ticks[-1] else "middle"
         p.append(
             f'<text class="tick" x="{x(d):.1f}" y="{height - 10}" '
-            f'text-anchor="{anchor}">{escape(d[5:])}</text>'
+            f'text-anchor="{anchor}">{escape(short_day(d))}</text>'
         )
     order = [f for f in series if f not in highlight] + [f for f in series if f in highlight]
     ends: list[list[Any]] = []
@@ -175,7 +177,11 @@ def _race_one(  # noqa: C901
             p.append(
                 f'<g class="pt"><circle class="hit" cx="{x(d):.1f}" cy="{y(v):.1f}" r="10">'
                 f"<title>{tip}</title></circle>"
-                f'<circle class="dot {c}" cx="{x(d):.1f}" cy="{y(v):.1f}" r="{r}"/></g>'
+                + (
+                    f'<circle class="dot {c}" cx="{x(d):.1f}" cy="{y(v):.1f}" r="{r}"/></g>'
+                    if len(days) <= RACE_DOT_DAYS or d == pts[-1][0]
+                    else "</g>"
+                )
             )
         if not narrow:  # every line is labelled at its end (spread so the labels never overlap)
             d_last, v_last = pts[-1]
@@ -251,8 +257,8 @@ def race_svg(
 
 
 FOREST_W, FOREST_ROW = 680, 34
-FOREST_PAD = (28, 24, 34, 170)  # top, right, bottom, left
-FOREST_NARROW = (360, 40, (30, 22, 36, 118))  # phone layout: width, row height, pad
+FOREST_PAD = (28, 24, 52, 170)  # top, right, bottom, left
+FOREST_NARROW = (360, 40, (30, 22, 54, 118))  # phone layout: width, row height, pad
 FOREST_LABEL_CHARS = 17  # characters per label line on the phone layout (two lines at most)
 
 
@@ -317,7 +323,8 @@ def _forest_one(
             f'y2="{h - bottom + 4}"/>'
         )
         p.append(
-            f'<text class="tick" x="{x(t):.1f}" y="{h - 12}" text-anchor="middle">{t:.2f}</text>'
+            f'<text class="tick" x="{x(t):.1f}" y="{h - bottom + 22}" text-anchor="middle">'
+            f"{t:.2f}</text>"
         )
         t = round(t + step, 10)
     coin_x = x(0.25)
@@ -329,6 +336,10 @@ def _forest_one(
     p.append(
         f'<text class="tick" x="{label_x:.1f}" y="{top - 16}" text-anchor="{anchor}">'
         "coin flip 0.25</text>"
+    )
+    p.append(
+        f'<text class="tick" x="{left}" y="{h - 8}" text-anchor="start">'
+        "← further left is better</text>"
     )
     for i, r in enumerate(rows):
         cy = top + row_h * i + row_h / 2
@@ -362,3 +373,50 @@ def _forest_one(
         )
     p.append("</svg>")
     return "".join(p)
+
+
+#: The shape of a forecaster's mark, so that colour is never the only cue; others get a triangle.
+MARK_SHAPES = {"base_rate": "diamond", "ml": "square", "agent": "circle"}
+STRIP_W, STRIP_H = 240, 26
+
+
+def _mark(fid: str, x: float, y: float, r: float = 6) -> str:
+    cls = f'class="mk {series_class(fid)}"'
+    shape = MARK_SHAPES.get(fid, "triangle")
+    if shape == "circle":
+        return f'<circle {cls} cx="{x:.1f}" cy="{y}" r="{r}"/>'
+    if shape == "square":
+        side = 2 * r - 1
+        at = f'x="{x - side / 2:.1f}" y="{y - side / 2}"'
+        return f'<rect {cls} {at} width="{side}" height="{side}"/>'
+    corners = {
+        "diamond": [(0, -r - 1), (r + 1, 0), (0, r + 1), (-r - 1, 0)],
+        "triangle": [(0, -r), (r, r - 1), (-r, r - 1)],
+    }[shape]
+    points = " ".join(f"{x + dx:.1f},{y + dy}" for dx, dy in corners)
+    return f'<polygon {cls} points="{points}"/>'
+
+
+def mark_svg(fid: str) -> Markup:
+    """The mark of one forecaster, for the key next to a strip."""
+    return Markup(  # noqa: S704
+        f'<svg class="strip-key" viewBox="0 0 16 16" aria-hidden="true">{_mark(fid, 8, 8)}</svg>'
+    )
+
+
+def strip_svg(probabilities: Mapping[str, float], fids: Sequence[str]) -> Markup:
+    """Chances of YES on one line from 0 to 100%, one mark per forecaster.
+
+    Hidden from screen readers: the numbers stand next to it as text."""
+    left, width = 9, STRIP_W - 18
+    y = STRIP_H / 2
+    ticks = "".join(
+        f'<line class="grid" x1="{left + width * t}" x2="{left + width * t}" y1="5" y2="21"/>'
+        for t in (0, 0.5, 1)
+    )
+    marks = "".join(_mark(f, left + width * p, y) for f, p in ((f, probabilities[f]) for f in fids))
+    return Markup(  # noqa: S704
+        f'<svg class="strip" viewBox="0 0 {STRIP_W} {STRIP_H}" aria-hidden="true">'
+        f'<line class="strip-line" x1="{left}" x2="{left + width}" y1="{y}" y2="{y}"/>'
+        f"{ticks}{marks}</svg>"
+    )

@@ -23,7 +23,7 @@ from arena.ledger import Ledger
 from arena.ledger.meta import official_start  # noqa: F401 (re-exported)
 from arena.naming import FORECASTER_NAMES, domain_name, forecaster_name, plain_title
 from arena.site import faq, record_check, seo
-from arena.site.charts import forest_svg, race_svg, series_class
+from arena.site.charts import forest_svg, mark_svg, race_svg, series_class, strip_svg
 from arena.site.chatpack import build_pack, write_pack
 from arena.site.content import skip_text
 from arena.site.forecast_audit import CHART_CLASS
@@ -54,7 +54,7 @@ from arena.site.shaping import (  # noqa: F401 (re-exported for tests and caller
 )
 from arena.site.standings import build_snapshot, render_svg
 from arena.site.toc import FOLD_PAGES, FOLD_TABLE_PAGES, TOC_PAGES, add_toc, fold_tables, mark_fold
-from arena.site.typography import nowrap_dates
+from arena.site.typography import day_html, nowrap_dates
 from arena.site.what_if import load_table
 
 __all__ = ["START_RULE", "SiteResult", "build_site"]
@@ -71,7 +71,7 @@ class SiteResult:
     pages: list[str]
 
 
-def _env() -> Environment:
+def _env(today: date | None = None) -> Environment:
     env = Environment(
         loader=PackageLoader("arena.site", "templates"),
         autoescape=select_autoescape(["html", "xml"]),
@@ -79,6 +79,8 @@ def _env() -> Environment:
         lstrip_blocks=True,
     )
     env.globals.update(
+        strip_svg=strip_svg,
+        mark_svg=mark_svg,
         plain_title=plain_title,
         fname=forecaster_name,
         dname=domain_name,
@@ -93,7 +95,10 @@ def _env() -> Environment:
         audit_class=CHART_CLASS,
     )
     # T571: one number format on every page (scores to 3 decimals).
-    env.filters.update(score=fmt_score, signed=fmt_signed, plain_ids=plain_ids)
+    env.filters.update(
+        score=fmt_score, signed=fmt_signed, plain_ids=plain_ids, plain_arms=plain_arms
+    )
+    env.filters["day"] = lambda value: day_html(value, today)  # T642: dates for visitors
     return env
 
 
@@ -108,10 +113,16 @@ def fmt_signed(v: float | None) -> str:
 
 
 def plain_ids(text: str) -> str:
-    """Replace forecaster ids in a sentence by their display names (longest id first)."""
-    for fid in sorted(FORECASTER_NAMES, key=len, reverse=True):
-        text = re.sub(rf"(?<![\w-]){re.escape(fid)}(?![\w-])", FORECASTER_NAMES[fid], text)
-    return text
+    """Replace forecaster ids in a sentence by their display names, in one pass: a name
+    may itself contain an id ("AI agent with tools" contains "agent")."""
+    ids = "|".join(re.escape(f) for f in sorted(FORECASTER_NAMES, key=len, reverse=True))
+    pattern = rf"(?<![\w-])(?:{ids})(?![\w-])"
+    return re.sub(pattern, lambda m: FORECASTER_NAMES[m.group(0)], text)
+
+
+def plain_arms(text: str) -> str:
+    """`plain_ids`, and the arms of a lab experiment as words: `qlora_1_5b` is `qlora 1.5B`."""
+    return re.sub(r"(?<=\w)_(?=\w)", " ", plain_ids(re.sub(r"_(\d)_(\d)b\b", r" \1.\2B", text)))
 
 
 def build_site(  # noqa: PLR0913
@@ -137,7 +148,7 @@ def build_site(  # noqa: PLR0913
         dashboard_url, marts_dir, official_not_before, audit_dir, ask_api_url, hf_namespace,
     )  # fmt: skip
     ctx = SiteContext.load(ledger, clock, settings)
-    env = _env()
+    env = _env(clock.now().date())
     tmp = _fresh_folder(out_dir)
     pages: Pages = {}
     for family in FAMILIES:

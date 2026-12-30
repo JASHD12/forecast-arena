@@ -4,7 +4,7 @@
 <p class="fa-small">Recorded evidence · Times in UTC · <a href="{{ root }}guide.html#verify">Independent verification instructions</a></p>
 <ol class="fa-sequence">
 <li><h3>Public inputs</h3>
-<p>Question published {{ q.created_at.strftime("%Y-%m-%d %H:%M:%S") }}. {{ q.resolution_rule }}</p>
+<p>Question published {{ q.created_at.strftime("%Y-%m-%d %H:%M:%S") }}. <a href="#rules">The resolution rule</a>.</p>
 {% if chart %}<a href="#qc-h">Inspect the forecast-time chart and data</a>{% else %}<p class="fa-small">No input chart available for this question.</p>{% endif %}</li>
 <li><h3>Submitted probabilities</h3>
 {% if forecasts %}{% set times = forecasts|map(attribute="created_at")|list %}{% set late = forecasts|selectattr("created_at", "ge", q.lock_time)|list %}
@@ -28,6 +28,4 @@
 <div class="fa-files">{% for label, file in evidence_files.items() %}
 <a href="{{ repo_url }}/blob/ledger/{{ file }}">{{ label }} ↗</a>
 {% endfor %}</div>
-{% if resolution %}<details class="fa-rule"><summary>Resolution snapshot SHA-256</summary>
-<code>{{ resolution.evidence.snapshot_sha256 }}</code></details>{% endif %}
 </li></ol></section>

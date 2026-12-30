@@ -104,7 +104,9 @@ def test_site_json_and_mcp_preserve_revised_outcome_and_report_missing_members(
     assert lb.common.rows == [] and lb.common.questions == 0
     assert set(lb.common.missing_forecasters) == {"llm_context", "agent"}
     html = (result.out_dir / "leaderboard.html").read_text()
-    assert "Incomplete common set: no scored forecasts from llm_context, agent" in html
+    assert (
+        "Incomplete common set: no scored forecasts from AI with data, AI agent with tools" in html
+    )
     assert 'class="podium"' not in html
     bug_page = (result.out_dir / "questions" / f"{qs['bug'].question_id}.html").read_text()
     assert 'class="verdict verdict-void"' in bug_page

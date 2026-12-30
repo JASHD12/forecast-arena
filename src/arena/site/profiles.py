@@ -11,6 +11,7 @@ from collections import Counter
 from collections.abc import Sequence
 from typing import Any
 
+from arena.naming import plain_title
 from arena.scoring.core import Record, Scored, brier, log_score
 from arena.scoring.stats import calibration_bins, expected_calibration_error
 from arena.site.charts import race_svg, reliability_svg
@@ -90,6 +91,9 @@ def profile(
     ranked = sorted(mine, key=lambda s: ((s.probability - s.outcome) ** 2, s.question_id))
     out["best"] = ranked[:CALLS]
     out["worst"] = list(reversed(ranked[-CALLS:])) if len(ranked) > CALLS else []
+    out["titles"] = {
+        s.question_id: plain_title(rec.questions[s.question_id]) for s in out["best"] + out["worst"]
+    }
     rows = [u for u in usage if u.forecaster_id == fid]
     if rows:
         known = [u.cost_usd for u in rows if u.cost_usd is not None]

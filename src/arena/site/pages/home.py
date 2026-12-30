@@ -13,7 +13,7 @@ from arena.scoring.boards import MIN_COMMON, MIN_DAYS
 from arena.scoring.core import clip, counts
 from arena.site.cards_page import headline_backtest
 from arena.site.llm_obs import traces_by_question
-from arena.site.pages.context import Pages, SiteContext
+from arena.site.pages.context import REPO_ROOT, Pages, SiteContext
 from arena.site.pages.data import HomeData
 from arena.site.qchart import small_svg
 from arena.site.shaping import (
@@ -26,6 +26,7 @@ from arena.site.shaping import (
     race_data,
     split_outcomes,
 )
+from arena.site.verdict import READOUT, load_verdict
 
 #: The forecasters on the home page's question cards (T582).
 CARD_FORECASTERS = ("base_rate", "ml", "agent")
@@ -115,6 +116,7 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
         "index.html": (
             "Home",
             HomeData(
+                verdict=load_verdict(REPO_ROOT / READOUT),
                 race=race_data(ctx.scored_view),
                 race_scope=ctx.scope,
                 featured=examples[0] if examples else None,

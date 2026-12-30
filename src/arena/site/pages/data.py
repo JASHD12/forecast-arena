@@ -14,11 +14,13 @@ from markupsafe import Markup
 
 from arena.scoring.boards import Board
 from arena.scoring.core import Counts
+from arena.site.verdict import Verdict
 
 
 class HomeData(TypedDict):
     """`index.html`."""
 
+    verdict: Verdict | None
     race: dict[str, Any]
     race_scope: str
     featured: dict[str, Any] | None
@@ -53,6 +55,7 @@ class HomeData(TypedDict):
 class LeaderboardData(TypedDict):
     """`leaderboard.html`."""
 
+    verdict: Verdict | None
     headline: list[Board]
     rehearsal: list[Board]
     official_days: int
@@ -92,6 +95,7 @@ class AboutData(TypedDict):
     backtest: dict[str, Any] | None
     json_change: dict[str, str] | None
     tiles: list[dict[str, str]]
+    verdict: Verdict | None
     system: Markup
     role_pages: tuple[tuple[str, str, str], ...]
     k: AboutCounts

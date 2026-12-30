@@ -950,6 +950,13 @@
     return a;
   }
 
+  /** Show the newest question at the top of the conversation, so its answer reads from the start. */
+  function toLast(log: HTMLElement): void {
+    const asked = log.querySelectorAll<HTMLElement>('.user');
+    const last = asked[asked.length - 1];
+    log.scrollTop = last ? last.offsetTop - log.offsetTop : 0;
+  }
+
   function render(log: HTMLElement, reply: Reply, pack: Pack, ask?: (text: string) => void): HTMLElement {
     const box = el('div', 'ask-msg bot');
     box.appendChild(el('p', undefined, reply.text));
@@ -1001,7 +1008,7 @@
     box.appendChild(meta);
     if (reply.route) box.appendChild(el('p', 'ask-meta', 'Route: ' + reply.route + '.'));
     log.appendChild(box);
-    log.scrollTop = log.scrollHeight;
+    toLast(log);
     return box;
   }
 
@@ -1018,7 +1025,7 @@
       } else {
         note.textContent = 'Tier 2 wording rejected (' + (out === null ? 'no output' : 'a number or word not in the facts') + '); the answer above stands.';
       }
-      log.scrollTop = log.scrollHeight;
+      toLast(log);
     }).catch(() => { note.textContent = 'Tier 2 failed; the answer above stands.'; });
   }
 
@@ -1064,7 +1071,7 @@
       b.addEventListener('click', () => ask(t));
       if (front) ex.insertBefore(b, ex.firstChild); else ex.appendChild(b);
     };
-    ['How does the AI agent work?', 'Does the AI agent beat the ML model?', 'Show a question the AI got wrong', 'What went wrong so far?', 'Weather in Berlin tomorrow', 'Who is winning the leaderboard?']
+    ['How does the AI agent work?', 'Does the AI agent beat the ML model?', 'Show a question the AI got wrong']
       .forEach((t) => { add(t, false); });
     // ask.html#q=...: a link that asks a question. The part after "#" is never sent to a server.
     const linked = (): void => {

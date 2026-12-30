@@ -2553,3 +2553,44 @@ Memory: no live forecaster has a memory of its own record. `agent_memory` stays 
 The second read-out must name the switch-off date under its limits (T596).
 Rejected: switching off at once (leaves a registered test unfinished), and keeping the six for the second read-out (they are not in its common group).
 Made by: owner in chat, 2026-12-28 (list, timing, memory); agent (the reading of the registration)
+
+## 2026-12-29 - Website: evolve the look, hiring managers first, the home part of T598 now (T641 to T650)
+
+Context: the owner asked for a more appealing and easier website and answered three questions in chat. Plan: `docs/project/handoff/website-evolve.md`.
+
+Decision: (1) keep the light-blue palette and both fonts; add hierarchy, topic icons and better charts, and use white cards only for what a reader opens or operates. (2) The first reader is a hiring manager: result, something to try and author within 30 seconds. (3) The home part of T598 is built now, with links to existing pages; menu labels, the merge of the About pages and new pages stay in T598.
+Decision, stylesheet: seven text sizes, three corners and five page widths, enforced by `tests/unit/test_stylesheet.py`. Text inside an SVG keeps the drawing's own units.
+Rejected: a redesign from scratch (the palette and fonts work), and raising a page budget to make room.
+Made by: owner in chat, 2026-12-29 (1 to 3); agent (stylesheet)
+
+### 2026-12-29 - Website: small departures from the handover (T642 to T644)
+
+- Topic icons are masks in `style.css`, not a `_icons.html` macro. `archive.ts` builds the same rows in the browser, and one CSS rule serves the templates and the script.
+- Headings show dates as "Thu 12 Nov". Three assertions in `test_site_evening.py` and `test_site_audit.py` expected the ISO form and now expect the new one; what they check is the same. The stub in `test_disagreement_card.py` follows the removal of `bar_class`.
+- The quiet buttons on the home page use a new class `btn-quiet`. `btn-ghost` stays reserved for the hero, as `test_site_layout_markup.py` demands.
+- The race chart draws a dot per day only up to 16 days. With 33 days the dots cut the lines into dashes; the values stay in the tooltips and the data table.
+
+### 2026-12-29 - Website: departures from the handover, second part (T645 to T650)
+
+- The lab filter reads the verdict from the visible label of a row, because `test_lab_results.py` pins the start of each row.
+- The leaderboard notice about an incomplete common set names the forecasters instead of printing ids; its assertion in `test_scoring_outputs.py` changed with it.
+- The status page keeps its contents list on top: beside a side column its two widest tables were cut off.
+- The small label above a title is hidden by CSS on every page that has a breadcrumb, so no page text had to change.
+- Data tables of a question page (chart data and crypto news mood) share one fold, which keeps every question page at four folds or fewer.
+- `plain_ids` now replaces all ids in one pass. Before, a name that contains an id was replaced a second time ("AI AI agent with tools...").
+- The social card asks the site's question and has no violet tint any more (T593).
+
+Page heights in pixels on the same ledger, before (`f0d765c`) and after. The value page and Methods are longer on purpose: the value tool now has a legend and never collapses, and Methods gives a third of its width to the contents list.
+
+| Page | 1280 before | 1280 after | 390 before | 390 after |
+|---|---|---|---|---|
+| `index.html` | 2987 | 2972 | 5537 | 6529 |
+| `leaderboard.html` | 2853 | 1915 | 3686 | 2957 |
+| `questions/index.html` | 7902 | 4964 | 16714 | 7907 |
+| `calibration.html` | 4872 | 4206 | 14451 | 12381 |
+| `lab.html` | 5819 | 5606 | 11681 | 11569 |
+| `value.html` | 3673 | 4420 | 6036 | 7497 |
+| `status.html` | 7468 | 7029 | 11270 | 11237 |
+| `methods.html` | 5380 | 5612 | 3354 | 3611 |
+| `guide.html` | 5877 | 5769 | 8159 | 8171 |
+| `recruiters.html` | 2790 | 2709 | 5530 | 5712 |

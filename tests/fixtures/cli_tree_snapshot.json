@@ -577,6 +577,337 @@
   "params": [],
   "short_help": null
  },
+ "arena forecastbench": {
+  "group": true,
+  "help": "An entry to the public benchmark ForecastBench (evaluation only).",
+  "hidden": false,
+  "params": [],
+  "short_help": null
+ },
+ "arena forecastbench backtest": {
+  "group": false,
+  "help": "Backtest of the classical set on past rounds, each forecast from earlier answers only.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "datasets",
+    "opts": [
+     "--datasets"
+    ],
+    "required": true,
+    "type": "directory(exists=True, dir_okay=True, file_okay=False)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "first",
+    "opts": [
+     "--first"
+    ],
+    "required": true,
+    "type": "datetime"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "last",
+    "opts": [
+     "--last"
+    ],
+    "required": true,
+    "type": "datetime"
+   }
+  ],
+  "short_help": null
+ },
+ "arena forecastbench build": {
+  "group": false,
+  "help": "Write and check the files to upload.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "questions",
+    "opts": [
+     "--questions"
+    ],
+    "required": true,
+    "type": "file(exists=True, dir_okay=False, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "answers",
+    "opts": [
+     "--answers"
+    ],
+    "required": true,
+    "type": "file(exists=True, dir_okay=False, file_okay=True)"
+   },
+   {
+    "default": "lab/data/forecastbench/classical-r1.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "table",
+    "opts": [
+     "--table"
+    ],
+    "required": false,
+    "type": "file(exists=True, dir_okay=False, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "The registered name.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "organization",
+    "opts": [
+     "--organization"
+    ],
+    "required": true,
+    "type": "text"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "The anonymous name from the registration.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "anonymous",
+    "opts": [
+     "--anonymous"
+    ],
+    "required": true,
+    "type": "text"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": true,
+    "type": "directory(exists=False, dir_okay=True, file_okay=False)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena forecastbench check": {
+  "group": false,
+  "help": "Check finished files against the question file.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "files",
+    "opts": [
+     "files"
+    ],
+    "required": true,
+    "type": "file(exists=True, dir_okay=False, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "questions",
+    "opts": [
+     "--questions"
+    ],
+    "required": true,
+    "type": "file(exists=True, dir_okay=False, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena forecastbench fetch": {
+  "group": false,
+  "help": "Download the question file of a round (exit status 3 while it is not published).",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Forecast due date of the round.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "due",
+    "opts": [
+     "--due"
+    ],
+    "required": true,
+    "type": "datetime"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": true,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena forecastbench run": {
+  "group": false,
+  "help": "Ask Claude every question without a stored answer, and print what it cost.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "questions",
+    "opts": [
+     "--questions"
+    ],
+    "required": true,
+    "type": "file(exists=True, dir_okay=False, file_okay=True)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "answers",
+    "opts": [
+     "--answers"
+    ],
+    "required": true,
+    "type": "file(exists=False, dir_okay=False, file_okay=True)"
+   },
+   {
+    "default": "dry",
+    "help": "dry: canned answers, no network. real: the Claude API, only inside GitHub Actions.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "mode",
+    "opts": [
+     "--mode"
+    ],
+    "required": false,
+    "type": "choice['dry', 'real']"
+   },
+   {
+    "default": 5.0,
+    "help": "Hard cap of this run.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "max_usd",
+    "opts": [
+     "--max-usd"
+    ],
+    "required": false,
+    "type": "float range"
+   },
+   {
+    "default": null,
+    "help": "Pilot: this many questions.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "limit",
+    "opts": [
+     "--limit"
+    ],
+    "required": false,
+    "type": "integer range"
+   },
+   {
+    "default": 2,
+    "help": "Per market question.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "searches",
+    "opts": [
+     "--searches"
+    ],
+    "required": false,
+    "type": "integer range"
+   },
+   {
+    "default": 8,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "workers",
+    "opts": [
+     "--workers"
+    ],
+    "required": false,
+    "type": "integer range"
+   }
+  ],
+  "short_help": null
+ },
+ "arena forecastbench table": {
+  "group": false,
+  "help": "Freeze the base rates of the classical set.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": "The `datasets` folder of a checkout of forecastbench-datasets.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "datasets",
+    "opts": [
+     "--datasets"
+    ],
+    "required": true,
+    "type": "directory(exists=True, dir_okay=True, file_okay=False)"
+   },
+   {
+    "default": "Sentinel.UNSET",
+    "help": "Only answers dated before this day.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "asof",
+    "opts": [
+     "--asof"
+    ],
+    "required": true,
+    "type": "datetime"
+   },
+   {
+    "default": "lab/data/forecastbench/classical-r1.json",
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
  "arena health": {
   "group": true,
   "help": "Health checks after every job and the incident issue (SPEC 12).",

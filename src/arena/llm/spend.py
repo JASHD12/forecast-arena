@@ -54,9 +54,17 @@ class SpendController:
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
     def reserve(
-        self, provider: str, model: str, input_tokens: int, max_tokens: int, attempts: int = 1
+        self,
+        provider: str,
+        model: str,
+        input_tokens: int,
+        max_tokens: int,
+        attempts: int = 1,
+        fees_usd: float = 0.0,
     ) -> tuple[float, tuple[float, float]]:
-        """Reserve the worst case; returns (amount, price). Raises `UnknownPrice` or `SpendCapReached`."""
+        """Reserve the worst case; returns (amount, price). Raises `UnknownPrice` or `SpendCapReached`.
+
+        `fees_usd` is the most one attempt can cost besides tokens (web searches)."""
         price = self.price(provider, model)
         if price is None:
             self.refusals += 1
@@ -64,7 +72,7 @@ class SpendController:
                 f"no price row for {provider}/{model}: the call is refused, never guessed"
             )
         in_price = price[0] * max(1.0, CACHE_WRITE_MULT)
-        worst = attempts * (input_tokens * in_price + max_tokens * price[1]) / 1e6
+        worst = attempts * ((input_tokens * in_price + max_tokens * price[1]) / 1e6 + fees_usd)
         with self._lock:
             if self.spent + self.reserved + worst > self.cap_usd + 1e-12:
                 self.refusals += 1

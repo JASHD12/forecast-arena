@@ -1,0 +1,121 @@
+name: forecastbench
+
+# T661 (lab/prereg/forecastbench-r1.md; plan approved by the owner in chat, 2026-12-30): the entry to the public
+# benchmark ForecastBench. Manual only. Evaluation only: it reads and writes no ledger (I4).
+# The repository secret ARENA_LLM_API_KEY goes to the Claude API in one step, under a hard USD
+# cap. The files to upload are a run artifact; the owner uploads them to the benchmark.
+
+on:
+  workflow_dispatch:
+    inputs:
+      due:
+        description: "Forecast due date of the round (YYYY-MM-DD)"
+        required: true
+      mode:
+        description: "dry: canned answers, no cost. real: Claude, under the cap"
+        type: choice
+        options: [dry, real]
+        default: dry
+      limit:
+        description: "Pilot: only this many questions, taken in turn from every source (empty: all)"
+        default: ""
+      searches:
+        description: "Web searches allowed per market question"
+        type: choice
+        options: ["2", "1", "0"]
+        default: "2"
+      max_usd:
+        description: "Hard USD cap of this run (pilot 5, round 35)"
+        default: "5"
+      organization:
+        description: "Registered organisation name"
+        default: "Forecast Arena"
+      anonymous:
+        description: "Anonymous organisation name from the registration e-mail"
+        default: "Anonymous"
+      resume_run_id:
+        description: "Continue from the stored answers of this earlier run (empty: start new)"
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: forecastbench
+  cancel-in-progress: false
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      ARENA_CONTACT: ${{ vars.ARENA_CONTACT }}
+      DUE: ${{ inputs.due }}
+      MODE: ${{ inputs.mode }}
+      LIMIT: ${{ inputs.limit }}
+      SEARCHES: ${{ inputs.searches }}
+      MAX_USD: ${{ inputs.max_usd }}
+      ORGANIZATION: ${{ inputs.organization }}
+      ANONYMOUS: ${{ inputs.anonymous }}
+      RESUME: ${{ inputs.resume_run_id }}
+      WORK: fb-work
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-arena
+      - name: Install pinned dependencies
+        run: make setup
+      - name: Get the question file (it can be a few minutes late after 0:00 UTC)
+        run: |
+          mkdir -p "$WORK"
+          for try in $(seq 1 40); do
+            status=0
+            .venv/bin/arena forecastbench fetch --due "$DUE" --out "$WORK/questions.json" || status=$?
+            if [ "$status" -ne 3 ]; then exit "$status"; fi
+            echo "not published yet (try $try); waiting 60 s"
+            sleep 60
+          done
+          echo "the question file did not appear" >&2
+          exit 1
+      - name: Get the answers of the earlier run
+        if: inputs.resume_run_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$RESUME" in *[!0-9]*) echo "refused: resume_run_id must be a number" >&2; exit 2;; esac
+          gh run download "$RESUME" --repo "$GITHUB_REPOSITORY" --name forecastbench-answers --dir "$WORK/earlier"
+          cp "$WORK/earlier/answers.jsonl" "$WORK/answers.jsonl"
+      - name: Ask Claude
+        env:
+          ARENA_LLM_API_KEY: ${{ secrets.ARENA_LLM_API_KEY }}
+        run: |
+          set -o pipefail
+          case "$LIMIT" in *[!0-9]*) echo "refused: limit must be a whole number" >&2; exit 2;; esac
+          args=(--questions "$WORK/questions.json" --answers "$WORK/answers.jsonl" --mode "$MODE")
+          args+=(--searches "$SEARCHES" --max-usd "$MAX_USD")
+          if [ -n "$LIMIT" ]; then args+=(--limit "$LIMIT"); fi
+          .venv/bin/arena forecastbench run "${args[@]}" | tee run.log
+          { echo "## ForecastBench (not the live record)"; echo '```'; cat run.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the answers (also when a step failed, so a new run can continue)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: forecastbench-answers
+          path: |
+            fb-work/answers.jsonl
+            fb-work/questions.json
+          retention-days: 90
+      - name: Write and check the files to upload
+        run: |
+          set -o pipefail
+          .venv/bin/arena forecastbench build --questions "$WORK/questions.json" \
+            --answers "$WORK/answers.jsonl" --organization "$ORGANIZATION" \
+            --anonymous "$ANONYMOUS" --out "$WORK/upload" | tee build.log
+          { echo "## Files"; echo '```'; cat build.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: forecastbench-upload
+          path: fb-work/upload/*.json
+          retention-days: 90

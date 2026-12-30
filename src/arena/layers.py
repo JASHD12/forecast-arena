@@ -19,8 +19,8 @@ LAYERS: tuple[tuple[str, ...], ...] = (
     ("scoring", "domains"),
     # 3: everything that produces a live forecast
     ("llm", "forecasters", "agent", "memory", "vision", "a2a", "naming"),
-    # 4: offline analysis and the scheduled jobs
-    ("evals", "backtest", "analytics", "ops"),
+    # 4: offline analysis, the scheduled jobs and entries to outside benchmarks
+    ("evals", "backtest", "analytics", "ops", "external"),
     # 5: experiments
     ("lab",),
     # 6: entry points, the website and the Hugging Face copy (it reuses the site's tables and

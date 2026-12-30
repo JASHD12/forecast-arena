@@ -450,7 +450,7 @@ ul.plain { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; 
 .forest .grid { stroke: var(--line); stroke-width: 1; }
 .forest .coinline { stroke: var(--muted); stroke-width: 1; opacity: .7; }
 .forest .tick { fill: var(--muted); font-size: 12px; }
-.forest .rowlabel { fill: var(--fg); font-size: 13px; font-weight: 600; }
+.forest .rowlabel { fill: var(--fg); font-size: 13px; font-weight: 600; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
 .forest .whisker { stroke: var(--c); stroke-width: 2.5; stroke-linecap: round; }
 .forest .dot { fill: var(--c); stroke: var(--surface); stroke-width: 2; }
 .forest .hit { fill: transparent; }
@@ -830,7 +830,7 @@ svg text { font-variant-numeric: normal; }
 /* T571: long ids and paths in notes wrap instead of widening the page on a phone. */
 main p, main li, main dd, main figcaption { overflow-wrap: break-word; }
 /* T571: the Pareto charts are drawn 640 wide; show them at that size (12 px text), scrolling on a phone. */
-.pareto-svg svg { width: 640px; max-width: none; height: auto; display: block; }
+.pareto-svg svg { width: 920px; max-width: none; height: auto; display: block; }
 
 /* T577: "All pages" */
 .all-pages { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
@@ -1153,6 +1153,19 @@ main p.answer { max-width: 46rem; }
 /* A table of numbers keeps the names of its rows in view while it scrolls sideways. */
 .table-scroll > table:not(.word-table) tbody th[scope="row"] { position: sticky; left: 0; z-index: 1; background: var(--surface); }
 @media (max-width: 40rem) { .table-scroll > table:not(.word-table) tbody th[scope="row"] { max-width: 11rem; overflow-wrap: anywhere; } }
+
+/* Experiment pages (T653) */
+.eval-note { max-width: none; margin: 0 0 1.25rem; padding: .5rem .85rem; border-radius: var(--r-small); background: var(--banner); color: var(--banner-fg); font-size: var(--t-2); }
+main p.eval-note { max-width: none; }
+.eval-table thead th.num { white-space: normal; min-width: 5rem; vertical-align: bottom; }
+.eval-table th, .eval-table td { padding-inline: .6rem; }
+.limits { max-width: 46rem; padding-left: 1.2rem; }
+.limits li { margin: .35rem 0; overflow-wrap: anywhere; }
+.forest .zeroline { stroke: var(--fg); stroke-width: 1.5; }
+.diff-better { --c: var(--yes); }
+.diff-worse { --c: var(--no); }
+.diff-none { --c: var(--bar-base); }
+.bar-chart { max-width: 34rem; }
 
 /* ---- interactive forecasts (T628: was forecast.css; stays after the rules above) ---- */
 /* A prediction is practice. Only recorded probabilities and scores enter the board. */

@@ -2601,3 +2601,9 @@ Page heights in pixels on the same ledger, before (`f0d765c`) and after. The val
 - The anomaly experiment printed program code where its two thresholds should be. The thresholds were never stored. The broken clause was removed from `evals/results/lab-anomaly.json` and its card instead of typing numbers in; every metric is unchanged. A future run writes the thresholds correctly.
 - The Pareto charts number their dots and name them in a key beside the plot. Names next to the dots overlapped, and moving them apart left it unclear which name belonged to which dot. The points are the committed ones.
 - T643 was ticked although date labels still touched on real data. `tools/a11y/layout.js` now checks every chart label on every forecaster and topic page and one question page per topic.
+
+### 2026-12-30 - Simple pages: the owner's choices (plan `docs/project/handoff/website-simple.md`)
+
+- The owner found the pages cluttered and chose in chat: a home page of four blocks; four or five main pages in the row under the header, the rest under "More"; one closed "Details" part per page for technical detail. Nothing is deleted from the record.
+- An experiment without a paired comparison says so ("no paired comparison with an interval") instead of "no comparison was registered", because several of them were pre-registered (T653).
+- The verdict sentence of an experiment is words only; its difference and interval stand on the line below.

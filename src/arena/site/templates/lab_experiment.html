@@ -1,23 +1,47 @@
 {% extends "base.html" %}
-{% from "macros.html" import page_head, pager %}
+{% from "macros.html" import page_head, answer, pager %}
+{% macro score_table(t, label, rows=9999, columns=99) %}<div class="table-scroll" tabindex="0" role="region" aria-label="{{ label }}"><table class="eval-table">
+<thead><tr><th scope="col">Variant</th>{% for c in t.columns[:columns] %}<th scope="col" class="num">{{ c.name }}</th>{% endfor %}</tr></thead>
+<tbody>{% for r in t.rows[:rows] %}<tr><th scope="row" title="{{ r.raw }}">{{ r.name }}</th>{% for c in r.cells[:columns] %}<td class="num">{% if c.best %}<strong>{{ c.text }}</strong>{% else %}{{ c.text }}{% endif %}</td>{% endfor %}</tr>
+{% endfor %}</tbody></table></div>{% endmacro %}
+{% macro pareto(f, named=true) %}<figure class="chart-fig">{% if named %}<figcaption class="note">{{ f.caption|replace(".jsonl", "") }}</figcaption>{% endif %}<div class="table-scroll" tabindex="0" role="region" aria-label="Cost against quality, {{ f.caption }} (scrolls sideways on small screens)"><div class="pareto-svg">{{ f.svg|safe }}</div></div></figure>{% endmacro %}
 {% block content %}
-<p class="crumbs"><a href="{{ root }}guide.html">How it works</a> › <a href="{{ root }}lab.html">Experiments lab</a> › {{ area }}</p>
-{{ page_head("Experiment", r.title, r.why) }}
-<div class="banner" role="note"><strong>EVALUATION</strong>: an experiment of the lab, not the live record. Its numbers never enter a leaderboard, finding or headline.</div>
-<section class="card lab-card" aria-labelledby="exp-result">
-<h2 id="exp-result">Result <span class="label">evaluation</span></h2>
-<p class="note">{{ r.created_at[:16]|replace("T", " ") }} UTC · result file <a href="{{ repo_url }}/blob/main/evals/results/lab-{{ r.experiment }}.json"><code>lab-{{ r.experiment }}.json</code></a></p>
-{% if r.metrics %}<div class="table-scroll" tabindex="0" role="region" aria-label="Metrics of {{ r.title }}"><table class="eval-table">
-<thead><tr><th scope="col">Variant</th>{% for c in r.cols %}<th scope="col" class="num">{{ colnames[c] }}</th>{% endfor %}</tr></thead>
-<tbody>{% for name, m in r.metrics.items() %}<tr><th scope="row">{{ name }}</th>{% for c in r.cols %}<td class="num">{{ m.get(c) if m.get(c) is not none else "–" }}</td>{% endfor %}</tr>
-{% endfor %}</tbody></table></div>{% endif %}
-{% if r.paired %}<ul class="plain">{% for p in r.paired %}{% if p.lo is not defined %}<li>{{ p.split }} iteration {{ p.iteration }}: {{ p.status }}.</li>{% elif p.a is not defined %}<li>{{ p.split }} iteration {{ p.iteration }} ({{ p.version }}): {{ p.status }}; candidate minus current Brier {{ "%+.4f"|format(p.diff) }}, 95% interval [{{ "%+.4f"|format(p.lo) }}, {{ "%+.4f"|format(p.hi) }}] over {{ p.n }} questions ({% if p.lo > 0 or p.hi < 0 %}interval excludes zero{% else %}interval includes zero: no difference shown{% endif %}).</li>{% else %}<li>{% if p.split is defined %}{{ p.split }}: {% endif %}{{ p.a }} minus {{ p.b }}: Brier difference {{ "%+.4f"|format(p.diff) }}, 95% interval [{{ "%+.4f"|format(p.lo) }}, {{ "%+.4f"|format(p.hi) }}] over {{ p.n }} questions ({% if p.lo > 0 or p.hi < 0 %}interval excludes zero{% else %}interval includes zero: no difference shown{% endif %}).</li>{% endif %}{% endfor %}</ul>{% endif %}
-{% for f in r.svgs %}<figure class="chart-fig"><figcaption class="note">{{ f.caption }}</figcaption><div class="table-scroll" tabindex="0" role="region" aria-label="Pareto chart {{ f.caption }} (scrolls sideways on small screens)"><div class="pareto-svg">{{ f.svg|safe }}</div></div></figure>
-{% endfor %}
-{% for n in r.notes %}<p class="note">{{ n }}</p>{% endfor %}
-{% if r.limits %}<details class="faq"><summary>What this does and does not show</summary><ul>{% for x in r.limits %}<li>{{ x }}</li>{% endfor %}</ul></details>{% endif %}
-<p class="note">Paid-call cost of this experiment: US${{ "%.2f"|format(r.cost_usd) }}.{% if r.card %} Card: <a href="{{ repo_url }}/blob/main/{{ r.card }}"><code>{{ r.card }}</code></a>.{% endif %}</p>
+<p class="crumbs"><a href="{{ root }}lab.html">Experiments lab</a> › {{ area }}</p>
+{{ page_head("Experiment", r.title|plain_note, view.why|plain_note) }}
+<p class="eval-note" role="note"><strong>EVALUATION</strong>, not the live record. Never counted in a leaderboard or finding.</p>
+{% if view.verdict %}{{ answer(view.verdict.text, view.verdict.chip) }}
+<p class="note">{{ view.verdict.numbers }}</p>
+{% else %}{{ answer("This experiment has no paired comparison with an interval. Its numbers describe what was measured; they do not decide a winner.", "descriptive") }}{% endif %}
+{% if view.decision %}<p class="note"><strong>Decision:</strong> {{ view.decision|plain_note }}</p>{% endif %}
+
+{% if view.groups %}{% set g = view.groups[0] %}
+<section aria-labelledby="exp-diff"><h2 id="exp-diff">What beat what{% if g.set %} <span class="label">{{ g.set }}</span>{% endif %}</h2>
+<div class="chart-split"><figure class="chart-fig">{{ g.svg }}</figure>
+<div><p class="chart-say">Left of the line is better.</p><p class="note">The dot is the difference in Brier score. The line is its 95% interval. Where the line crosses 0, no difference is shown.</p></div></div>
 </section>
+{% endif %}
+
+{% if view.tables %}{% set t = view.tables[0] %}<section aria-labelledby="exp-scores"><h2 id="exp-scores">Scores{% if view.tables|length > 1 %} <span class="label">{{ t.title }}</span>{% endif %}</h2>
+{% if view.bars %}<div class="chart-split"><figure class="chart-fig">{{ view.bars.svg }}</figure>
+<div><p class="chart-say">{{ view.bars.name }}: {{ view.bars.better }}.</p>{% if not view.bars.same %}<p class="note">The rows cover different numbers of questions, so read them one by one, not as a ranking.</p>{% elif view.bars.more %}<p class="note">One of several measures. The table has the others.</p>{% endif %}</div></div>{% endif %}
+{% for f in r.svgs[:1] %}{{ pareto(f, false) }}{% endfor %}
+{{ score_table(t, "Scores of " ~ r.title, view.open_rows, view.open_columns) }}</section>{% endif %}
+
+{% if r.limits %}<section aria-labelledby="exp-limits"><h2 id="exp-limits">What this does and does not show</h2><ul class="limits">{% for x in r.limits %}<li>{{ x|plain_note }}</li>{% endfor %}</ul></section>{% endif %}
+
+<section class="more-details" aria-labelledby="exp-how"><h2 id="exp-how">Details</h2>
+<p class="note">Run on {{ r.created_at[:10]|day }}. Paid-call cost: US${{ "%.2f"|format(r.cost_usd) }}. <a href="{{ repo_url }}/blob/main/evals/results/lab-{{ r.experiment }}.json">Result file</a>{% if r.card %} · <a href="{{ repo_url }}/blob/main/{{ r.card }}">Experiment card</a>{% endif %}</p>
+{% if view.groups|length > 1 %}<details class="faq"><summary>Charts of the other test sets ({{ view.groups|length - 1 }})</summary>
+{% for g in view.groups[1:] %}<h3>{{ g.set[:1]|upper }}{{ g.set[1:] }}</h3><figure class="chart-fig">{{ g.svg }}</figure>{% endfor %}</details>{% endif %}
+{% if view.pairs %}<details class="faq"><summary>All comparisons as numbers ({{ view.pairs|length }})</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Paired comparisons"><table class="word-table">
+<thead><tr><th scope="col">Comparison</th>{% if view.groups[0].set %}<th scope="col">Test set</th>{% endif %}<th scope="col" class="num">Brier difference</th><th scope="col" class="num">95% interval</th><th scope="col" class="num">Questions</th><th scope="col">Reading</th></tr></thead>
+<tbody>{% for p in view.pairs %}<tr><th scope="row">{{ p.label }}</th>{% if view.groups[0].set %}<td>{{ p.set }}</td>{% endif %}<td class="num">{{ p.by }}</td><td class="num">{{ p.span }}</td><td class="num">{{ p.n }}</td><td>{% if p.kind == "none" %}interval includes zero{% else %}{{ p.kind }}, interval excludes zero{% endif %}</td></tr>
+{% endfor %}</tbody></table></div></details>{% endif %}
+{% if view.gates %}<details class="faq"><summary>Promotion checks ({{ view.gates|length }})</summary><ul>{% for g in view.gates %}<li>{{ g }}</li>{% endfor %}</ul></details>{% endif %}
+{% if r.svgs|length > 1 %}<details class="faq"><summary>More charts ({{ r.svgs|length - 1 }})</summary>{% for f in r.svgs[1:] %}{{ pareto(f) }}{% endfor %}</details>{% endif %}
+{% if view.tables and (view.tables|length > 1 or view.tables[0].short) %}<details class="faq"><summary>All scores{% if view.tables|length > 1 %} ({{ view.tables|length }} parts){% endif %}</summary>
+{% for t in view.tables %}{% if view.tables|length > 1 %}<h3>{{ t.title }}</h3>{% endif %}{{ score_table(t, "All scores: " ~ (t.title or r.title)) }}{% endfor %}</details>{% endif %}
+{% if r.notes %}<details class="faq"><summary>Notes of the run ({{ r.notes|length }})</summary><ul class="limits">{% for n in r.notes %}<li>{{ n|plain_note }}</li>{% endfor %}</ul></details>{% endif %}</section>
 {{ pager(prev, next) }}
-<p class="note"><a href="{{ root }}lab.html">All experiments</a></p>
 {% endblock %}

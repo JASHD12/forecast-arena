@@ -7,7 +7,6 @@ pages live in `arena.site.pages`, one module per family (T576); this module load
 
 from __future__ import annotations
 
-import re
 import shutil
 from dataclasses import dataclass
 from datetime import date
@@ -42,6 +41,7 @@ from arena.site.pages import (
 )
 from arena.site.pages.context import REPO_ROOT, START_RULE, Pages, SiteContext, SiteSettings
 from arena.site.pages.lab import lab_svgs  # noqa: F401 (re-exported)
+from arena.site.plain import arm_name, plain_arms, plain_ids, plain_note
 from arena.site.shaping import (  # noqa: F401 (re-exported for tests and callers)
     featured_row,
     json_validity_change,
@@ -104,7 +104,12 @@ def _env(today: date | None = None) -> Environment:
     )
     # T571: one number format on every page (scores to 3 decimals).
     env.filters.update(
-        score=fmt_score, signed=fmt_signed, plain_ids=plain_ids, plain_arms=plain_arms
+        score=fmt_score,
+        signed=fmt_signed,
+        plain_ids=plain_ids,
+        plain_arms=plain_arms,
+        plain_note=plain_note,
+        arm_name=arm_name,
     )
     env.filters["day"] = lambda value: day_html(value, today)  # T642: dates for visitors
     return env
@@ -118,19 +123,6 @@ def fmt_score(v: float | None) -> str:
 def fmt_signed(v: float | None) -> str:
     """A score difference for display: sign and 3 decimals, "–" when missing."""
     return "–" if v is None else f"{v:+.3f}"
-
-
-def plain_ids(text: str) -> str:
-    """Replace forecaster ids in a sentence by their display names, in one pass: a name
-    may itself contain an id ("AI agent with tools" contains "agent")."""
-    ids = "|".join(re.escape(f) for f in sorted(FORECASTER_NAMES, key=len, reverse=True))
-    pattern = rf"(?<![\w-])(?:{ids})(?![\w-])"
-    return re.sub(pattern, lambda m: FORECASTER_NAMES[m.group(0)], text)
-
-
-def plain_arms(text: str) -> str:
-    """`plain_ids`, and the arms of a lab experiment as words: `qlora_1_5b` is `qlora 1.5B`."""
-    return re.sub(r"(?<=\w)_(?=\w)", " ", plain_ids(re.sub(r"_(\d)_(\d)b\b", r" \1.\2B", text)))
 
 
 def build_site(  # noqa: PLR0913

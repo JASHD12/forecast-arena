@@ -88,6 +88,44 @@ def banner(n: Mapping[str, str], theme: str) -> str:
     return "\n".join(out) + "\n"
 
 
+def readme_banner(stats: Sequence[tuple[str, str]], theme: str) -> str:
+    """The banner of the project README (T660): the question, the promise and three numbers.
+    The text is large because GitHub shows the picture at about 360 px on a phone."""
+    accent, ring = {"light": ("#2f55d4", "#b9c8ff"), "dark": ("#93abff", "#5a73c9")}[theme]
+    t, e = {**THEMES[theme], "accent": accent}, html.escape
+    question, promise = "Can an AI agent beat a classical model?", "Every forecast is locked"
+    out = _open(
+        330,
+        f"Forecast Arena: {question}",
+        f"{promise} before the answer exists. " + "; ".join(f"{a} {b}" for a, b in stats) + ".",
+        t,
+    )
+    mark = "#ffffff" if theme == "light" else t["bg"]
+    out += [
+        f'<rect x="700" y="36" width="104" height="104" rx="26" fill="{accent}"/>',
+        f'<circle cx="752" cy="88" r="34" fill="none" stroke="{mark}" stroke-width="8.5"/>',
+        f'<circle cx="752" cy="88" r="18" fill="none" stroke="{ring}" stroke-width="8.5"/>',
+        f'<circle cx="752" cy="88" r="6.5" fill="{mark}"/>',
+        f'<text x="36" y="80" font-size="46" font-weight="700" fill="{t["ink"]}">'
+        "Can an AI agent beat</text>",
+        f'<text x="36" y="132" font-size="46" font-weight="700" fill="{t["ink"]}">'
+        "a classical model?</text>",
+        f'<text x="36" y="176" font-size="23" fill="{t["muted"]}">'
+        f"{promise} before the answer exists.</text>",
+    ]
+    for i, (big, small) in enumerate(stats[:3]):
+        x = 36 + 260 * i
+        out += [
+            f'<rect x="{x}" y="206" width="248" height="94" rx="10" fill="{t["chip"]}" '
+            f'stroke="{t["border"]}"/>',
+            f'<text x="{x + 18}" y="248" font-size="29" font-weight="700" fill="{accent}">'
+            f"{e(big)}</text>",
+            f'<text x="{x + 18}" y="280" font-size="18" fill="{t["muted"]}">{e(small)}</text>',
+        ]
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
 def project_card(
     title: str,
     lines: Sequence[str],

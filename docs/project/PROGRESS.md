@@ -16,6 +16,7 @@ move older "Done log" lines to `docs/progress-archive.md`.
 - T656: Status, Guide, Methods, Stack, LLM, Cloud, Notes, Open data and Euro value: a few open sections, the rest under Details; contents lists removed
 - T657: About merged into the case study, role pages in four parts (code in the commit of T656)
 - T658: records, tighter page limits, final checks without JavaScript and by keyboard
+- T660: Shorter README with a banner, four results and one row per role; badges refreshed to what CI measured
 <!-- part19 -->
 
 Session summary: all of Part 19 is done on the branch and no pull request is open. Lint, the offline end-to-end run and `make a11y` pass; the unit tests pass except `test_cli_tree.py`, which fails only in this container (Python 3.13 strips the indentation of help texts; CI uses 3.12). H116 waits for the owner.

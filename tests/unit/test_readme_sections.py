@@ -32,39 +32,83 @@ def test_readme_screenshot_exists_and_is_labelled() -> None:
     assert "**backtests**" in more
 
 
-def test_readme_is_open_short_and_in_the_planned_order() -> None:
-    """T574: no long <details>; at most 200 lines; pitch, chart, answer, problem, design,
-    results, run, code map, limits and authorship in that order."""
+def test_readme_is_one_short_page_in_the_planned_order() -> None:
+    """T660 (before: T574): no <details>; at most 110 lines; banner, pitch, answer, chart, how it
+    works, results, roles, site, run, limits and authorship in that order."""
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "<details" not in text
-    assert text.count("\n") <= 200, text.count("\n")
+    assert text.count("\n") <= 110, text.count("\n")
     order = [
+        "<!-- banner:start -->",
         "A live benchmark where an AI agent and a classical ML model forecast tomorrow",
-        "forecast-arena/standings.svg",
         "<!-- answer:start -->",
-        "## The problem",
+        "forecast-arena/standings.svg",
         "```mermaid",
         "docs/adr/",
         "<!-- resultstable:start -->",
+        "<!-- roles:start -->",
+        "docs/CODE_TOUR.md",
+        "docs/img/home.png",
         "make demo",
         "ledger verify --git",
-        "**Read these five files first:**",
-        "<!-- glance:start -->",
-        "## Limits and what I would do next",
+        "## Limits",
         "<!-- built:start -->",
-        "recruiters.html",
     ]
     pos = [text.index(m) for m in order]
     assert pos == sorted(pos), [m for m, a, b in zip(order, pos, pos[1:], strict=False) if a > b]
+    assert "recruiters.html" in text[: text.index("<!-- answer:start -->")]
+    assert "snapshot of" not in text and "Status (20" not in text  # no dated live numbers (A2)
+
+
+def test_what_left_the_readme_is_in_the_docs() -> None:
+    """T660: the folder table, the files to read first, the counts, the full diagram and the
+    audit command moved; nothing was dropped."""
+    tour = (ROOT / "docs" / "CODE_TOUR.md").read_text(encoding="utf-8")
     for f in (
         "ledger/store.py",
-        "ledger/verify.py",
         "scoring/stats.py",
         "domains/base.py",
         "llm/budget.py",
+        "ops/jobs.py",
     ):
-        assert f"src/arena/{f}" in text, f
-    assert "snapshot of" not in text and "Status (20" not in text  # no dated live numbers (A2)
+        assert f"src/arena/{f}" in tour, f
+    assert "verify.py" in tour and "<!-- glance:start -->" in tour
+    assert "<!-- engineering:start -->" in tour
+    assert "```mermaid" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    assert "arena hub audit-input" in (ROOT / "docs" / "USAGE.md").read_text(encoding="utf-8")
+
+
+def test_banner_numbers_come_from_committed_files() -> None:
+    """T660, I5: both themes show the same generated numbers, and so does the text alternative."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import readme_sections as rs
+
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    alt = text[text.index('alt="') : text.index("</picture>")]
+    stats = rs.banner_stats()
+    assert len(stats) == 3
+    assert stats[0][0] == f"{rs._readout_r1()['common_questions']} questions"
+    for theme in ("light", "dark"):
+        svg = (ROOT / "docs" / "img" / f"banner-{theme}.svg").read_text(encoding="utf-8")
+        assert svg == rs.banners()[f"docs/img/banner-{theme}.svg"]
+        assert all(big in svg and small in svg for big, small in stats)
+        assert "<title" in svg and "http" not in svg.replace("http://www.w3.org/2000/svg", "")
+    assert all(f"{big} {small}" in alt for big, small in stats)
+
+
+def test_role_rows_have_a_number_and_a_file() -> None:
+    """T660: one row per role page, each with a computed number and an existing file."""
+    import re
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import readme_sections as rs
+
+    rows = rs.roles().splitlines()[2:]
+    assert len(rows) == 4
+    for row in rows:
+        number, code = row.split(" | ")[2:4]
+        assert re.search(r"\d", number), row
+        assert (ROOT / re.search(r"\]\(([^)]+)\)", code).group(1)).is_file(), row
 
 
 def test_readme_commands_exist_in_the_makefile() -> None:
@@ -87,6 +131,8 @@ def test_every_relative_link_in_the_moved_docs_resolves() -> None:
         "README.md",
         "docs/lab/README.md",
         "docs/USAGE.md",
+        "docs/CODE_TOUR.md",
+        "docs/DESIGN.md",
         "docs/DATA.md",
         "docs/README.de.md",
     ):

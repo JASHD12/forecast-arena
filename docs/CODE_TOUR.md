@@ -127,3 +127,29 @@ that lets scheduled workflows skip in seconds when there is no work.
 - `tests/e2e/test_e2e.py`: five simulated days through the real job code, run on every
   push, then run again to prove that nothing changes.
 - `docs/SPEC.md` and `docs/project/DECISIONS.md`: what was built, and why.
+
+## The folders
+
+| Folder | What it is | Open first |
+|---|---|---|
+| [`src/arena/ledger/`](../src/arena/ledger/) | append-only store, day seals, verification | [`store.py`](../src/arena/ledger/store.py) |
+| [`src/arena/domains/`](../src/arena/domains/) | question templates and the as-of data path | [`base.py`](../src/arena/domains/base.py) |
+| [`src/arena/forecasters/`](../src/arena/forecasters/) | baselines, ML, LLM forecasters, registry | [`registry.py`](../src/arena/forecasters/registry.py) |
+| [`src/arena/agent/`](../src/arena/agent/), [`src/arena/llm/`](../src/arena/llm/) | tool-using agents, LLM adapters, cost caps | [`budget.py`](../src/arena/llm/budget.py) |
+| [`src/arena/scoring/`](../src/arena/scoring/) | Brier and log scores, boards, intervals | [`stats.py`](../src/arena/scoring/stats.py) |
+| [`src/arena/ops/`](../src/arena/ops/) | the scheduled jobs (evening, morning, resolve, weekly) | [`jobs.py`](../src/arena/ops/jobs.py) |
+| [`src/arena/site/`](../src/arena/site/) | the static site built from the ledger | [`build.py`](../src/arena/site/build.py) |
+| [`src/arena/hub/`](../src/arena/hub/) | the Hugging Face dataset, its cards and the audit adapter | [`dataset.py`](../src/arena/hub/dataset.py) |
+| [`src/arena/lab/`](../src/arena/lab/) | pre-registered offline experiments | [`results.py`](../src/arena/lab/results.py) |
+| [`apps/`](../apps/) | deployables: the Hugging Face Space, the Ask API Lambda and others | [`hf_space/app.py`](../apps/hf_space/app.py) |
+| [`.github/workflows/`](../.github/workflows/) | CI, scheduled jobs, promotion to `stable` | [`promote.yml`](../.github/workflows/promote.yml) |
+
+## In numbers
+
+<!-- glance:start -->
+**At a glance:** 2250+ passing tests, 88% coverage · 36 workflows · 51 lab evaluations · 29 explainers · 12 decision records · official record since 2026-11-23
+<!-- glance:end -->
+
+<!-- engineering:start -->
+**Engineering in numbers:** 56,458 lines of Python in 343 modules · 1,788 test functions (2250+ passing), 88% coverage · strict mypy on the whole package · ruff rule families B, BLE, C4, C90, DTZ, E, F, I, PERF, PIE, PLR, PT, PTH, RET, RUF, S, SIM, T20, UP, W · 64 functions over 60 lines, the longest 217 · 55 named size-limit exceptions, a list that can only shrink · measured by [`scripts/quality_report.py`](../scripts/quality_report.py)
+<!-- engineering:end -->

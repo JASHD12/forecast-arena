@@ -8,6 +8,7 @@ This file groups the work by the phases in `docs/project/TASKS.md` (form after
 ## Unreleased
 
 ### Changed
+- Shorter README with a generated banner and one row per role; details moved to `docs/` (T660).
 - Simple pages (Part 19, T651 to T659): a home page of four blocks; a row of main pages with
   "More"; every page opens with one message and keeps the rest in closed parts under
   "Details"; experiment pages open with a verdict and a chart; About moved into the case study.

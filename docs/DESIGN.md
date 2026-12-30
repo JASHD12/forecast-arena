@@ -33,14 +33,35 @@ when the data arrives; a static site shows the track record.
 
 ## 4. Architecture
 
+```mermaid
+flowchart LR
+  subgraph Sources
+    S1[SMARD power prices]
+    S2[DWD weather via Bright Sky]
+    S3[Wikimedia pageviews]
+    S4[ECB reference rates]
+    S5[CoinGecko crypto prices]
+    S6[GDELT news tone]
+  end
+  subgraph "GitHub Actions (code from the stable branch)"
+    E[Evening job: next day's questions]
+    M[Morning job: forecasts + seal]
+    R[Resolve job: outcomes + seals + site]
+    T[Weekly job: retrain + reports]
+  end
+  L[(ledger branch: append-only JSONL + hash chain)]
+  P[GitHub Pages: static site]
+  Sources --> E --> L
+  Sources --> M --> L
+  Sources --> R --> L
+  L --> R --> P
+  L --> T --> L
+  L -. hf-publish .-> HF[Hugging Face: dataset + Space]
+  L -. baked copy .-> SH[AWS shadow runner: replays ml]
+  AP[Ask API: Lambda + Bedrock + kill switch] -. reads published record .- P
 ```
-public data            GitHub Actions (code from `stable`)              outputs
-SMARD, DWD,      ─┐    evening: questions for tomorrow              ┌─▶ ledger branch
-Wikimedia, ECB,  ─┼─▶  morning: every forecaster answers, seal  ────┤   (append-only,
-CoinGecko        ─┘    ── 09:30 UTC lock ──                          │    hash-chained)
-                       resolve: outcomes, scores, day seals      ────┤
-                       weekly: retrain, champion/challenger      ────┘─▶ GitHub Pages
-```
+
+The lock is at 09:30 UTC: a forecast written later is never stored.
 
 Code reaches the scheduled jobs only through `stable`, which `promote.yml` fast-forwards after CI
 passes on `main`. Jobs are idempotent (running twice for a date changes nothing) and write a ledger

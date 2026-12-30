@@ -72,6 +72,16 @@ Other entry points:
 | `.venv/bin/arena --help` | the command-line interface (jobs, ledger, site, reports) |
 | `.venv/bin/arena report backtest-power --first 2025-11-01 --last 2026-10-31` | power backtest (after `arena data backfill`) |
 
+## Audit a forecaster
+
+To audit a forecaster's decisions on the record (alert costs, missed days included) with the
+standard-library tool in [`examples/forecast-audit/`](../examples/forecast-audit/README.md), turn the
+Hugging Face copy into its input first:
+
+```bash
+.venv/bin/arena hub audit-input --data hf://datasets/Jash700/forecast-arena/data/ --forecasters ml,base_rate --out audit-input
+```
+
 ## Quickstart with Docker
 
 ```bash

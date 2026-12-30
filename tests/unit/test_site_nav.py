@@ -25,7 +25,13 @@ def test_five_menu_items_and_every_page_on_all_pages(tmp_path) -> None:
     hrefs = [h for h, *_ in SITE_PAGES]
     assert len(hrefs) == len(set(hrefs))
     listing = (res.out_dir / "pages.html").read_text()
-    stubs = {"recruiters-ml.html", "recruiters-student.html", "404.html", "pages.html"}
+    stubs = {
+        "about.html",
+        "recruiters-ml.html",
+        "recruiters-student.html",
+        "404.html",
+        "pages.html",
+    }
     for page in sorted(res.out_dir.glob("*.html")):
         if page.name not in stubs:
             assert f'href="{page.name}"' in listing, page.name

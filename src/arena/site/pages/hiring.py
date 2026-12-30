@@ -131,6 +131,7 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
                 "hero": hero_result(backtest),
                 "results": case_results(load_lab_results(evals_dir)),
                 "k": counts,
+                "about": ctx.read_content("about.md"),
             },
         ),
     }

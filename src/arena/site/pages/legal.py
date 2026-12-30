@@ -9,7 +9,7 @@ from arena.site.pages.tools import https_origin
 
 
 def pages(ctx: SiteContext, tmp: Path) -> Pages:
-    """The legal and about pages."""
+    """The legal pages, and the old address of the About page."""
     return {
         "privacy.html": (
             "Privacy",
@@ -23,8 +23,13 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
             {"imprint": ctx.read_content("imprint.md") or ctx.read_content("legal.md")},
         ),
         "404.html": ("Page not found", {"base_href": ctx.settings.site_url.rstrip("/") + "/"}),
+        # T657: the case study says what this page said; the old address stays.
         "about.html": (
-            "About",
-            {"about": ctx.read_content("about.md"), "legal": ctx.read_content("legal.md")},
+            "Moved: about the project",
+            {
+                "template": "moved.html",
+                "target": "case-study.html",
+                "target_name": "Case study",
+            },
         ),
     }

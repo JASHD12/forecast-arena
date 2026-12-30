@@ -53,14 +53,10 @@ from arena.site.shaping import (  # noqa: F401 (re-exported for tests and caller
     version_changelog,
 )
 from arena.site.standings import build_snapshot, render_svg
-from arena.site.toc import (
-    FOLD_PAGES,
+from arena.site.tables import (
     FOLD_TABLE_PAGES,
-    TOC_PAGES,
-    add_toc,
     fold_tables,
     label_cells,
-    mark_fold,
 )
 from arena.site.typography import day_html, nowrap_dates
 from arena.site.what_if import load_table
@@ -203,10 +199,6 @@ def _render(env: Environment, ctx: SiteContext, tmp: Path, pages: Pages) -> None
     for name, (title, values) in pages.items():
         template = values.get("template") or name.replace("/", "_")
         html_text = env.get_template(template).render({**ctx.head(name), "title": title, **values})
-        if name in TOC_PAGES:
-            html_text = add_toc(html_text)
-        if name in FOLD_PAGES:
-            html_text = mark_fold(html_text)
         if name in FOLD_TABLE_PAGES:
             html_text = fold_tables(html_text)
         (tmp / name).parent.mkdir(parents=True, exist_ok=True)

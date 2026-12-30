@@ -3,8 +3,14 @@
   "default": [9000, 18000],
   "pages": {
     "index.html": [2000, 4200],
-    "lab.html": [6000, 12000],
-    "recruiters.html": [2800, 6000]
+    "lab.html": [2800, 4400],
+    "recruiters.html": [2800, 6000],
+    "findings.html": [3000, 5200],
+    "status.html": [2800, 4400],
+    "guide.html": [2800, 4400],
+    "methods.html": [3200, 6000],
+    "stack.html": [3500, 7000],
+    "evals.html": [2800, 5200]
   },
   "max_kb": 600,
   "max_shift": 0.1

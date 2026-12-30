@@ -120,7 +120,7 @@ def test_the_guide_shows_the_same_answers(pack: dict) -> None:
     guide = html.unescape((SITE / "guide.html").read_text(encoding="utf-8"))
     guide = re.sub(r'<span class="nw">([^<]+)</span>', r"\1", guide)
     for e in pack["faq"]:
-        assert f"<summary>{e['q']}</summary>" in guide and e["a"] in guide, e["q"]
+        assert f"<h3>{e['q']}</h3>" in guide and e["a"] in guide, e["q"]
 
 
 @needs_node

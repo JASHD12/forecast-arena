@@ -140,56 +140,15 @@
             demo.dataset.ready = '';
         });
     }
-    // Long reference pages: on phones each section heading becomes a button that folds its section.
-    function initFold() {
-        const heads = Array.prototype.slice.call(document.querySelectorAll('main h2, main h3'));
-        heads.forEach((h, i) => {
-            const body = [];
-            for (let n = h.nextElementSibling; n && n.tagName !== 'H2' && n.tagName !== h.tagName; n = n.nextElementSibling)
-                body.push(n);
-            if (!body.length)
-                return;
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'fold-btn';
-            const set = (open) => {
-                b.setAttribute('aria-expanded', open ? 'true' : 'false');
-                body.forEach((n) => { n.hidden = !open; });
-            };
-            while (h.firstChild)
-                b.appendChild(h.firstChild);
-            h.appendChild(b);
-            b.addEventListener('click', () => { set(b.getAttribute('aria-expanded') !== 'true'); });
-            h._open = () => { set(true); };
-            set(i === 0 && h.tagName === 'H2');
-        });
-        document.querySelectorAll('.toc a[href^="#"]').forEach((a) => {
-            a.addEventListener('click', () => {
-                const t = document.getElementById((a.getAttribute('href') || '').slice(1));
-                if (t && t._open)
-                    t._open();
-            });
-        });
-    }
     if (typeof module !== 'undefined' && module && typeof document === 'undefined') {
         module.exports = { brier, sortKey, compareKeys, untilLock };
         return;
     }
     document.addEventListener('DOMContentLoaded', () => {
-        var _a;
         initForecast();
         document.querySelectorAll('table.sortable').forEach(initSortable);
         const c = document.querySelector('.lock-countdown');
         if (c)
             initCountdown(c);
-        // the contents list starts closed on phones, where it would push the page down
-        const toc = document.querySelector('.toc details');
-        if (toc && window.matchMedia('(max-width: 640px)').matches)
-            toc.open = false;
-        (_a = toc === null || toc === void 0 ? void 0 : toc.closest('nav')) === null || _a === void 0 ? void 0 : _a.setAttribute('data-ready', '');
-        const fold = document.querySelector('main[data-fold]');
-        if (fold && window.matchMedia('(max-width: 640px)').matches)
-            initFold();
-        fold === null || fold === void 0 ? void 0 : fold.setAttribute('data-ready', '');
     });
 })();

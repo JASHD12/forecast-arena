@@ -13,22 +13,10 @@ move older "Done log" lines to `docs/progress-archive.md`.
 - T659: the home page has four blocks instead of nine, the section row shows the main pages and More, and the leaderboard has five columns and one Details part
 - T654: simple evidence pages: findings, lab, evals, retraining, backtests, calibration, audit
 - T655: topics and forecasters as short rows; forecaster pages lead with score against the base rate
+- T656: Status, Guide, Methods, Stack, LLM, Cloud, Notes, Open data and Euro value: a few open sections, the rest under Details; contents lists removed
 <!-- part19 -->
 
-**Part 18, website evolved (2026-12-29, branch `claude/intelligent-einstein-ovn04i`).** The owner approved `docs/project/handoff/website-evolve.md` and asked this session to build it. The live site changes only after the owner merges.
-- T641: One-row header, grouped footer, size and corner tokens, open sections
-- T643: Round axis values, threshold label clear of the line, readable chart dates, dots with intervals
-- T644: Home shows the published verdict, three actions, a fact strip and probability strips
-- T642: Readable dates and names, topic icons, one colour per forecaster, verdict chip
-- T645: Leaderboard is one answer, one chart and one table with four folds; forecaster and calibration pages shortened
-- T646: Question pages have at most four folds; the archive on a phone is under half its old height (7,907 of 16,714 px)
-- T647: Lab filter by verdict; value tool with loading state and legend; play and ask pages start with the task
-- T648: Contents list beside long pages, run result first on Status, unique fold names, lines of at most 75 characters
-- T649: Recruiter page: one button, role cards with their links, timeline, verdict; 2,709 px
-- T650: New social card and README screenshot, changelog, decisions with page heights
-
-Session summary: all of Part 18 is done on the branch; no pull request is open. `make lint`, `make e2e` and `make a11y` pass. One unit test fails in this container only: `test_cli_tree.py` compares help texts, and Python 3.13 strips their indentation (equal after ignoring white space; the same failure on the code before this work). After the owner merges and the site deploys: `make smoke-site`.
-
+Session summary: all of Part 19 is done on the branch and no pull request is open. Lint, the offline end-to-end run and `make a11y` pass; the unit tests pass except `test_cli_tree.py`, which fails only in this container (Python 3.13 strips the indentation of help texts; CI uses 3.12). H116 waits for the owner.
 
 **Part 17, retirement after the live test (2026-12-28, branch `claude/amazing-franklin-l0ddou`).** The owner approved six forecasters to retire (H112): `llm_local_ft`, `agent_skills`, `agent_committee`, `agent_hybrid`, `agent_graph_skills`, `agent_hybrid_skills`. Each first finishes its 30 own official days; the rules were pushed before any score (`4cd1358`, DECISIONS 2026-12-28). Day counts: `python scripts/live_agents.py LEDGER_DIR`. Expected last days: 2026-12-31 (`agent_skills`), 2027-01-01 (hybrid and graph variants), 2027-01-05 (`agent_committee`, because `skeptic-r4` restarted its window). T545a is published: `agent` against `ml` +0.0063 [-0.0079, +0.0208] on 420 questions, no difference shown. The session of Part 14 is paused by the owner; its daily check also names T545a and T596, so read this section first. T601 (read-out page) is still open.
 

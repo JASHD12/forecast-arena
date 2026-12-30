@@ -5,7 +5,6 @@
 (function (): void {
   'use strict';
 
-  interface FoldHeading extends HTMLElement { _open?: () => void }
 
   function brier(p: number, y: number): number { return (p - y) * (p - y); }
   function el(tag: string, attrs?: Record<string, string>, text?: string): HTMLElement {
@@ -140,34 +139,6 @@
     });
   }
 
-  // Long reference pages: on phones each section heading becomes a button that folds its section.
-  function initFold(): void {
-    const heads = Array.prototype.slice.call(document.querySelectorAll('main h2, main h3')) as FoldHeading[];
-    heads.forEach((h, i) => {
-      const body: HTMLElement[] = [];
-      for (let n = h.nextElementSibling as HTMLElement | null; n && n.tagName !== 'H2' && n.tagName !== h.tagName;
-        n = n.nextElementSibling as HTMLElement | null) body.push(n);
-      if (!body.length) return;
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'fold-btn';
-      const set = (open: boolean): void => {
-        b.setAttribute('aria-expanded', open ? 'true' : 'false');
-        body.forEach((n) => { n.hidden = !open; });
-      };
-      while (h.firstChild) b.appendChild(h.firstChild);
-      h.appendChild(b);
-      b.addEventListener('click', () => { set(b.getAttribute('aria-expanded') !== 'true'); });
-      h._open = () => { set(true); };
-      set(i === 0 && h.tagName === 'H2');
-    });
-    document.querySelectorAll<HTMLAnchorElement>('.toc a[href^="#"]').forEach((a) => {
-      a.addEventListener('click', () => {
-        const t = document.getElementById((a.getAttribute('href') || '').slice(1)) as FoldHeading | null;
-        if (t && t._open) t._open();
-      });
-    });
-  }
-
   if (typeof module !== 'undefined' && module && typeof document === 'undefined') {
     module.exports = { brier, sortKey, compareKeys, untilLock };
     return;
@@ -177,12 +148,5 @@
     document.querySelectorAll<HTMLTableElement>('table.sortable').forEach(initSortable);
     const c = document.querySelector<HTMLElement>('.lock-countdown');
     if (c) initCountdown(c);
-    // the contents list starts closed on phones, where it would push the page down
-    const toc = document.querySelector<HTMLDetailsElement>('.toc details');
-    if (toc && window.matchMedia('(max-width: 640px)').matches) toc.open = false;
-    toc?.closest('nav')?.setAttribute('data-ready', '');
-    const fold = document.querySelector('main[data-fold]');
-    if (fold && window.matchMedia('(max-width: 640px)').matches) initFold();
-    fold?.setAttribute('data-ready', '');
   });
 })();

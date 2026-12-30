@@ -10,7 +10,7 @@ from arena.clock import FixedClock
 from arena.ledger import Ledger
 from arena.site.build import build_site
 from arena.site.content import SITE_PAGES
-from arena.site.toc import label_cells
+from arena.site.tables import label_cells
 
 ROOT = Path(__file__).resolve().parents[2]
 

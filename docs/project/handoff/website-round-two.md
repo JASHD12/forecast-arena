@@ -1,5 +1,7 @@
 # Handover 2026-12-30: website, second round (the pages the first round did not reach)
 
+> Status 2026-12-30: done as T651 to T659. From T653 on the plan was replaced by `website-simple.md`, after the owner asked for simpler pages.
+
 Another agent implements this. Read `AGENTS.md`, `CLAUDE.md`, `docs/project/PROGRESS.md` and this file first.
 
 ## Context

@@ -23,7 +23,7 @@ from arena.site.content import (
     SITE_PAGES,
 )
 
-OWNER_NAME = "Jashdeep Singh"  # as on about.html and the recruiter page
+OWNER_NAME = "Jashdeep Singh"  # as on the case study and the recruiter page
 STUDENT_PREFIX = "Jashdeep Singh: AI / ML / Data Science Werkstudent portfolio. "
 NOT_INDEXED = ("404.html",)
 

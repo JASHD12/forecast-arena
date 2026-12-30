@@ -68,7 +68,7 @@ def test_sitemap_addresses_are_sampled_and_checked(served) -> None:
     url, site = served
     now = built_time(site) + timedelta(hours=1)
     xml = (site / "sitemap.xml").read_text()
-    root = xml.split("<loc>")[1].split("about.html")[0]
+    root = xml.split("<loc>")[1].split("api.html")[0]
     many = "".join(
         f"<loc>{root}questions/{i}{'%2526' * (i % 9 == 0)}.html</loc>" for i in range(900)
     )

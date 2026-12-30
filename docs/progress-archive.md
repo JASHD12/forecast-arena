@@ -458,3 +458,17 @@ T171 honesty-audit details are in `docs/progress-archive.md`.
 - T322, T323, T324 (forecast-audit): case page `audit.html`, `recruiters-ml.html`, German proof line, README block, CONTRIBUTING, issue form, release note, archive test, explainer 09, pilot/upstream notes, H40. T325 deferred.
 - 2026-11-22 T320-T321 (forecast-audit, owner brief): standard-library audit engine with contract, golden four-case fixture and error matrix; German electricity case reproduces the planning table exactly (46 cases, 29 YES; base rate 0.2337, GGUF 0.2499, same 46 decisions, loss 17); DuckDB agrees; CI job on a bare Python 3.12.
 - 2026-11-22 T297 done: prompt optimisation search and final phase (free CPU); winner beats the live prompt by -0.0076 [-0.0135, -0.0017] on 276 test questions, still worse than the base rate; card and README row added.
+
+**Part 18, website evolved (2026-12-29, branch `claude/intelligent-einstein-ovn04i`).** The owner approved `docs/project/handoff/website-evolve.md` and asked this session to build it. The live site changes only after the owner merges.
+- T641: One-row header, grouped footer, size and corner tokens, open sections
+- T643: Round axis values, threshold label clear of the line, readable chart dates, dots with intervals
+- T644: Home shows the published verdict, three actions, a fact strip and probability strips
+- T642: Readable dates and names, topic icons, one colour per forecaster, verdict chip
+- T645: Leaderboard is one answer, one chart and one table with four folds; forecaster and calibration pages shortened
+- T646: Question pages have at most four folds; the archive on a phone is under half its old height (7,907 of 16,714 px)
+- T647: Lab filter by verdict; value tool with loading state and legend; play and ask pages start with the task
+- T648: Contents list beside long pages, run result first on Status, unique fold names, lines of at most 75 characters
+- T649: Recruiter page: one button, role cards with their links, timeline, verdict; 2,709 px
+- T650: New social card and README screenshot, changelog, decisions with page heights
+
+Session summary: all of Part 18 is done on the branch; no pull request is open. `make lint`, `make e2e` and `make a11y` pass. One unit test fails in this container only: `test_cli_tree.py` compares help texts, and Python 3.13 strips their indentation (equal after ignoring white space; the same failure on the code before this work). After the owner merges and the site deploys: `make smoke-site`.

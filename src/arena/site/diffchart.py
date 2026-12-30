@@ -119,7 +119,7 @@ def _one(
 
 def bars_svg(rows: Sequence[tuple[str, float, str]], label: str) -> Markup:
     """One bar per row, name above and value beside it: (name, value, value as text)."""
-    width, left, right, row, top = 420, 4, 70, 38, 4
+    width, left, right, row, top = 360, 4, 60, 38, 4
     h = top + row * len(rows) + 4
     vmax = max((v for _, v, _ in rows), default=0) or 1.0
     p = [

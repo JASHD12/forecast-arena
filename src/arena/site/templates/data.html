@@ -2,7 +2,7 @@
 {% from "macros.html" import page_head %}
 {% block csp %}<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; form-action 'self'">{% endblock %}
 {% block content %}
-{{ page_head("Open data", "Open data and SQL", "The whole public record as Parquet files, and the SQL behind the numbers below. Every query runs with DuckDB on each build of this site, straight from the ledger.") }}
+{{ page_head("Open data", "Open data and SQL", "The whole public record as files, and SQL to explore it.") }}
 
 <h2>Downloads</h2>
 <ul class="filelist">{% for f in files %}<li><a href="data/{{ f }}" download><code>{{ f }}</code></a></li>{% endfor %}</ul>
@@ -30,31 +30,30 @@
 <noscript><p class="note">This section needs JavaScript. The Parquet files above work without it.</p></noscript>
 <script src="{{ root }}static/explore.js" defer></script>
 </section>
-<h2>Data dictionary</h2>
+<h2>Queries and their answers</h2>
+{% for r in results %}
+<details class="faq" id="{{ r.q.slug }}"><summary>{{ r.q.title }}</summary>
+<p class="note">{{ r.q.why }}</p>
+{% if r.rows %}<div class="table-scroll" tabindex="0" role="region" aria-label="{{ r.q.title }}"><table>
+<thead><tr>{% for c in r.columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in r.rows %}<tr>{% for v in row %}<td>{{ fname(v) if r.columns[loop.index0] == "forecaster_id" else (dname(v) if r.columns[loop.index0] == "domain" else v) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">No rows yet.</p>{% endif %}
+<pre class="sql"><code>{{ r.q.sql }}</code></pre></details>
+{% endfor %}
+<p class="note">Exploratory views. The headline comparison, with confidence intervals, is on the <a href="leaderboard.html">leaderboard</a>.</p>
+
+<h2>Details</h2>
+<details class="faq" id="data-dictionary"><summary>Data dictionary: every column of every file</summary>
 <p class="note">Every column of every file. Probabilities are stored exactly as published; scores clip them to [0.01, 0.99]. Questions excluded by a void have no resolution row. A source revision keeps the first resolution and its score; revision warnings remain visible on the question page and in the JSON API. The original ledger retains every resolution and void.</p>
 {% for table, cols in dictionary.items() %}<h3><code>{{ table }}.parquet</code></h3>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Columns of {{ table }}"><table>
 <thead><tr><th scope="col">Column</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead>
 <tbody>{% for c, meaning in cols.items() %}<tr><th scope="row"><code>{{ c }}</code></th><td><code>{{ types[table][c] }}</code></td><td>{{ meaning }}</td></tr>{% endfor %}</tbody></table></div>{% endfor %}
-<p class="note">A notebook that explores these files with pandas and DuckDB is in the repository: <a href="{{ repo_url }}/blob/main/notebooks/explore.ipynb"><code>notebooks/explore.ipynb</code></a> (it runs in CI on every push).</p>
-
-{% if marts %}<h2>dbt marts</h2>
+<p class="note">A notebook that explores these files with pandas and DuckDB is in the repository: <a href="{{ repo_url }}/blob/main/notebooks/explore.ipynb"><code>notebooks/explore.ipynb</code></a> (it runs in CI on every push).</p></details>
+{% if marts %}<details class="faq" id="dbt-marts"><summary>dbt marts</summary>
 <p class="note">Tables defined as <a href="{{ repo_url }}/tree/main/analytics/dbt">dbt models</a> over these files. In CI, <code>dbt build</code> creates them and runs their tests (unique and non-null ids, allowed values, foreign keys); here the same model SQL runs on this build's data.</p>
 {% for m in marts %}<h3><code>{{ m.name }}</code></h3><p class="note">{{ m.doc }} Source: <a href="{{ repo_url }}/blob/main/{{ m.source }}"><code>{{ m.source }}</code></a>.</p>
 {% if m.rows %}<div class="table-scroll" tabindex="0" role="region" aria-label="{{ m.name }}"><table>
 <thead><tr>{% for c in m.columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
-<tbody>{% for row in m.rows %}<tr>{% for v in row %}<td>{{ "%.4f"|format(v) if v is float else v }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty">No rows yet.</p>{% endif %}{% endfor %}{% endif %}
-
-{% for r in results %}
-<section class="sqlblock" id="{{ r.q.slug }}">
-<h2>{{ r.q.title }}</h2>
-<p class="note">{{ r.q.why }}</p>
-<details class="faq"><summary>SQL: {{ r.q.title }}</summary><pre class="sql"><code>{{ r.q.sql }}</code></pre></details>
-{% if r.rows %}<div class="table-scroll" tabindex="0" role="region" aria-label="{{ r.q.title }}"><table>
-<thead><tr>{% for c in r.columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
-<tbody>{% for row in r.rows %}<tr>{% for v in row %}<td>{{ fname(v) if r.columns[loop.index0] == "forecaster_id" else (dname(v) if r.columns[loop.index0] == "domain" else v) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
-{% else %}<p class="empty">No rows yet.</p>{% endif %}
-</section>
-{% endfor %}
-<p class="note">Exploratory views. The headline comparison, with confidence intervals, is on the <a href="leaderboard.html">leaderboard</a>.</p>
+<tbody>{% for row in m.rows %}<tr>{% for v in row %}<td>{{ "%.4f"|format(v) if v is float else v }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty">No rows yet.</p>{% endif %}{% endfor %}</details>{% endif %}
 {% endblock %}

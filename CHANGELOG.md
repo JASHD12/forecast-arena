@@ -8,6 +8,9 @@ This file groups the work by the phases in `docs/project/TASKS.md` (form after
 ## Unreleased
 
 ### Changed
+- Simple pages (Part 19, T651 to T659): a home page of four blocks; a row of main pages with
+  "More"; every page opens with one message and keeps the rest in closed parts under
+  "Details"; experiment pages open with a verdict and a chart; About moved into the case study.
 - Website evolved (Part 18, T641 to T650): the home page opens with the published verdict and
   three actions; one-row header and grouped footer; topic icons; round chart axes; scores as
   dots with intervals; shorter leaderboard, question and archive pages; verdict filter in the

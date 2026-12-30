@@ -94,8 +94,6 @@ SITE_PAGES: tuple[tuple[str, str, str, str], ...] = (
      "An append-only ledger, restartable jobs, a dependency rule and CI: where to look."),
     ("case-study.html", "recruiters.html", "Case study",
      "The project in one page: the question, the method, the result."),
-    ("about.html", "recruiters.html", "About this project",
-     "Who runs this research project and why."),
     ("de.html", "recruiters.html", "Auf Deutsch",
      "Forecast Arena auf Deutsch: worum es geht und wo man anfängt."),
     ("pages.html", "", "All pages", "Every page of this site, grouped by the menu."),
@@ -131,7 +129,6 @@ SHORT_NAMES = {
     "for-ml-engineer.html": "ML engineer",
     "for-data-scientist.html": "Data scientist",
     "for-software-engineer.html": "Software engineer",
-    "about.html": "The project",
 }
 
 DEFAULT_DESCRIPTION = (

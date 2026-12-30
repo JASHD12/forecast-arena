@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 from collections import Counter
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from typing import Any
@@ -12,6 +13,7 @@ from typing import Any
 from arena.ledger import Ledger, layout
 from arena.ledger.manifest import manifests_for_day
 from arena.llm.budget import usage_from_manifests
+from arena.models import RunManifest
 from arena.ops.jobs import LOCK
 from arena.ops.official import first_day
 from arena.scoring.core import Record
@@ -53,6 +55,25 @@ def missed_days(ledger: Ledger, today: date, *, after_lock: bool = False) -> lis
         if not ledger.exists(layout.batch_seal_path(d)):
             out.append(d)
         d += timedelta(days=1)
+    return out
+
+
+def recent_days(
+    ledger: Ledger, runs: Sequence[RunManifest], missed: Sequence[date], today: date, n: int = 7
+) -> list[tuple[date, str]]:
+    """The last finished days, newest first, each with what went wrong ("" when nothing did):
+    no sealed batch, or a job that failed (T656)."""
+    first = first_day(ledger)
+    out: list[tuple[date, str]] = []
+    for d in (today - timedelta(days=i) for i in range(1, n + 1)):
+        if first is None or d < first:
+            break
+        jobs = sorted(
+            {r.job for r in runs if r.started_at.date() == d and r.status != "ok" and not r.dry_run}
+        )
+        wrong = ["no forecasts were locked in"] if d in missed else []
+        wrong += [f"a {job} run failed" for job in jobs]
+        out.append((d, "; ".join(wrong)))
     return out
 
 

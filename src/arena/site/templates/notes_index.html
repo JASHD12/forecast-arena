@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% from "macros.html" import page_head %}
 {% block content %}
-{{ page_head("Engineering notes", "How it is built, and why", "Six short notes on the decisions that hold the system together. Each one names what was rejected and where the code is.") }}
-<ol class="note-list">
-{% for n in notes %}<li><a href="{{ n.slug }}.html">{{ n.title }}</a><span class="note"> {{ n.summary }}</span></li>
-{% endfor %}</ol>
+{{ page_head("Engineering notes", "How it is built, and why", "Six short notes on the main decisions.") }}
+<ul class="note-cards">
+{% for n in notes %}<li><h2><a href="{{ n.slug }}.html">{{ n.title }}</a></h2><p>{{ n.summary }}</p>
+<ol class="mini-flow" aria-label="The steps">{% for s in n.steps %}<li>{{ s }}</li>{% endfor %}</ol></li>
+{% endfor %}</ul>
 {% endblock %}

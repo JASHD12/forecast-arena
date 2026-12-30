@@ -1,23 +1,13 @@
 {% extends "base.html" %}
 {% from "macros.html" import page_head %}
 {% block content %}
-{{ page_head("Start here", "Guide & FAQ", "Everything you need to read this site, in plain language. No maths background needed.") }}
+{{ page_head("Start here", "Guide & FAQ", "How to read this site, in plain language.") }}
 
 <ol class="steps">
-<li><span class="step-n">1</span><div><h2>Questions about tomorrow</h2><p>Every evening the system publishes yes/no questions from live public data, and the next morning every forecaster answers them before the 09:30 UTC lock. The questions are about: German electricity prices, the weather in four German cities, attention to Wikipedia articles and exchange rates.</p></div></li>
-<li><span class="step-n">2</span><div><h2>Forecasts before the facts</h2><p>Each forecaster publishes a probability that the answer is YES. At 09:30 UTC everything locks. Forecasts are written to a public, append-only ledger, so nobody can change them later.</p></div></li>
-<li><span class="step-n">3</span><div><h2>Reality keeps score</h2><p>When the official data is published, usually the next day, each question resolves YES or NO and every forecast gets a score.</p></div></li>
+<li><span class="step-n">1</span><div><h2>Questions about tomorrow</h2><p>Every evening the system publishes yes/no questions, for example about German electricity prices, the weather, Wikipedia articles and exchange rates.</p></div></li>
+<li><span class="step-n">2</span><div><h2>Forecasts before the facts</h2><p>Every forecaster gives a probability for YES before the lock at 09:30 UTC. The forecasts go into a public record that nobody can change later unnoticed.</p></div></li>
+<li><span class="step-n">3</span><div><h2>Reality keeps score</h2><p>The official data gives the answer, usually the next day, and every forecast gets a score.</p></div></li>
 </ol>
-
-<h2 id="forecasters">Who is forecasting?</h2>
-<div class="grid-cards">
-<div class="card"><h3>Base rate</h3><p>How often the answer was YES for this kind of question in the past. The yardstick everyone must beat.</p></div>
-<div class="card"><h3>Same as last time</h3><p>Assumes tomorrow looks like the most recent answer to the same question.</p></div>
-<div class="card"><h3>ML model</h3><p>A classical statistics or machine-learning model per topic, trained only on data that existed at forecast time.</p></div>
-<div class="card"><h3>AI, question only (retired) <span class="label">AI</span></h3><p>A large language model that saw only the question and the rules, no data. It stopped forecasting on 2026-11-27 (to save cost and keep only the AI forecasters that get data); its earlier forecasts stay on the site.</p></div>
-<div class="card"><h3>AI with data <span class="label">AI</span></h3><p>The same model, also given the recent data the ML model sees.</p></div>
-<div class="card"><h3>AI agent with tools <span class="label">AI</span></h3><p>The model with data plus a few read-only tools, such as news headlines and a Wikipedia summary.</p></div>
-</div>
 
 <h2 id="probability">How do I read "70%"?</h2>
 <p>70% means: of all the times a forecaster says 70%, about 7 in 10 should come true. A single question can't prove a forecaster right or wrong. Only many questions can, which is why the <a href="calibration.html">Calibration</a> page plots said-versus-happened.</p>
@@ -33,8 +23,21 @@
 </tbody></table></div>
 <p>So a forecaster only beats the coin flip if its average stays below 0.25, and it only beats the base rate if it is lower than the base rate's average on the same questions.</p>
 
-<h2 id="verify">Check it yourself in five commands</h2>
-<p>You do not have to trust this site. With Python 3.12, <code>git</code> and <code>make</code>:</p>
+<h2 id="faq">Frequently asked questions</h2>
+{% for group, entries in faq if entries %}<details class="faq"><summary>{{ group }} ({{ entries|length }})</summary>
+{% for e in entries %}<h3>{{ e.q }}</h3><p>{{ e.a }} <a href="{{ e.href }}">{{ e.label }} →</a></p>
+{% endfor %}</details>
+{% endfor %}
+<h2>Details</h2>
+<details class="faq" id="forecasters"><summary>Who is forecasting?</summary><ul>
+<li><strong>Base rate</strong>: How often the answer was YES for this kind of question in the past. The yardstick everyone must beat.</li>
+<li><strong>Same as last time</strong>: Assumes tomorrow looks like the most recent answer to the same question.</li>
+<li><strong>ML model</strong>: A classical statistics or machine-learning model per topic, trained only on data that existed at forecast time.</li>
+<li><strong>AI, question only (retired) <span class="label">AI</span></strong>: A large language model that saw only the question and the rules, no data. It stopped forecasting on 2026-11-27 (to save cost and keep only the AI forecasters that get data); its earlier forecasts stay on the site.</li>
+<li><strong>AI with data <span class="label">AI</span></strong>: The same model, also given the recent data the ML model sees.</li>
+<li><strong>AI agent with tools <span class="label">AI</span></strong>: The model with data plus a few read-only tools, such as news headlines and a Wikipedia summary.</li>
+</ul></details>
+<details class="faq" id="verify"><summary>Check it yourself in five commands</summary><p>You do not have to trust this site. With Python 3.12, <code>git</code> and <code>make</code>:</p>
 <ol class="steps-plain">
 <li>Get the code: <code>git clone {{ repo_url }}.git</code>, then <code>cd forecast-arena</code> and <code>make setup</code>.</li>
 <li>Get the public record: <code>git clone --branch ledger --single-branch {{ repo_url }}.git _ledger</code>.</li>
@@ -42,11 +45,9 @@
 <li>Check from the Git history that each day's forecasts were committed before their lock: <code>.venv/bin/arena --ledger-dir _ledger ledger verify --git</code>.</li>
 <li>Rebuild this whole site from the record and compare: <code>.venv/bin/arena --ledger-dir _ledger site build --out my_site</code>.</li>
 </ol>
-<p class="note">The Git check is strong evidence, not proof: commit times are set by the committer. Together with the hash chain, public clones and the GitHub Actions logs, a silent edit would be visible.</p>
-
+<p class="note">The Git check is strong evidence, not proof: commit times are set by the committer. Together with the hash chain, public clones and the GitHub Actions logs, a silent edit would be visible.</p></details>
 {% if sealed %}
-<h2 id="cheat">Try to cheat the record</h2>
-<p>Take the sealed day {{ sealed.day }}, change it, and see which check notices. You work on a copy in your browser; nothing is sent anywhere, and the public record stays as it is.</p>
+<details class="faq" id="cheat"><summary>Try to cheat the record</summary><p>Take the sealed day {{ sealed.day }}, change it, and see which check notices. You work on a copy in your browser; nothing is sent anywhere, and the public record stays as it is.</p>
 {% if sealed.example %}<div class="table-scroll" tabindex="0" role="region" aria-label="Worked example"><table class="rc-example"><caption>Worked example: one number changed in the forecasts file</caption>
 <thead><tr><th scope="col">First probability in the file</th><th scope="col">Start of the file's SHA-256</th></tr></thead>
 <tbody><tr><th scope="row">{{ sealed.example.old }}, as published</th><td><code>{{ sealed.example.sealed[:16] }}…</code></td></tr>
@@ -77,12 +78,6 @@
 <button type="button" class="deck rc-reset">Start again</button></div>
 <p class="note">Three of the {{ sealed.sealed_files }} files of this day are checked here, with {{ sealed.seals|length - 1 }} later days. The five commands above check every file of every day.</p>
 </div></div>
-<script src="{{ root }}static/record.js" defer></script>
+<script src="{{ root }}static/record.js" defer></script></details>
 {% endif %}
-
-<h2 id="faq">Frequently asked questions</h2>
-<p>The same answers are used by <a href="ask.html">Ask the Arena</a>. Numbers are computed from the record when the site is built.</p>
-{% for group, entries in faq if entries %}<h3>{{ group }}</h3>
-{% for e in entries %}<details class="faq"><summary>{{ e.q }}</summary><p>{{ e.a }} <a href="{{ e.href }}">{{ e.label }} →</a></p></details>
-{% endfor %}{% endfor %}
 {% endblock %}

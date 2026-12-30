@@ -50,7 +50,8 @@ def test_recruiter_page_is_honest_and_computed(tmp_path) -> None:
     assert "This is the working-student version" not in hero
     assert "AI-assisted development" not in hero and "Languages:" not in hero
     assert "by one person" not in page
-    assert "built with an AI coding agent" in (out / "about.html").read_text()
+    assert "built with an AI coding agent" in (out / "case-study.html").read_text()
+    assert 'href="case-study.html"' in (out / "about.html").read_text()  # the old address stays
     assert "Five things worth 30 seconds" in page and 'href="guide.html#verify"' in page
     runs = [json.loads(p.read_text()) for p in EVALS.glob("eval-*.json")]
     ch = json_validity_change(runs)

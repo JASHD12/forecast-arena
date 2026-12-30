@@ -2,25 +2,25 @@
 {% from "macros.html" import page_head %}
 {% block content %}
 {{ page_head("Are the probabilities honest?", "Calibration", "When a forecaster says 30%, does it happen about 30% of the time? Points on the dashed diagonal mean yes.") }}
-<div class="explain">
-<div><h2>How to read a chart</h2><p>Each dot groups forecasts with similar probabilities (x) and shows how often those questions actually resolved YES (y). Dots <strong>below</strong> the diagonal mean over-confident about YES; <strong>above</strong> it, under-confident.</p></div>
-<div><h2>The numbers</h2><p><strong>ECE</strong> (expected calibration error) is the average gap to the diagonal. The Brier score splits into <strong>reliability</strong> (calibration error, lower is better), <strong>resolution</strong> (how well forecasts separate YES from NO, higher is better) and <strong>uncertainty</strong> (how hard the questions were).</p></div>
-</div>
-<p class="note">Scope: {{ scope }}. Bins with fewer than 10 forecasts are merged with a neighbour.</p>
-{% if not panels %}<p class="empty">No resolved forecasts yet. Calibration charts appear after the first answers arrive.</p>{% endif %}
-<div class="grid-cards cal-grid">
-{% for c in panels %}
-<section class="card cal-card" aria-labelledby="h-{{ c.forecaster }}">
-<div class="cal-head"><span class="dot-key {{ series_class(c.forecaster) }}" aria-hidden="true"></span><h2 id="h-{{ c.forecaster }}">{{ fname(c.forecaster) }}</h2>{% if is_ai(c.forecaster) %}<span class="label">AI</span>{% endif %}</div>
+{% macro cal_card(c, h="h3") %}<section class="card cal-card" aria-labelledby="h-{{ c.forecaster }}">
+<div class="cal-head"><span class="dot-key {{ series_class(c.forecaster) }}" aria-hidden="true"></span><{{ h }} id="h-{{ c.forecaster }}">{{ fname(c.forecaster) }}</{{ h }}>{% if is_ai(c.forecaster) %}<span class="label">AI</span>{% endif %}</div>
 {{ c.svg }}
 <p class="cal-n"><strong>{{ c.n }}</strong> forecasts · ECE <strong>{{ "%.3f"|format(c.ece) }}</strong></p>
-<details class="faq"><summary>Details</summary>
+</section>{% endmacro %}
+{% if not panels %}<p class="empty">No resolved forecasts yet. Calibration charts appear after the first answers arrive.</p>{% else %}
+<p class="note">Dots <strong>below</strong> the line: too confident about YES. Dots <strong>above</strong> it: not confident enough. Scope: {{ scope }}.</p>
+{% set main = panels|selectattr("forecaster", "in", headline_ids)|list or panels %}
+{% set rest = panels|reject("in", main)|list %}
+<div class="grid-cards cal-grid">{% for c in main %}{{ cal_card(c, "h2") }}{% endfor %}</div>
+<h2>Details</h2>
+{% if rest %}<details class="faq"><summary>The other {{ rest|length }} forecasters</summary><div class="grid-cards cal-grid">{% for c in rest %}{{ cal_card(c) }}{% endfor %}</div></details>{% endif %}
+<details class="faq"><summary>The numbers behind the charts</summary>{% for c in panels %}<h3>{{ fname(c.forecaster) }}</h3>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Bins of {{ fname(c.forecaster) }}"><table>
 <thead><tr><th scope="col">Bin</th><th scope="col" class="num">n</th><th scope="col" class="num">Mean forecast</th><th scope="col" class="num">Observed</th></tr></thead>
 <tbody>{% for b in c.bins %}<tr><td>{{ "%.1f"|format(b.low) }}–{{ "%.1f"|format(b.high) }}</td><td class="num">{{ b.n }}</td><td class="num">{{ "%.2f"|format(b.mean_forecast) }}</td><td class="num">{{ "%.2f"|format(b.observed_rate) }}</td></tr>{% endfor %}</tbody></table></div>
 <p class="note">Reliability {{ c.murphy.reliability|score }}, resolution {{ c.murphy.resolution|score }}, uncertainty {{ c.murphy.uncertainty|score }}.</p>
-</details>
-</section>
-{% endfor %}
-</div>
+{% endfor %}</details>
+<details class="faq"><summary>What ECE, reliability and resolution mean</summary><p>Each dot groups forecasts with similar probabilities and shows how often those questions resolved YES. Groups with fewer than 10 forecasts are merged with a neighbour.</p>
+<p><strong>ECE</strong> (expected calibration error) is the average gap to the diagonal. The Brier score splits into <strong>reliability</strong> (calibration error, lower is better), <strong>resolution</strong> (how well forecasts separate YES from NO, higher is better) and <strong>uncertainty</strong> (how hard the questions were).</p>
+</details>{% endif %}
 {% endblock %}

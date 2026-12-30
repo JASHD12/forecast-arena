@@ -9,30 +9,24 @@ from __future__ import annotations
 import re
 from html import escape
 
-MIN_SECTIONS = 4
+MIN_SECTIONS = 6
 MAX_LABEL = 48
 _H2 = re.compile(r"<h2(?P<attrs>(?:\s[^>]*)?)>(?P<inner>.*?)</h2>", re.S)
 _ID = re.compile(r'\sid="([^"]+)"')
 _TAG = re.compile(r"<[^>]+>")
 #: Long reference pages whose sections fold on phones (script-driven; open without it).
-FOLD_PAGES = ("methods.html", "backtests.html", "experiments.html", "stack.html")
+FOLD_PAGES = ("methods.html", "stack.html")
 #: Pages that get a table of contents (the long ones).
 TOC_PAGES = (
     "methods.html",
-    "backtests.html",
-    "experiments.html",
     "stack.html",
     "status.html",
     "data.html",
-    "findings.html",
     "guide.html",
     "about.html",
-    "evals.html",
     "llm.html",
     "llm-engineering.html",
     "aws.html",
-    "audit.html",
-    "calibration.html",
     "value.html",
     "case-study.html",
 )

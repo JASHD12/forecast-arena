@@ -18,6 +18,7 @@ from arena.lab.results import (
 )
 from arena.naming import FORECASTER_NAMES
 from arena.site.agent_run import timeline
+from arena.site.evidence_view import run_rows
 from arena.site.featured import featured_five
 from arena.site.lab_view import experiment_view
 from arena.site.llm_obs import runs_with_tools, traces_by_question
@@ -87,7 +88,7 @@ def verdict_counts(groups: list[tuple[str, list[dict[str, Any]]]]) -> list[tuple
 
 
 def index_rows(lab_all: list[LabResult]) -> list[tuple[str, list[dict[str, Any]]]]:
-    """The lab index by area: name, one-line result and verdict of every experiment."""
+    """The lab index by area: name, verdict and first difference of every experiment."""
     out = []
     for area, rows in areas(lab_all):
         items = []
@@ -97,7 +98,9 @@ def index_rows(lab_all: list[LabResult]) -> list[tuple[str, list[dict[str, Any]]
                 {
                     "experiment": r.experiment,
                     "title": r.title,
-                    "line": found[0] if found else None,
+                    "diff": next((f"{p['diff']:+.3f}" for p in r.paired if "lo" in p), None)
+                    if found
+                    else None,
                     "verdict": found[1] if found else "descriptive",
                 }
             )
@@ -158,7 +161,7 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
     out: Pages = {
         "evals.html": (
             "LLM evals",
-            {"runs": eval_runs(ctx.settings.evals_dir), "open_runs": OPEN_RUNS},
+            {"runs": run_rows(eval_runs(ctx.settings.evals_dir)), "open_runs": OPEN_RUNS},
         ),
         "lab.html": (
             "Experiments lab",

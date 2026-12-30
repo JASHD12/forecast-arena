@@ -3,6 +3,8 @@
 from arena.site.toc import MIN_SECTIONS, add_toc, mark_fold, short_label
 
 HEAD = '<main><header class="page-head"><h1>T</h1></header>'
+#: Fills a page of three headings up to the length that gets a list.
+REST = [f"<h2>R{i}</h2>" for i in range(MIN_SECTIONS - 3)]
 
 
 def _page(*h2: str, extra: str = "") -> str:
@@ -10,13 +12,13 @@ def _page(*h2: str, extra: str = "") -> str:
 
 
 def test_adds_ids_and_a_list_after_the_head_in_order() -> None:
-    out = add_toc(_page("<h2>One</h2>", "<h2>Two things</h2>", "<h2>Three</h2>", "<h2>Four</h2>"))
+    out = add_toc(_page("<h2>One</h2>", "<h2>Two things</h2>", "<h2>Three</h2>", *REST))
     assert '<h2 id="one">One</h2>' in out and '<h2 id="two-things">Two things</h2>' in out
     toc_at = out.index('class="toc"')
     assert out.index("</header>") < toc_at < out.index("<section>")
-    labels = [x for x in ("One", "Two things", "Three", "Four") if f">{x}</a>" in out]
-    assert labels == ["One", "Two things", "Three", "Four"]
-    assert "4 sections" in out
+    labels = [x for x in ("One", "Two things", "Three", "R0") if f">{x}</a>" in out]
+    assert labels == ["One", "Two things", "Three", "R0"]
+    assert f"{MIN_SECTIONS} sections" in out
 
 
 def test_existing_ids_are_kept_and_duplicates_get_new_ones() -> None:
@@ -26,6 +28,7 @@ def test_existing_ids_are_kept_and_duplicates_get_new_ones() -> None:
             "<h2>Data</h2>",
             "<h2>Data</h2>",
             "<h2><b>Bold</b> Title</h2>",
+            *REST,
         )
     )
     assert 'id="start"' in out and 'href="#start"' in out

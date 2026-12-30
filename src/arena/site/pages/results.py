@@ -9,7 +9,8 @@ from arena.naming import FORECASTER_NAMES
 from arena.ops.weekly import summaries as weekly_summaries
 from arena.scoring.boards import MIN_COMMON, MIN_DAYS, TOO_EARLY
 from arena.scoring.findings import findings, power_table
-from arena.site.cards_page import challenger_backtests, headline_backtest, load_cards
+from arena.site.cards_page import challenger_backtests, load_cards
+from arena.site.evidence_view import backtest_boards, finding_views, retrain_grid
 from arena.site.forecast_audit import lineage
 from arena.site.matrices import MIN_N, head_to_head, heatmap
 from arena.site.pages.context import REPO_ROOT, Pages, SiteContext
@@ -74,6 +75,7 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
             "Calibration",
             {
                 "panels": calibration_panels(view),
+                "headline_ids": [f for b in ctx.headline[:1] for f in b.forecasters],
                 "scope": "official record"
                 if ctx.off
                 else "rehearsal days (not the official record)",
@@ -82,7 +84,10 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
         "findings.html": (
             "Findings",
             {
-                "findings": findings(ctx.off, ctx.off_days),
+                "findings": finding_views(
+                    findings(ctx.off, ctx.off_days),
+                    [f for b in ctx.headline[:1] for f in b.forecasters],
+                ),
                 "human": ctx.read_content("findings.md"),
                 "official_days": ctx.off_days,
                 "min_days": MIN_DAYS,
@@ -94,14 +99,14 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
             "Weekly retraining",
             {
                 "runs": runs_w,
-                "timeline": model_timeline(runs_w),
+                "grid": retrain_grid(model_timeline(runs_w)),
                 "drift_badge": drift_badge,
                 "challengers": challenger_backtests(models_dir),
             },
         ),
         "backtests.html": (
             "Backtests",
-            {"cards": load_cards(models_dir), "backtest": headline_backtest(models_dir)},
+            {"cards": load_cards(models_dir), "boards": backtest_boards(models_dir)},
         ),
     }
     if ctx.audit_case is not None:

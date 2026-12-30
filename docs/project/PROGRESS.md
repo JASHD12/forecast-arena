@@ -11,6 +11,7 @@ move older "Done log" lines to `docs/progress-archive.md`.
 - T652: Row of section pages under the header, one breadcrumb style, previous and next, phone tables, contents list marks the section
 - T653: every experiment page opens with its verdict and a chart, uses plain names, and keeps detail in one closed part
 - T659: the home page has four blocks instead of nine, the section row shows the main pages and More, and the leaderboard has five columns and one Details part
+- T654: simple evidence pages: findings, lab, evals, retraining, backtests, calibration, audit
 <!-- part19 -->
 
 **Part 18, website evolved (2026-12-29, branch `claude/intelligent-einstein-ovn04i`).** The owner approved `docs/project/handoff/website-evolve.md` and asked this session to build it. The live site changes only after the owner merges.

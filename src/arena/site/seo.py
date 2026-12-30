@@ -14,9 +14,11 @@ from markupsafe import Markup
 
 from arena.site.content import (
     DEFAULT_DESCRIPTION,
+    MAIN_PAGES,
     NAV,
     PAGE_DESCRIPTION,
     PAGE_GROUP,
+    ROW_SHOWS_ALL,
     SHORT_NAMES,
     SITE_PAGES,
 )
@@ -41,14 +43,20 @@ def group_of(page: str) -> str:
     return ""
 
 
-def section_rows(built: set[str]) -> dict[str, list[tuple[str, str]]]:
-    """The pages of each menu section as (href, short name), for the row under the header (T652).
-    A section of one or two pages needs no row."""
+def section_rows(built: set[str]) -> dict[str, dict[str, list[tuple[str, str]]]]:
+    """The pages of each menu section as (href, short name), for the row under the header (T652):
+    `main` is always visible, `more` opens on a click (T659). One or two pages need no row."""
     rows: dict[str, list[tuple[str, str]]] = {}
     for href, group, name, _ in SITE_PAGES:
         if group and href in built:
             rows.setdefault(group, []).append((href, SHORT_NAMES.get(href, name)))
-    return {group: row for group, row in rows.items() if len(row) > 2}
+    out = {}
+    for group, row in rows.items():
+        if len(row) > 2:
+            short = len(row) <= ROW_SHOWS_ALL
+            main = [p for p in row if short or p[0] in MAIN_PAGES]
+            out[group] = {"main": main, "more": [p for p in row if p not in main]}
+    return out
 
 
 def description(path: str) -> str:

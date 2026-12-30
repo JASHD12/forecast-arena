@@ -131,17 +131,6 @@ def pick_cards(rows: Sequence[dict[str, Any]], k: int = 6) -> list[dict[str, Any
     return out
 
 
-def split_outcomes(rows: Sequence[dict[str, Any]], limit: int = 8) -> dict[str, Any]:
-    """Resolved questions first (at most `limit`), plus how many are resolved and still open."""
-    done = [r for r in rows if r["outcome"] is not None]
-    return {
-        "shown": done[:limit],
-        "resolved": len(done),
-        "open": sum(1 for r in rows if r["outcome"] is None and r["state"] == "open"),
-        "total": len(rows),
-    }
-
-
 def featured_row(rows: Sequence[dict[str, Any]]) -> dict[str, Any] | None:
     """The latest question on which the forecasters disagree most (display only)."""
     best, spread = None, -1.0

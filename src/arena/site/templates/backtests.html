@@ -1,8 +1,16 @@
 {% extends "base.html" %}
-{% from "macros.html" import page_head %}
+{% from "macros.html" import interval_mark, page_head with context %}
 {% block content %}
 {{ page_head("Model cards", "Backtests", "How each model would have done on a year of past days, replayed through the same question, data and scoring code as the live system.") }}
 <div class="banner" role="note"><strong>BACKTEST</strong>: replayed past days, not the live record. Backtest numbers never enter any leaderboard; only forecasts published before the answer existed count there.</div>
+{% if backtest %}<aside class="standings bt-card" aria-labelledby="bt-title">
+<h2 id="bt-title">One year of electricity <span class="st-scope bt-scope">backtest</span></h2>
+<p class="st-note">{{ backtest.start }} to {{ backtest.end }}, {{ backtest.days }} days. Not the live record. Brier score, lower is better.</p>
+<ol class="st-list">
+{% for fid, v, x in backtest.rows %}<li><span class="st-rank">{{ loop.index }}</span><span class="st-name">{{ fname(fid) }}</span>{{ interval_mark(fid, x, 0.15, 0.30) }}<span class="st-val">{{ v }}</span></li>
+{% endfor %}</ol>
+<p class="st-foot">ML minus base rate · <strong>{{ backtest.diff }}</strong> {{ backtest.interval }}{% if backtest.supported %}, a supported difference{% endif %}.</p>
+</aside>{% endif %}
 {% if cards %}
 {% for c in cards %}<section class="card model-card" id="{{ c.id }}" aria-labelledby="{{ c.id }}-h">
 <h2 id="{{ c.id }}-h">{{ c.title }} <span class="label">backtest</span></h2>

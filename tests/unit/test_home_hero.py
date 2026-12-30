@@ -33,9 +33,9 @@ def test_backtest_card_matches_the_model_card(tmp_path) -> None:
     for fid, v, _ in bt["rows"]:
         assert re.search(rf"^\| {fid} \| \d+ \| {re.escape(v)} \|", card, re.M), fid
     assert f"| ml - base_rate | {bt['diff']} | {bt['interval']} |" in card
-    home = (_site(tmp_path) / "index.html").read_text()
-    assert ">backtest</span>" in home and bt["diff"] in home and "Not the live record" in home
-    assert "joining soon" not in home
+    page = (_site(tmp_path) / "backtests.html").read_text()  # it left the home page (T659)
+    assert ">backtest</span>" in page and bt["diff"] in page and "Not the live record" in page
+    assert "joining soon" not in page
     assert headline_backtest(tmp_path / "missing") is None
 
 
@@ -128,7 +128,7 @@ def _row(qid: str, domain: str, pn: dict[str, float], outcome=None, state: str =
 
 def test_home_cards_prefer_answered_questions_and_spread_over_topics() -> None:
     """Home page diet: six full cards, the best-answered first, one topic does not take them all."""
-    from arena.site.shaping import pick_cards, split_outcomes
+    from arena.site.shaping import pick_cards
 
     rows = [_row(f"w{i}", "weather", {"a": 0.5}) for i in range(8)]
     rows += [_row("p1", "power", {"a": 0.2, "b": 0.8, "c": 0.5}), _row("p2", "power", {"a": 0.5})]
@@ -137,14 +137,6 @@ def test_home_cards_prefer_answered_questions_and_spread_over_topics() -> None:
     assert [r["qid"] for r in picked][:1] == ["p1"] and len(picked) == 4
     assert {r["domain"] for r in picked} == {"power", "markets", "weather"}
     assert pick_cards([], 6) == [] and len(pick_cards(rows, 20)) == len(rows)
-
-    done = [_row(f"d{i}", "power", {}, outcome=i % 2) for i in range(10)]
-    out = split_outcomes(
-        [*done, _row("o", "power", {}), _row("v", "power", {}, state="void (bug)")], 8
-    )
-    assert (
-        len(out["shown"]) == 8 and out["resolved"] == 10 and out["open"] == 1 and out["total"] == 12
-    )
 
 
 def test_home_page_lists_only_answered_forecasters_on_cards(tmp_path) -> None:

@@ -9,12 +9,18 @@ from arena.naming import FORECASTER_NAMES
 from arena.ops.weekly import summaries as weekly_summaries
 from arena.scoring.boards import MIN_COMMON, MIN_DAYS, TOO_EARLY
 from arena.scoring.findings import findings, power_table
-from arena.site.cards_page import challenger_backtests, load_cards
+from arena.site.cards_page import challenger_backtests, headline_backtest, load_cards
 from arena.site.forecast_audit import lineage
 from arena.site.matrices import MIN_N, head_to_head, heatmap
 from arena.site.pages.context import REPO_ROOT, Pages, SiteContext
 from arena.site.pages.data import LeaderboardData
-from arena.site.shaping import calibration_panels, drift_badge, experimental_live, model_timeline
+from arena.site.shaping import (
+    calibration_panels,
+    drift_badge,
+    experimental_live,
+    model_timeline,
+    race_data,
+)
 from arena.site.verdict import READOUT, load_verdict
 
 
@@ -46,6 +52,8 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
             "Leaderboard",
             LeaderboardData(
                 verdict=load_verdict(REPO_ROOT / READOUT),
+                race=race_data(view),
+                race_scope=ctx.scope,
                 headline=ctx.headline,
                 rehearsal=ctx.rehearsal_boards,
                 official_days=ctx.off_days,
@@ -91,7 +99,10 @@ def pages(ctx: SiteContext, tmp: Path) -> Pages:
                 "challengers": challenger_backtests(models_dir),
             },
         ),
-        "backtests.html": ("Backtests", {"cards": load_cards(models_dir)}),
+        "backtests.html": (
+            "Backtests",
+            {"cards": load_cards(models_dir), "backtest": headline_backtest(models_dir)},
+        ),
     }
     if ctx.audit_case is not None:
         out["audit.html"] = (

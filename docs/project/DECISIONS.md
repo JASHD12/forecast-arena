@@ -2607,3 +2607,4 @@ Page heights in pixels on the same ledger, before (`f0d765c`) and after. The val
 - The owner found the pages cluttered and chose in chat: a home page of four blocks; four or five main pages in the row under the header, the rest under "More"; one closed "Details" part per page for technical detail. Nothing is deleted from the record.
 - An experiment without a paired comparison says so ("no paired comparison with an interval") instead of "no comparison was registered", because several of them were pre-registered (T653).
 - The verdict sentence of an experiment is words only; its difference and interval stand on the line below.
+- T659: the home page has no separate "Try today's question" button although the plan drew one, because the question card with its own button stands directly below; two solid buttons would break the plan's own rule. The replay is a quiet link in the card. On phones "More" does not repeat the page name, so the row stays on one line.

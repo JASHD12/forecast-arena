@@ -2,7 +2,7 @@
   "_about": "Page budgets (T582): height in CSS pixels at 1280 px and 390 px wide, the bytes a page loads before any click, and the layout shift while it loads (T619; 0.1 or less is good, scripts and fonts are served late on purpose). Checked by tools/a11y/budget.js inside make a11y. Top-level pages only for height; every page for weight.",
   "default": [9000, 18000],
   "pages": {
-    "index.html": [3000, 6500],
+    "index.html": [2000, 4200],
     "lab.html": [6000, 12000],
     "recruiters.html": [2800, 6000]
   },

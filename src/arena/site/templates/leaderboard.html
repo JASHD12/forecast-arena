@@ -25,12 +25,23 @@
 <p class="note">Each dot is a forecaster's average Brier score on the same questions. The line is its 95% day-block interval.</p>
 <p class="note">If two lines overlap, the data cannot yet tell the two apart.</p></div></div>
 </figure>
-{{ board_table(main, "Common set: only questions answered by every forecaster in the group" if official_ready else "Rehearsal days, shown for transparency and not part of the official record") }}
+{{ board_table(main, "Common set: only questions answered by every forecaster in the group" if official_ready else "Rehearsal days, shown for transparency and not part of the official record", true) }}
 </section>
+{% if race.days %}<section aria-labelledby="race"><h2 id="race">Scores over time</h2>
+<figure class="race-card"><div class="chart-split">
+{{ race_svg(race.series, all_names, race.days) }}
+<div><p class="chart-say">{{ fname(race.leader) }} has the lowest running score, {{ "%.3f"|format(race.series[race.leader][-1][1]) }}.</p>
+<p class="note">{{ race_scope|capitalize }}, the same {{ race.n }} questions for each line. Small gaps can be chance.</p></div></div></figure></section>{% endif %}
+<h2>Details</h2>
+{% if race.days %}<details class="lb-more"><summary>Scores over time, day by day</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Race data"><table>
+<thead><tr><th scope="col">Day</th>{% for fid in race.fids %}<th scope="col" class="num">{{ fname(fid) }}</th>{% endfor %}</tr></thead>
+<tbody>{% for d in race.days %}{% set i = loop.index0 %}<tr><th scope="row">{{ d }}</th>{% for fid in race.fids %}<td class="num">{{ "%.3f"|format(race.series[fid][i][1]) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+</details>{% endif %}
 {% elif official_start %}<h2>Official record</h2>{{ boards(headline, None) }}
 {% else %}<h2>Rehearsal scores</h2>{{ boards(rehearsal, "Rehearsal days, shown for transparency and not part of the official record") }}{% endif %}
 {% if main and main.rows %}
-{% if official_ready %}<details class="lb-more"><summary>All forecasters and single topics (official record)</summary>{{ boards(headline, None, "", main) }}</details>{% endif %}
+{% if official_ready %}<details class="lb-more"><summary>Every column, all forecasters and single topics</summary>{{ boards(headline, None) }}</details>{% endif %}
 <details class="lb-more"><summary>Rehearsal days (excluded from the headline)</summary>{{ boards(rehearsal, "Rehearsal days, shown for transparency and not part of the official record", " (rehearsal)", main) }}</details>
 {% endif %}
 <details class="lb-more"><summary>Skill by topic and head to head</summary>

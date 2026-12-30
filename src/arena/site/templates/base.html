@@ -44,10 +44,14 @@
 {% for href, name in nav %}<li><a href="{{ root }}{{ href }}"{% if href == group %} aria-current="{{ 'page' if href == page else 'true' }}"{% endif %}>{{ name }}</a></li>
 {% endfor %}</ul></nav>
 </div></header>
-{% set section = section_rows[group] if section_rows is defined and group in section_rows else [] %}
-{% if section %}<nav class="section-row" aria-label="Pages in this section"{% if page_lang|default('en') != 'en' %} lang="en"{% endif %}><ul>
-{% for href, name in section %}<li><a href="{{ root }}{{ href }}"{% if href == page %} aria-current="page"{% endif %}>{{ name }}</a></li>
-{% endfor %}</ul></nav>
+{% set section = section_rows.get(group) if section_rows is defined else none %}
+{% if section %}{% set hidden_page = section.more|selectattr(0, "equalto", page)|first %}
+<nav class="section-row" aria-label="Pages in this section"{% if page_lang|default('en') != 'en' %} lang="en"{% endif %}><ul>
+{% for href, name in section.main %}<li><a href="{{ root }}{{ href }}"{% if href == page %} aria-current="page"{% endif %}>{{ name }}</a></li>
+{% endfor %}{% if section.more %}<li><details class="row-more{% if hidden_page %} here{% endif %}"><summary>More{% if hidden_page %}<span>: {{ hidden_page[1] }}</span>{% endif %}</summary><ul>
+{% for href, name in section.more %}<li><a href="{{ root }}{{ href }}"{% if href == page %} aria-current="page"{% endif %}>{{ name }}</a></li>
+{% endfor %}</ul></details></li>{% endif %}
+</ul></nav>
 {% endif %}<dialog id="finder" lang="en" aria-labelledby="finder-title">
 <form method="dialog"><label id="finder-title" for="find-input">Search Forecast Arena</label><button aria-label="Close search">Close</button></form>
 <input id="find-input" type="search" placeholder="Try calibration, lab or SQL" autocomplete="off" autofocus>

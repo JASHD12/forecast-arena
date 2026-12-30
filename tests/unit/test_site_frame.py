@@ -31,6 +31,9 @@ def test_every_page_of_a_section_shows_its_neighbours(tmp_path: Path) -> None:
         assert bool(row) == (group not in ("", "index.html")), href
         if row:
             assert row.group(0).count("aria-current") == 1, href
+            shown = row.group(0).split("<details")[0]  # "More" names the open page (T659)
+            assert shown.count("<li>") <= 6, href
+            assert "aria-current" in shown or 'class="row-more here"' in row.group(0), href
             for link in re.findall(r'href="([^"]+)"', row.group(0)):
                 assert (page.parent / link).resolve().is_file(), (href, link)
     deep = (out / "lab" / "qlora-r1.html").read_text(encoding="utf-8")

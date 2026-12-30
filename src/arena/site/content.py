@@ -103,6 +103,15 @@ SITE_PAGES: tuple[tuple[str, str, str, str], ...] = (
     ("imprint.html", "", "Imprint", "Who is responsible for this site."),
 )  # fmt: skip
 
+#: The pages of a larger section that are always in the row under the header; the others are
+#: under "More" (the owner's choice, 2026-12-30). A smaller section shows all of its pages.
+MAIN_PAGES = frozenset({
+    "leaderboard.html", "findings.html", "topics/index.html", "forecasters/index.html",
+    "guide.html", "methods.html", "lab.html", "stack.html",
+    "recruiters.html", "case-study.html",
+})  # fmt: skip
+ROW_SHOWS_ALL = 5
+
 #: Short names for the row of section pages under the header (T652), where the full name of a
 #: page would not fit ten to a line.
 SHORT_NAMES = {

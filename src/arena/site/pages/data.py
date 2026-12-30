@@ -21,21 +21,14 @@ class HomeData(TypedDict):
     """`index.html`."""
 
     verdict: Verdict | None
-    race: dict[str, Any]
-    race_scope: str
     featured: dict[str, Any] | None
     demos: list[dict[str, Any]]
     min_days: int
     min_common: int
     topics: list[dict[str, Any]]
-    forecast_count: int
     ml_live: bool
-    backtest: dict[str, Any] | None
-    agent_card: dict[str, Any] | None
-    days_live: int
     counts: Counts
     verify_ok: bool
-    verify_summary: str
     latest_batch: date | None
     next_batch: dict[str, Any] | None
     no_batch_today: bool
@@ -43,10 +36,7 @@ class HomeData(TypedDict):
     awaiting_forecasts: bool
     cards: list[dict[str, Any]]
     card_forecasters: tuple[str, ...]
-    outcomes: dict[str, Any]
     forecasters: list[str]
-    previous_batch: date | None
-    previous: list[dict[str, Any]]
     headline: Board
     rehearsal_board: Board
     official_days: int
@@ -56,6 +46,8 @@ class LeaderboardData(TypedDict):
     """`leaderboard.html`."""
 
     verdict: Verdict | None
+    race: dict[str, Any]
+    race_scope: str
     headline: list[Board]
     rehearsal: list[Board]
     official_days: int

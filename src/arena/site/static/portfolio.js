@@ -145,11 +145,19 @@
             }
         });
     }
-    // The open page of the section row is in view on a phone, where the row scrolls sideways.
-    const here = document.querySelector('.section-row [aria-current]');
-    const row = here === null || here === void 0 ? void 0 : here.closest('ul');
-    if (here && row)
-        row.scrollLeft = here.offsetLeft - (row.clientWidth - here.offsetWidth) / 2;
+    // "More" in the section row closes on Escape and on a click elsewhere.
+    const more = document.querySelector('.row-more');
+    if (more) {
+        document.addEventListener('click', e => { if (!more.contains(e.target))
+            more.open = false; });
+        more.addEventListener('keydown', e => {
+            var _a;
+            if (e.key !== 'Escape' || !more.open)
+                return;
+            more.open = false;
+            (_a = more.querySelector('summary')) === null || _a === void 0 ? void 0 : _a.focus();
+        });
+    }
     // "On this page" marks the section being read: the last heading above the upper third.
     const entries = Array.from(document.querySelectorAll('.toc a')).flatMap(link => {
         const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));

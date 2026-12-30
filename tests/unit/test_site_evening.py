@@ -53,7 +53,8 @@ def test_evening_shows_the_answered_batch_and_announces_the_next_one(tmp_path: P
     assert f"Questions for {B:%a} {B.day} {B:%b}" in home and "62.0%" in home and "41.0%" in home
     assert "1 question for Fri 13 Nov is already published" in home
     assert "No forecaster has answered yet" not in home and "were locked for today" not in home
-    assert "How Wed 11 Nov turned out: 1 of 1 answered" in home
+    archive = _text(out / "questions" / "index.html")  # yesterday's results (T659)
+    assert "Wednesday 11 November 2026 · 1 of 1 answered" in archive
 
 
 def test_evening_estimates_come_from_the_answered_batch(tmp_path: Path) -> None:

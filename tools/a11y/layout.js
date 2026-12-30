@@ -71,6 +71,23 @@ function audit() {
   }
   const left = wr.left + parseFloat(getComputedStyle(wrap).paddingLeft);
   const right = wr.right - parseFloat(getComputedStyle(wrap).paddingRight);
+  // a table cell so narrow that a plain word is broken over two lines (T656)
+  const broken = new Set();
+  for (const cell of wrap.querySelectorAll('th, td')) {
+    if (!shown(cell) || cell.closest('.sr-only')) continue;
+    const walk = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+    for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+      if (t.parentElement.closest('code')) continue; // ids and paths may break
+      for (const m of t.data.matchAll(/(?<![\w/._=&?-])\p{L}{4,16}(?![\w/._=&?-])/gu)) {
+        const range = document.createRange();
+        range.setStart(t, m.index);
+        range.setEnd(t, m.index + m[0].length);
+        const tops = new Set(Array.from(range.getClientRects()).filter((r) => r.width > 1).map((r) => Math.round(r.top)));
+        if (tops.size > 1) broken.add(m[0]);
+      }
+    }
+  }
+  if (broken.size) out.push(`word broken in a table cell: ${Array.from(broken).slice(0, 4).join(', ')}`);
   for (const e of wrap.querySelectorAll('*')) {
     if (!shown(e) || !boxed(e) || e.closest('.table-scroll, pre, .sr-only, svg, .hero, nav')) continue;
     const r = e.getBoundingClientRect();

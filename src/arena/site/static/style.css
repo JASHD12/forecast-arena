@@ -675,8 +675,7 @@ main > .wrap > h3 { margin: var(--s-5) 0 var(--s-3); }
 table code, .table-scroll code { overflow-wrap: break-word; }
 .grid-cards { align-items: start; }
 .day-list { list-style: none; margin: 0 0 1rem; padding: 0; max-width: 46rem; display: grid; gap: .5rem; }
-.day-list li { border-top: 1px solid var(--line); margin: 0; padding: .5rem 0 0; }
-.day-list strong { display: inline-block; min-width: 6.5rem; }
+.day-list li { border-top: 1px solid var(--line); margin: 0; padding: .5rem 0 0; display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); }
 .llm-calls { max-width: 40rem; }
 .note-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); gap: var(--s-4); }
 .note-cards > li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--s-5); margin: 0; }
@@ -967,7 +966,7 @@ html [hidden] { display: none !important; }
   .story-split { grid-template-columns: minmax(0,1fr); }
   .story-split > div:last-child { padding: .75rem; }
   .story-split .comparison { font-size: var(--t-2); }
-  .comparison th, .comparison td { padding-inline: .16rem; overflow-wrap: anywhere; }
+  .comparison th, .comparison td { padding-inline: .16rem; overflow-wrap: break-word; }
 }
 @media (max-width: 26rem) {
   .site-header .wrap { gap: .35rem; }
@@ -1089,7 +1088,7 @@ main p.answer { max-width: 46rem; }
 }
 /* A table of numbers keeps the names of its rows in view while it scrolls sideways. */
 .table-scroll > table:not(.word-table) tbody th[scope="row"] { position: sticky; left: 0; z-index: 1; background: var(--surface); }
-@media (max-width: 40rem) { .table-scroll > table:not(.word-table) tbody th[scope="row"] { max-width: 11rem; overflow-wrap: anywhere; } }
+@media (max-width: 40rem) { .table-scroll > table:not(.word-table) tbody th[scope="row"] { max-width: 11rem; overflow-wrap: break-word; } }
 
 /* Experiment pages (T653) */
 .finding { margin: 2.25rem 0 0; }

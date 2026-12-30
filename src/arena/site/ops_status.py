@@ -14,6 +14,7 @@ from arena.ledger import Ledger, layout
 from arena.ledger.manifest import manifests_for_day
 from arena.llm.budget import usage_from_manifests
 from arena.models import RunManifest
+from arena.ops.health import CallDay
 from arena.ops.jobs import LOCK
 from arena.ops.official import first_day
 from arena.scoring.core import Record
@@ -59,10 +60,16 @@ def missed_days(ledger: Ledger, today: date, *, after_lock: bool = False) -> lis
 
 
 def recent_days(
-    ledger: Ledger, runs: Sequence[RunManifest], missed: Sequence[date], today: date, n: int = 7
+    ledger: Ledger,
+    runs: Sequence[RunManifest],
+    missed: Sequence[date],
+    today: date,
+    n: int = 7,
+    calls: Sequence[CallDay] = (),
 ) -> list[tuple[date, str]]:
     """The last finished days, newest first, each with what went wrong ("" when nothing did):
-    no sealed batch, or a job that failed (T656)."""
+    no sealed batch, AI forecasts that are missing because the provider did not answer, or a job
+    that failed (T656)."""
     first = first_day(ledger)
     out: list[tuple[date, str]] = []
     for d in (today - timedelta(days=i) for i in range(1, n + 1)):
@@ -72,6 +79,11 @@ def recent_days(
             {r.job for r in runs if r.started_at.date() == d and r.status != "ok" and not r.dry_run}
         )
         wrong = ["no forecasts were locked in"] if d in missed else []
+        wrong += [
+            f"{c.failed} of {c.attempts} AI forecasts are missing"
+            for c in calls
+            if c.batch == d and not c.ok
+        ]
         wrong += [f"a {job} run failed" for job in jobs]
         out.append((d, "; ".join(wrong)))
     return out

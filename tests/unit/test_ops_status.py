@@ -4,6 +4,7 @@ from factories import B, forecast, question
 
 from arena.ledger import Ledger, layout
 from arena.models import Evidence, Resolution, RunManifest, Skip, canonical_json
+from arena.ops.health import CallDay
 from arena.scoring.core import load
 from arena.site.ops_status import (
     llm_usage,
@@ -43,6 +44,11 @@ def test_the_last_days_name_what_went_wrong(tmp_path) -> None:
         (B + timedelta(days=1), "a resolve run failed"),
         (B, "no forecasts were locked in"),
     ]
+    # a day without AI forecasts is not a good day, even when every job ran
+    out_of_credit = CallDay(batch=B, attempts=92, failed=92, cause="credit")
+    fine = CallDay(batch=B + timedelta(days=1), attempts=92, failed=1, cause=None)
+    days = recent_days(led, [], [], B + timedelta(days=2), calls=[out_of_credit, fine])
+    assert days[0][1] == "" and days[1] == (B, "92 of 92 AI forecasts are missing")
 
 
 def test_llm_usage_sums_manifests_per_day(tmp_path) -> None:

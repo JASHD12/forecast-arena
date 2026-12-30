@@ -14,7 +14,7 @@
 
 
 {% if last_days %}<h2>The last {{ last_days|length }} day{{ "" if last_days|length == 1 else "s" }}</h2>
-<ul class="day-list">{% for d, wrong in last_days %}<li><strong>{{ d|day }}</strong> {% if wrong %}<span class="no">✗</span> {{ wrong }}{% else %}<span class="yes">✓</span> forecasts locked in, no failed run{% endif %}</li>{% endfor %}</ul>{% endif %}
+<ul class="day-list">{% for d, wrong in last_days %}<li><strong>{{ d|day }}</strong> <span>{% if wrong %}<span class="no">✗</span> {{ wrong }}{% else %}<span class="yes">✓</span> forecasts locked in, no failed run{% endif %}</span></li>{% endfor %}</ul>{% endif %}
 <p>{{ "{:,}".format(counts.questions) }} questions so far. {{ counts.open }} wait for an answer, {{ counts.voided.values()|sum }} were voided. {{ "{:,}".format(counts.skips.values()|sum) }} forecasts were skipped, and {{ missed|length }} day{{ "" if missed|length == 1 else "s" }} had no batch.</p>
 
 <h2>Details</h2>

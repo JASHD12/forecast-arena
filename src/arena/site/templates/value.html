@@ -26,7 +26,7 @@
 <section class="card" aria-labelledby="v-h">
 <h2 id="v-h">The result</h2>
 <p>Planning a flexible load on a forecast of tomorrow's German day-ahead prices, instead of on no price information at all, would have saved (backtest, spot energy only, mean daily value times 365, 95% day-block interval):</p>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Savings per device"><table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Savings per device"><table class="word-table">
 <thead><tr><th scope="col">Device</th><th scope="col">Saving a year</th><th scope="col">Against yesterday's prices</th><th scope="col">Share of perfect foresight</th></tr></thead>
 <tbody>{% for r in value.rows %}<tr><th scope="row">{{ r.text }}</th><td>{{ "%.0f"|format(r.saving) }} EUR {{ r.ci }}</td><td>{{ "%+.1f"|format(r.vs_yesterday) }} EUR {{ r.vs_yesterday_ci }}</td><td>{{ r.capture }}%</td></tr>
 {% endfor %}</tbody></table></div>

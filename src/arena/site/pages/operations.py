@@ -116,6 +116,7 @@ def status(ctx: SiteContext) -> dict[str, object]:
     """The values of `status.html`."""
     rec, ledger, now = ctx.rec, ctx.ledger, ctx.clock.now()
     missed = missed_days(ledger, now.date(), after_lock=now.time() >= LOCK_TIME)
+    provider_days = [d for d in call_days(rec) if not d.ok]
     return {
         "counts": counts(rec),
         "runs": _runs(ledger),
@@ -123,8 +124,10 @@ def status(ctx: SiteContext) -> dict[str, object]:
         "streak": ctx.decision,
         "streak_needed": STREAK,
         "missed": missed,
-        "last_days": recent_days(ledger, _runs(ledger, 400), missed, now.date()),
-        "provider_days": [d for d in call_days(rec) if not d.ok],
+        "last_days": recent_days(
+            ledger, _runs(ledger, 400), missed, now.date(), calls=provider_days
+        ),
+        "provider_days": provider_days,
         "cause_help": CAUSE_HELP,
         "health": latest_health(ledger),
         "usage": llm_usage(ledger, now.date()),

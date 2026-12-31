@@ -26,3 +26,5 @@ entry) are only in this table, so add its last column before every paid run.
 | llm-eval agent-memory-r1, repeated unchanged after the provider limit was reset: agent, agent_skills, agent_memory on the 90 November electricity items, 60 weather and 60 attention, 60 crypto and 60 currency questions (three runs, estimate was 1.1) | 2026-11-30 | 46453490952, 46453495594, 46453501244 | 7,973,527 | 1.06 | 5.43 |
 | agent-improve-r1: gated improvement loop, 3 iterations (2 invalid proposals, 1 rejected candidate), test set not used; tokens not recorded by the loop (cost from the job log: 0.1767; estimate cap was 0.80) | 2026-12-05 | 47560009320 | not recorded | 0.18 | 5.61 |
 | sql-analyst-r1 arm `api`: 40 questions, 34 correct (estimate cap was 0.15) | 2026-12-05 | 47561653664 | 58,104 | 0.01 | 5.62 |
+| forecastbench-r1 pilot, Sonnet 5.6 on market questions: 20 questions of the 20 December round, all answered (projects 21.00 for a round) | 2026-12-31 | 52872845002 | 198,871 | 0.71 | 6.33 |
+| forecastbench-r1 pilot, Opus 5.6 on market questions: the same 20 questions, all answered (projects 34.03 for a round) | 2026-12-31 | 52872861491 | 196,730 | 1.09 | 7.42 |

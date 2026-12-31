@@ -5,11 +5,11 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
-**Part 20, outside benchmark and model comparison (2026-12-31, branch `claude/modest-clarke-5hv1ma`).** The owner approved both in chat as exceptions to the freeze T594 (DECISIONS 2026-12-31). Unpaid parts done; the paid runs wait for H117 and H118.
+**Part 20, outside benchmark and model comparison (2026-12-31, branch `claude/modest-clarke-5hv1ma`).** The owner approved both in chat as exceptions to the freeze T594 (DECISIONS 2026-12-31). Unpaid parts and pilots done; the round waits for H118.
 
 - T661: done. The dry run on GitHub (run 52868920865, 485 questions of 20 December) wrote three files that pass the check.
 - T664: 420 questions frozen (`evals/golden/replay-r1.jsonl`), analysis, dollar cap and pre-registration are done.
-- Dates: pilots on 2 January; **ForecastBench round on 3 January, 00:05 to 23:59 UTC**; last paid run 13 January. Waiting for the owner: H117 (Console limit), H118 (registration). Nothing has been paid yet.
+- Dates: pilots on 2 January; **ForecastBench round on 3 January, 00:05 to 23:59 UTC**; last paid run 13 January. Both pilots ran on 31 December for US$1.80; the rule chose Opus 5.6 (projected US$34.03). Waiting for the owner: H118 (registration).
 
 **Part 19, website second round (2026-12-30, branch `claude/intelligent-einstein-ovn04i`).** The owner approved `docs/project/handoff/website-round-two.md` and asked this session to build it. The live site changes only after the owner merges. Done so far:
 

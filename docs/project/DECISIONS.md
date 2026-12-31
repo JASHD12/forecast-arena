@@ -2625,3 +2625,21 @@ Page heights in pixels on the same ledger, before (`f0d765c`) and after. The val
 - `docs/case-study.pdf` was printed from the new case study page. The closed Details parts are left out so that it stays one page.
 - Rejected: a screenshot on top (its text is too small on GitHub), more badges, emoji, an animated picture.
 - After the README commit, CI's `a11y` job found that the retraining page moved while it loaded (0.106, limit 0.1). Bold and code words in the middle of a paragraph jumped to another line when the web font arrived. The paragraph is shorter and its label comes first; with a stand-in font 4% narrower to 4% wider, or none, it moves at most 0.006. A few pages still pass 0.1 only when the stand-in font is 2 to 4% off or missing (among them audit, data and the German page), because one paragraph gains a line; they pass the check as it runs.
+
+## 2026-12-31 - Two exceptions to the scope freeze: ForecastBench and a model comparison (T661 to T666); lab limit US$100
+
+Context: the freeze of 2026-12-17 (T594) allows no new lab experiment before the second read-out. The owner has US$100 of Claude API credit that ends in mid-January and asked to use it for evaluations of this project.
+
+Decision (owner, in chat, 2026-12-31): two experiments are exceptions to the freeze, `forecastbench-r1` (at most US$55) and `model-tier-r1` (at most US$32, then repeats from what is left). The lab limit rises from US$6.50 to US$100.00. The repository secret `ARENA_LLM_API_KEY` may be used for them inside these caps, `forecastbench.yml` and `llm-eval.yml` may be started, and the agent may merge its pull requests of this part into `main` when all checks are green. US$3 of the credit stay reserved for the daily forecasts. Everything else in the freeze stands.
+
+Choices of the agent:
+
+- **The live record is not touched.** Both experiments are evaluations (L1). The comparison uses only the 420 questions of the published first read-out; nothing after 2026-12-23 is read, because the second read-out is open.
+- **Opus 5.6 answers the market questions only if its pilot projects at most US$44**, not US$50 as first planned. The cap of US$50 holds back up to US$3.40 for questions in flight, so a projection close to it would end with unanswered questions.
+- **Names are built from the models that answered,** and a mix of models in one kind of question is refused, because names on that leaderboard cannot change.
+- **`arena eval run --max-usd`** also turns on one retry after HTTP 429 or 529 (`RetryOnceLLM`, T484). Runs without it behave as before. A model chosen in `llm-eval.yml` needs this cap.
+- `docs/project/LAB_BUDGET.md` named a script that does not exist (`scripts/lab_budget.py`); it now names the real check.
+
+Alternatives: letting the credit lapse, or waiting for the ForecastBench round of 31 January (rejected by the owner); more forecasters or a larger daily sample (they would change the live test in the middle of its second window).
+
+Made by: human (scope, money, merging) and agent (the choices listed).

@@ -23,6 +23,8 @@ OVERLOAD = re.compile(r"\bHTTP (429|529)\b")
 class RetryOnceLLM:
     """An `LLMClient` that retries one overload error once, after `wait_s` seconds."""
 
+    max_attempts = 2  # `SpendLLM` reserves the worst case of both calls
+
     def __init__(
         self,
         inner: LLMClient,

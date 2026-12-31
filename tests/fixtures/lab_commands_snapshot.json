@@ -50,6 +50,7 @@
     "lineage",
     "macro-evals",
     "memory-eval",
+    "model-tier",
     "nanoforecaster",
     "ope",
     "own-dataset",

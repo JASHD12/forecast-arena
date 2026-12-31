@@ -87,6 +87,31 @@ def build_from_ledger(ledger: Ledger, topics: Sequence[str], until: date) -> Led
     return out
 
 
+def read_out_questions(ledger: Ledger, window: str) -> set[str]:
+    """The questions compared in a pre-registered read-out: its common set, by the same code."""
+    from arena.analytics.readout import WINDOWS, common_set, window_days
+    from arena.ledger.meta import official_start
+    from arena.scoring.core import load
+
+    start = official_start(ledger)
+    if start is None:
+        raise ValueError("the ledger has no official start yet")
+    scored = load(ledger).scored
+    days = window_days(scored, date.fromisoformat(start), WINDOWS[window])
+    if days is None:
+        raise ValueError(f"read-out {window} is not complete yet: nothing is frozen")
+    return set(common_set(scored, set(days)))
+
+
+def keep(build: LedgerBuild, wanted: set[str], window: str) -> LedgerBuild:
+    """Only the `wanted` items; raises if one of them could not be rebuilt."""
+    items = [i for i in build.items if i.question.question_id in wanted]
+    if len(items) != len(wanted):
+        raise ValueError(f"{len(wanted) - len(items)} questions of {window} cannot be rebuilt")
+    left = {**build.dropped, f"not compared in read-out {window}": len(build.items) - len(items)}
+    return LedgerBuild(items, left, {q: p for q, p in build.ml.items() if q in wanted})
+
+
 def meta(
     build: LedgerBuild, topics: Sequence[str], until: date, sha256: str, filename: str
 ) -> dict[str, Any]:

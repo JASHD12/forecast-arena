@@ -16,6 +16,7 @@ on:
           - power-2026-11a.jsonl
           - replay-weather-attention-2026-11-25.jsonl
           - replay-crypto-markets-history.jsonl
+          - replay-r1.jsonl
         default: power-2026-10.jsonl
       variants:
         description: "T355: comma-separated variants that replace the default list (llm_plain, llm_context, agent, agent_quant, agent_analyst, agent_skills, agent_committee, agent_vision, agent_memory, llm_vision, llm_vision_only); empty keeps the boolean inputs below"
@@ -29,6 +30,17 @@ on:
       max_tokens:
         description: "Hard token cap for this run"
         default: "60000"
+      model:
+        description: "T664: Claude model for this run only (configured: the model of the live forecasters; no repository variable changes)"
+        type: choice
+        options: [configured, claude-haiku-5-5, claude-sonnet-5-6, claude-opus-5-6, claude-fable-5-2]
+        default: configured
+      output_tokens:
+        description: "T664: output cap per answer (empty: the configured one)"
+        default: ""
+      max_usd:
+        description: "T664: hard USD cap of this run (required with a model of your choice)"
+        default: ""
       local:
         description: "Also evaluate llm_local (builds llama.cpp; slower)"
         type: boolean
@@ -64,13 +76,13 @@ permissions:
 jobs:
   eval:
     runs-on: ubuntu-latest
-    timeout-minutes: 90  # T355: the agent variants make several requests per question, one after the other
+    timeout-minutes: 330  # T664: 420 questions, one after the other (90 before; T355: agents make several requests per question)
     env:
       ARENA_CONTACT: ${{ vars.ARENA_CONTACT }}
       ARENA_LLM_PROVIDER: ${{ vars.ARENA_LLM_PROVIDER }}
-      ARENA_LLM_MODEL: ${{ vars.ARENA_LLM_MODEL }}
+      ARENA_LLM_MODEL: ${{ inputs.model != 'configured' && inputs.model || vars.ARENA_LLM_MODEL }}
       ARENA_LLM_EFFORT: ${{ vars.ARENA_LLM_EFFORT || 'low' }}  # thinking must not eat the 400-token answer budget
-      ARENA_LLM_MAX_OUTPUT_TOKENS: ${{ vars.ARENA_LLM_MAX_OUTPUT_TOKENS || '1024' }}  # T124 eval: 400 cut off thinking answers
+      ARENA_LLM_MAX_OUTPUT_TOKENS: ${{ inputs.output_tokens || vars.ARENA_LLM_MAX_OUTPUT_TOKENS || '1024' }}  # T124 eval: 400 cut off thinking answers
       ARENA_LLM_BASE_URL: ${{ vars.ARENA_LLM_BASE_URL }}
       ARENA_LLM_API_KEY: ${{ secrets.ARENA_LLM_API_KEY }}
       ARENA_LLM_CACHE: ${{ inputs.cache && '1' || '0' }}  # T190: changes cost, never the answer
@@ -108,13 +120,21 @@ jobs:
           SKILLS: ${{ inputs.skills }}
           GOLDEN: ${{ inputs.golden }}
           VARIANTS: ${{ inputs.variants }}
+          MODEL: ${{ inputs.model }}
+          MAX_USD: ${{ inputs.max_usd }}
         run: |
           set -o pipefail
+          cap=()
+          if [ -n "$MAX_USD" ]; then cap=(--max-usd "$MAX_USD"); fi
+          if [ "$MODEL" != "configured" ] && [ -z "$MAX_USD" ]; then
+            echo "refused: a chosen model needs max_usd" >&2; exit 2
+          fi
           # the replayed ml probabilities belong to one golden set (T386): pick the matching file
           case "$GOLDEN" in
             power-2026-11a.jsonl) MLPROBS=evals/golden/ml-probs-power-11a.json ;;
             replay-weather-attention-2026-11-25.jsonl) MLPROBS=evals/golden/replay-weather-attention-2026-11-25.ml-probs.json ;;
             replay-crypto-markets-history.jsonl) MLPROBS=evals/golden/replay-crypto-markets-history.ml-probs.json ;;
+            replay-r1.jsonl) MLPROBS=evals/golden/replay-r1.ml-probs.json ;;
             *) MLPROBS=evals/golden/ml-probs-power.json ;;
           esac
           if [ -n "$VARIANTS" ]; then
@@ -143,7 +163,7 @@ jobs:
             sizing="--limit $LIMIT"
           fi
           .venv/bin/arena eval run --golden "evals/golden/$GOLDEN" \
-            $sizing --max-tokens "$MAX_TOKENS" $variants | tee eval.log
+            $sizing --max-tokens "$MAX_TOKENS" "${cap[@]}" $variants | tee eval.log
           { echo "## LLM evaluation (not the live record)"; echo '```'; cat eval.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Print the result (the log is how the agent reads it back)
         run: |
@@ -154,4 +174,4 @@ jobs:
         with:
           name: llm-eval-result
           path: evals/results/*.json
-          retention-days: 30
+          retention-days: 90

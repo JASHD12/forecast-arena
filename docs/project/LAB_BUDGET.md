@@ -1,7 +1,8 @@
 # Lab budget
 
-Hard limit for all paid lab runs together: **US$6.50** (owner decision 2026-11-30 for the agent-memory evaluation; 2026-11-28: US$2.50 for the r2/r3 evaluation, US$3.00 for Tier C, US$3.50 for Tier D, US$5.00 for the vision evaluation; it was US$2.00 from 2026-11-21). The table is the record; `scripts/lab_budget.py`
-sums the `cost_usd` of `evals/results/lab-*.json` and fails `make check` if the total is above the limit or the table is stale.
+Hard limit for all paid lab runs together: **US$100.00** (owner decision 2026-12-31 for the ForecastBench entry, at most US$55, and the model comparison `model-tier-r1`, at most US$32 plus repeats from what is left, paid by the Claude API credit of that month; US$6.50 from 2026-11-30 for the agent-memory evaluation; 2026-11-28: US$2.50 for the r2/r3 evaluation, US$3.00 for Tier C, US$3.50 for Tier D, US$5.00 for the vision evaluation; it was US$2.00 from 2026-11-21). The table is the record; `check_budget`
+in `src/arena/lab/results.py` sums the `cost_usd` of `evals/results/lab-*.json`, and a unit test fails if that sum is above the limit. Runs without such a file (pilots, the ForecastBench
+entry) are only in this table, so add its last column before every paid run.
 
 | Run | Date | Workflow run id | Tokens | US$ | Running total |
 |---|---|---|---|---|---|

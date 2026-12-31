@@ -630,3 +630,14 @@ Do these first, in this order (revision 4 of the plan, 2026-12-17): H102; H106 (
 - [ ] H116 · Decide whether a hypothesis needs a minimum number of questions (T654)
   - H3 ("Nobody beats the base rate on exchange-rate direction") shows "contradicted" only because of comparisons with 1 to 5 questions. None of the seven comparisons with 30 or more questions beats the base rate. The rule was fixed before the data and has no minimum, so the agent did not change it; the Findings page says it next to the status.
   - Choose: keep the rule as it is, or ask for a new, dated version of the rule with a minimum (for example 30 questions). The old status stays on record either way.
+
+## Part 20 · Outside benchmark and model comparison (approved 2026-12-31)
+
+- [ ] H117 · Raise the monthly spend limit in the Claude Console from US$10 to US$110 (T662, T665; about 5 minutes, before 2 January)
+  - Console, Settings, Limits. Usage paid by the included credit counts towards this limit, so the paid runs stop at US$10 without it, and the daily forecasts with them.
+  - On the Billing page, read the expiry date under "Promotional credits" and tell the agent. Keep auto-reload off (H115). On 16 January set the limit back to US$10.
+- [ ] H118 · Register at https://register.forecastbench.org/ (T662; about 15 minutes, today: a reply can take 24 hours)
+  - Suggested organisation name: `Forecast Arena`. You get a folder for uploads and an anonymous organisation name. Upload a test file to see that it works.
+  - Tell the agent the **anonymous organisation name** and, if it differs, the registered name. The names on the leaderboard cannot change after the first upload.
+- [ ] H119 · Upload the three files on Sunday 3 January before 23:59 UTC (T663)
+  - Actions, the `forecastbench` run of that day, artifact `forecastbench-upload`: unzip it and upload the files to the folder from H118 with their names unchanged. Then tick this item.

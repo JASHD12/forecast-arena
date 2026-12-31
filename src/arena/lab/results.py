@@ -13,9 +13,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-BUDGET_LIMIT_USD = (
-    6.50  # owner decision 2026-11-30 (2.00 from 2026-11-21, then 2.50, 3.00, 3.50, 5.00, 6.50)
-)
+#: Owner decision 2026-12-31 (2.00 from 2026-11-21, then 2.50, 3.00, 3.50, 5.00, 6.50).
+BUDGET_LIMIT_USD = 100.00
 
 
 class LabResult(BaseModel):

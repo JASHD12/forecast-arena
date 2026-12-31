@@ -1,0 +1,254 @@
+{
+ "version": "classical-r1",
+ "asof": "2026-12-31",
+ "prior_rounds": 2.0,
+ "answers_used": 9951,
+ "source": "ForecastBench datasets, CC BY-SA 4.0 (https://github.com/forecastingresearch/forecastbench-datasets)",
+ "rates": {
+  "acled|above_average|0": {
+   "rounds": 38,
+   "answers": 2086,
+   "p": 0.0716
+  },
+  "acled|above_average|1": {
+   "rounds": 37,
+   "answers": 682,
+   "p": 0.1785
+  },
+  "acled|above_average|2": {
+   "rounds": 36,
+   "answers": 467,
+   "p": 0.3912
+  },
+  "acled|above_average|3": {
+   "rounds": 34,
+   "answers": 523,
+   "p": 0.451
+  },
+  "acled|above_average|4": {
+   "rounds": 38,
+   "answers": 877,
+   "p": 0.4681
+  },
+  "acled|ten_times|2": {
+   "rounds": 38,
+   "answers": 3214,
+   "p": 0.0264
+  },
+  "acled|ten_times|3": {
+   "rounds": 33,
+   "answers": 639,
+   "p": 0.0312
+  },
+  "acled|ten_times|4": {
+   "rounds": 32,
+   "answers": 749,
+   "p": 0.0364
+  },
+  "serpapi|flight_delay": {
+   "rounds": 6,
+   "answers": 238,
+   "p": 0.4627
+  },
+  "serpapi|price_new_item": {
+   "rounds": 6,
+   "answers": 229,
+   "p": 0.2207
+  },
+  "serpapi|price_store": {
+   "rounds": 6,
+   "answers": 247,
+   "p": 0.1776
+  },
+  "acled|above_average|0|h0": {
+   "rounds": 38,
+   "answers": 478,
+   "p": 0.0463
+  },
+  "acled|above_average|0|h1": {
+   "rounds": 38,
+   "answers": 478,
+   "p": 0.0559
+  },
+  "acled|above_average|0|h2": {
+   "rounds": 37,
+   "answers": 468,
+   "p": 0.0515
+  },
+  "acled|above_average|0|h3": {
+   "rounds": 31,
+   "answers": 662,
+   "p": 0.0478
+  },
+  "acled|above_average|1|h0": {
+   "rounds": 37,
+   "answers": 215,
+   "p": 0.1638
+  },
+  "acled|above_average|1|h1": {
+   "rounds": 35,
+   "answers": 178,
+   "p": 0.149
+  },
+  "acled|above_average|1|h2": {
+   "rounds": 31,
+   "answers": 122,
+   "p": 0.1731
+  },
+  "acled|above_average|1|h3": {
+   "rounds": 25,
+   "answers": 167,
+   "p": 0.1756
+  },
+  "acled|above_average|2|h0": {
+   "rounds": 36,
+   "answers": 141,
+   "p": 0.364
+  },
+  "acled|above_average|2|h1": {
+   "rounds": 34,
+   "answers": 123,
+   "p": 0.4243
+  },
+  "acled|above_average|2|h2": {
+   "rounds": 30,
+   "answers": 94,
+   "p": 0.3375
+  },
+  "acled|above_average|2|h3": {
+   "rounds": 24,
+   "answers": 109,
+   "p": 0.3793
+  },
+  "acled|above_average|3|h0": {
+   "rounds": 34,
+   "answers": 153,
+   "p": 0.4682
+  },
+  "acled|above_average|3|h1": {
+   "rounds": 32,
+   "answers": 131,
+   "p": 0.4696
+  },
+  "acled|above_average|3|h2": {
+   "rounds": 28,
+   "answers": 102,
+   "p": 0.4623
+  },
+  "acled|above_average|3|h3": {
+   "rounds": 23,
+   "answers": 137,
+   "p": 0.4061
+  },
+  "acled|above_average|4|h0": {
+   "rounds": 38,
+   "answers": 260,
+   "p": 0.4882
+  },
+  "acled|above_average|4|h1": {
+   "rounds": 36,
+   "answers": 225,
+   "p": 0.5024
+  },
+  "acled|above_average|4|h2": {
+   "rounds": 32,
+   "answers": 172,
+   "p": 0.434
+  },
+  "acled|above_average|4|h3": {
+   "rounds": 26,
+   "answers": 220,
+   "p": 0.4152
+  },
+  "acled|ten_times|2|h0": {
+   "rounds": 38,
+   "answers": 746,
+   "p": 0.0013
+  },
+  "acled|ten_times|2|h1": {
+   "rounds": 38,
+   "answers": 746,
+   "p": 0.0013
+  },
+  "acled|ten_times|2|h2": {
+   "rounds": 37,
+   "answers": 729,
+   "p": 0.0024
+  },
+  "acled|ten_times|2|h3": {
+   "rounds": 31,
+   "answers": 993,
+   "p": 0.0055
+  },
+  "acled|ten_times|3|h0": {
+   "rounds": 33,
+   "answers": 147,
+   "p": 0.0018
+  },
+  "acled|ten_times|3|h1": {
+   "rounds": 33,
+   "answers": 147,
+   "p": 0.0018
+  },
+  "acled|ten_times|3|h2": {
+   "rounds": 32,
+   "answers": 145,
+   "p": 0.0018
+  },
+  "acled|ten_times|3|h3": {
+   "rounds": 26,
+   "answers": 200,
+   "p": 0.0104
+  },
+  "acled|ten_times|4|h0": {
+   "rounds": 32,
+   "answers": 177,
+   "p": 0.0021
+  },
+  "acled|ten_times|4|h1": {
+   "rounds": 32,
+   "answers": 177,
+   "p": 0.0095
+  },
+  "acled|ten_times|4|h2": {
+   "rounds": 31,
+   "answers": 173,
+   "p": 0.0202
+  },
+  "acled|ten_times|4|h3": {
+   "rounds": 25,
+   "answers": 222,
+   "p": 0.008
+  },
+  "serpapi|flight_delay|h0": {
+   "rounds": 6,
+   "answers": 143,
+   "p": 0.486
+  },
+  "serpapi|flight_delay|h1": {
+   "rounds": 4,
+   "answers": 95,
+   "p": 0.418
+  },
+  "serpapi|price_new_item|h0": {
+   "rounds": 6,
+   "answers": 141,
+   "p": 0.1557
+  },
+  "serpapi|price_new_item|h1": {
+   "rounds": 4,
+   "answers": 88,
+   "p": 0.1529
+  },
+  "serpapi|price_store|h0": {
+   "rounds": 6,
+   "answers": 152,
+   "p": 0.074
+  },
+  "serpapi|price_store|h1": {
+   "rounds": 4,
+   "answers": 95,
+   "p": 0.1492
+  }
+ }
+}

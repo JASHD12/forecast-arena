@@ -205,6 +205,7 @@ def mcp_command(obj: Ctx) -> None:
 # Command modules register themselves on the groups above (T187: split by purpose).
 from arena.cli import (  # noqa: E402,F401
     a2a_cmds,
+    forecastbench_cmds,
     hub_cmds,
     jobs,
     lab_ft,

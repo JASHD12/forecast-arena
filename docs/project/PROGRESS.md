@@ -5,6 +5,12 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
+**Part 20, outside benchmark and model comparison (2026-12-31, branch `claude/modest-clarke-5hv1ma`).** The owner approved both in chat as exceptions to the freeze T594 (DECISIONS 2026-12-31). In progress: T661. T664 is done.
+
+- T661: code, workflow and pre-registration are done; still open: the dry run on GitHub after the merge.
+- T664: 420 questions frozen (`evals/golden/replay-r1.jsonl`), analysis, dollar cap and pre-registration are done.
+- Dates: pilots on 2 January; **ForecastBench round on 3 January, 00:05 to 23:59 UTC**; last paid run 13 January. Waiting for the owner: H117 (Console limit), H118 (registration). Nothing has been paid yet.
+
 **Part 19, website second round (2026-12-30, branch `claude/intelligent-einstein-ovn04i`).** The owner approved `docs/project/handoff/website-round-two.md` and asked this session to build it. The live site changes only after the owner merges. Done so far:
 
 - T651: Broken sentences, touching chart labels and cut numbers fixed, with checks that catch them
@@ -110,24 +116,3 @@ Also fixed: the site names the official start (2026-11-23) instead of "rehearsal
 - 2026-12-22 · T629: the build groups the record by question once.
 - 2026-12-22 · T627: three links to try per role, `ask.html#q=`, MCP address on `api.html` when the Hugging Face links are on, README line.
 - 2026-12-22 · T626: threshold slider for electricity questions; the case study computes which limit breaks first.
-- 2026-12-22 · T625: recorded agent runs as a timeline, with play, next and reduced motion.
-- 2026-12-22 · T624: visitors forge a copy of a sealed day and see which check notices.
-- 2026-12-22 · T623: fixed daily rounds with data, personal link, result text; chart on the home card.
-- 2026-12-21 · T622: question pages open with four forecasters; the rest folds.
-- 2026-12-21 · T621: game and distribution maths in their own scripts; script logic tested in Node.
-- 2026-12-21 · T620: archive shows 14 days and links one part per week; search loads its index on first use; page weight checked by `smoke_site.py`; tested with a synthetic year.
-- 2026-12-21 · T619: space reserved for scripted controls, layout-shift gate in `budget.js`, theme button removed (the system setting decides).
-- 2026-12-21 · T618: page addresses quoted in the sitemap, canonical links and share tags; the link check resolves them.
-- 2026-12-21 · T617: one list of short answers (`site/faq.py`) serves Ask and the guide's FAQ; topic, place and day list the published questions; 5 to 30 of 30.
-- 2026-12-21 · T616: official record named at every hour; home and Ask use the newest batch that has forecasts.
-- 2026-12-21 · T615: Part 15 decisions, plan, SPEC 11 amendment and H114 recorded.
-- 2026-12-21 T608 placed interactive forecasts and verification first, and added archive filters, research navigation and a guided Space. Local checks passed with 2,025 unit tests and 12 end-to-end tests. Production-like build passed 1,618 link checks and the question archive stayed within 600 KiB.
-- 2026-12-17 · T606 (owner request): README refreshed (new home screenshot, badge colour, diagram and code map, a line on the site, regenerated counts; German README follows).
-- 2026-12-17 · T602: `arena hub audit-input` turns the Hub dataset into the forecast-audit tool's input; dataset and Space cards gain the audit command and a citation; tests run adapter and tool together.
-- 2026-12-17 · T485 closed (Part 14): HTTP-date Retry-After and optional jitter kept; keep-alive, partial clone, incremental build, hashed assets not built by decision (DECISIONS 2026-12-17).
-- 2026-12-17 · T482 closed (Part 14): id index and one-listing verify kept; the rest not built by decision (no measurable share of the job; vectorised scoring is SPEC 10 territory), DECISIONS 2026-12-17.
-- 2026-12-16 · T562 (Space live): ZeroGPU Space deployed; the GPU replay works for signed-in visitors after the root cause was found (the model was passed into `@spaces.GPU` calls, which pickle arguments into the worker as zero-filled copies); back on the recorded 4-bit runtime; owner replay: base exact, adapter within 0.0051.
-- 2026-12-16 · T567 (Hugging Face on site and README): stack section, PROOFS row, README "try it live" line, links behind `ARENA_HF_LINKS` (H104), draft privacy section, COMPLIANCE row, RUNBOOK section.
-- 2026-12-16 · T593 (owner follow-up): no purple anywhere (sky, slate, teal; agent line navy), the student and relocation phrases removed at their sources; `make a11y` green.
-- 2026-12-16 · T592 (site look): light blue look after the owner's DataPilot site, Plus Jakarta Sans and DM Sans self-hosted, new mark and og.png; `make a11y` green in both themes.
-- 2026-12-16 · T557, T559 (Hugging Face, live): the record, the fine-tuning set and three models published keylessly from `main` (Custom OIDC publisher rows; DECISIONS); T562 waits on a 60-character Space description fix.

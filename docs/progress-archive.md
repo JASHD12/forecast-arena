@@ -2,6 +2,27 @@
 
 Older "Done log" lines moved from docs/project/PROGRESS.md (newest first).
 
+- 2026-12-22 · T625: recorded agent runs as a timeline, with play, next and reduced motion.
+- 2026-12-22 · T624: visitors forge a copy of a sealed day and see which check notices.
+- 2026-12-22 · T623: fixed daily rounds with data, personal link, result text; chart on the home card.
+- 2026-12-21 · T622: question pages open with four forecasters; the rest folds.
+- 2026-12-21 · T621: game and distribution maths in their own scripts; script logic tested in Node.
+- 2026-12-21 · T620: archive shows 14 days and links one part per week; search loads its index on first use; page weight checked by `smoke_site.py`; tested with a synthetic year.
+- 2026-12-21 · T619: space reserved for scripted controls, layout-shift gate in `budget.js`, theme button removed (the system setting decides).
+- 2026-12-21 · T618: page addresses quoted in the sitemap, canonical links and share tags; the link check resolves them.
+- 2026-12-21 · T617: one list of short answers (`site/faq.py`) serves Ask and the guide's FAQ; topic, place and day list the published questions; 5 to 30 of 30.
+- 2026-12-21 · T616: official record named at every hour; home and Ask use the newest batch that has forecasts.
+- 2026-12-21 · T615: Part 15 decisions, plan, SPEC 11 amendment and H114 recorded.
+- 2026-12-21 T608 placed interactive forecasts and verification first, and added archive filters, research navigation and a guided Space. Local checks passed with 2,025 unit tests and 12 end-to-end tests. Production-like build passed 1,618 link checks and the question archive stayed within 600 KiB.
+- 2026-12-17 · T606 (owner request): README refreshed (new home screenshot, badge colour, diagram and code map, a line on the site, regenerated counts; German README follows).
+- 2026-12-17 · T602: `arena hub audit-input` turns the Hub dataset into the forecast-audit tool's input; dataset and Space cards gain the audit command and a citation; tests run adapter and tool together.
+- 2026-12-17 · T485 closed (Part 14): HTTP-date Retry-After and optional jitter kept; keep-alive, partial clone, incremental build, hashed assets not built by decision (DECISIONS 2026-12-17).
+- 2026-12-17 · T482 closed (Part 14): id index and one-listing verify kept; the rest not built by decision (no measurable share of the job; vectorised scoring is SPEC 10 territory), DECISIONS 2026-12-17.
+- 2026-12-16 · T562 (Space live): ZeroGPU Space deployed; the GPU replay works for signed-in visitors after the root cause was found (the model was passed into `@spaces.GPU` calls, which pickle arguments into the worker as zero-filled copies); back on the recorded 4-bit runtime; owner replay: base exact, adapter within 0.0051.
+- 2026-12-16 · T567 (Hugging Face on site and README): stack section, PROOFS row, README "try it live" line, links behind `ARENA_HF_LINKS` (H104), draft privacy section, COMPLIANCE row, RUNBOOK section.
+- 2026-12-16 · T593 (owner follow-up): no purple anywhere (sky, slate, teal; agent line navy), the student and relocation phrases removed at their sources; `make a11y` green.
+- 2026-12-16 · T592 (site look): light blue look after the owner's DataPilot site, Plus Jakarta Sans and DM Sans self-hosted, new mark and og.png; `make a11y` green in both themes.
+- 2026-12-16 · T557, T559 (Hugging Face, live): the record, the fine-tuning set and three models published keylessly from `main` (Custom OIDC publisher rows; DECISIONS); T562 waits on a 60-character Space description fix.
 - 2026-12-16 · T569 to T591 (README, site and code polish, one PR): golden hashes, race chart on the headline group, front files and 12 ADRs, README in the open, layer rule, `build_site` split, five-item menu and SEO basics, six notes, About and four role pages, lab index, page budgets in `make a11y`, chart style and colour-vision check, CLI split, size limits, strict core types, quality report, wider lint, invariant properties, test map, shared setup action and SHA pins.
 - 2026-12-16 · T554 to T556, T558, T560, T561, T564 (Hugging Face, offline): status ids, ground rules, dataset builder, model folders and cards, Space core and app with MCP, open-weights prereg and dry run; workflows for T557, T559, T562, T565 committed, blocked on H96 and H97.
 - 2026-12-15 · T540 to T553 (big-tech plan, one PR): experienced-hire recruiter page, one-screen README, authorship page, CV drafts, grouped lab, read-out pre-registered with Holm (T545 waits for 30 official days), technical report, batch endpoint and load test (H-S2 not met), DESIGN.md, owner exercises and application kit; owner items H90 to H94.

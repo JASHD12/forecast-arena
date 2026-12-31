@@ -2644,3 +2644,15 @@ Choices of the agent:
 Alternatives: letting the credit lapse, or waiting for the ForecastBench round of 31 January (rejected by the owner); more forecasters or a larger daily sample (they would change the live test in the middle of its second window).
 
 Made by: human (scope, money, merging) and agent (the choices listed).
+
+## 2026-12-31 - TwIL models considered and not used
+
+Context: the owner asked whether webAI's TwIL formal-logic models could improve this project.
+
+Decision: no. The scope freeze (T594) allows no new forecaster or lab experiment before the second read-out. The models would not fit after it either: their cards describe formal logic (translation, entailment, Lean) and say nothing about probabilities or forecasting, and the licence allows only non-commercial research and education.
+
+Alternatives: a TwIL row in the open-model evaluation (`hf-open-eval.yml`), rejected for both reasons.
+
+Sources (read 2026-12-31): https://huggingface.co/webAI-Official/TwIL-LM3 and its `LICENSE.md`.
+
+Made by: human (approved the plan in chat) and agent (the check).

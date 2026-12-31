@@ -60,11 +60,13 @@ class Arm:
     searches: int
 
 
-#: Fixed in lab/prereg/forecastbench-r1.md.
+#: Fixed in lab/prereg/forecastbench-r1.md. The pilot's cost decides the model of the market arm.
 ARMS: dict[Kind, Arm] = {
     "dataset": Arm("claude-opus-5-6", "medium", 6_000, 0),
     "market": Arm("claude-sonnet-5-6", "medium", 6_000, 2),
 }
+#: Models that may answer, with the names used on the leaderboard.
+MODEL_NAMES = {"claude-opus-5-6": "Claude Opus 5.6", "claude-sonnet-5-6": "Claude Sonnet 5.6"}
 
 
 @dataclass(frozen=True)
@@ -114,7 +116,7 @@ class ClaudeCaller:
 
     def __init__(self, api_key: str, *, client: anthropic.Anthropic | None = None) -> None:
         self.client = client or anthropic.Anthropic(
-            base_url="https://api.anthropic.com", api_key=api_key, timeout=300.0, max_retries=4
+            base_url="https://api.anthropic.com", api_key=api_key, timeout=300.0, max_retries=8
         )
 
     def __call__(self, arm: Arm, system: str, user: str) -> Reply:
@@ -340,6 +342,9 @@ def run(
     """Ask every question that has no usable stored answer yet, several at a time."""
     use = arms or ARMS
     done = load_answers(store)
+    for a in done.values():
+        if not a.skip and a.model != use[a.kind].model:
+            raise ValueError(f"stored {a.kind} answers are from {a.model}, not {use[a.kind].model}")
     todo = [q for q in questions if q.key not in done or done[q.key].skip]
     store.parent.mkdir(parents=True, exist_ok=True)
     lock = threading.Lock()

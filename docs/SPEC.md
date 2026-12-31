@@ -663,7 +663,8 @@ that compare techniques against the existing baselines. Design: `docs/project/LA
 - **L4** Every dataset, adapter and quantized file has a SHA-256, the base-model revision, the code SHA, seeds and package
   versions. Large files are release assets, never in git. A hash mismatch is an error, never a fallback.
 - **L5** Paid calls happen only inside GitHub Actions through the budget guard; the total spent by the lab is at most the limit in
-  `docs/project/LAB_BUDGET.md` (US$2.00 when the lab started; raised by the owner to US$5.00 on 2026-11-28 and to US$6.50 on 2026-11-30).
+  `docs/project/LAB_BUDGET.md` (US$2.00 when the lab started; raised by the owner to US$5.00 on 2026-11-28 and to US$6.50 on 2026-11-30;
+  to US$100.00 on 2026-12-31 for the ForecastBench entry and the model comparison).
 - **L6** Lab-only packages live in separate pinned requirements files; `make check` stays network-free.
 - **L7** Each experiment has a card generated from its result file, including what the result does not show.
 

@@ -65,7 +65,7 @@ def test_budget_rule() -> None:
     assert total_cost([a, b]) == pytest.approx(1.8)
     assert check_budget([a, b]) == pytest.approx(1.8)
     with pytest.raises(ValueError):
-        check_budget([a, b, b, b, b, b, b, b])  # 10.8 USD, above any limit the owner has set so far
+        check_budget([a, LabResult.model_validate(_result(cost_usd=BUDGET_LIMIT_USD))])
 
 
 def test_committed_lab_results_stay_within_the_budget() -> None:

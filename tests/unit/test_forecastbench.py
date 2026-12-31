@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import json
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
@@ -226,10 +227,17 @@ def test_claude_gets_the_search_tool_only_for_markets_and_a_paused_turn_goes_on(
 # ---- the files to upload -----------------------------------------------------------------------
 
 
-def _answers(qs: QuestionSet, p: float, leave_out: int = 0) -> dict[Any, llm.Answer]:
+def _answers(
+    qs: QuestionSet, p: float, leave_out: int = 0, model: str = ""
+) -> dict[Any, llm.Answer]:
     return {
         q.key: llm.Answer(
-            q.source, q.id, q.kind, "m", dict.fromkeys(q.dates or ("final",), p), prompt="t"
+            q.source,
+            q.id,
+            q.kind,
+            model or llm.ARMS[q.kind].model,
+            dict.fromkeys(q.dates or ("final",), p),
+            prompt="t",
         )
         for q in qs.questions[leave_out:]
     }
@@ -255,9 +263,28 @@ def test_a_file_named_after_claude_must_hold_its_forecasts(qs: QuestionSet, tmp_
     assert set(submission.write(qs, built, "A", "B", tmp_path)) == {"classical"}
 
 
+def test_the_names_say_which_model_answered(qs: QuestionSet) -> None:
+    both = submission.build(qs, {"rates": {}}, _answers(qs, 0.2)).names
+    assert "Claude Opus 5.6 and Claude Sonnet 5.6" in both["ensemble"]
+    opus = _answers(qs, 0.2, model="claude-opus-5-6")
+    assert "Sonnet" not in str(submission.build(qs, {"rates": {}}, opus).names)
+    first = qs.of_kind("market")[0].key
+    mixed = {**opus, first: _answers(qs, 0.2)[first]}
+    with pytest.raises(ValueError, match="several models"):
+        submission.build(qs, {"rates": {}}, mixed)
+
+
+def test_a_run_does_not_continue_with_another_model(qs: QuestionSet, tmp_path: Path) -> None:
+    store, spend = tmp_path / "answers.jsonl", SpendController(5.0)
+    llm.run(qs.questions, DUE, llm.canned(), spend, store)
+    other = {**llm.ARMS, "market": replace(llm.ARMS["market"], model="claude-opus-5-6")}
+    with pytest.raises(ValueError, match="stored market answers"):
+        llm.run(qs.questions, DUE, llm.canned(), spend, store, arms=other)
+
+
 def test_the_check_finds_what_would_be_rejected(qs: QuestionSet) -> None:
     built = submission.build(qs, {"rates": {}}, _answers(qs, 0.2))
-    good = submission.document(qs, "llm", built.sets["llm"], "A")
+    good = submission.document(qs, built.names["llm"], built.sets["llm"], "A")
     rows = good["forecasts"]
     for change, words in (
         ({"forecasts": rows[8:]}, "forecasts present"),
@@ -280,7 +307,8 @@ def test_dry_run_from_question_file_to_checked_files(tmp_path: Path) -> None:
     q = ["--questions", str(SAMPLE)]
     ran = runner.invoke(main, ["forecastbench", "run", *q, "--answers", str(answers)])
     assert ran.exit_code == 0, ran.output
-    assert "market: 6 of 6 answered" in ran.output and "dataset: 10 of 10 answered" in ran.output
+    assert "2 searches): 6 of 6 answered" in ran.output
+    assert "0 searches): 10 of 10 answered" in ran.output and "whole round" in ran.output
     names = ["--organization", "Forecast Arena", "--anonymous", "Anonymous 7"]
     table = ["--table", str(ROOT / "lab/data/forecastbench/classical-r1.json")]
     made = runner.invoke(

@@ -22,10 +22,18 @@ on:
       searches:
         description: "Web searches allowed per market question"
         type: choice
-        options: ["2", "1", "0"]
+        options: ["2", "1"]
         default: "2"
+      market_model:
+        description: "Model for the market questions (the pre-registered cost rule decides)"
+        type: choice
+        options: [claude-sonnet-5-6, claude-opus-5-6]
+        default: claude-sonnet-5-6
+      workers:
+        description: "Questions asked at the same time (lower it after HTTP 429)"
+        default: "8"
       max_usd:
-        description: "Hard USD cap of this run (pilot 5, round 35)"
+        description: "Hard USD cap of this run (pilot 5, round at most 50)"
         default: "5"
       organization:
         description: "Registered organisation name"
@@ -55,6 +63,8 @@ jobs:
       MODE: ${{ inputs.mode }}
       LIMIT: ${{ inputs.limit }}
       SEARCHES: ${{ inputs.searches }}
+      MARKET_MODEL: ${{ inputs.market_model }}
+      WORKERS: ${{ inputs.workers }}
       MAX_USD: ${{ inputs.max_usd }}
       ORGANIZATION: ${{ inputs.organization }}
       ANONYMOUS: ${{ inputs.anonymous }}
@@ -95,6 +105,7 @@ jobs:
           case "$LIMIT" in *[!0-9]*) echo "refused: limit must be a whole number" >&2; exit 2;; esac
           args=(--questions "$WORK/questions.json" --answers "$WORK/answers.jsonl" --mode "$MODE")
           args+=(--searches "$SEARCHES" --max-usd "$MAX_USD")
+          args+=(--market-model "$MARKET_MODEL" --workers "$WORKERS")
           if [ -n "$LIMIT" ]; then args+=(--limit "$LIMIT"); fi
           .venv/bin/arena forecastbench run "${args[@]}" | tee run.log
           { echo "## ForecastBench (not the live record)"; echo '```'; cat run.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

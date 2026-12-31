@@ -18,17 +18,35 @@ from pathlib import Path
 from typing import Any
 
 from arena.external.forecastbench.classical import clip, predict
-from arena.external.forecastbench.llm import Answer
-from arena.external.forecastbench.questions import Key, QuestionSet
+from arena.external.forecastbench.llm import ARMS, MODEL_NAMES, Answer
+from arena.external.forecastbench.questions import Key, Kind, QuestionSet
 
 MIN_COVERAGE = 0.95
-#: Names on the leaderboard. Fixed in lab/prereg/forecastbench-r1.md; they cannot change later.
-MODELS = {
-    "ensemble": "ensemble (base rates, market price, Claude Opus 5.6 and Sonnet 5.6)",
-    "classical": "base rates and market price, no language model",
-    "llm": "Claude Opus 5.6 (data) and Sonnet 5.6 with web search (markets)",
-}
 Forecasts = dict[tuple[Key, str | None], float]
+
+
+def model_names(models: Mapping[Kind, str]) -> dict[str, str]:
+    """Names on the leaderboard, from the models that answered (lab/prereg/forecastbench-r1.md).
+
+    They cannot change after the first upload."""
+    data, markets = MODEL_NAMES[models["dataset"]], MODEL_NAMES[models["market"]]
+    both = data if data == markets else f"{data} and {markets}"
+    return {
+        "ensemble": f"ensemble (base rates, market price, {both})",
+        "classical": "base rates and market price, no language model",
+        "llm": f"{data} (data) and {markets} with web search (markets)",
+    }
+
+
+def models_used(answers: Mapping[Key, Answer]) -> dict[Kind, str]:
+    """The one model behind each kind of question; refuses a mix, which no name could describe."""
+    out: dict[Kind, str] = {}
+    for kind, arm in ARMS.items():
+        seen = {a.model for a in answers.values() if a.kind == kind and not a.skip}
+        if len(seen) > 1:
+            raise ValueError(f"{kind} answers come from several models: {sorted(seen)}")
+        out[kind] = seen.pop() if seen else arm.model
+    return out
 
 
 @dataclass(frozen=True)
@@ -39,6 +57,7 @@ class Built:
     missing: dict[str, int]
     reasons: dict[str, int]
     asked: dict[str, int]
+    names: dict[str, str]
 
     def llm_share(self, kind: str) -> float:
         """Share of the questions of one kind that the language model itself answered."""
@@ -70,14 +89,22 @@ def build(qs: QuestionSet, table: dict[str, Any], answers: Mapping[Key, Answer])
             sets["llm"][(q.key, day)] = clip(said)
             sets["ensemble"][(q.key, day)] = clip(average(p, said))
     asked = {k: len(qs.of_kind(k)) for k in ("market", "dataset")}
-    return Built(sets, missing, dict(sorted(reasons.items())), asked)
+    names = model_names(models_used({k: a for k, a in answers.items() if k in expected_keys(qs)}))
+    return Built(sets, missing, dict(sorted(reasons.items())), asked, names)
 
 
-def document(qs: QuestionSet, name: str, forecasts: Forecasts, organization: str) -> dict[str, Any]:
+def expected_keys(qs: QuestionSet) -> set[Key]:
+    """Source and id of every question of the round."""
+    return {q.key for q in qs.questions}
+
+
+def document(
+    qs: QuestionSet, model: str, forecasts: Forecasts, organization: str
+) -> dict[str, Any]:
     """One forecast set in the format of the wiki."""
     return {
         "organization": organization,
-        "model": MODELS[name],
+        "model": model,
         "model_organization": organization,
         "question_set": qs.name,
         "forecasts": [
@@ -146,7 +173,7 @@ def write(
     for name, org, number in plan:
         if name != "classical" and not complete:
             continue
-        doc = document(qs, name, built.sets[name], org)
+        doc = document(qs, built.names[name], built.sets[name], org)
         problems = check(doc, qs)
         if problems:
             raise ValueError(f"{name}: " + "; ".join(problems[:5]))

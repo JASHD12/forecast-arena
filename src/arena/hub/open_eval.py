@@ -7,7 +7,7 @@ is reached through one pinned provider (`model:provider`), under one hard US dol
 the whole run (`SpendController`), and the run is refused when it could take the month's Hugging
 Face credit past its limit. Evaluation only: nothing here touches a live forecaster (I4, I8).
 
-The Hugging Face spend is kept out of the lab budget (`lab-*.json`, US$6.50): its results are
+The Hugging Face spend is kept out of the lab budget (`lab-*.json`): its results are
 `hf-*.json` files with their own monthly limit, the US$2 of compute credit in the PRO plan.
 """
 

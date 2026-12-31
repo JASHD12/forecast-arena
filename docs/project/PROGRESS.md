@@ -9,7 +9,7 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 - T661: done. The dry run on GitHub (run 52868920865, 485 questions of 20 December) wrote three files that pass the check.
 - T664, T665: done. On 420 frozen questions Opus 5.6 (Brier 0.150) and Fable 5.2 (0.153) are shown better than Haiku 5.5 (0.173); no model is shown better than `ml` (0.171). Card `docs/lab/model-tier-r1.md`. Next: repeat runs (T666).
-- Dates: pilots on 2 January; **ForecastBench round on 3 January, 00:05 to 23:59 UTC**; last paid run 13 January. Both pilots ran on 31 December for US$1.80; the rule chose Opus 5.6 (projected US$34.03). Waiting for the owner: H118 (registration).
+- Dates: pilots on 2 January; **ForecastBench round on 3 January, from 01:30 UTC, all sets anonymous (no rank)**; last paid run 13 January. Both pilots ran on 31 December for US$1.80; the rule chose Opus 5.6 (projected US$34.03). Waiting for the owner: H118 (anonymous number).
 
 **Part 19, website second round (2026-12-30, branch `claude/intelligent-einstein-ovn04i`).** The owner approved `docs/project/handoff/website-round-two.md` and asked this session to build it. The live site changes only after the owner merges. Done so far:
 

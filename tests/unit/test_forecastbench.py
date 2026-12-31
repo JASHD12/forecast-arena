@@ -248,9 +248,11 @@ def test_three_files_pass_their_own_check(qs: QuestionSet, tmp_path: Path) -> No
     paths = submission.write(qs, built, "Forecast Arena", "Anonymous 7", tmp_path)
     assert [p.name for p in paths.values()] == [
         "2026-12-20.Forecast Arena.1.json",
-        "2026-12-20.Anonymous 7.2.json",
-        "2026-12-20.Anonymous 7.3.json",
+        "2026-12-20.anonymous-7.2.json",
+        "2026-12-20.anonymous-7.3.json",
     ]
+    hidden = json.loads(paths["llm"].read_text())
+    assert hidden["organization"] == hidden["model_organization"] == "Anonymous 7"
     doc = json.loads(paths["ensemble"].read_text())
     assert len(doc["forecasts"]) == 6 + 10 * 5 and submission.check(doc, qs) == []
     fred = next(f for f in doc["forecasts"] if f["source"] == "fred")

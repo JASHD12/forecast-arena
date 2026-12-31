@@ -50,7 +50,10 @@ Built by code from the models that answered (`model_names` in `submission.py`): 
 
 ## What will be said
 
-The rank and score of all three sets are published as found, when the benchmark shows them (about 50 days after the round, so about
+*(Corrected on 31 December 2026, before the round: since 3 December the benchmark shows no rank for anonymous entries, only their scores in its
+data repository. So only `ensemble`, uploaded as Forecast Arena, can get a rank.)*
+
+The rank of `ensemble` and the scores of all three sets are published as found, when the benchmark shows them (about 50 days after the round, so about
 22 February 2027), with their intervals if it gives them. Marks fixed now, from the leaderboard read on 30 December 2026 (higher is better): the
 public median 62.2 is the target and 64 is a stretch; `claude-opus-5-5-max-web-search` has 66.1, the superforecaster median 67.3 and the naive
 forecaster 57.1.

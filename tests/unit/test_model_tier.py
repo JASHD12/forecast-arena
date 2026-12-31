@@ -166,8 +166,8 @@ def test_card_and_page_follow_the_registered_reading_not_the_interval_alone() ->
     assert "Holm-adjusted p 0.093: no difference shown" in line
     view = experiment_view(lab_cards([r])[0], {})
     kinds = {p["label"]: p["kind"] for p in view["pairs"]}
-    assert kinds["Opus-5.6 against ML"] == "none"
-    assert kinds["Opus-5.6 against Haiku-5.5"] == "better"
+    assert kinds["Opus 5.6 against ML model"] == "none"
+    assert kinds["Opus 5.6 against Haiku 5.5"] == "better"
     text = mt.summary(r)
     assert "Shown better than Haiku 5.5: Fable 5.2 and Opus 5.6." in text
     assert "Shown better than the classical model: none of the models." in text

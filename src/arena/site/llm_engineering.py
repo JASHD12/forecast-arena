@@ -300,6 +300,21 @@ def _replay_rows(res: Path) -> list[dict[str, Any]]:
                 "decision": "A replay result alone launches or switches off nothing; the live comparison decides.",
             }
         )
+    tier = res / "lab-model-tier-r1.json"
+    if tier.is_file():
+        from arena.lab import model_tier as mt
+
+        r = LabResult.model_validate(json.loads(tier.read_text(encoding="utf-8")))
+        out.append(
+            {
+                "key": "model-tier-r1",
+                "title": "Four Claude models with one prompt, from the cheapest to the dearest",
+                "result": mt.summary(r),
+                "cost": r.cost_usd,
+                "decision": "Nothing live changes: a different live model would be a new version, "
+                "the owner's decision after the second read-out.",
+            }
+        )
     vl = res / "lab-vllm-serving-r1.json"
     if vl.is_file():
         from arena.lab import vllm_bench as vb

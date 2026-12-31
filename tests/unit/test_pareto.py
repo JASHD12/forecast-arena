@@ -30,6 +30,15 @@ def test_groups_are_never_mixed() -> None:
     assert pa.frontier([easy, hard]) == {easy, hard}
 
 
+def test_one_variant_on_two_models_keeps_both_points() -> None:
+    a = pa.Point("g, n=10", "sha", "llm", "small", 10, 10, 0.2, 1.0, "f.json", "2026-12-01")
+    b = pa.Point("g, n=10", "sha", "llm", "large", 10, 10, 0.1, 9.0, "f.json", "2026-12-01")
+    res = pa.to_lab_result([a, b], [], datetime(2026, 12, 5, tzinfo=UTC))
+    assert list(res.metrics) == ["g, n=10 / llm (small)", "g, n=10 / llm (large)"]
+    svg = pa.scatter_svg([a, b], {a, b})
+    assert "(small): 0.200" in svg and "(large): 0.100" in svg
+
+
 def test_loading_keeps_the_newest_run_and_skips_points_without_cost(tmp_path: Path) -> None:
     def run(name: str, created: str, brier: float, cost: float | None) -> None:
         (tmp_path / name).write_text(

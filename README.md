@@ -1,7 +1,7 @@
 # Forecast Arena
 
 <!-- banner:start -->
-<a href="https://jashd12.github.io/forecast-arena/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/banner-dark.svg"><img src="docs/img/banner-light.svg" width="100%" alt="Can an AI agent beat a classical model? Every forecast is locked before the answer exists. 420 questions in 30 live days, 365 days of price backtests, 51 lab runs failures included."></picture></a>
+<a href="https://jashd12.github.io/forecast-arena/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/banner-dark.svg"><img src="docs/img/banner-light.svg" width="100%" alt="Can an AI agent beat a classical model? Every forecast is locked before the answer exists. 420 questions in 30 live days, 365 days of price backtests, 52 lab runs failures included."></picture></a>
 <!-- banner:end -->
 
 **A live benchmark where an AI agent and a classical ML model forecast tomorrow, and every forecast is locked before the answer exists.**

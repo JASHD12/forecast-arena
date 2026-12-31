@@ -5,10 +5,10 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
-**Part 20, outside benchmark and model comparison (2026-12-31, branch `claude/modest-clarke-5hv1ma`).** The owner approved both in chat as exceptions to the freeze T594 (DECISIONS 2026-12-31). Unpaid parts and pilots done; the round waits for H118.
+**Part 20, outside benchmark and model comparison (2026-12-31, branch `claude/modest-clarke-5hv1ma`).** The owner approved both in chat as exceptions to the freeze T594 (DECISIONS 2026-12-31). The round needs the owner's anonymous name (H118).
 
 - T661: done. The dry run on GitHub (run 52868920865, 485 questions of 20 December) wrote three files that pass the check.
-- T664: 420 questions frozen (`evals/golden/replay-r1.jsonl`), analysis, dollar cap and pre-registration are done.
+- T664, T665: done. On 420 frozen questions Opus 5.6 (Brier 0.150) and Fable 5.2 (0.153) are shown better than Haiku 5.5 (0.173); no model is shown better than `ml` (0.171). Card `docs/lab/model-tier-r1.md`. Next: repeat runs (T666).
 - Dates: pilots on 2 January; **ForecastBench round on 3 January, 00:05 to 23:59 UTC**; last paid run 13 January. Both pilots ran on 31 December for US$1.80; the rule chose Opus 5.6 (projected US$34.03). Waiting for the owner: H118 (registration).
 
 **Part 19, website second round (2026-12-30, branch `claude/intelligent-einstein-ovn04i`).** The owner approved `docs/project/handoff/website-round-two.md` and asked this session to build it. The live site changes only after the owner merges. Done so far:

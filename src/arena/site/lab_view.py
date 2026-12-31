@@ -94,6 +94,10 @@ def _bare(arm: str, split: str) -> str:
     return arm.removesuffix(f" ({split})").removesuffix(f" [{split}]")
 
 
+#: A registered reading that also asks for a corrected p-value; it overrides the interval alone.
+NOT_SHOWN = "no difference shown"
+
+
 def comparisons(paired: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Every paired comparison that has an interval, with names and its test set."""
     out = []
@@ -110,7 +114,7 @@ def comparisons(paired: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "a": a, "b": b, "label": f"{a} against {b}",
                 "set": set_name(split) if split else "",
                 "diff": p["diff"], "lo": p["lo"], "hi": p["hi"], "n": p["n"], "days": p.get("days"),
-                "kind": reading(p["lo"], p["hi"]),
+                "kind": "none" if p.get("label") == NOT_SHOWN else reading(p["lo"], p["hi"]),
                 "span": f"{signed(p['lo'])} to {signed(p['hi'])}", "by": signed(p["diff"]),
             }
         )  # fmt: skip

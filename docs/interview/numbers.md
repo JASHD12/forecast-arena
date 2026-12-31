@@ -360,6 +360,38 @@ Source: `evals/results/eval-20261130T160535.json`
 | agent_skills | claude-haiku-5-5 | 120 | 120 | 0.0770 | 0.2631 | 96% | 4% | 0.1348 | 84054 |
 
 Paired Brier difference: agent - agent_skills: +0.0410 [+0.0093, +0.0721] on 120 items; agent - agent_memory: +0.0336 [+0.0049, +0.0614] on 120 items; agent_skills - agent_memory: -0.0074 [-0.0175, +0.0038] on 120 items
+
+### Run `eval-20261231T015632` (420 items; caps 840 requests, 3000000 tokens)
+
+Source: `evals/results/eval-20261231T015632.json`
+
+| Forecaster | Model | n | Answered | Brier | Base rate, same items | Valid JSON first try | Repair rate | Cost (USD) | Output tokens |
+|---|---|---|---|---|---|---|---|---|---|
+| llm_context | claude-haiku-5-5 | 420 | 420 | 0.1732 | 0.2531 | 100% | 0% | 0.1943 | 229338 |
+
+### Run `eval-20261231T015719` (420 items; caps 840 requests, 3000000 tokens)
+
+Source: `evals/results/eval-20261231T015719.json`
+
+| Forecaster | Model | n | Answered | Brier | Base rate, same items | Valid JSON first try | Repair rate | Cost (USD) | Output tokens |
+|---|---|---|---|---|---|---|---|---|---|
+| llm_context | claude-fable-5-2 | 420 | 420 | 0.1529 | 0.2531 | 98% | 2% | 10.3129 | 94076 |
+
+### Run `eval-20261231T020141` (420 items; caps 840 requests, 3000000 tokens)
+
+Source: `evals/results/eval-20261231T020141.json`
+
+| Forecaster | Model | n | Answered | Brier | Base rate, same items | Valid JSON first try | Repair rate | Cost (USD) | Output tokens |
+|---|---|---|---|---|---|---|---|---|---|
+| llm_context | claude-sonnet-5-6 | 420 | 420 | 0.1623 | 0.2531 | 100% | 0% | 3.4829 | 188972 |
+
+### Run `eval-20261231T020425` (420 items; caps 840 requests, 3000000 tokens)
+
+Source: `evals/results/eval-20261231T020425.json`
+
+| Forecaster | Model | n | Answered | Brier | Base rate, same items | Valid JSON first try | Repair rate | Cost (USD) | Output tokens |
+|---|---|---|---|---|---|---|---|---|---|
+| llm_context | claude-opus-5-6 | 420 | 420 | 0.1499 | 0.2531 | 98% | 2% | 6.4627 | 159611 |
 <!-- evals:end -->
 
 <!-- lab:start -->
@@ -561,6 +593,10 @@ Source: `evals/results/lab-pareto.json`; card `docs/lab/pareto.md`
 | replay-crypto-markets-history.jsonl, n=120 / llm_context | 120 | 0.25674 | 0.454 | no |
 | replay-crypto-markets-history.jsonl, n=120 / llm_vision | 120 | 0.253103 | 0.4547 | yes |
 | replay-crypto-markets-history.jsonl, n=120 / llm_vision_only | 120 | 0.256467 | 0.2964 | yes |
+| replay-r1.jsonl, n=420 / llm_context (claude-fable-5-2) | 420 | 0.152931 | 24.5545 | no |
+| replay-r1.jsonl, n=420 / llm_context (claude-haiku-5-5) | 420 | 0.173222 | 0.4627 | yes |
+| replay-r1.jsonl, n=420 / llm_context (claude-opus-5-6) | 420 | 0.149866 | 15.3873 | yes |
+| replay-r1.jsonl, n=420 / llm_context (claude-sonnet-5-6) | 420 | 0.162274 | 8.2926 | yes |
 | replay-weather-attention-2026-11-25.jsonl, n=120 / agent | 120 | 0.117922 | 0.6849 | yes |
 | replay-weather-attention-2026-11-25.jsonl, n=120 / agent_analyst | 120 | 0.079466 | 0.9209 | yes |
 | replay-weather-attention-2026-11-25.jsonl, n=120 / agent_memory | 120 | 0.084352 | 1.0969 | no |
@@ -804,6 +840,63 @@ Paired Brier differences (95% day-block interval):
 - agent_vision (currencies) minus ml (currencies) (currencies, n=60): +0.0012 [-0.0177, +0.0192]
 - llm_vision (currencies) minus base_rate (currencies) (currencies, n=60): +0.0277 [-0.0154, +0.0677]
 - agent_vision (currencies) minus base_rate (currencies) (currencies, n=60): +0.0211 [-0.0157, +0.0569]
+
+### Does a model that costs more forecast better? (replay)
+
+Source: `evals/results/lab-model-tier-r1.json`; card `docs/lab/model-tier-r1.md`
+
+| Arm | Questions | Brier | Log score | ECE | US$ per 1,000 |
+|---|---|---|---|---|---|
+| base_rate / all | 420 | 0.2531 | 0.7033 | 0.0557 | - |
+| base_rate / attention | 90 | 0.25 | 0.6931 | 0.0778 | - |
+| base_rate / crypto | 90 | 0.2495 | 0.6921 | 0.0436 | - |
+| base_rate / markets | 66 | 0.2537 | 0.7007 | 0.0413 | - |
+| base_rate / power | 84 | 0.2624 | 0.7342 | 0.2002 | - |
+| base_rate / weather | 90 | 0.2508 | 0.6975 | 0.082 | - |
+| fable-5.2 / all | 420 | 0.1529 | 0.4564 | 0.0626 | 24.5545 |
+| fable-5.2 / attention | 90 | 0.0601 | 0.2164 | 0.0751 | - |
+| fable-5.2 / cost | 420 | - | - | - | 24.5545 |
+| fable-5.2 / crypto | 90 | 0.2428 | 0.6815 | 0.116 | - |
+| fable-5.2 / markets | 66 | 0.2503 | 0.6937 | 0.0317 | - |
+| fable-5.2 / power | 84 | 0.1413 | 0.4396 | 0.0685 | - |
+| fable-5.2 / weather | 90 | 0.0955 | 0.3128 | 0.0744 | - |
+| haiku-5.5 / all | 420 | 0.1732 | 0.5128 | 0.0558 | 0.4627 |
+| haiku-5.5 / attention | 90 | 0.0783 | 0.2684 | 0.083 | - |
+| haiku-5.5 / cost | 420 | - | - | - | 0.4627 |
+| haiku-5.5 / crypto | 90 | 0.2436 | 0.6823 | 0.0763 | - |
+| haiku-5.5 / markets | 66 | 0.2489 | 0.6916 | 0.0353 | - |
+| haiku-5.5 / power | 84 | 0.183 | 0.5463 | 0.1126 | - |
+| haiku-5.5 / weather | 90 | 0.1331 | 0.4255 | 0.1709 | - |
+| ml / all | 420 | 0.1707 | 0.5135 | 0.0682 | - |
+| ml / attention | 90 | 0.1276 | 0.4337 | 0.0782 | - |
+| ml / crypto | 90 | 0.2394 | 0.6725 | 0.0742 | - |
+| ml / markets | 66 | 0.2467 | 0.6863 | 0.0339 | - |
+| ml / power | 84 | 0.1605 | 0.5005 | 0.1446 | - |
+| ml / weather | 90 | 0.0987 | 0.3198 | 0.0658 | - |
+| opus-5.6 / all | 420 | 0.1499 | 0.4451 | 0.0552 | 15.3873 |
+| opus-5.6 / attention | 90 | 0.0517 | 0.18 | 0.05 | - |
+| opus-5.6 / cost | 420 | - | - | - | 15.3873 |
+| opus-5.6 / crypto | 90 | 0.2404 | 0.6747 | 0.0412 | - |
+| opus-5.6 / markets | 66 | 0.2504 | 0.6944 | 0.0781 | - |
+| opus-5.6 / power | 84 | 0.1404 | 0.4399 | 0.0831 | - |
+| opus-5.6 / weather | 90 | 0.0927 | 0.3024 | 0.0713 | - |
+| sonnet-5.6 / all | 420 | 0.1623 | 0.4732 | 0.0514 | 8.2926 |
+| sonnet-5.6 / attention | 90 | 0.0611 | 0.2 | 0.0362 | - |
+| sonnet-5.6 / cost | 420 | - | - | - | 8.2926 |
+| sonnet-5.6 / crypto | 90 | 0.2493 | 0.6989 | 0.0103 | - |
+| sonnet-5.6 / markets | 66 | 0.2656 | 0.731 | 0.0795 | - |
+| sonnet-5.6 / power | 84 | 0.1748 | 0.5178 | 0.1178 | - |
+| sonnet-5.6 / weather | 90 | 0.089 | 0.2899 | 0.0952 | - |
+
+Paired Brier differences (95% day-block interval):
+
+- fable-5.2 minus haiku-5.5 (all, n=420): -0.0203 [-0.0296, -0.0099]
+- opus-5.6 minus haiku-5.5 (all, n=420): -0.0234 [-0.0366, -0.0092]
+- sonnet-5.6 minus haiku-5.5 (all, n=420): -0.0109 [-0.0290, +0.0065]
+- haiku-5.5 minus ml (all, n=420): +0.0026 [-0.0116, +0.0175]
+- sonnet-5.6 minus ml (all, n=420): -0.0084 [-0.0258, +0.0086]
+- opus-5.6 minus ml (all, n=420): -0.0208 [-0.0349, -0.0065]
+- fable-5.2 minus ml (all, n=420): -0.0177 [-0.0286, -0.0064]
 
 ### Does an agent that remembers its own track record forecast better? (walk-forward replay)
 

@@ -2,7 +2,7 @@
 
 **EVALUATION: an experiment of the lab, not the live record (SPEC 17).**
 
-Result file: `evals/results/lab-pareto.json`, created 2026-12-05T17:26:18.486205+00:00.
+Result file: `evals/results/lab-pareto.json`, created 2026-12-31T02:33:49.006768+00:00.
 
 Why companies use it: Teams tune agents for cost and quality together and keep the Pareto-efficient configurations. (openai-cookbook-cost-quality)
 
@@ -33,6 +33,10 @@ Why companies use it: Teams tune agents for cost and quality together and keep t
 | replay-crypto-markets-history.jsonl, n=120 / agent_analyst | 120 | 0.24997 | 0.8923 | yes |
 | replay-crypto-markets-history.jsonl, n=120 / agent_skills | 120 | 0.249084 | 1.2898 | yes |
 | replay-crypto-markets-history.jsonl, n=120 / agent_memory | 120 | 0.247201 | 1.3501 | yes |
+| replay-r1.jsonl, n=420 / llm_context (claude-haiku-5-5) | 420 | 0.173222 | 0.4627 | yes |
+| replay-r1.jsonl, n=420 / llm_context (claude-sonnet-5-6) | 420 | 0.162274 | 8.2926 | yes |
+| replay-r1.jsonl, n=420 / llm_context (claude-opus-5-6) | 420 | 0.149866 | 15.3873 | yes |
+| replay-r1.jsonl, n=420 / llm_context (claude-fable-5-2) | 420 | 0.152931 | 24.5545 | no |
 | replay-weather-attention-2026-11-25.jsonl, n=120 / llm_vision_only | 120 | 0.185524 | 0.3587 | yes |
 | replay-weather-attention-2026-11-25.jsonl, n=120 / llm_context | 120 | 0.11909 | 0.4536 | yes |
 | replay-weather-attention-2026-11-25.jsonl, n=120 / llm_vision | 120 | 0.122413 | 0.4846 | no |
@@ -44,7 +48,7 @@ Why companies use it: Teams tune agents for cost and quality together and keep t
 | replay-weather-attention-2026-11-25.jsonl, n=120 / agent_skills | 120 | 0.076969 | 1.1233 | yes |
 
 
-- 20 of 34 points are on a frontier; points are compared only within the same question set (6 sets).
+- 23 of 38 points are on a frontier; points are compared only within the same question set (7 sets).
 - Cost is the run's cost divided by answered questions, from the run's own token counts and the price table at the time. Points left out for lack of a cost or answers: 0.
 
 ## What this does and does not show

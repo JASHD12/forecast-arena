@@ -1,0 +1,3856 @@
+{
+ "caps": {
+  "max_requests": 840,
+  "max_tokens": 3000000
+ },
+ "created_at": "2026-12-31T01:57:19.798303+00:00",
+ "golden": "replay-r1.jsonl",
+ "golden_sha256": "1e7d9c890364bff18d300aeb038072f7f6f0cd474cbdf49efa2d730ed83f0fd3",
+ "kind": "evaluation",
+ "metrics": {
+  "llm_context": {
+   "answered": 420,
+   "base_rate_brier_same_items": 0.25312797978710844,
+   "brier": 0.1529305357142857,
+   "by_topic": {
+    "attention": {
+     "answered": 90,
+     "base_rate_brier_same_items": 0.25,
+     "brier": 0.060080277777777774,
+     "n": 90
+    },
+    "crypto": {
+     "answered": 90,
+     "base_rate_brier_same_items": 0.24946833648393194,
+     "brier": 0.24275999999999998,
+     "n": 90
+    },
+    "markets": {
+     "answered": 66,
+     "base_rate_brier_same_items": 0.2536715214527124,
+     "brier": 0.2502530303030303,
+     "n": 66
+    },
+    "power": {
+     "answered": 84,
+     "base_rate_brier_same_items": 0.26243783193806824,
+     "brier": 0.1412559523809524,
+     "n": 84
+    },
+    "weather": {
+     "answered": 90,
+     "base_rate_brier_same_items": 0.25082781031505447,
+     "brier": 0.09547777777777777,
+     "n": 90
+    }
+   },
+   "cache_read_tokens": 0,
+   "cache_write_tokens": 0,
+   "calls": 428,
+   "cost_usd": 10.312888,
+   "cost_usd_per_answered": 0.024554495238095237,
+   "ece": 0.06255952380952381,
+   "input_tokens": 818731,
+   "json_valid_first_try": 0.9809523809523809,
+   "log_score": 0.4563708050945496,
+   "model": "claude-fable-5-2",
+   "n": 420,
+   "output_tokens": 94076,
+   "repair_rate": 0.01904761904761905,
+   "skill_vs_base_rate": 0.3958370945681039,
+   "skips": {},
+   "stop_reasons": {
+    "end_turn": 428
+   }
+  }
+ },
+ "n_items": 420,
+ "paired": [],
+ "paired_by_topic": [],
+ "rows": [
+  {
+   "day": "2026-12-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.07,
+   "question_id": "attention-views_ge-dewiki.AEK_Athen-2026-12-12-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-06",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "attention-views_ge-dewiki.Abor_%26_Tynna-2026-12-07-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-17",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "attention-views_ge-dewiki.Ambulance_%282022%29-2026-12-18-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-22",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.94,
+   "question_id": "attention-views_ge-dewiki.Avengers%3A_Doomsday-2026-12-23-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.985,
+   "question_id": "attention-views_ge-dewiki.Berlin-2026-11-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.06,
+   "question_id": "attention-views_ge-dewiki.Charlotte_Link_%E2%80%93_Die_Betrogene-2026-12-23-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "attention-views_ge-dewiki.Das_Traumschiff-2026-11-26-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-05",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "attention-views_ge-dewiki.Der_Kommissar_und_der_See_%E2%80%93_In_besseren_Kreisen-2026-12-06-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-02",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.02,
+   "question_id": "attention-views_ge-dewiki.Der_Mann_aus_Laramie-2026-12-03-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-29",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "attention-views_ge-dewiki.Der_talentierte_Mr._F.-2026-11-30-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-13",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-dewiki.Deutschland-2026-12-14-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-dewiki.Deutschland-2026-12-19-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.1,
+   "question_id": "attention-views_ge-dewiki.Die_Prinzen-2026-12-13-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.96,
+   "question_id": "attention-views_ge-dewiki.Dune%3A_Part_Three-2026-12-20-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.95,
+   "question_id": "attention-views_ge-dewiki.Dune%3A_Part_Two-2026-12-22-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-17",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "attention-views_ge-dewiki.Eurobanknoten-2026-12-18-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-07",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.2,
+   "question_id": "attention-views_ge-dewiki.Fast_%26_Furious_%28Filmreihe%29-2026-12-08-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-09",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.35,
+   "question_id": "attention-views_ge-dewiki.Geklaute_Weihnachten-2026-12-10-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-14",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.3,
+   "question_id": "attention-views_ge-dewiki.Kaliningrad-2026-12-15-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.96,
+   "question_id": "attention-views_ge-dewiki.La_bola_negra-2026-12-04-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "attention-views_ge-dewiki.Lippenteller-2026-12-19-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "attention-views_ge-dewiki.Liste_der_Mitglieder_des_Landtages_von_Sachsen%2DAnhalt_%289._Wahlperiode%29-2026-12-12-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "attention-views_ge-dewiki.Liste_der_gr%C3%B6%C3%9Ften_Auslegerbr%C3%BCcken-2026-12-22-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.96,
+   "question_id": "attention-views_ge-dewiki.Marvel_Cinematic_Universe-2026-12-22-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.2,
+   "question_id": "attention-views_ge-dewiki.Mission%3A_Impossible_%28Filmreihe%29-2026-12-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-26",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.07,
+   "question_id": "attention-views_ge-dewiki.Oskars_Kleid-2026-11-27-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-12",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-dewiki.Periodensystem-2026-12-13-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-08",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.08,
+   "question_id": "attention-views_ge-dewiki.Primeros-2026-12-09-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-03",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.17,
+   "question_id": "attention-views_ge-dewiki.Rote_Armee_Fraktion-2026-12-04-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-10",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "attention-views_ge-dewiki.Schloss_Kaibitz-2026-12-11-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.33,
+   "question_id": "attention-views_ge-dewiki.Serbien-2026-12-16-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-30",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "attention-views_ge-dewiki.Spider%2DMan%3A_Brand_New_Day-2026-12-01-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-16",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "attention-views_ge-dewiki.Tatort_%28Dortmund%29-2026-12-17-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-28",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "attention-views_ge-dewiki.The_Band_%281978%29-2026-11-29-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-08",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.2,
+   "question_id": "attention-views_ge-dewiki.Tokio_Hotel-2026-12-09-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-dewiki.Vereinigte_Staaten-2026-12-19-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-10",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "attention-views_ge-dewiki.Wetten%2C_dass..%3F-2026-12-11-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.97,
+   "question_id": "attention-views_ge-dewiki.YouTube-2026-12-21-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.22,
+   "question_id": "attention-views_ge-enwiki..xyz-2026-12-20-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-30",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.1,
+   "question_id": "attention-views_ge-enwiki.2026_MotoGP_World_Championship-2026-12-01-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-28",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.72,
+   "question_id": "attention-views_ge-enwiki.2026_United_States_House_of_Representatives_elections-2026-11-29-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.87,
+   "question_id": "attention-views_ge-enwiki.2026_United_States_elections-2026-11-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-15",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.96,
+   "question_id": "attention-views_ge-enwiki.Anna%27s_Archive-2026-12-16-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.95,
+   "question_id": "attention-views_ge-enwiki.Avengers%3A_Doomsday-2026-12-09-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "attention-views_ge-enwiki.Avengers%3A_Secret_Wars-2026-12-20-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.66,
+   "question_id": "attention-views_ge-enwiki.Bigg_Boss_%28Hindi_TV_series%29_season_20-2026-11-26-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-13",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.95,
+   "question_id": "attention-views_ge-enwiki.Bigg_Boss_%28Hindi_TV_series%29_season_20-2026-12-14-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "attention-views_ge-enwiki.Bigg_Boss_%28Tamil_TV_series%29_season_10-2026-12-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-26",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.2,
+   "question_id": "attention-views_ge-enwiki.Camping-2026-11-27-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-29",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.93,
+   "question_id": "attention-views_ge-enwiki.ChatGPT-2026-11-30-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-12",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "attention-views_ge-enwiki.ChatGPT-2026-12-13-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-10",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.01,
+   "question_id": "attention-views_ge-enwiki.December_7-2026-12-11-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-15",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.93,
+   "question_id": "attention-views_ge-enwiki.Dune%3A_Part_Three-2026-12-16-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-27",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.87,
+   "question_id": "attention-views_ge-enwiki.From_%28TV_series%29-2026-11-28-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.93,
+   "question_id": "attention-views_ge-enwiki.Grand_Theft_Auto_VI-2026-12-17-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-30",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.88,
+   "question_id": "attention-views_ge-enwiki.Guarding_Stars-2026-12-01-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-01",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.1,
+   "question_id": "attention-views_ge-enwiki.Gunmaaster_G9-2026-12-02-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-06",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.82,
+   "question_id": "attention-views_ge-enwiki.I%27m_a_Celebrity...Get_Me_Out_of_Here%21_%28British_TV_series%29_series_26-2026-12-07-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.13,
+   "question_id": "attention-views_ge-enwiki.Knesset-2026-12-15-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.87,
+   "question_id": "attention-views_ge-enwiki.List_of_highest%2Dgrossing_Indian_films-2026-11-26-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-07",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "attention-views_ge-enwiki.List_of_highest%2Dgrossing_Indian_films-2026-12-08-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-05",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "attention-views_ge-enwiki.Michael_Caine_filmography-2026-12-06-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-26",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "attention-views_ge-enwiki.Moon-2026-11-27-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-29",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.07,
+   "question_id": "attention-views_ge-enwiki.Mr._Irrelevant_%28film%29-2026-11-30-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-04",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.02,
+   "question_id": "attention-views_ge-enwiki.Nayirah_testimony-2026-12-05-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-02",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.1,
+   "question_id": "attention-views_ge-enwiki.People%27s_Party_%28Spain%29-2026-12-03-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "attention-views_ge-enwiki.Ramayana_%282026_film%29-2026-12-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-22",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "attention-views_ge-enwiki.Ray_Gunn-2026-12-23-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-16",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "attention-views_ge-enwiki.Rick_Sanchez-2026-12-17-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.33,
+   "question_id": "attention-views_ge-enwiki.Riding_Mountain_%28roller_coaster%29-2026-12-12-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-27",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.06,
+   "question_id": "attention-views_ge-enwiki.Riemann_hypothesis-2026-11-28-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.87,
+   "question_id": "attention-views_ge-enwiki.Russo_brothers-2026-12-21-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.87,
+   "question_id": "attention-views_ge-enwiki.Secret_Wars-2026-12-21-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "attention-views_ge-enwiki.Sonic_the_Hedgehog_4_%28film%29-2026-12-14-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-01",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.1,
+   "question_id": "attention-views_ge-enwiki.Survivor_Series%3A_WarGames_%282026%29-2026-12-02-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-01",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.84,
+   "question_id": "attention-views_ge-enwiki.The_Altruists-2026-12-02-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-03",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "attention-views_ge-enwiki.The_Beach_Boys-2026-12-04-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-27",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.77,
+   "question_id": "attention-views_ge-enwiki.The_Body_%28TV_series%29-2026-11-28-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-05",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "attention-views_ge-enwiki.The_Cider_House_Rules-2026-12-06-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-09",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.22,
+   "question_id": "attention-views_ge-enwiki.The_Dog_Stars_%28film%29-2026-12-10-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-02",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.73,
+   "question_id": "attention-views_ge-enwiki.The_Hunger_Games%3A_Catching_Fire-2026-12-03-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "attention-views_ge-enwiki.The_Hunger_Games%3A_Sunrise_on_the_Reaping-2026-11-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-09",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.6,
+   "question_id": "attention-views_ge-enwiki.The_Hunger_Games%3A_Sunrise_on_the_Reaping-2026-12-10-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-07",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "attention-views_ge-enwiki.The_Odyssey_%282026_film%29-2026-12-08-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-04",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.1,
+   "question_id": "attention-views_ge-enwiki.The_Take_%282027_film%29-2026-12-05-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "attention-views_ge-enwiki.Time_Person_of_the_Year-2026-12-15-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-06",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.72,
+   "question_id": "attention-views_ge-enwiki.Trinity_%282026_TV_series%29-2026-12-07-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-28",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "attention-views_ge-enwiki.White_chocolate-2026-11-29-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "attention-views_ge-enwiki.You_Can_See_Everything-2026-12-05-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.87,
+   "question_id": "attention-views_ge-enwiki.You_Can_See_Everything-2026-12-18-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.58,
+   "question_id": "crypto-bigmove-binancecoin-2026-11-26-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.57,
+   "question_id": "crypto-bigmove-binancecoin-2026-12-05-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.74,
+   "question_id": "crypto-bigmove-binancecoin-2026-12-09-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-10",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.66,
+   "question_id": "crypto-bigmove-binancecoin-2026-12-11-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.66,
+   "question_id": "crypto-bigmove-binancecoin-2026-12-12-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-13",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "crypto-bigmove-binancecoin-2026-12-14-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.56,
+   "question_id": "crypto-bigmove-binancecoin-2026-12-18-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "crypto-bigmove-binancecoin-2026-12-21-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-22",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.57,
+   "question_id": "crypto-bigmove-binancecoin-2026-12-23-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.58,
+   "question_id": "crypto-bigmove-binancecoin-2026-12-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-28",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-bigmove-bitcoin-2026-11-29-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-30",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.6,
+   "question_id": "crypto-bigmove-bitcoin-2026-12-01-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-07",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.86,
+   "question_id": "crypto-bigmove-bitcoin-2026-12-08-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.78,
+   "question_id": "crypto-bigmove-bitcoin-2026-12-10-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.7,
+   "question_id": "crypto-bigmove-bitcoin-2026-12-16-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.56,
+   "question_id": "crypto-bigmove-bitcoin-2026-12-19-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.56,
+   "question_id": "crypto-bigmove-bitcoin-2026-12-20-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.72,
+   "question_id": "crypto-bigmove-ethereum-2026-11-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.7,
+   "question_id": "crypto-bigmove-ethereum-2026-11-26-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-26",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.64,
+   "question_id": "crypto-bigmove-ethereum-2026-11-27-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-27",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.6,
+   "question_id": "crypto-bigmove-ethereum-2026-11-28-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-29",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.63,
+   "question_id": "crypto-bigmove-ethereum-2026-11-30-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-07",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.8,
+   "question_id": "crypto-bigmove-ethereum-2026-12-08-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.66,
+   "question_id": "crypto-bigmove-ethereum-2026-12-12-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.66,
+   "question_id": "crypto-bigmove-ethereum-2026-12-17-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.71,
+   "question_id": "crypto-bigmove-ethereum-2026-12-21-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.7,
+   "question_id": "crypto-bigmove-ethereum-2026-12-22-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-22",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.66,
+   "question_id": "crypto-bigmove-ethereum-2026-12-23-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.69,
+   "question_id": "crypto-bigmove-ethereum-2026-12-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "crypto-bigmove-ripple-2026-11-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-27",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-bigmove-ripple-2026-11-28-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.55,
+   "question_id": "crypto-bigmove-ripple-2026-12-02-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-02",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-bigmove-ripple-2026-12-03-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-bigmove-ripple-2026-12-04-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-04",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.6,
+   "question_id": "crypto-bigmove-ripple-2026-12-05-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-bigmove-ripple-2026-12-13-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.57,
+   "question_id": "crypto-bigmove-ripple-2026-12-15-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.57,
+   "question_id": "crypto-bigmove-ripple-2026-12-17-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-17",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.6,
+   "question_id": "crypto-bigmove-ripple-2026-12-18-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.56,
+   "question_id": "crypto-bigmove-ripple-2026-12-19-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.57,
+   "question_id": "crypto-bigmove-ripple-2026-12-22-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-26",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.72,
+   "question_id": "crypto-bigmove-solana-2026-11-27-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.66,
+   "question_id": "crypto-bigmove-solana-2026-12-02-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-02",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.63,
+   "question_id": "crypto-bigmove-solana-2026-12-03-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "crypto-bigmove-solana-2026-12-06-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-06",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "crypto-bigmove-solana-2026-12-07-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.72,
+   "question_id": "crypto-bigmove-solana-2026-12-09-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.66,
+   "question_id": "crypto-bigmove-solana-2026-12-10-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.58,
+   "question_id": "crypto-bigmove-solana-2026-12-13-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "crypto-up-binancecoin-2026-11-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "crypto-up-binancecoin-2026-11-26-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-29",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-binancecoin-2026-11-30-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-01",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "crypto-up-binancecoin-2026-12-02-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-10",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-binancecoin-2026-12-11-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "crypto-up-binancecoin-2026-12-13-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "crypto-up-binancecoin-2026-12-20-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-28",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-bitcoin-2026-11-29-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-04",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-bitcoin-2026-12-05-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-06",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "crypto-up-bitcoin-2026-12-07-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-bitcoin-2026-12-09-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-11",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-bitcoin-2026-12-12-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-bitcoin-2026-12-14-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "crypto-up-bitcoin-2026-12-16-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-bitcoin-2026-12-21-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-30",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "crypto-up-ethereum-2026-12-01-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-03",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "crypto-up-ethereum-2026-12-04-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-ethereum-2026-12-06-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "crypto-up-ethereum-2026-12-16-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "crypto-up-ethereum-2026-12-19-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "crypto-up-ethereum-2026-12-20-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "crypto-up-ethereum-2026-12-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-26",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "crypto-up-ripple-2026-11-27-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-28",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "crypto-up-ripple-2026-11-29-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-02",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "crypto-up-ripple-2026-12-03-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-03",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "crypto-up-ripple-2026-12-04-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "crypto-up-ripple-2026-12-06-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-10",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "crypto-up-ripple-2026-12-11-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "crypto-up-ripple-2026-12-14-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "crypto-up-ripple-2026-12-15-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "crypto-up-ripple-2026-12-18-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "crypto-up-ripple-2026-12-23-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-27",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "crypto-up-solana-2026-11-28-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-29",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "crypto-up-solana-2026-11-30-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-30",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "crypto-up-solana-2026-12-01-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-06",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "crypto-up-solana-2026-12-07-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-07",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "crypto-up-solana-2026-12-08-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-09",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "crypto-up-solana-2026-12-10-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.48,
+   "question_id": "crypto-up-solana-2026-12-15-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "crypto-up-solana-2026-12-17-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "crypto-up-solana-2026-12-22-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-11-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-11-26-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-26",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-11-27-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-27",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.52,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-11-30-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-30",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.56,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-12-01-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.56,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-12-02-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-03",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.52,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-12-04-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-12-07-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.54,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-12-10-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-10",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-12-11-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.57,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-12-14-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.6,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-12-15-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-15",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.56,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-12-16-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-12-17-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-17",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.6,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-12-18-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.6,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-12-21-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.56,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-12-22-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-absmove_gt-EUR_JPY-2026-12-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.45,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-11-26-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-26",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.47,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-11-27-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-27",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.56,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-11-30-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-30",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.52,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-12-01-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.52,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-12-02-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-02",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-12-03-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-03",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.55,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-12-04-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.55,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-12-07-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-07",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-12-08-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-12-09-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-09",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.57,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-12-10-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-11",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.52,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-12-14-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-12-15-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-15",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.52,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-12-16-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-12-21-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.42,
+   "question_id": "markets-absmove_gt-EUR_USD-2026-12-23-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-11-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-26",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-11-27-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-27",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-11-30-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_JPY-2026-12-02-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-02",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-12-03-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-12-04-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-12-07-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-07",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-12-08-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-12-09-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-09",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-12-10-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-10",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-12-11-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-12-14-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-12-15-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-16",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_JPY-2026-12-17-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_JPY-2026-12-18-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-12-21-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-12-22-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-12-23-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.49,
+   "question_id": "markets-up-EUR_JPY-2026-12-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.47,
+   "question_id": "markets-up-EUR_USD-2026-11-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-11-26-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-30",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-12-01-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-02",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-12-03-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-07",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-12-08-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-12-09-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-10",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-12-11-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-12-16-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-12-17-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-17",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.47,
+   "question_id": "markets-up-EUR_USD-2026-12-18-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-12-22-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.48,
+   "question_id": "markets-up-EUR_USD-2026-12-23-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.47,
+   "question_id": "markets-up-EUR_USD-2026-12-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-26",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "power-evening_gt-DE_LU-2026-11-27-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-28",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.06,
+   "question_id": "power-evening_gt-DE_LU-2026-11-29-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "power-evening_gt-DE_LU-2026-12-05-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-09",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "power-evening_gt-DE_LU-2026-12-10-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.17,
+   "question_id": "power-evening_gt-DE_LU-2026-12-15-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-17",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "power-evening_gt-DE_LU-2026-12-18-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.07,
+   "question_id": "power-evening_gt-DE_LU-2026-12-20-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.35,
+   "question_id": "power-evening_gt-DE_LU-2026-12-21-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.2,
+   "question_id": "power-evening_gt-DE_LU-2026-12-22-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.2,
+   "question_id": "power-evening_gt-DE_LU-2026-12-23-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.33,
+   "question_id": "power-max_gt-DE_LU-2026-11-26-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-27",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "power-max_gt-DE_LU-2026-11-28-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-29",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.33,
+   "question_id": "power-max_gt-DE_LU-2026-11-30-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-30",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.4,
+   "question_id": "power-max_gt-DE_LU-2026-12-01-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.3,
+   "question_id": "power-max_gt-DE_LU-2026-12-02-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-max_gt-DE_LU-2026-12-04-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-07",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.74,
+   "question_id": "power-max_gt-DE_LU-2026-12-08-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-09",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.27,
+   "question_id": "power-max_gt-DE_LU-2026-12-10-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-10",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.14,
+   "question_id": "power-max_gt-DE_LU-2026-12-11-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.2,
+   "question_id": "power-max_gt-DE_LU-2026-12-14-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "power-max_gt-DE_LU-2026-12-15-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.07,
+   "question_id": "power-max_gt-DE_LU-2026-12-16-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-17",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.07,
+   "question_id": "power-max_gt-DE_LU-2026-12-18-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "power-max_gt-DE_LU-2026-12-20-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.17,
+   "question_id": "power-max_gt-DE_LU-2026-12-21-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.06,
+   "question_id": "power-max_gt-DE_LU-2026-12-22-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "power-max_gt-DE_LU-2026-12-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.36,
+   "question_id": "power-mean_gt-DE_LU-2026-11-26-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-26",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "power-mean_gt-DE_LU-2026-11-27-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-29",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.4,
+   "question_id": "power-mean_gt-DE_LU-2026-11-30-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-30",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "power-mean_gt-DE_LU-2026-12-01-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-01",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.36,
+   "question_id": "power-mean_gt-DE_LU-2026-12-02-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-mean_gt-DE_LU-2026-12-05-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "power-mean_gt-DE_LU-2026-12-06-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-06",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-mean_gt-DE_LU-2026-12-07-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-07",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.77,
+   "question_id": "power-mean_gt-DE_LU-2026-12-08-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-08",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.6,
+   "question_id": "power-mean_gt-DE_LU-2026-12-09-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-10",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.22,
+   "question_id": "power-mean_gt-DE_LU-2026-12-11-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.14,
+   "question_id": "power-mean_gt-DE_LU-2026-12-12-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "power-mean_gt-DE_LU-2026-12-14-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "power-mean_gt-DE_LU-2026-12-15-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-16",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.08,
+   "question_id": "power-mean_gt-DE_LU-2026-12-17-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.17,
+   "question_id": "power-mean_gt-DE_LU-2026-12-23-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "power-min_lt-DE_LU-2026-11-26-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-27",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.1,
+   "question_id": "power-min_lt-DE_LU-2026-11-28-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-02",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.15,
+   "question_id": "power-min_lt-DE_LU-2026-12-03-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-05",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.14,
+   "question_id": "power-min_lt-DE_LU-2026-12-06-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-06",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.1,
+   "question_id": "power-min_lt-DE_LU-2026-12-07-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-08",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.22,
+   "question_id": "power-min_lt-DE_LU-2026-12-09-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.33,
+   "question_id": "power-min_lt-DE_LU-2026-12-10-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.7,
+   "question_id": "power-min_lt-DE_LU-2026-12-12-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-12",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "power-min_lt-DE_LU-2026-12-13-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.85,
+   "question_id": "power-min_lt-DE_LU-2026-12-17-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.82,
+   "question_id": "power-min_lt-DE_LU-2026-12-20-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.36,
+   "question_id": "power-min_lt-DE_LU-2026-12-22-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.88,
+   "question_id": "power-min_lt-DE_LU-2026-12-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-26",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.52,
+   "question_id": "power-spread_gt-DE_LU-2026-11-27-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-28",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.22,
+   "question_id": "power-spread_gt-DE_LU-2026-11-29-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-29",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "power-spread_gt-DE_LU-2026-11-30-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-30",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.55,
+   "question_id": "power-spread_gt-DE_LU-2026-12-01-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.47,
+   "question_id": "power-spread_gt-DE_LU-2026-12-02-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-02",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.47,
+   "question_id": "power-spread_gt-DE_LU-2026-12-03-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-spread_gt-DE_LU-2026-12-04-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-06",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.6,
+   "question_id": "power-spread_gt-DE_LU-2026-12-07-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-08",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.6,
+   "question_id": "power-spread_gt-DE_LU-2026-12-09-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-10",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "power-spread_gt-DE_LU-2026-12-11-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.2,
+   "question_id": "power-spread_gt-DE_LU-2026-12-12-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.17,
+   "question_id": "power-spread_gt-DE_LU-2026-12-13-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.42,
+   "question_id": "power-spread_gt-DE_LU-2026-12-14-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.25,
+   "question_id": "power-spread_gt-DE_LU-2026-12-16-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.2,
+   "question_id": "power-spread_gt-DE_LU-2026-12-17-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "power-spread_gt-DE_LU-2026-12-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-27",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.1,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-28-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-28",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "power-up_vs_today-DE_LU-2026-11-29-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-02",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.5,
+   "question_id": "power-up_vs_today-DE_LU-2026-12-03-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-03",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.22,
+   "question_id": "power-up_vs_today-DE_LU-2026-12-04-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-04",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.1,
+   "question_id": "power-up_vs_today-DE_LU-2026-12-05-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-05",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.27,
+   "question_id": "power-up_vs_today-DE_LU-2026-12-06-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-07",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.4,
+   "question_id": "power-up_vs_today-DE_LU-2026-12-08-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.33,
+   "question_id": "power-up_vs_today-DE_LU-2026-12-13-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.57,
+   "question_id": "power-up_vs_today-DE_LU-2026-12-16-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-17",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.5,
+   "question_id": "power-up_vs_today-DE_LU-2026-12-18-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "power-up_vs_today-DE_LU-2026-12-21-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.4,
+   "question_id": "power-up_vs_today-DE_LU-2026-12-23-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-28",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.95,
+   "question_id": "weather-frost_day-berlin-2026-11-29-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-29",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.83,
+   "question_id": "weather-frost_day-berlin-2026-11-30-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-02",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "weather-frost_day-berlin-2026-12-03-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-05",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.87,
+   "question_id": "weather-frost_day-berlin-2026-12-06-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.95,
+   "question_id": "weather-frost_day-frankfurt-2026-11-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-13",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.02,
+   "question_id": "weather-frost_day-frankfurt-2026-12-14-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "weather-frost_day-frankfurt-2026-12-21-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-26",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "weather-frost_day-hamburg-2026-11-27-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-10",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.2,
+   "question_id": "weather-frost_day-hamburg-2026-12-11-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.02,
+   "question_id": "weather-frost_day-hamburg-2026-12-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-04",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.95,
+   "question_id": "weather-frost_day-munich-2026-12-05-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-06",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.96,
+   "question_id": "weather-frost_day-munich-2026-12-07-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-09",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.05,
+   "question_id": "weather-frost_day-munich-2026-12-10-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-12",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.2,
+   "question_id": "weather-frost_day-munich-2026-12-13-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.42,
+   "question_id": "weather-frost_day-munich-2026-12-20-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-21",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "weather-frost_day-munich-2026-12-22-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-22",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.36,
+   "question_id": "weather-frost_day-munich-2026-12-23-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-30",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.06,
+   "question_id": "weather-gust_gt-frankfurt-2026-12-01-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "weather-gust_gt-frankfurt-2026-12-10-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-15",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.33,
+   "question_id": "weather-gust_gt-frankfurt-2026-12-16-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-29",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.22,
+   "question_id": "weather-gust_gt-hamburg-2026-11-30-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-02",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.08,
+   "question_id": "weather-gust_gt-hamburg-2026-12-03-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-04",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.05,
+   "question_id": "weather-gust_gt-hamburg-2026-12-05-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-05",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.05,
+   "question_id": "weather-gust_gt-hamburg-2026-12-06-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.22,
+   "question_id": "weather-gust_gt-hamburg-2026-12-12-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.36,
+   "question_id": "weather-gust_gt-hamburg-2026-12-18-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-12",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.93,
+   "question_id": "weather-gust_gt-munich-2026-12-13-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-13",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.82,
+   "question_id": "weather-gust_gt-munich-2026-12-14-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-14",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.63,
+   "question_id": "weather-gust_gt-munich-2026-12-15-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-02",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "weather-tmax_gt-berlin-2026-12-03-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-27",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.01,
+   "question_id": "weather-tmax_gt-frankfurt-2026-11-28-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-03",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "weather-tmax_gt-frankfurt-2026-12-04-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-18",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.85,
+   "question_id": "weather-tmax_gt-frankfurt-2026-12-19-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.07,
+   "question_id": "weather-tmax_gt-frankfurt-2026-12-22-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-07",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.93,
+   "question_id": "weather-tmax_gt-hamburg-2026-12-08-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.96,
+   "question_id": "weather-tmax_gt-hamburg-2026-12-09-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.77,
+   "question_id": "weather-tmax_gt-hamburg-2026-12-18-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.02,
+   "question_id": "weather-tmax_gt-munich-2026-11-26-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-01",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.1,
+   "question_id": "weather-tmax_gt-munich-2026-12-02-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-09",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.95,
+   "question_id": "weather-tmax_gt-munich-2026-12-10-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.8,
+   "question_id": "weather-tmax_gt-munich-2026-12-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.85,
+   "question_id": "weather-warmer_than-berlin_vs_munich-2026-11-26-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-26",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.55,
+   "question_id": "weather-warmer_than-berlin_vs_munich-2026-11-27-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-30",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.85,
+   "question_id": "weather-warmer_than-berlin_vs_munich-2026-12-01-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "weather-warmer_than-berlin_vs_munich-2026-12-09-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-10",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.13,
+   "question_id": "weather-warmer_than-berlin_vs_munich-2026-12-11-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-12",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.13,
+   "question_id": "weather-warmer_than-berlin_vs_munich-2026-12-13-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-19",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.82,
+   "question_id": "weather-warmer_than-berlin_vs_munich-2026-12-20-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-01",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.93,
+   "question_id": "weather-warmer_than-hamburg_vs_frankfurt-2026-12-02-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-03",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.05,
+   "question_id": "weather-warmer_than-hamburg_vs_frankfurt-2026-12-04-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-06",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.93,
+   "question_id": "weather-warmer_than-hamburg_vs_frankfurt-2026-12-07-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-11",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "weather-warmer_than-hamburg_vs_frankfurt-2026-12-12-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-14",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.45,
+   "question_id": "weather-warmer_than-hamburg_vs_frankfurt-2026-12-15-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.86,
+   "question_id": "weather-warmer_than-hamburg_vs_frankfurt-2026-12-16-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-16",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.36,
+   "question_id": "weather-warmer_than-hamburg_vs_frankfurt-2026-12-17-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-21",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.3,
+   "question_id": "weather-warmer_than-hamburg_vs_frankfurt-2026-12-22-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-28",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "weather-wet_day-berlin-2026-11-29-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-13",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.72,
+   "question_id": "weather-wet_day-berlin-2026-12-14-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-15",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.06,
+   "question_id": "weather-wet_day-berlin-2026-12-16-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-30",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "weather-wet_day-frankfurt-2026-12-01-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-14",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.06,
+   "question_id": "weather-wet_day-frankfurt-2026-12-15-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-20",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.07,
+   "question_id": "weather-wet_day-frankfurt-2026-12-21-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-27",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.05,
+   "question_id": "weather-wet_day-hamburg-2026-11-28-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-07",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.9,
+   "question_id": "weather-wet_day-hamburg-2026-12-08-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.03,
+   "question_id": "weather-wet_day-munich-2026-11-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-01",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "weather-wet_day-munich-2026-12-02-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-06",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.04,
+   "question_id": "weather-wet_day-munich-2026-12-07-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-16",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.05,
+   "question_id": "weather-wet_day-munich-2026-12-17-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.05,
+   "question_id": "weather-wet_day-munich-2026-12-19-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-22",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.45,
+   "question_id": "weather-wet_day-munich-2026-12-23-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-23",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.93,
+   "question_id": "weather-wet_day-munich-2026-12-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-23",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.08,
+   "question_id": "weather-wetter_than-berlin_vs_munich-2026-11-24-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-25",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.06,
+   "question_id": "weather-wetter_than-berlin_vs_munich-2026-11-26-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-26",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.1,
+   "question_id": "weather-wetter_than-berlin_vs_munich-2026-11-27-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-27",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.07,
+   "question_id": "weather-wetter_than-berlin_vs_munich-2026-11-28-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-28",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.07,
+   "question_id": "weather-wetter_than-berlin_vs_munich-2026-11-29-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-05",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.07,
+   "question_id": "weather-wetter_than-berlin_vs_munich-2026-12-06-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-07",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.8,
+   "question_id": "weather-wetter_than-berlin_vs_munich-2026-12-08-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-08",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.7,
+   "question_id": "weather-wetter_than-berlin_vs_munich-2026-12-09-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-20",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.08,
+   "question_id": "weather-wetter_than-berlin_vs_munich-2026-12-21-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-11-29",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.22,
+   "question_id": "weather-wetter_than-hamburg_vs_frankfurt-2026-11-30-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-03",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.07,
+   "question_id": "weather-wetter_than-hamburg_vs_frankfurt-2026-12-04-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-04",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.08,
+   "question_id": "weather-wetter_than-hamburg_vs_frankfurt-2026-12-05-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-10",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.52,
+   "question_id": "weather-wetter_than-hamburg_vs_frankfurt-2026-12-11-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-11",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.66,
+   "question_id": "weather-wetter_than-hamburg_vs_frankfurt-2026-12-12-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-16",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.8,
+   "question_id": "weather-wetter_than-hamburg_vs_frankfurt-2026-12-17-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-17",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.13,
+   "question_id": "weather-wetter_than-hamburg_vs_frankfurt-2026-12-18-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-18",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.2,
+   "question_id": "weather-wetter_than-hamburg_vs_frankfurt-2026-12-19-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-19",
+   "detail": null,
+   "outcome": 0,
+   "probability": 0.12,
+   "question_id": "weather-wetter_than-hamburg_vs_frankfurt-2026-12-20-v2",
+   "skip": null,
+   "variant": "llm_context"
+  },
+  {
+   "day": "2026-12-22",
+   "detail": null,
+   "outcome": 1,
+   "probability": 0.84,
+   "question_id": "weather-wetter_than-hamburg_vs_frankfurt-2026-12-23-v2",
+   "skip": null,
+   "variant": "llm_context"
+  }
+ ],
+ "run_id": "eval-20261231T015719",
+ "versions": {
+  "llm_context": "claude-fable-5-2|prompt-v1-b60acd4b5b85|out-4096"
+ }
+}

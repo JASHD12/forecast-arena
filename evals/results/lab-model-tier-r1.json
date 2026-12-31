@@ -1,0 +1,359 @@
+{
+  "kind": "evaluation",
+  "experiment": "model-tier-r1",
+  "title": "Does a model that costs more forecast better? (replay)",
+  "created_at": "2026-12-31T02:04:25.390044+00:00",
+  "why": "Teams choose between a cheap and an expensive model of the same family every day; the price differs by a factor of 80 here. (anthropic-pricing)",
+  "prereg_sha256": "463cd51808bd967cc1caaa6c16ee4e8c271ee725318f7f786caa96f16cb868e9",
+  "dataset_sha256": {
+    "golden": "1e7d9c890364bff18d300aeb038072f7f6f0cd474cbdf49efa2d730ed83f0fd3"
+  },
+  "artefacts": {
+    "eval_runs": "eval-20261231T015632, eval-20261231T020141, eval-20261231T020425, eval-20261231T015719"
+  },
+  "metrics": {
+    "haiku-5.5 / all": {
+      "n": 420,
+      "brier": 0.1732,
+      "log_score": 0.5128,
+      "ece": 0.0558,
+      "cost_usd_per_1k": 0.4627
+    },
+    "sonnet-5.6 / all": {
+      "n": 420,
+      "brier": 0.1623,
+      "log_score": 0.4732,
+      "ece": 0.0514,
+      "cost_usd_per_1k": 8.2926
+    },
+    "opus-5.6 / all": {
+      "n": 420,
+      "brier": 0.1499,
+      "log_score": 0.4451,
+      "ece": 0.0552,
+      "cost_usd_per_1k": 15.3873
+    },
+    "fable-5.2 / all": {
+      "n": 420,
+      "brier": 0.1529,
+      "log_score": 0.4564,
+      "ece": 0.0626,
+      "cost_usd_per_1k": 24.5545
+    },
+    "ml / all": {
+      "n": 420,
+      "brier": 0.1707,
+      "log_score": 0.5135,
+      "ece": 0.0682
+    },
+    "base_rate / all": {
+      "n": 420,
+      "brier": 0.2531,
+      "log_score": 0.7033,
+      "ece": 0.0557
+    },
+    "haiku-5.5 / attention": {
+      "n": 90,
+      "brier": 0.0783,
+      "log_score": 0.2684,
+      "ece": 0.083
+    },
+    "sonnet-5.6 / attention": {
+      "n": 90,
+      "brier": 0.0611,
+      "log_score": 0.2,
+      "ece": 0.0362
+    },
+    "opus-5.6 / attention": {
+      "n": 90,
+      "brier": 0.0517,
+      "log_score": 0.18,
+      "ece": 0.05
+    },
+    "fable-5.2 / attention": {
+      "n": 90,
+      "brier": 0.0601,
+      "log_score": 0.2164,
+      "ece": 0.0751
+    },
+    "ml / attention": {
+      "n": 90,
+      "brier": 0.1276,
+      "log_score": 0.4337,
+      "ece": 0.0782
+    },
+    "base_rate / attention": {
+      "n": 90,
+      "brier": 0.25,
+      "log_score": 0.6931,
+      "ece": 0.0778
+    },
+    "haiku-5.5 / crypto": {
+      "n": 90,
+      "brier": 0.2436,
+      "log_score": 0.6823,
+      "ece": 0.0763
+    },
+    "sonnet-5.6 / crypto": {
+      "n": 90,
+      "brier": 0.2493,
+      "log_score": 0.6989,
+      "ece": 0.0103
+    },
+    "opus-5.6 / crypto": {
+      "n": 90,
+      "brier": 0.2404,
+      "log_score": 0.6747,
+      "ece": 0.0412
+    },
+    "fable-5.2 / crypto": {
+      "n": 90,
+      "brier": 0.2428,
+      "log_score": 0.6815,
+      "ece": 0.116
+    },
+    "ml / crypto": {
+      "n": 90,
+      "brier": 0.2394,
+      "log_score": 0.6725,
+      "ece": 0.0742
+    },
+    "base_rate / crypto": {
+      "n": 90,
+      "brier": 0.2495,
+      "log_score": 0.6921,
+      "ece": 0.0436
+    },
+    "haiku-5.5 / markets": {
+      "n": 66,
+      "brier": 0.2489,
+      "log_score": 0.6916,
+      "ece": 0.0353
+    },
+    "sonnet-5.6 / markets": {
+      "n": 66,
+      "brier": 0.2656,
+      "log_score": 0.731,
+      "ece": 0.0795
+    },
+    "opus-5.6 / markets": {
+      "n": 66,
+      "brier": 0.2504,
+      "log_score": 0.6944,
+      "ece": 0.0781
+    },
+    "fable-5.2 / markets": {
+      "n": 66,
+      "brier": 0.2503,
+      "log_score": 0.6937,
+      "ece": 0.0317
+    },
+    "ml / markets": {
+      "n": 66,
+      "brier": 0.2467,
+      "log_score": 0.6863,
+      "ece": 0.0339
+    },
+    "base_rate / markets": {
+      "n": 66,
+      "brier": 0.2537,
+      "log_score": 0.7007,
+      "ece": 0.0413
+    },
+    "haiku-5.5 / power": {
+      "n": 84,
+      "brier": 0.183,
+      "log_score": 0.5463,
+      "ece": 0.1126
+    },
+    "sonnet-5.6 / power": {
+      "n": 84,
+      "brier": 0.1748,
+      "log_score": 0.5178,
+      "ece": 0.1178
+    },
+    "opus-5.6 / power": {
+      "n": 84,
+      "brier": 0.1404,
+      "log_score": 0.4399,
+      "ece": 0.0831
+    },
+    "fable-5.2 / power": {
+      "n": 84,
+      "brier": 0.1413,
+      "log_score": 0.4396,
+      "ece": 0.0685
+    },
+    "ml / power": {
+      "n": 84,
+      "brier": 0.1605,
+      "log_score": 0.5005,
+      "ece": 0.1446
+    },
+    "base_rate / power": {
+      "n": 84,
+      "brier": 0.2624,
+      "log_score": 0.7342,
+      "ece": 0.2002
+    },
+    "haiku-5.5 / weather": {
+      "n": 90,
+      "brier": 0.1331,
+      "log_score": 0.4255,
+      "ece": 0.1709
+    },
+    "sonnet-5.6 / weather": {
+      "n": 90,
+      "brier": 0.089,
+      "log_score": 0.2899,
+      "ece": 0.0952
+    },
+    "opus-5.6 / weather": {
+      "n": 90,
+      "brier": 0.0927,
+      "log_score": 0.3024,
+      "ece": 0.0713
+    },
+    "fable-5.2 / weather": {
+      "n": 90,
+      "brier": 0.0955,
+      "log_score": 0.3128,
+      "ece": 0.0744
+    },
+    "ml / weather": {
+      "n": 90,
+      "brier": 0.0987,
+      "log_score": 0.3198,
+      "ece": 0.0658
+    },
+    "base_rate / weather": {
+      "n": 90,
+      "brier": 0.2508,
+      "log_score": 0.6975,
+      "ece": 0.082
+    },
+    "haiku-5.5 / cost": {
+      "n": 420,
+      "asked": 420,
+      "cost_usd_per_1k": 0.4627,
+      "tokens_out_per_question": 546
+    },
+    "sonnet-5.6 / cost": {
+      "n": 420,
+      "asked": 420,
+      "cost_usd_per_1k": 8.2926,
+      "tokens_out_per_question": 450
+    },
+    "opus-5.6 / cost": {
+      "n": 420,
+      "asked": 420,
+      "cost_usd_per_1k": 15.3873,
+      "tokens_out_per_question": 380
+    },
+    "fable-5.2 / cost": {
+      "n": 420,
+      "asked": 420,
+      "cost_usd_per_1k": 24.5545,
+      "tokens_out_per_question": 224
+    }
+  },
+  "paired": [
+    {
+      "a": "fable-5.2",
+      "b": "haiku-5.5",
+      "n": 420,
+      "days": 30,
+      "diff": -0.0203,
+      "lo": -0.0296,
+      "hi": -0.0099,
+      "p_value": 0.001,
+      "p_holm": 0.003,
+      "label": "supported: fable-5.2 is better"
+    },
+    {
+      "a": "opus-5.6",
+      "b": "haiku-5.5",
+      "n": 420,
+      "days": 30,
+      "diff": -0.0234,
+      "lo": -0.0366,
+      "hi": -0.0092,
+      "p_value": 0.0083,
+      "p_holm": 0.0166,
+      "label": "supported: opus-5.6 is better"
+    },
+    {
+      "a": "sonnet-5.6",
+      "b": "haiku-5.5",
+      "n": 420,
+      "days": 30,
+      "diff": -0.0109,
+      "lo": -0.029,
+      "hi": 0.0065,
+      "p_value": 0.1492,
+      "p_holm": 0.1492,
+      "label": "no difference shown"
+    },
+    {
+      "a": "haiku-5.5",
+      "b": "ml",
+      "n": 420,
+      "days": 30,
+      "diff": 0.0026,
+      "lo": -0.0116,
+      "hi": 0.0175,
+      "p_value": 0.6994,
+      "p_holm": 0.855,
+      "label": "no difference shown"
+    },
+    {
+      "a": "sonnet-5.6",
+      "b": "ml",
+      "n": 420,
+      "days": 30,
+      "diff": -0.0084,
+      "lo": -0.0258,
+      "hi": 0.0086,
+      "p_value": 0.4275,
+      "p_holm": 0.855,
+      "label": "no difference shown"
+    },
+    {
+      "a": "opus-5.6",
+      "b": "ml",
+      "n": 420,
+      "days": 30,
+      "diff": -0.0208,
+      "lo": -0.0349,
+      "hi": -0.0065,
+      "p_value": 0.0305,
+      "p_holm": 0.0928,
+      "label": "no difference shown"
+    },
+    {
+      "a": "fable-5.2",
+      "b": "ml",
+      "n": 420,
+      "days": 30,
+      "diff": -0.0177,
+      "lo": -0.0286,
+      "hi": -0.0064,
+      "p_value": 0.0232,
+      "p_holm": 0.0928,
+      "label": "no difference shown"
+    }
+  ],
+  "cost_usd": 20.452757,
+  "notes": [
+    "420 questions that every compared arm answered, of the 420 in the first read-out; a replay, labelled evaluation, never the live record.",
+    "`ml` is the live forecast of each morning, read from the ledger.",
+    "Versions: haiku-5.5 `claude-haiku-5-5|prompt-v1-b60acd4b5b85|out-4096`; sonnet-5.6 `claude-sonnet-5-6|prompt-v1-b60acd4b5b85|out-4096`; opus-5.6 `claude-opus-5-6|prompt-v1-b60acd4b5b85|out-4096`; fable-5.2 `claude-fable-5-2|prompt-v1-b60acd4b5b85|out-4096`.",
+    "Paired differences are Brier(first) minus Brier(second) with day-block 95% intervals; `supported` also needs a Holm-adjusted p-value below 0.05 in its family."
+  ],
+  "limits": [
+    "420 questions from 30 days separate two forecasters only when they differ by about 0.014 Brier; a smaller gain would not show.",
+    "One prompt, low effort, no tools and no search: other settings may differ.",
+    "A replay result alone changes no live forecaster."
+  ],
+  "card": "docs/lab/model-tier-r1.md"
+}

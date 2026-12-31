@@ -2639,6 +2639,7 @@ Choices of the agent:
 - **Names are built from the models that answered,** and a mix of models in one kind of question is refused, because names on that leaderboard cannot change.
 - **`arena eval run --max-usd`** also turns on one retry after HTTP 429 or 529 (`RetryOnceLLM`, T484). Runs without it behave as before. A model chosen in `llm-eval.yml` needs this cap.
 - `docs/project/LAB_BUDGET.md` named a script that does not exist (`scripts/lab_budget.py`); it now names the real check.
+- **T665 no longer waits for T662** (owner, in chat, 2026-12-31): the caps of all runs together are US$96.80, so the comparison cannot take money from the ForecastBench round. Its pre-registration names no dates.
 
 Alternatives: letting the credit lapse, or waiting for the ForecastBench round of 31 January (rejected by the owner); more forecasters or a larger daily sample (they would change the live test in the middle of its second window).
 

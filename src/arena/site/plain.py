@@ -11,6 +11,10 @@ from arena.naming import FORECASTER_NAMES
 
 #: The arms of the lab that need more than their id with spaces (T653).
 ARM_NAMES = {
+    "haiku-5.5": "Haiku 5.5",
+    "sonnet-5.6": "Sonnet 5.6",
+    "opus-5.6": "Opus 5.6",
+    "fable-5.2": "Fable 5.2",
     "qlora_1_5b": "QLoRA 1.5B",
     "base_1_5b": "Untuned 1.5B",
     "base_0_5b": "Untuned 0.5B",

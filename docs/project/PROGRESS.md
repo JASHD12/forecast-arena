@@ -5,9 +5,9 @@ move older "Done log" lines to `docs/progress-archive.md`.
 
 ## Now
 
-**Part 20, outside benchmark and model comparison (2026-12-31, branch `claude/modest-clarke-5hv1ma`).** The owner approved both in chat as exceptions to the freeze T594 (DECISIONS 2026-12-31). In progress: T661. T664 is done.
+**Part 20, outside benchmark and model comparison (2026-12-31, branch `claude/modest-clarke-5hv1ma`).** The owner approved both in chat as exceptions to the freeze T594 (DECISIONS 2026-12-31). Unpaid parts done; the paid runs wait for H117 and H118.
 
-- T661: code, workflow and pre-registration are done; still open: the dry run on GitHub after the merge.
+- T661: done. The dry run on GitHub (run 52868920865, 485 questions of 20 December) wrote three files that pass the check.
 - T664: 420 questions frozen (`evals/golden/replay-r1.jsonl`), analysis, dollar cap and pre-registration are done.
 - Dates: pilots on 2 January; **ForecastBench round on 3 January, 00:05 to 23:59 UTC**; last paid run 13 January. Waiting for the owner: H117 (Console limit), H118 (registration). Nothing has been paid yet.
 
@@ -104,6 +104,7 @@ Also fixed: the site names the official start (2026-11-23) instead of "rehearsal
 
 ## Done log
 
+- 2026-12-31 · T661, T664: ForecastBench entry and model comparison ready and merged ([pull request 149](https://github.com/JASHD12/forecast-arena/pull/149)); no paid call yet.
 - 2026-12-28 · T638: the registered live comparison as code; day counts only until all eight windows are complete.
 - 2026-12-28 · T545a: first read-out published as found (30 days, 420 common questions, ledger `922926df`).
 - 2026-12-27 · T635: home, question and Status pages say why a forecaster did not answer, from the recorded detail.

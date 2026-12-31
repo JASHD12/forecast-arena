@@ -915,7 +915,7 @@ first screens; honest authorship line). Order: A, then B1/B2/C1-C5, then the res
 - [x] T324 · Owner path and docs: pilot script, upstream candidate note, starter issues, explainer 09, HUMAN_TODO items (deps: T322)
 - [x] T325 · AI / LLM engineering page `llm-engineering.html` generated from the lab result files (owner chose the role 2026-11-24): table of experiments with result, cost and decision, Brier bar chart, next steps; omitted without result files
 - [x] T326 · GitHub profile README draft that features Forecast Arena (generated `docs/profile/PROFILE_README.md`, test, owner steps H42) (deps: T322)
-- [!] T327 · Evaluate the `ml`-first routing rule on fresh live days (pre-registration `lab/prereg/routing-ml-only.md`, committed 2026-11-23) (deps: T250) WAIT(until=2026-12-24)
+- [ ] T327 · Evaluate the `ml`-first routing rule on fresh live days (pre-registration `lab/prereg/routing-ml-only.md`, committed 2026-11-23) (deps: T250)
   - Needs the 30 days 2026-11-24 to 2026-12-23 to resolve; the evaluation script and card are written then. No cost, no live change.
 
 
@@ -1272,7 +1272,7 @@ One pull request per phase: A (T615 to T620), B (T621 to T627), C (T628 to T633)
 - [x] T629 · Faster site build (deps: T627). Do: profile with the real ledger; group forecasts and skips by question once. Done when: `golden_hash.py` unchanged; the profile is in DECISIONS.
 - [x] T630 · Strict types everywhere (deps: T627). Done when: the whole package is strict in `pyproject.toml`, mypy passes and every remaining ignore names its error code and reason.
 - [x] T631 · Faster CI (deps: T627). Do: `pytest-xdist` for development, smaller slow tests. Done when: the `check` job takes at most half the time in two runs, with no test removed and the coverage gate unchanged.
-- [!] T632 · One workflow audit a day (deps: T627). Do: `workflow-evidence.yml` once a day with `--days 2`, no `workflow_run` trigger; old files stay (I2). Done when: two days later each day has its audit and `arena ledger verify` passes. Built on 2026-12-22; the two days count from the merge of the phase C pull request (first run at 04:10 UTC the day after). WAIT(until=2026-12-25)
+- [x] T632 · One workflow audit a day (deps: T627). Do: `workflow-evidence.yml` once a day with `--days 2`, no `workflow_run` trigger; old files stay (I2). Done when: two days later each day has its audit and `arena ledger verify` passes. Built on 2026-12-22; the two days count from the merge of the phase C pull request (first run at 04:10 UTC the day after). Checked on 2026-12-31: one audit commit a day from 23 to 29 December, `arena ledger verify` passes (5,620 files). The run of 30 December stopped on one GitHub API error (run 52743264276) before it wrote the audit of 29 December; the next run covers that day again.
 - [x] T633 · Explainer and report (deps: T628, T629, T630, T631). Do: `docs/explainers/NN-live-use.md` with ten interview questions; session report.
 
 ## Part 16 - AI provider outage (approved by the owner in chat, 2026-12-27)
@@ -1324,7 +1324,7 @@ Plan, limits and pinned checks: `docs/project/handoff/website-round-two.md`. Pre
 
 An exception to the scope freeze (T594), see DECISIONS 2026-12-31. Evaluation only: no change to `src/arena/ops/jobs.py`, live prompts, forecasters, scoring or repository variables, and no question after 2026-12-23 is looked at. Last paid run: 2027-01-13.
 
-- [ ] T661 · ForecastBench entry, unpaid part (deps: -). Do: question parser, classical set, Claude client under a USD cap, files and their check, manual workflow, pre-registration `lab/prereg/forecastbench-r1.md`. Done when: `make check` passes and a dry run of `forecastbench.yml` on GitHub (`due=2026-12-20`) writes three files that pass the check.
+- [x] T661 · ForecastBench entry, unpaid part (deps: -). Do: question parser, classical set, Claude client under a USD cap, files and their check, manual workflow, pre-registration `lab/prereg/forecastbench-r1.md`. Done when: `make check` passes and a dry run of `forecastbench.yml` on GitHub (`due=2026-12-20`) writes three files that pass the check.
 - [ ] T662 · ForecastBench pilots and the round of 3 January 2027 (deps: T661; needs: H117, H118). Do: on 2 January two pilots of 20 questions, base rates frozen again with `--asof 2027-01-03`, both added to the pre-registration; on 3 January from 00:05 UTC the real run. Done when: three checked files are ready for the owner (H119) before 20:00 UTC and the cost is in `LAB_BUDGET.md`.
 - [ ] T663 · ForecastBench result (deps: T662; needs: H119). Do: `docs/lab/forecastbench-r1.md` with "submitted" first; when the leaderboard shows the round (about 2027-02-22), rank and score in the registered wording. Done when: the card states the result as found.
 - [x] T664 · Model comparison, unpaid part (deps: -). Do: the 420 questions of read-out r1 frozen with their hash, a USD cap and one overload retry in `arena eval run`, model input in `llm-eval.yml`, `arena lab model-tier`, pre-registration `lab/prereg/model-tier-r1.md`. Done when: `make check` passes; `ml` and `base_rate` on the frozen file score what the read-out published.

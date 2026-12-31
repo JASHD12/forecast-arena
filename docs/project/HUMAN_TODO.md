@@ -633,8 +633,8 @@ Do these first, in this order (revision 4 of the plan, 2026-12-17): H102; H106 (
 
 ## Part 20 · Outside benchmark and model comparison (approved 2026-12-31)
 
-- [ ] H117 · Raise the monthly spend limit in the Claude Console from US$10 to US$110 (T662, T665; about 5 minutes, before 2 January)
-  - Console, Settings, Limits. Usage paid by the included credit counts towards this limit, so the paid runs stop at US$10 without it, and the daily forecasts with them.
+- [x] H117 · Raise the monthly spend limit in the Claude Console from US$10 to US$100 (T662, T665; about 5 minutes, before 2 January)
+  - Console, Settings, Limits. Usage paid by the included credit counts towards this limit, so the paid runs stop at US$10 without it, and the daily forecasts with them. US$100 is the ceiling for everything together (owner, 2026-12-31); the caps of all runs add up to it. Done 2026-12-31 (in chat); the expiry date is still open.
   - On the Billing page, read the expiry date under "Promotional credits" and tell the agent. Keep auto-reload off (H115). On 16 January set the limit back to US$10.
 - [ ] H118 · Register at https://register.forecastbench.org/ (T662; about 15 minutes, today: a reply can take 24 hours)
   - Suggested organisation name: `Forecast Arena`. You get a folder for uploads and an anonymous organisation name. Upload a test file to see that it works.

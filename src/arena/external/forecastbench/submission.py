@@ -156,6 +156,9 @@ def file_name(qs: QuestionSet, organization: str, number: int) -> str:
     """`<due date>.<organisation>.<N>.json`, as the wiki asks."""
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 _-]*", organization):
         raise ValueError(f"organisation name {organization!r} would break the file name")
+    # "Anonymous 7" is written "anonymous-7" in a file name, but not inside the file.
+    if re.fullmatch(r"Anonymous \d+", organization):
+        organization = organization.lower().replace(" ", "-")
     return f"{qs.due.isoformat()}.{organization}.{number}.json"
 
 

@@ -50,7 +50,10 @@ Built by code from the models that answered (`model_names` in `submission.py`): 
 
 ## What will be said
 
-The rank and score of all three sets are published as found, when the benchmark shows them (about 50 days after the round, so about
+*(Corrected on 31 December 2026, before the round: since 3 December the benchmark shows no rank for anonymous entries, only their scores in its
+data repository. So only `ensemble`, uploaded as Forecast Arena, can get a rank.)*
+
+The rank of `ensemble` and the scores of all three sets are published as found, when the benchmark shows them (about 50 days after the round, so about
 22 February 2027), with their intervals if it gives them. Marks fixed now, from the leaderboard read on 30 December 2026 (higher is better): the
 public median 62.2 is the target and 64 is a stretch; `claude-opus-5-5-max-web-search` has 66.1, the superforecaster median 67.3 and the naive
 forecaster 57.1.
@@ -68,4 +71,7 @@ US$4 expected; the round gets what is left, at most US$50), inside the lab limit
 ## Added before the real run
 
 - Commit of the datasets copy: (to be added on 2 January 2027)
-- Pilot costs and the market model chosen by the rule above: (to be added on 2 January 2027)
+- Pilot costs and the market model chosen by the rule above (added on 31 December 2026): Opus 5.6 cost US$1.09 for 20 questions and projects
+  US$34.03 for a round like that of 20 December (run 52872861491); Sonnet 5.6 cost US$0.71 and projects US$21.00 (run 52872845002). All 40
+  answers had the right format; no pilot was scored. The rule chooses **Claude Opus 5.6**, 2 searches. Limit of the projection: it rests on
+  7 market and 13 data questions.

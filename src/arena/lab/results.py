@@ -103,6 +103,7 @@ LAB_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
             "tier-d-crypto-currencies",
             "sentiment",
             "vision-charts-r1",
+            "model-tier-r1",
             "routing",
             "retrieval-hybrid",
             "vectordb",
@@ -322,6 +323,8 @@ def card_markdown(r: LabResult) -> str:
             )
             continue
         sig = "interval excludes zero" if p["lo"] > 0 or p["hi"] < 0 else "interval includes zero"
+        if "p_holm" in p:  # the registered reading also needs the corrected p-value
+            sig += f"; Holm-adjusted p {p['p_holm']:.3f}: {p['label']}"
         lines.append(
             f"- {p['a']} minus {p['b']}: Brier difference {p['diff']:+.4f}, 95% interval "
             f"[{p['lo']:+.4f}, {p['hi']:+.4f}] over {p['n']} questions ({sig})."

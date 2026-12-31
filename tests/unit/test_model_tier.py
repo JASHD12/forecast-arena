@@ -14,8 +14,9 @@ from arena.cli import main
 from arena.evals.from_ledger import LedgerBuild, keep
 from arena.evals.golden import load
 from arena.lab import model_tier as mt
-from arena.lab.results import LabResult
+from arena.lab.results import LabResult, card_markdown, lab_cards
 from arena.llm.client import FakeLLM
+from arena.site.lab_view import experiment_view
 
 ROOT = Path(__file__).parents[2]
 ITEMS, SHA = load(ROOT / mt.GOLDEN)
@@ -154,3 +155,19 @@ def test_the_dollar_cap_stops_a_run_and_leaves_recorded_skips(
         assert m["skips"] == ({} if all_answered else {"budget_exhausted": 10})
         for f in tmp_path.glob("eval-*.json"):
             f.unlink()
+
+
+def test_card_and_page_follow_the_registered_reading_not_the_interval_alone() -> None:
+    path = ROOT / "evals" / "results" / "lab-model-tier-r1.json"
+    r = LabResult.model_validate(json.loads(path.read_text(encoding="utf-8")))
+    pair = _pair(r, "opus-5.6", "ml")
+    assert pair["hi"] < 0 and pair["label"] == "no difference shown"  # Holm-adjusted p above 0.05
+    line = next(x for x in card_markdown(r).splitlines() if "opus-5.6 minus ml" in x)
+    assert "Holm-adjusted p 0.093: no difference shown" in line
+    view = experiment_view(lab_cards([r])[0], {})
+    kinds = {p["label"]: p["kind"] for p in view["pairs"]}
+    assert kinds["Opus-5.6 against ML"] == "none"
+    assert kinds["Opus-5.6 against Haiku-5.5"] == "better"
+    text = mt.summary(r)
+    assert "Shown better than Haiku 5.5: Fable 5.2 and Opus 5.6." in text
+    assert "Shown better than the classical model: none of the models." in text

@@ -93,6 +93,7 @@ Each technique is tried against the project's baselines on questions it never sa
 | The tool-using agents on crypto and currency questions (replay from price history) | evaluated (not a live score) | [docs/lab/tier-d-crypto-currencies.md](../../docs/lab/tier-d-crypto-currencies.md) |
 | News tone (GDELT) as a crypto forecaster: sentiment-gdelt-r1 against ml | evaluated (not a live score) | [docs/lab/sentiment.md](../../docs/lab/sentiment.md) |
 | Do models forecast better when they can see a chart of the data? (replay) | evaluated (not a live score) | [docs/lab/vision-charts-r1.md](../../docs/lab/vision-charts-r1.md) |
+| Does a model that costs more forecast better? (replay) | evaluated (not a live score) | [docs/lab/model-tier-r1.md](../../docs/lab/model-tier-r1.md) |
 | Cost routing: a cheap pair first, the paid model only when they are unsure | evaluated (not a live score) | [docs/lab/routing.md](../../docs/lab/routing.md) |
 | Retrieval: dense vs BM25 vs hybrid with reranking | evaluated (not a live score) | [docs/lab/retrieval-hybrid.md](../../docs/lab/retrieval-hybrid.md) |
 | Vector database: Qdrant against brute-force dense search | evaluated (not a live score) | [docs/lab/vectordb.md](../../docs/lab/vectordb.md) |

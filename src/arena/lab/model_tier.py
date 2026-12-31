@@ -53,6 +53,12 @@ def _arm(run: Mapping[str, Any]) -> str:
     raise ValueError(f"{run['run_id']}: {model} is not an arm of {PREREG}")
 
 
+def _per_1k(metrics: Sequence[Mapping[str, Any]]) -> float:
+    """US$ per 1,000 questions asked, over all runs of an arm."""
+    asked = sum(m["n"] for m in metrics)
+    return float(round(1000 * sum(m["cost_usd"] for m in metrics) / asked, 4))
+
+
 def _probs(run: Mapping[str, Any]) -> Probs:
     return {
         r["question_id"]: float(r["probability"])
@@ -152,16 +158,19 @@ def build(
                 "log_score": round(log_score(x, y), 4),
                 "ece": round(expected_calibration_error(x, y), 4),
             }
+            if scope == "all" and name in by_arm:  # score and price in one row
+                used = [r["metrics"][VARIANT] for r in by_arm[name]]
+                metrics[f"{name} / all"]["cost_usd_per_1k"] = _per_1k(used)
     for name, mine in by_arm.items():
         m = [r["metrics"][VARIANT] for r in mine]
         asked = sum(x["n"] for x in m)
         metrics[f"{name} / cost"] = {
             "n": sum(x["answered"] for x in m),
             "asked": asked,
-            "cost_usd_per_1k": round(1000 * sum(x["cost_usd"] for x in m) / asked, 4),
+            "cost_usd_per_1k": _per_1k(m),
             "tokens_out_per_question": round(sum(x["output_tokens"] for x in m) / asked),
         }
-    larger = [a for a in compared if a != BASELINE]
+    larger = [a for a in reversed(compared) if a != BASELINE]  # the dearest model first
     tiers = [pairs.one(a, arms[a], BASELINE, arms[BASELINE], common) for a in larger]
     versus_ml = [pairs.one(a, arms[a], "ml", arms["ml"], common) for a in compared]
     paired = _family(tiers, len(ARMS) - 1) + _family(versus_ml, len(ARMS))
@@ -213,3 +222,28 @@ def build(
         ],
         card="docs/lab/model-tier-r1.md",
     )
+
+
+def summary(r: LabResult) -> str:
+    """The result in two sentences: score and price per model, then the registered readings."""
+    rows = [(a, r.metrics[f"{a} / all"]) for a in ARMS if f"{a} / all" in r.metrics]
+    prices = ", ".join(
+        f"{_title(a)} {float(m['brier'] or 0):.3f} (US${float(m['cost_usd_per_1k'] or 0):.2f})"
+        for a, m in rows
+    )
+    n = rows[0][1]["n"]
+
+    def reading(b: str) -> str:
+        pairs = [p for p in r.paired if p["b"] == b and p["a"] in ARMS]
+        better = [_title(p["a"]) for p in pairs if p["label"] == f"supported: {p['a']} is better"]
+        return " and ".join(better) if better else "none of the models"
+
+    return (
+        f"Brier score on {n} questions, with the price of 1,000 questions: {prices}. "
+        f"Shown better than {_title(BASELINE)}: {reading(BASELINE)}. "
+        f"Shown better than the classical model: {reading('ml')}."
+    )
+
+
+def _title(arm: str) -> str:
+    return arm.replace("-", " ").capitalize()

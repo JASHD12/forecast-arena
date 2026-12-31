@@ -72,6 +72,12 @@ def load_points(results_dir: Path) -> tuple[list[Point], list[str]]:
     ), skipped
 
 
+def _with_model(p: Point, points: list[Point]) -> str:
+    """` (model)` when the group holds the same variant on several models, else nothing."""
+    models = {q.model for q in points if (q.group, q.variant) == (p.group, p.variant)}
+    return f" ({p.model})" if len(models) > 1 else ""
+
+
 def frontier(points: list[Point]) -> set[Point]:
     """The Pareto-efficient points, computed within each group (lower is better on both axes)."""
     out: set[Point] = set()
@@ -152,7 +158,10 @@ def scatter_svg(points: list[Point], on: set[Point], width: int = 560, height: i
             f'<text x="{pad - 9}" y="{sy(v) + 4:.1f}" font-size="11" fill="currentColor" text-anchor="end">{v:.3f}</text>'
         )
     dots = [(sx(p.cost_per_1k), sy(p.brier)) for p in points]
-    names = [NOTE.sub("", forecaster_name(p.variant)).replace("_", " ") for p in points]
+    names = [
+        NOTE.sub("", forecaster_name(p.variant)).replace("_", " ") + _with_model(p, points)
+        for p in points
+    ]
     numbers = [str(i) for i in range(1, len(points) + 1)]
     places = _label_places(dots, numbers, width, height)
     for p, (cx, cy), text, (lx, ly, anchor) in zip(points, dots, numbers, places, strict=True):
@@ -181,7 +190,7 @@ def to_lab_result(points: list[Point], skipped: list[str], created_at: datetime)
     on = frontier(points)
     metrics: dict[str, dict[str, float | int | str | None]] = {}
     for p in points:
-        metrics[f"{p.group} / {p.variant}"] = {
+        metrics[f"{p.group} / {p.variant}{_with_model(p, points)}"] = {
             "n": p.answered,
             "brier": round(p.brier, 6),
             "cost_usd_per_1k_answered": round(p.cost_per_1k, 4),

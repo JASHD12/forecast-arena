@@ -147,7 +147,7 @@ that lets scheduled workflows skip in seconds when there is no work.
 ## In numbers
 
 <!-- glance:start -->
-**At a glance:** 2250+ passing tests, 88% coverage · 37 workflows · 51 lab evaluations · 29 explainers · 12 decision records · official record since 2026-11-23
+**At a glance:** 2250+ passing tests, 88% coverage · 37 workflows · 52 lab evaluations · 29 explainers · 12 decision records · official record since 2026-11-23
 <!-- glance:end -->
 
 <!-- engineering:start -->

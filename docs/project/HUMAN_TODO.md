@@ -637,7 +637,7 @@ Do these first, in this order (revision 4 of the plan, 2026-12-17): H102; H106 (
   - Console, Settings, Limits. Usage paid by the included credit counts towards this limit, so the paid runs stop at US$10 without it, and the daily forecasts with them. US$100 is the ceiling for everything together (owner, 2026-12-31); the caps of all runs add up to it. Done 2026-12-31 (in chat); the expiry date is still open.
   - On the Billing page, read the expiry date under "Promotional credits" and tell the agent. Keep auto-reload off (H115). On 16 January set the limit back to US$10.
 - [ ] H118 · Register at https://register.forecastbench.org/ (T662; about 15 minutes, today: a reply can take 24 hours)
-  - Suggested organisation name: `Forecast Arena`. You get a folder for uploads and an anonymous organisation name. Upload a test file to see that it works.
-  - Tell the agent the **anonymous organisation name** and, if it differs, the registered name. The names on the leaderboard cannot change after the first upload.
+  - Answered on 31 December: a project name needs its own domain and an email address on it. You chose the anonymous entry, so all three files carry the anonymous number and there is no rank.
+  - Reply to the organisers that you want anonymous submissions from the 3 January round on. When the number and the folder come, upload a test file and tell the agent the **anonymous number**. The run needs it by 3 January, 17:00 UTC.
 - [ ] H119 · Upload the three files on Sunday 3 January before 23:59 UTC (T663)
   - Actions, the `forecastbench` run of that day, artifact `forecastbench-upload`: unzip it and upload the files to the folder from H118 with their names unchanged. Then tick this item.

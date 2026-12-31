@@ -259,6 +259,20 @@ def test_three_files_pass_their_own_check(qs: QuestionSet, tmp_path: Path) -> No
     assert fred["forecast"] == pytest.approx(1 / 3, abs=1e-6)  # 0.5 and 0.2, half way in log-odds
 
 
+def test_an_anonymous_entry_puts_its_number_on_all_three_files(
+    qs: QuestionSet, tmp_path: Path
+) -> None:
+    built = submission.build(qs, {"rates": {}}, _answers(qs, 0.2))
+    paths = submission.write(qs, built, "Anonymous 7", "Anonymous 7", tmp_path)
+    assert [p.name for p in paths.values()] == [
+        f"2026-12-20.anonymous-7.{n}.json" for n in (1, 2, 3)
+    ]
+    for path in paths.values():
+        doc = json.loads(path.read_text())
+        assert doc["organization"] == doc["model_organization"] == "Anonymous 7"
+        assert "Arena" not in path.read_text() and submission.check(doc, qs) == []
+
+
 def test_a_file_named_after_claude_must_hold_its_forecasts(qs: QuestionSet, tmp_path: Path) -> None:
     built = submission.build(qs, {"rates": {}}, _answers(qs, 0.2, leave_out=3))
     assert sum(built.missing.values()) == 3 and built.reasons == {"not_asked": 3}

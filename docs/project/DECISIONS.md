@@ -2640,6 +2640,7 @@ Choices of the agent:
 - **`arena eval run --max-usd`** also turns on one retry after HTTP 429 or 529 (`RetryOnceLLM`, T484). Runs without it behave as before. A model chosen in `llm-eval.yml` needs this cap.
 - `docs/project/LAB_BUDGET.md` named a script that does not exist (`scripts/lab_budget.py`); it now names the real check.
 - **T665 no longer waits for T662** (owner, in chat, 2026-12-31): the caps of all runs together are US$96.80, so the comparison cannot take money from the ForecastBench round. Its pre-registration names no dates.
+- **All three ForecastBench sets are anonymous** (owner, in chat, 2026-12-31). The benchmark registers a project name only with its own domain and an email address on it. Cost of the choice: scores in its data repository, no rank. Rejected: buying a domain in the three days before the round (money, and approval over the holidays is uncertain), and skipping the round. The number is named only in the pre-registration, the run and the result card, because the organisers allow that for research and not for a financial purpose.
 
 Alternatives: letting the credit lapse, or waiting for the ForecastBench round of 31 January (rejected by the owner); more forecasters or a larger daily sample (they would change the live test in the middle of its second window).
 

@@ -13,9 +13,13 @@ is how a simple classical method, Claude, and the average of the two compare the
 
 | Set | Uploaded under | Data questions | Market questions |
 |---|---|---|---|
-| `classical` | the anonymous name | base rates of earlier rounds for ACLED and SerpApi, 0.5 for every other source | the market value printed in the question file |
-| `llm` | the anonymous name | Claude Opus 5.6, one call for all dates, no tools | one Claude model with web search |
-| `ensemble` | Forecast Arena | the average of the two above in log-odds, equal weights | the same |
+| `classical` | the anonymous number | base rates of earlier rounds for ACLED and SerpApi, 0.5 for every other source | the market value printed in the question file |
+| `llm` | the anonymous number | Claude Opus 5.6, one call for all dates, no tools | one Claude model with web search |
+| `ensemble` | the anonymous number (planned: Forecast Arena) | the average of the two above in log-odds, equal weights | the same |
+
+*(Corrected on 31 December 2026, before the round and its questions: the benchmark registers a project under its own name only with its own
+domain and an email address on it, which this project does not have. So all three sets are uploaded under the project's anonymous number. Models,
+prompts, rules, caps and marks are unchanged.)*
 
 - Claude: effort `medium`, at most 6,000 output tokens, prompt `forecastbench-r1` in `src/arena/external/forecastbench/llm.py`, at most 2 searches
   per market question. A badly formed answer is asked once more.
@@ -51,9 +55,11 @@ Built by code from the models that answered (`model_names` in `submission.py`): 
 ## What will be said
 
 *(Corrected on 31 December 2026, before the round: since 3 December the benchmark shows no rank for anonymous entries, only their scores in its
-data repository. So only `ensemble`, uploaded as Forecast Arena, can get a rank.)*
+data repository. With the anonymous entry described above, **none of the three sets can get a rank**, and none will be claimed. The marks below
+stay and are read against the benchmark's own score, only if it gives anonymous entries a score on the scale of the public leaderboard; if it
+does not, that is said and no mark is used.)*
 
-The rank of `ensemble` and the scores of all three sets are published as found, when the benchmark shows them (about 50 days after the round, so about
+The scores of all three sets are published as found, when the benchmark shows them (about 50 days after the round, so about
 22 February 2027), with their intervals if it gives them. Marks fixed now, from the leaderboard read on 30 December 2026 (higher is better): the
 public median 62.2 is the target and 64 is a stretch; `claude-opus-5-5-max-web-search` has 66.1, the superforecaster median 67.3 and the naive
 forecaster 57.1.
@@ -70,6 +76,7 @@ US$4 expected; the round gets what is left, at most US$50), inside the lab limit
 
 ## Added before the real run
 
+- Anonymous number: (to be added when the organisers send it, before the real run)
 - Commit of the datasets copy: (to be added on 2 January 2027)
 - Pilot costs and the market model chosen by the rule above (added on 31 December 2026): Opus 5.6 cost US$1.09 for 20 questions and projects
   US$34.03 for a round like that of 20 December (run 52872861491); Sonnet 5.6 cost US$0.71 and projects US$21.00 (run 52872845002). All 40

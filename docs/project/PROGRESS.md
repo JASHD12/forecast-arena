@@ -111,7 +111,7 @@ Also fixed: the site names the official start (2026-11-23) instead of "rehearsal
 - 2026-12-27 · T634: health check `llm_available`; replayed over 44 batches it fires on 2026-11-13 and 2026-12-24 to 27 only.
 - 2026-12-22 · T631: unit tests run on every core, mypy cache kept in CI; the `check` job went from 839 s to 332 s.
 - 2026-12-22 · T633: explainer `docs/explainers/29-live-use.md` and the report of phase C.
-- 2026-12-22 · T632: the workflow audit runs once a day for two days (waits for its live check).
+- 2026-12-22 · T632: the workflow audit runs once a day for two days (live check passed on 2026-12-31).
 - 2026-12-22 · T628: one stylesheet; rules for classes nothing writes are gone, and a test keeps it so.
 - 2026-12-22 · T630: strict types for the whole package.
 - 2026-12-22 · T629: the build groups the record by question once.

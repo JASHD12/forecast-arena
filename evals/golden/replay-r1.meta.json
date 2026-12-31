@@ -1,0 +1,27 @@
+{
+ "file": "replay-r1.jsonl",
+ "sha256": "1e7d9c890364bff18d300aeb038072f7f6f0cd474cbdf49efa2d730ed83f0fd3",
+ "label": "replay of live days",
+ "kind": "evaluation set, never a live score (I4); never tune on it (I8)",
+ "topics": [
+  "attention",
+  "crypto",
+  "markets",
+  "power",
+  "weather"
+ ],
+ "until_batch_day": "2026-12-23",
+ "items": 420,
+ "items_per_topic": {
+  "attention": 90,
+  "crypto": 90,
+  "markets": 66,
+  "power": 84,
+  "weather": 90
+ },
+ "items_with_live_ml_forecast": 420,
+ "dropped": {
+  "no resolution (open or void)": 23,
+  "not compared in read-out r1": 1189
+ }
+}

@@ -59,6 +59,12 @@ def llm_smoke(obj: Ctx) -> None:
     default=None,
     help="With --from-ledger: last batch day.",
 )
+@click.option(
+    "--common-set",
+    type=click.Choice(["r1"]),
+    default=None,
+    help="With --from-ledger: only the questions compared in this published read-out.",
+)
 @click.pass_obj
 def eval_build(
     obj: Ctx,
@@ -68,11 +74,12 @@ def eval_build(
     from_ledger: bool,
     topics: str,
     until: datetime | None,
+    common_set: str | None,
 ) -> None:
     """Freeze a golden set: power questions from the SMARD cache (ARENA_CACHE_DIR), or, with
     --from-ledger, live days of other topics (labelled "replay of live days", evaluation only)."""
     if from_ledger:
-        _build_from_ledger(obj, topics, until, out)
+        _build_from_ledger(obj, topics, until, out, common_set)
         return
     if first is None or last is None:
         raise click.UsageError("--first and --last are required without --from-ledger")
@@ -90,7 +97,9 @@ def eval_build(
     click.echo(f"golden set: {len(items)} items, {f} to {la}, sha256 {sha} -> {out}")
 
 
-def _build_from_ledger(obj: Ctx, topics: str, until: datetime | None, out: Path) -> None:
+def _build_from_ledger(
+    obj: Ctx, topics: str, until: datetime | None, out: Path, window: str | None = None
+) -> None:
     import json
 
     from arena.evals import from_ledger as fl
@@ -101,6 +110,8 @@ def _build_from_ledger(obj: Ctx, topics: str, until: datetime | None, out: Path)
     day = until.date()
     names = [t.strip() for t in topics.split(",") if t.strip()]
     build = fl.build_from_ledger(obj.ledger, names, day)
+    if window is not None:
+        build = fl.keep(build, fl.read_out_questions(obj.ledger, window), window)
     if not build.items:
         raise click.ClickException("no resolved question with a morning snapshot: nothing frozen")
     sha = dump(build.items, out)
@@ -213,6 +224,12 @@ def eval_ml_probs(obj: Ctx, golden: Path, out: Path) -> None:
 )
 @click.option("--fake", is_flag=True, help="FakeLLM answers (the CI gate; no network).")
 @click.option("--max-tokens", type=int, default=60_000, help="Hard token cap for this run.")
+@click.option(
+    "--max-usd",
+    type=click.FloatRange(min=0, min_open=True),
+    default=None,
+    help="Hard US$ cap for this run; with it, an overloaded API (429, 529) is asked once more.",
+)
 @click.option("--out", "out_dir", type=click.Path(path_type=Path), default=Path("evals/results"))
 @click.pass_obj
 def eval_run(  # noqa: C901, PLR0913
@@ -225,6 +242,7 @@ def eval_run(  # noqa: C901, PLR0913
     agent_prompt: tuple[str, ...],
     fake: bool,
     max_tokens: int,
+    max_usd: float | None,
     out_dir: Path,
 ) -> None:
     """Run the variants on the golden set and write `evals/results/<run_id>.json`."""
@@ -243,6 +261,8 @@ def eval_run(  # noqa: C901, PLR0913
     )
     from arena.forecasters.selfconsistency import K as SC_K
     from arena.llm.client import FakeLLM, LLMClient
+    from arena.llm.retry import RetryOnceLLM
+    from arena.llm.spend import SpendController
 
     items, sha = load(golden)
     if per_topic is not None and limit is not None:
@@ -289,7 +309,7 @@ def eval_run(  # noqa: C901, PLR0913
                 path = local.model_path(obj.settings.models_dir / "gguf")
                 clients[v] = local.LlamaCppLLM(local.llama_backend(path))
             elif api is not None:
-                clients[v] = api
+                clients[v] = api if max_usd is None else RetryOnceLLM(api, wait_s=30.0)
         if not clients:
             click.echo("model_missing: no LLM configured", err=True)
             sys.exit(1)
@@ -322,6 +342,7 @@ def eval_run(  # noqa: C901, PLR0913
         ml_probs=probs,
         history=history,
         agent_prompts=dict(a.split("=", 1) for a in agent_prompt) or None,
+        spend=None if max_usd is None or fake else SpendController(max_usd),
     )
     if fake:
         res["run_id"] = "fake-" + res["run_id"]

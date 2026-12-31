@@ -248,6 +248,26 @@ def lab_vision_eval(
         click.echo(f"{v['rule']}: {state} - {v['text']}")
 
 
+@lab.command("model-tier")
+@click.argument("runs", nargs=-1, required=True, type=click.Path(exists=True, path_type=Path))
+@click.option("--out", type=click.Path(path_type=Path), default=None)
+def lab_model_tier(runs: tuple[Path, ...], out: Path | None) -> None:
+    """Lab result of the model comparison (model-tier-r1), from one eval run per model."""
+
+    from arena.lab import model_tier as mt
+
+    docs = [json.loads(p.read_text(encoding="utf-8")) for p in runs]
+    r = mt.build(docs, json.loads(mt.ML_PROBS.read_text(encoding="utf-8")))
+    path = out or mt.OUT
+    path.write_text(r.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    click.echo(f"wrote {path}")
+    for p in r.paired:
+        click.echo(
+            f"{p['a']} minus {p['b']}: {p['diff']:+.4f} [{p['lo']:+.4f}, {p['hi']:+.4f}] "
+            f"n={p['n']}, {p['label']}"
+        )
+
+
 @lab.command("memory-eval")
 @click.argument("run_power", type=click.Path(exists=True, path_type=Path))
 @click.argument("run_weather_attention", type=click.Path(exists=True, path_type=Path))

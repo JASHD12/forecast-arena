@@ -408,6 +408,18 @@
     ],
     "required": false,
     "type": "datetime"
+   },
+   {
+    "default": null,
+    "help": "With --from-ledger: only the questions compared in this published read-out.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "common_set",
+    "opts": [
+     "--common-set"
+    ],
+    "required": false,
+    "type": "choice['r1']"
    }
   ],
   "short_help": null
@@ -547,6 +559,18 @@
     ],
     "required": false,
     "type": "integer"
+   },
+   {
+    "default": null,
+    "help": "Hard US$ cap for this run; with it, an overloaded API (429, 529) is asked once more.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "max_usd",
+    "opts": [
+     "--max-usd"
+    ],
+    "required": false,
+    "type": "float range"
    },
    {
     "default": "evals/results",
@@ -848,6 +872,18 @@
     ],
     "required": false,
     "type": "integer range"
+   },
+   {
+    "default": "claude-sonnet-5-6",
+    "help": "Who answers the market questions. The pre-registered cost rule decides.",
+    "kind": "Option",
+    "multiple": false,
+    "name": "market_model",
+    "opts": [
+     "--market-model"
+    ],
+    "required": false,
+    "type": "choice['claude-opus-5-6', 'claude-sonnet-5-6']"
    },
    {
     "default": 8,
@@ -3399,6 +3435,38 @@
     "name": "run_crypto_markets",
     "opts": [
      "run_crypto_markets"
+    ],
+    "required": true,
+    "type": "path(exists=True, dir_okay=True, file_okay=True)"
+   },
+   {
+    "default": null,
+    "help": null,
+    "kind": "Option",
+    "multiple": false,
+    "name": "out",
+    "opts": [
+     "--out"
+    ],
+    "required": false,
+    "type": "path(exists=False, dir_okay=True, file_okay=True)"
+   }
+  ],
+  "short_help": null
+ },
+ "arena lab model-tier": {
+  "group": false,
+  "help": "Lab result of the model comparison (model-tier-r1), from one eval run per model.",
+  "hidden": false,
+  "params": [
+   {
+    "default": "Sentinel.UNSET",
+    "help": null,
+    "kind": "Argument",
+    "multiple": false,
+    "name": "runs",
+    "opts": [
+     "runs"
     ],
     "required": true,
     "type": "path(exists=True, dir_okay=True, file_okay=True)"

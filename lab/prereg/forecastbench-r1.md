@@ -77,7 +77,8 @@ US$4 expected; the round gets what is left, at most US$50), inside the lab limit
 ## Added before the real run
 
 - Anonymous number: (to be added when the organisers send it, before the real run)
-- Commit of the datasets copy: (to be added on 2 January 2027)
+- Commit of the datasets copy: `e41f8105153a218184a47f04c4b4f712dcc9697a` (added on 2 January 2027). The table frozen from it with
+  `--asof 2027-01-03` has 49 rates from 9,951 earlier answers, the same number of answers and the same rates as the table of 31 December 2026.
 - Pilot costs and the market model chosen by the rule above (added on 31 December 2026): Opus 5.6 cost US$1.09 for 20 questions and projects
   US$34.03 for a round like that of 20 December (run 52872861491); Sonnet 5.6 cost US$0.71 and projects US$21.00 (run 52872845002). All 40
   answers had the right format; no pilot was scored. The rule chooses **Claude Opus 5.6**, 2 searches. Limit of the projection: it rests on

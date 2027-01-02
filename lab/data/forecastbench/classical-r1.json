@@ -1,6 +1,6 @@
 {
  "version": "classical-r1",
- "asof": "2026-12-31",
+ "asof": "2027-01-03",
  "prior_rounds": 2.0,
  "answers_used": 9951,
  "source": "ForecastBench datasets, CC BY-SA 4.0 (https://github.com/forecastingresearch/forecastbench-datasets)",
